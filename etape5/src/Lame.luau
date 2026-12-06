@@ -47,7 +47,8 @@ function H.new(env, kitId)
   self.window, self.buffer = false, false
   self.moveD, self.moveK = 0, 1
   self.phase, self.moveBlend = 0, 0
-  self.cd = { q = 0, e = 0, f = 0, dodge = 0 }
+  self.cd = {}
+  for key in pairs(kit.cd) do self.cd[key] = 0 end
   self.slowDelay, self.slowT = 0, 0
   self.t = 0
   self.rig:setGround(self.pos, self.yaw)
@@ -205,7 +206,7 @@ function H:strike(d, cfg, bp, side, power, travel)
   if dir.Magnitude < 0.1 then dir = self:forward() end
   dir = dir.Unit
   -- point de contact : à la surface de la cible, côté de la lame
-  local c = d:chest()
+  local c = cfg.eye and d:head() or d:chest()
   local toB = (bp or (c - dir)) - c
   local at = c + (toB.Magnitude > 0.01 and toB.Unit or -dir) * 0.85
   local crit = cfg.crit or Util.chance(0.1)
@@ -378,6 +379,8 @@ function H:startStep(n)
   if cfg.cd and self.env.ui then self.env.ui.combo(self.hits, cfg.name) end
   self:play(cfg.clip, function(name, mt) self:onMarker(name, n, mt) end, function()
     if self.blinking then self.blinking = false self.rig:setAlpha(0) end
+    self.rig:setWeapon(1, true)
+    self.rig:setWeapon(-1, true)
     if self.state == "attack" and self.combo == n then
       self.state = "free"
       self.expire = 0.75
@@ -400,7 +403,12 @@ function H:onMarker(name, n, mt)
   elseif name == "Appear" then
     self:blinkEnd(cfg)
   elseif name == "Throw" then
-    self:throwDagger(cfg)
+    if cfg.special == "ultime" then self:ultThrow(cfg) else self:throwDagger(cfg) end
+  elseif name == "Recall" then
+    self:ultRecall(cfg)
+  elseif name == "Land" then
+    Fx.dust(self:ground(), 5, 2.4, V3(0, 0, 0), 0.6)
+    Fx.ring(self:ground() + V3(0, 0.15, 0), V3(0, 1, 0), 0.6, 3.6, 0.22, 0.25, DUST)
   elseif name == "Slam" then
     -- le coup final touche le sol : fissures et poussière, une seule fois
     local g = self:ground() + self:forward() * (self.reach or 4)
@@ -559,9 +567,83 @@ function H:throwDagger(cfg)
   end)
 end
 
+------------------------------------------------------------------ éclipse (R, dagues) : deux dagues dans les yeux en l'air, rappel avec la cible au sol
+-- dague en vol de fromFn() à toFn() (fonctions : le rappel suit les mains en direct)
+function H:flyDagger(fromFn, toFn, dur, arc, onDone)
+  local col = self.kit.col
+  local blade = Util.part({ Size = V3(0.12, 0.12, 1.5), Material = Enum.Material.Metal, Color = Color3.fromRGB(206, 214, 226), CFrame = CFrame.new(fromFn()) })
+  local cap = Util.part({ Size = V3(0.2, 0.2, 0.4), Color = col.main, CFrame = CFrame.new(fromFn()) })
+  Util.over(dur, function(a)
+    local f, t = fromFn(), toFn()
+    local dv = t - f
+    dv = dv.Magnitude > 0.1 and dv.Unit or V3(0, 0, -1)
+    local p = f:Lerp(t, a) + V3(0, math.sin(a * math.pi) * arc, 0)
+    local cf = CFrame.lookAt(p, p + dv) * CFrame.Angles(0, 0, a * 18)
+    blade.CFrame = cf
+    cap.CFrame = cf * CFrame.new(0, 0, 0.9)
+  end, function()
+    Util.destroy(blade)
+    Util.destroy(cap)
+    if onDone then onDone() end
+  end)
+end
+
+function H:ultThrow(cfg)
+  local col = self.kit.col
+  local target = self.blinkTarget
+  self.rig:setWeapon(1, false)
+  self.rig:setWeapon(-1, false)
+  self.ult = { target = target }
+  local fwd = self:forward()
+  local face = target and flat(self.pos - target.pos) or -fwd
+  face = face.Magnitude > 0.1 and face.Unit or -fwd
+  local side = face:Cross(V3(0, 1, 0))
+  for i, s in ipairs({ 1, -1 }) do
+    local from = self.rig:fistWorld(s)
+    local to = target and (target:head() + face * 0.55 + side * 0.28 * s) or (from + fwd * 12)
+    local dv = (to - from)
+    dv = dv.Magnitude > 0.1 and dv.Unit or fwd
+    Util.later((i - 1) * 0.07, function()
+      Fx.speedLines(from, dv, 3, 3, 0.3, 0.14, col.light)
+      self:flyDagger(function() return from end, function() return to end, 0.14, 0.2, function()
+        if target and cfg.eyes then
+          self:strike(target, cfg.eyes[i], to, 1, 1, dv)
+          self:bumpCombo(1)
+        end
+      end)
+    end)
+  end
+end
+
+function H:ultRecall(cfg)
+  local col = self.kit.col
+  local u = self.ult
+  local target = u and u.target
+  local fwd = self:forward()
+  local from = target and target:chest() or (self:ground() + fwd * 6 + V3(0, 1, 0))
+  if target and cfg.recall then
+    local back = flat(self.pos - target.pos)
+    back = back.Magnitude > 0.1 and back.Unit or -fwd
+    self:strike(target, cfg.recall, from + back * 0.5, 1, 1, back)
+    self:bumpCombo(1)
+  end
+  for _, s in ipairs({ 1, -1 }) do
+    self:flyDagger(function() return from end, function() return self.rig:fistWorld(s) end, 0.22, 1.2, function()
+      self.rig:setWeapon(s, true)
+      Fx.sparks(self.rig:fistWorld(s), V3(0, 1, 0), 4, 8, col.light)
+    end)
+  end
+  self.ult = nil
+end
+
 ------------------------------------------------------------------ esquive (Espace) ; le clic juste après lance la riposte
 function H:dodge(mv)
   local kit = self.kit
+  -- dagues : s'il y a une dague plantée, Espace = pas de l'ombre vers elle (au lieu de la roulade)
+  if kit.id == "dague" and self.planted and self:canAct() then
+    self:cast("q")
+    return
+  end
   if not (self.state == "free" or (self.state == "attack" and self.window)) or self.cd.dodge > 0 then return end
   self.cd.dodge = kit.cd.dodge
   self:endSweep()
@@ -615,7 +697,7 @@ function H:update(dt, t, mv)
     if ui then ui.cooldown(k, (self.planted and k == "q") and 0 or (self.cd[k] / kit.cd[k])) end
   end
   if ui and ui.hint then
-    ui.hint(self:canRoute() and kit.hint or ((self.planted and kit.id == "dague") and "Q : pas de l'ombre vers la dague" or nil))
+    ui.hint(self:canRoute() and kit.hint or ((self.planted and kit.id == "dague") and "Q ou Espace : pas de l'ombre vers la dague" or nil))
   end
   -- dague plantée : elle pulse, puis disparaît
   local pl = self.planted

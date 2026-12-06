@@ -1332,6 +1332,31 @@ return function(D)
       { 0.24, "out", { LF = { -0.5, 1.8, -1.7, 10 } } },
       { 0.42, "smooth", "GUARD" } } }
 
+  -- R · ÉCLIPSE (comme le R de Katarina, mais en l'air) : on s'accroupit, puis tour sur soi en montant (deux tours, dagues en croix) ;
+  -- tout en haut, face à la cible, les deux dagues partent dans ses yeux (elle tombe au sol) ; on retombe, puis les dagues sont rappelées
+  -- depuis la cible couchée. Racine cumulée : la dernière clé garde 710 (= -10 + 720).
+  local function ulSpin(i)
+    local psi = -20 + 90 * i
+    return whirl(psi, { Lift = 0.5 + 2.7 * (i / 8), RF = RH(psi - 80, 2.4, 1.5, 40), LF = RH(psi + 80, 2.4, 1.5, 40), RB = BD(psi - 80, 0, 0), LB = BD(psi + 80, 0, 0),
+      LeftKnee = { -60, 0, 0 }, RightKnee = { -70, 0, 0 } })
+  end
+  local ulKeys = { { 0, "hold", {} },
+    { 0.14, "smooth", with(hips(-20, { 40, -6 }, { -18, 8 }), { RF = { 0.4, 1.3, -1.2, 40 }, RB = BD(30, 10, 0), LF = { -0.4, 1.3, -1.2, 40 }, LB = BD(-30, 10, 0), Waist = { -24, -10, 0 }, Neck = { 8, 10, 0 },
+      LeftKnee = { -78, 0, 0 }, RightKnee = { -74, 0, 0 }, RootPos = { 0, -0.7, 0.1 } }) } }
+  for i = 0, 8 do ulKeys[#ulKeys + 1] = { 0.2 + 0.08 * i, "flat", ulSpin(i) } end
+  ulKeys[#ulKeys + 1] = { 0.92, "snap", with(hips(710, { 40, -6 }, { -20, 8 }), { RF = { 0.7, 1.7, -1.8, 10 }, RB = BD(0, 3, 0), LF = { -0.7, 1.7, -1.8, 10 }, LB = BD(0, 3, 0), Waist = { -10, 0, 0 }, Neck = { 0, 0, 0 },
+    LeftKnee = { -90, 0, 0 }, RightKnee = { -80, 0, 0 }, Lift = 3.2, RootPos = { 0, 0, 0 } }) }
+  ulKeys[#ulKeys + 1] = { 1.02, "out", { RF = { 0.9, 1.6, -1.5, 10 }, LF = { -0.9, 1.6, -1.5, 10 }, Lift = 3.0 } }
+  ulKeys[#ulKeys + 1] = { 1.26, "launch", { RF = { 1.0, 0.9, -0.8, 20 }, RB = BD(0, -30, 0), LF = { -1.0, 0.9, -0.8, 20 }, LB = BD(0, -30, 0), Waist = { -30, 0, 0 }, Neck = { 10, 0, 0 },
+    LeftKnee = { -80, 0, 0 }, RightKnee = { -76, 0, 0 }, Lift = 0, RootPos = { 0, -0.7, -0.2 } } }
+  ulKeys[#ulKeys + 1] = { 1.5, "smooth", { RF = { 1.8, 1.0, -2.4, 40 }, RB = BD(0, -30, 0), LF = { -1.8, 1.0, -2.4, 40 }, LB = BD(0, -30, 0), Waist = { -22, 0, 0 }, LeftKnee = { -70, 0, 0 }, RightKnee = { -66, 0, 0 } } }
+  ulKeys[#ulKeys + 1] = { 1.72, "snap", { RF = { 0.5, 1.5, -1.0, 40 }, RB = BD(0, 10, 0), LF = { -0.5, 1.5, -1.0, 40 }, LB = BD(0, 10, 0), Waist = { -14, 0, 0 } } }
+  ulKeys[#ulKeys + 1] = { 2.0, "smooth", with(G, { Root = { 0, 710, 0 }, LeftHip = { 34, -710, -8 }, RightHip = { -20, -710, 10 } }) }
+  C.UL = { length = 2.0, guard = "dague", hands = { 1, -1 }, sdt = 1 / 30,
+    markers = { { 0.2, "TrailOn" }, { 0.36, "Hit" }, { 0.52, "Hit2" }, { 0.68, "Hit3" }, { 0.84, "TrailOff" }, { 0.92, "Throw" }, { 1.26, "Land" }, { 1.5, "Recall" }, { 1.8, "ComboWindow" } },
+    move = { { 0.3, 1.1, 2.0 } },
+    keys = ulKeys }
+
   ------------------------------------------------------------------ SUITES APRÈS LE FINISSEUR (E : coups appuyés, F : contournement)
   -- E · APPUYÉS : on plante de haut en bas, une dague puis l'autre, puis une croix qui remonte et soulève la cible.
   C.N1 = { length = 0.3, guard = "dague", hands = { 1 },
@@ -2793,6 +2818,8 @@ local function finish(kit)
     if st.hits then
       for i, h in pairs(st.hits) do setmetatable(h, { __index = st }) end
     end
+    if st.eyes then for _, h in pairs(st.eyes) do setmetatable(h, { __index = st }) end end
+    if st.recall then setmetatable(st.recall, { __index = st }) end
   end
   return kit
 end
@@ -2846,14 +2873,14 @@ Kits.dague = finish({
   id = "dague", rig = "dague", title = "LA LAME COURTE",
   speed = 28, body = 3.0, dodgeDist = 10.5, counter = 8, dodgeClip = "DDG",
   col = { main = C(214, 40, 62), light = C(255, 150, 160), white = C(255, 244, 240) },
-  cd = { q = 3.5, e = 3, f = 7, dodge = 0.8 },
-  skills = { q = { step = 9 }, e = { step = 10 }, f = { step = 11 } },
+  cd = { q = 3.5, e = 3, f = 7, dodge = 0.8, r = 14 },
+  skills = { q = { step = 9 }, e = { step = 10 }, f = { step = 11 }, r = { step = 18 } },
   routes = { e = 12, f = 15 }, routeNames = { e = "Coups appuyés !", f = "Contournement !" },
-  hint = "Q : pas de l'ombre   ·   E : coups appuyés   ·   F : contournement   ·   Espace : roulade",
+  hint = "Q : pas de l'ombre   ·   E : coups appuyés   ·   F : contournement   ·   R : éclipse   ·   Espace : roulade",
   ui = {
     title = "ÉTAPE 5 · LA LAME COURTE — les dagues de base",
-    help = "WASD / ZQSD / flèches : bouger · Clic droit + souris : caméra · Molette : zoom · 1 / 2 : changer d'arme\nClic : dagues ×4 (entaille · contre-entaille · croix · pirouette) · E : lancer une dague · Q : pas de l'ombre (vers la dague, ou derrière la cible ; puis clics : rafale) · F : lotus · Espace : roulade (puis clic : contre)\nJuste après la pirouette : Q, E, F ou Espace ouvrent chacun une suite différente (E : coups appuyés · F : contournement)",
-    actions = { { "attack", "CLIC", "Dagues", "✕" }, { "q", "Q", "Pas de l'ombre", "»" }, { "e", "E", "Lancer", "✦" }, { "f", "F", "Lotus", "◎" }, { "dodge", "ESP", "Roulade", "«" } },
+    help = "WASD / ZQSD / flèches : bouger · Clic droit + souris : caméra · Molette : zoom · 1 / 2 : changer d'arme\nClic : dagues ×4 (entaille · contre-entaille · croix · pirouette) · E : lancer une dague · Q : pas de l'ombre (vers la dague, ou derrière la cible ; puis clics : rafale) · F : lotus · Espace : roulade (puis clic : contre), ou pas de l'ombre vers la dague plantée · R : éclipse (toupie en l'air, deux dagues dans les yeux, rappel)\nJuste après la pirouette : Q, E, F ou Espace ouvrent chacun une suite différente (E : coups appuyés · F : contournement)",
+    actions = { { "attack", "CLIC", "Dagues", "✕" }, { "q", "Q", "Pas de l'ombre", "»" }, { "e", "E", "Lancer", "✦" }, { "f", "F", "Lotus", "◎" }, { "r", "R", "Éclipse", "✺" }, { "dodge", "ESP", "Roulade", "«" } },
   },
   STEP = {
     { clip = "D1", reach = 3.6, dmg = 36, force = 5, launch = 0, hs = 0.02, kind = "head", sw = 1, star = 1.2, lines = 2, shake = 0.1, name = "Entaille", nxt = 2, width = 0.6, tol = 2.4 },
@@ -2884,6 +2911,11 @@ Kits.dague = finish({
     { clip = "O1", reach = 3.5, dmg = 40, force = 2, launch = 0, hs = 0.02, kind = "side", sw = 1, star = 1.3, lines = 2, shake = 0.1, name = "Glissade", nxt = 16, orbit = 60, width = 0.5, tol = 2.4 },
     { clip = "O2", reach = 3.5, dmg = 40, force = 2, launch = 0, hs = 0.02, kind = "side", sw = -1, star = 1.3, lines = 2, shake = 0.1, name = "Contre-glissade", nxt = 17, orbit = -110, width = 0.5, tol = 2.4 },
     { clip = "O3", reach = 3.7, dmg = 210, force = 14, launch = 0, hs = 0.2, kind = "gut", sw = 1, star = 3.0, lines = 5, shake = 0.5, crit = true, fin = true, name = "Double estoc", orbit = 80, width = 0.6, tol = 2.6 },
+    -- R Éclipse : toupie en montant, deux dagues dans les yeux, rappel depuis la cible couchée
+    { clip = "UL", reach = 3.6, special = "ultime", cd = "r", range = 14, name = "Éclipse", radial = 6.4, width = 0.55, dmg = 30, force = 0.5, launch = 0, hs = 0.015, kind = "head", sw = 1, star = 1.2, lines = 0, shake = 0.08,
+      eyes = { { eye = true, dmg = 70, force = 2, hs = 0.04, kind = "head", star = 1.8, lines = 2, shake = 0.15 },
+        { eye = true, dmg = 110, force = 6, hs = 0.09, kind = "gut", floor = true, star = 2.4, lines = 3, shake = 0.3, crit = true } },
+      recall = { dmg = 300, force = 1, hs = 0.24, kind = "gut", star = 3.4, lines = 4, shake = 0.6, crit = true, fin = true, crack = true } },
   },
 })
 
@@ -2937,7 +2969,8 @@ function H.new(env, kitId)
   self.window, self.buffer = false, false
   self.moveD, self.moveK = 0, 1
   self.phase, self.moveBlend = 0, 0
-  self.cd = { q = 0, e = 0, f = 0, dodge = 0 }
+  self.cd = {}
+  for key in pairs(kit.cd) do self.cd[key] = 0 end
   self.slowDelay, self.slowT = 0, 0
   self.t = 0
   self.rig:setGround(self.pos, self.yaw)
@@ -3095,7 +3128,7 @@ function H:strike(d, cfg, bp, side, power, travel)
   if dir.Magnitude < 0.1 then dir = self:forward() end
   dir = dir.Unit
   -- point de contact : à la surface de la cible, côté de la lame
-  local c = d:chest()
+  local c = cfg.eye and d:head() or d:chest()
   local toB = (bp or (c - dir)) - c
   local at = c + (toB.Magnitude > 0.01 and toB.Unit or -dir) * 0.85
   local crit = cfg.crit or Util.chance(0.1)
@@ -3268,6 +3301,8 @@ function H:startStep(n)
   if cfg.cd and self.env.ui then self.env.ui.combo(self.hits, cfg.name) end
   self:play(cfg.clip, function(name, mt) self:onMarker(name, n, mt) end, function()
     if self.blinking then self.blinking = false self.rig:setAlpha(0) end
+    self.rig:setWeapon(1, true)
+    self.rig:setWeapon(-1, true)
     if self.state == "attack" and self.combo == n then
       self.state = "free"
       self.expire = 0.75
@@ -3290,7 +3325,12 @@ function H:onMarker(name, n, mt)
   elseif name == "Appear" then
     self:blinkEnd(cfg)
   elseif name == "Throw" then
-    self:throwDagger(cfg)
+    if cfg.special == "ultime" then self:ultThrow(cfg) else self:throwDagger(cfg) end
+  elseif name == "Recall" then
+    self:ultRecall(cfg)
+  elseif name == "Land" then
+    Fx.dust(self:ground(), 5, 2.4, V3(0, 0, 0), 0.6)
+    Fx.ring(self:ground() + V3(0, 0.15, 0), V3(0, 1, 0), 0.6, 3.6, 0.22, 0.25, DUST)
   elseif name == "Slam" then
     -- le coup final touche le sol : fissures et poussière, une seule fois
     local g = self:ground() + self:forward() * (self.reach or 4)
@@ -3449,9 +3489,83 @@ function H:throwDagger(cfg)
   end)
 end
 
+------------------------------------------------------------------ éclipse (R, dagues) : deux dagues dans les yeux en l'air, rappel avec la cible au sol
+-- dague en vol de fromFn() à toFn() (fonctions : le rappel suit les mains en direct)
+function H:flyDagger(fromFn, toFn, dur, arc, onDone)
+  local col = self.kit.col
+  local blade = Util.part({ Size = V3(0.12, 0.12, 1.5), Material = Enum.Material.Metal, Color = Color3.fromRGB(206, 214, 226), CFrame = CFrame.new(fromFn()) })
+  local cap = Util.part({ Size = V3(0.2, 0.2, 0.4), Color = col.main, CFrame = CFrame.new(fromFn()) })
+  Util.over(dur, function(a)
+    local f, t = fromFn(), toFn()
+    local dv = t - f
+    dv = dv.Magnitude > 0.1 and dv.Unit or V3(0, 0, -1)
+    local p = f:Lerp(t, a) + V3(0, math.sin(a * math.pi) * arc, 0)
+    local cf = CFrame.lookAt(p, p + dv) * CFrame.Angles(0, 0, a * 18)
+    blade.CFrame = cf
+    cap.CFrame = cf * CFrame.new(0, 0, 0.9)
+  end, function()
+    Util.destroy(blade)
+    Util.destroy(cap)
+    if onDone then onDone() end
+  end)
+end
+
+function H:ultThrow(cfg)
+  local col = self.kit.col
+  local target = self.blinkTarget
+  self.rig:setWeapon(1, false)
+  self.rig:setWeapon(-1, false)
+  self.ult = { target = target }
+  local fwd = self:forward()
+  local face = target and flat(self.pos - target.pos) or -fwd
+  face = face.Magnitude > 0.1 and face.Unit or -fwd
+  local side = face:Cross(V3(0, 1, 0))
+  for i, s in ipairs({ 1, -1 }) do
+    local from = self.rig:fistWorld(s)
+    local to = target and (target:head() + face * 0.55 + side * 0.28 * s) or (from + fwd * 12)
+    local dv = (to - from)
+    dv = dv.Magnitude > 0.1 and dv.Unit or fwd
+    Util.later((i - 1) * 0.07, function()
+      Fx.speedLines(from, dv, 3, 3, 0.3, 0.14, col.light)
+      self:flyDagger(function() return from end, function() return to end, 0.14, 0.2, function()
+        if target and cfg.eyes then
+          self:strike(target, cfg.eyes[i], to, 1, 1, dv)
+          self:bumpCombo(1)
+        end
+      end)
+    end)
+  end
+end
+
+function H:ultRecall(cfg)
+  local col = self.kit.col
+  local u = self.ult
+  local target = u and u.target
+  local fwd = self:forward()
+  local from = target and target:chest() or (self:ground() + fwd * 6 + V3(0, 1, 0))
+  if target and cfg.recall then
+    local back = flat(self.pos - target.pos)
+    back = back.Magnitude > 0.1 and back.Unit or -fwd
+    self:strike(target, cfg.recall, from + back * 0.5, 1, 1, back)
+    self:bumpCombo(1)
+  end
+  for _, s in ipairs({ 1, -1 }) do
+    self:flyDagger(function() return from end, function() return self.rig:fistWorld(s) end, 0.22, 1.2, function()
+      self.rig:setWeapon(s, true)
+      Fx.sparks(self.rig:fistWorld(s), V3(0, 1, 0), 4, 8, col.light)
+    end)
+  end
+  self.ult = nil
+end
+
 ------------------------------------------------------------------ esquive (Espace) ; le clic juste après lance la riposte
 function H:dodge(mv)
   local kit = self.kit
+  -- dagues : s'il y a une dague plantée, Espace = pas de l'ombre vers elle (au lieu de la roulade)
+  if kit.id == "dague" and self.planted and self:canAct() then
+    self:cast("q")
+    return
+  end
   if not (self.state == "free" or (self.state == "attack" and self.window)) or self.cd.dodge > 0 then return end
   self.cd.dodge = kit.cd.dodge
   self:endSweep()
@@ -3505,7 +3619,7 @@ function H:update(dt, t, mv)
     if ui then ui.cooldown(k, (self.planted and k == "q") and 0 or (self.cd[k] / kit.cd[k])) end
   end
   if ui and ui.hint then
-    ui.hint(self:canRoute() and kit.hint or ((self.planted and kit.id == "dague") and "Q : pas de l'ombre vers la dague" or nil))
+    ui.hint(self:canRoute() and kit.hint or ((self.planted and kit.id == "dague") and "Q ou Espace : pas de l'ombre vers la dague" or nil))
   end
   -- dague plantée : elle pulse, puis disparaît
   local pl = self.planted
@@ -3610,7 +3724,10 @@ DAGUES (la Lame courte)
   Q Pas de l'ombre   vers la dague plantée si elle existe (on atterrit dessus, un tour sur soi), sinon derrière la cible la plus proche.
             Ensuite, clic ×3 = Rafale : Estoc droit · Estoc gauche · Bond (les deux lames plantées vers le bas, la cible au sol)
   F Lotus   deux tours complets, une touche tous les 90° sur tout ce qui est autour (jusqu'à 6,4 studs) ; la dernière projette en l'air
-  Espace Roulade, puis clic = Contre (deux estocs montants)
+  Espace    Roulade, puis clic = Contre (deux estocs montants). S'il y a une dague plantée : Espace = pas de l'ombre vers elle (comme Q).
+  R Éclipse (comme le R de Katarina, mais en l'air) : accroupi, puis deux tours sur soi en montant (touches tout autour) ; tout en haut, face à la
+            cible, les deux dagues partent dans ses yeux (elle tombe au sol) ; on retombe, puis les dagues sont rappelées depuis la cible couchée
+            (grosse touche finale, ralenti). Utilisable à tout moment (recharge 14 s), y compris juste après le 4e coup.
 
 RYTHME (retour de l'étape 4 : « certains moments forts trop rapides, rythme monotone »)
   Chaque enchaînement est écrit comme une PHRASE : des temps courts, une respiration, UN temps fort.
@@ -3714,6 +3831,7 @@ UIS.InputBegan:Connect(function(input, processed)
     if kc == Enum.KeyCode.Q then hero:cast("q")
     elseif kc == Enum.KeyCode.E then hero:cast("e")
     elseif kc == Enum.KeyCode.F then hero:cast("f")
+    elseif kc == Enum.KeyCode.R then hero:cast("r")
     elseif kc == Enum.KeyCode.Space then hero:dodge(moveVector())
     elseif kc == Enum.KeyCode.One then equip("epee")
     elseif kc == Enum.KeyCode.Two then equip("dague") end

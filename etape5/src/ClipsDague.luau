@@ -149,6 +149,31 @@ return function(D)
       { 0.24, "out", { LF = { -0.5, 1.8, -1.7, 10 } } },
       { 0.42, "smooth", "GUARD" } } }
 
+  -- R · ÉCLIPSE (comme le R de Katarina, mais en l'air) : on s'accroupit, puis tour sur soi en montant (deux tours, dagues en croix) ;
+  -- tout en haut, face à la cible, les deux dagues partent dans ses yeux (elle tombe au sol) ; on retombe, puis les dagues sont rappelées
+  -- depuis la cible couchée. Racine cumulée : la dernière clé garde 710 (= -10 + 720).
+  local function ulSpin(i)
+    local psi = -20 + 90 * i
+    return whirl(psi, { Lift = 0.5 + 2.7 * (i / 8), RF = RH(psi - 80, 2.4, 1.5, 40), LF = RH(psi + 80, 2.4, 1.5, 40), RB = BD(psi - 80, 0, 0), LB = BD(psi + 80, 0, 0),
+      LeftKnee = { -60, 0, 0 }, RightKnee = { -70, 0, 0 } })
+  end
+  local ulKeys = { { 0, "hold", {} },
+    { 0.14, "smooth", with(hips(-20, { 40, -6 }, { -18, 8 }), { RF = { 0.4, 1.3, -1.2, 40 }, RB = BD(30, 10, 0), LF = { -0.4, 1.3, -1.2, 40 }, LB = BD(-30, 10, 0), Waist = { -24, -10, 0 }, Neck = { 8, 10, 0 },
+      LeftKnee = { -78, 0, 0 }, RightKnee = { -74, 0, 0 }, RootPos = { 0, -0.7, 0.1 } }) } }
+  for i = 0, 8 do ulKeys[#ulKeys + 1] = { 0.2 + 0.08 * i, "flat", ulSpin(i) } end
+  ulKeys[#ulKeys + 1] = { 0.92, "snap", with(hips(710, { 40, -6 }, { -20, 8 }), { RF = { 0.7, 1.7, -1.8, 10 }, RB = BD(0, 3, 0), LF = { -0.7, 1.7, -1.8, 10 }, LB = BD(0, 3, 0), Waist = { -10, 0, 0 }, Neck = { 0, 0, 0 },
+    LeftKnee = { -90, 0, 0 }, RightKnee = { -80, 0, 0 }, Lift = 3.2, RootPos = { 0, 0, 0 } }) }
+  ulKeys[#ulKeys + 1] = { 1.02, "out", { RF = { 0.9, 1.6, -1.5, 10 }, LF = { -0.9, 1.6, -1.5, 10 }, Lift = 3.0 } }
+  ulKeys[#ulKeys + 1] = { 1.26, "launch", { RF = { 1.0, 0.9, -0.8, 20 }, RB = BD(0, -30, 0), LF = { -1.0, 0.9, -0.8, 20 }, LB = BD(0, -30, 0), Waist = { -30, 0, 0 }, Neck = { 10, 0, 0 },
+    LeftKnee = { -80, 0, 0 }, RightKnee = { -76, 0, 0 }, Lift = 0, RootPos = { 0, -0.7, -0.2 } } }
+  ulKeys[#ulKeys + 1] = { 1.5, "smooth", { RF = { 1.8, 1.0, -2.4, 40 }, RB = BD(0, -30, 0), LF = { -1.8, 1.0, -2.4, 40 }, LB = BD(0, -30, 0), Waist = { -22, 0, 0 }, LeftKnee = { -70, 0, 0 }, RightKnee = { -66, 0, 0 } } }
+  ulKeys[#ulKeys + 1] = { 1.72, "snap", { RF = { 0.5, 1.5, -1.0, 40 }, RB = BD(0, 10, 0), LF = { -0.5, 1.5, -1.0, 40 }, LB = BD(0, 10, 0), Waist = { -14, 0, 0 } } }
+  ulKeys[#ulKeys + 1] = { 2.0, "smooth", with(G, { Root = { 0, 710, 0 }, LeftHip = { 34, -710, -8 }, RightHip = { -20, -710, 10 } }) }
+  C.UL = { length = 2.0, guard = "dague", hands = { 1, -1 }, sdt = 1 / 30,
+    markers = { { 0.2, "TrailOn" }, { 0.36, "Hit" }, { 0.52, "Hit2" }, { 0.68, "Hit3" }, { 0.84, "TrailOff" }, { 0.92, "Throw" }, { 1.26, "Land" }, { 1.5, "Recall" }, { 1.8, "ComboWindow" } },
+    move = { { 0.3, 1.1, 2.0 } },
+    keys = ulKeys }
+
   ------------------------------------------------------------------ SUITES APRÈS LE FINISSEUR (E : coups appuyés, F : contournement)
   -- E · APPUYÉS : on plante de haut en bas, une dague puis l'autre, puis une croix qui remonte et soulève la cible.
   C.N1 = { length = 0.3, guard = "dague", hands = { 1 },

@@ -42,7 +42,10 @@ DAGUES (la Lame courte)
   Q Pas de l'ombre   vers la dague plantée si elle existe (on atterrit dessus, un tour sur soi), sinon derrière la cible la plus proche.
             Ensuite, clic ×3 = Rafale : Estoc droit · Estoc gauche · Bond (les deux lames plantées vers le bas, la cible au sol)
   F Lotus   deux tours complets, une touche tous les 90° sur tout ce qui est autour (jusqu'à 6,4 studs) ; la dernière projette en l'air
-  Espace Roulade, puis clic = Contre (deux estocs montants)
+  Espace    Roulade, puis clic = Contre (deux estocs montants). S'il y a une dague plantée : Espace = pas de l'ombre vers elle (comme Q).
+  R Éclipse (comme le R de Katarina, mais en l'air) : accroupi, puis deux tours sur soi en montant (touches tout autour) ; tout en haut, face à la
+            cible, les deux dagues partent dans ses yeux (elle tombe au sol) ; on retombe, puis les dagues sont rappelées depuis la cible couchée
+            (grosse touche finale, ralenti). Utilisable à tout moment (recharge 14 s), y compris juste après le 4e coup.
 
 RYTHME (retour de l'étape 4 : « certains moments forts trop rapides, rythme monotone »)
   Chaque enchaînement est écrit comme une PHRASE : des temps courts, une respiration, UN temps fort.

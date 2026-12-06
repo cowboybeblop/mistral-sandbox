@@ -10,6 +10,8 @@ local function finish(kit)
     if st.hits then
       for i, h in pairs(st.hits) do setmetatable(h, { __index = st }) end
     end
+    if st.eyes then for _, h in pairs(st.eyes) do setmetatable(h, { __index = st }) end end
+    if st.recall then setmetatable(st.recall, { __index = st }) end
   end
   return kit
 end
@@ -63,14 +65,14 @@ Kits.dague = finish({
   id = "dague", rig = "dague", title = "LA LAME COURTE",
   speed = 28, body = 3.0, dodgeDist = 10.5, counter = 8, dodgeClip = "DDG",
   col = { main = C(214, 40, 62), light = C(255, 150, 160), white = C(255, 244, 240) },
-  cd = { q = 3.5, e = 3, f = 7, dodge = 0.8 },
-  skills = { q = { step = 9 }, e = { step = 10 }, f = { step = 11 } },
+  cd = { q = 3.5, e = 3, f = 7, dodge = 0.8, r = 14 },
+  skills = { q = { step = 9 }, e = { step = 10 }, f = { step = 11 }, r = { step = 18 } },
   routes = { e = 12, f = 15 }, routeNames = { e = "Coups appuyés !", f = "Contournement !" },
-  hint = "Q : pas de l'ombre   ·   E : coups appuyés   ·   F : contournement   ·   Espace : roulade",
+  hint = "Q : pas de l'ombre   ·   E : coups appuyés   ·   F : contournement   ·   R : éclipse   ·   Espace : roulade",
   ui = {
     title = "ÉTAPE 5 · LA LAME COURTE — les dagues de base",
-    help = "WASD / ZQSD / flèches : bouger · Clic droit + souris : caméra · Molette : zoom · 1 / 2 : changer d'arme\nClic : dagues ×4 (entaille · contre-entaille · croix · pirouette) · E : lancer une dague · Q : pas de l'ombre (vers la dague, ou derrière la cible ; puis clics : rafale) · F : lotus · Espace : roulade (puis clic : contre)\nJuste après la pirouette : Q, E, F ou Espace ouvrent chacun une suite différente (E : coups appuyés · F : contournement)",
-    actions = { { "attack", "CLIC", "Dagues", "✕" }, { "q", "Q", "Pas de l'ombre", "»" }, { "e", "E", "Lancer", "✦" }, { "f", "F", "Lotus", "◎" }, { "dodge", "ESP", "Roulade", "«" } },
+    help = "WASD / ZQSD / flèches : bouger · Clic droit + souris : caméra · Molette : zoom · 1 / 2 : changer d'arme\nClic : dagues ×4 (entaille · contre-entaille · croix · pirouette) · E : lancer une dague · Q : pas de l'ombre (vers la dague, ou derrière la cible ; puis clics : rafale) · F : lotus · Espace : roulade (puis clic : contre), ou pas de l'ombre vers la dague plantée · R : éclipse (toupie en l'air, deux dagues dans les yeux, rappel)\nJuste après la pirouette : Q, E, F ou Espace ouvrent chacun une suite différente (E : coups appuyés · F : contournement)",
+    actions = { { "attack", "CLIC", "Dagues", "✕" }, { "q", "Q", "Pas de l'ombre", "»" }, { "e", "E", "Lancer", "✦" }, { "f", "F", "Lotus", "◎" }, { "r", "R", "Éclipse", "✺" }, { "dodge", "ESP", "Roulade", "«" } },
   },
   STEP = {
     { clip = "D1", reach = 3.6, dmg = 36, force = 5, launch = 0, hs = 0.02, kind = "head", sw = 1, star = 1.2, lines = 2, shake = 0.1, name = "Entaille", nxt = 2, width = 0.6, tol = 2.4 },
@@ -101,6 +103,11 @@ Kits.dague = finish({
     { clip = "O1", reach = 3.5, dmg = 40, force = 2, launch = 0, hs = 0.02, kind = "side", sw = 1, star = 1.3, lines = 2, shake = 0.1, name = "Glissade", nxt = 16, orbit = 60, width = 0.5, tol = 2.4 },
     { clip = "O2", reach = 3.5, dmg = 40, force = 2, launch = 0, hs = 0.02, kind = "side", sw = -1, star = 1.3, lines = 2, shake = 0.1, name = "Contre-glissade", nxt = 17, orbit = -110, width = 0.5, tol = 2.4 },
     { clip = "O3", reach = 3.7, dmg = 210, force = 14, launch = 0, hs = 0.2, kind = "gut", sw = 1, star = 3.0, lines = 5, shake = 0.5, crit = true, fin = true, name = "Double estoc", orbit = 80, width = 0.6, tol = 2.6 },
+    -- R Éclipse : toupie en montant, deux dagues dans les yeux, rappel depuis la cible couchée
+    { clip = "UL", reach = 3.6, special = "ultime", cd = "r", range = 14, name = "Éclipse", radial = 6.4, width = 0.55, dmg = 30, force = 0.5, launch = 0, hs = 0.015, kind = "head", sw = 1, star = 1.2, lines = 0, shake = 0.08,
+      eyes = { { eye = true, dmg = 70, force = 2, hs = 0.04, kind = "head", star = 1.8, lines = 2, shake = 0.15 },
+        { eye = true, dmg = 110, force = 6, hs = 0.09, kind = "gut", floor = true, star = 2.4, lines = 3, shake = 0.3, crit = true } },
+      recall = { dmg = 300, force = 1, hs = 0.24, kind = "gut", star = 3.4, lines = 4, shake = 0.6, crit = true, fin = true, crack = true } },
   },
 })
 

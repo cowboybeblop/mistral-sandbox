@@ -90,5 +90,6 @@ seq("Two", "d", [("D1", 0.1, "D1_entaille"), ("D2", 0.1, "D2_contre"), ("D3", 0.
     [("E", [("T1", 0.1, "20_lancer_arme", False), ("T1", 0.14, "21_lancer", False)]),
      ("Q", [("QS", 0.12, "30_ombre_trajet", False), ("QS", 0.4, "31_ombre_retour", False), ("G1", 0.08, "32_estoc_d", True), ("G2", 0.08, "33_estoc_g", True), ("G3", 0.22, "34_bond_haut", True), ("G3", 0.3, "35_bond_contact", False)]),
      ("F", [("DF", 0.3, "40_lotus_1", False), ("DF", 0.6, "41_lotus_2", False), ("DF", 0.9, "42_lotus_3", False)]),
-     ("Space", [("DDG", 0.1, "50_roulade", False), ("DC", 0.09, "51_contre", True)])])
+     ("Space", [("DDG", 0.1, "50_roulade", False), ("DC", 0.09, "51_contre", True)]),
+     ("R", [("UL", 0.5, "60_eclipse_toupie", False), ("UL", 0.93, "61_eclipse_haut", False), ("UL", 1.07, "62_eclipse_yeux", False), ("UL", 1.3, "63_eclipse_atterrit", False), ("UL", 1.58, "64_eclipse_rappel", False), ("UL", 1.75, "65_eclipse_reprise", False)])])
 report(mock)

@@ -36,6 +36,13 @@ Comme à l'étape 4 : juste après le 4e coup, E et F ouvrent chacun une suite d
 - Bug trouvé au passage : après une esquive de 10 studs, la riposte ne voyait plus la cible (portée de visée 12) et partait dans le vide ;
   la visée des ripostes passe à 18 et le rapprochement à 8 studs.
 
+### Dagues : Espace vers la dague, et l'Éclipse (R)
+- Espace avec une dague plantée = pas de l'ombre vers elle (même code que Q) ; sans dague, roulade comme avant. L'épée n'a pas de dague : rien de changé.
+- R Éclipse : un seul clip de 2 s (`UL`) + trois marqueurs : `Hit..Hit3` (touches tout autour pendant la toupie montante), `Throw` (deux dagues dans les yeux,
+  la seconde plaque la cible au sol), `Land` (poussière), `Recall` (grosse touche finale sur la cible couchée + les dagues reviennent aux mains, suivies en direct).
+  Les dagues de la main sont cachées entre le lancer et le rappel. La cible reste au sol ~2 s : le rappel arrive pendant qu'elle est couchée.
+- Question de lecture : « après un combo ×4 » : R marche à tout moment (comme le R de Katarina) et juste après le finisseur ; à restreindre à cette fenêtre si tu préfères.
+
 ## 3. Méthodes qui ont servi (nouvelles par rapport à l'étape 4)
 
 1. **La lame se dirige, elle ne s'oriente pas à la main.** Une pose donne `RF = {x, y, z, coude}` (où va la main) et

@@ -78,6 +78,7 @@ UIS.InputBegan:Connect(function(input, processed)
     if kc == Enum.KeyCode.Q then hero:cast("q")
     elseif kc == Enum.KeyCode.E then hero:cast("e")
     elseif kc == Enum.KeyCode.F then hero:cast("f")
+    elseif kc == Enum.KeyCode.R then hero:cast("r")
     elseif kc == Enum.KeyCode.Space then hero:dodge(moveVector())
     elseif kc == Enum.KeyCode.One then equip("epee")
     elseif kc == Enum.KeyCode.Two then equip("dague") end

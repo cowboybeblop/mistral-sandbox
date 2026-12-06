@@ -95,6 +95,23 @@ def kit_scenario(key, name, chain_len):
         for i in range(3):
             click(); step(14)
         step(160)
+    if key == "Two":
+        mark(name + " : E puis Espace (vers la dague)")
+        place(); step(300)
+        tap("E"); wait_free(); step(20)
+        tap("Space"); wait_window()
+        for i in range(2):
+            click(); step(14)
+        step(150)
+        mark(name + " : R éclipse")
+        place(); step(300)
+        tap("R"); wait_free(900); step(60)
+        mark(name + " : 4 clics puis R")
+        place(); step(300)
+        for i in range(4):
+            click(); step(14)
+        wait_window()
+        tap("R"); wait_free(900); step(60)
     mark(name + " : esquive puis riposte")
     place(); step(300)
     mock.key("A", True); tap("Space"); mock.key("A", False); wait_window(); click(); wait_free(); step(60)
