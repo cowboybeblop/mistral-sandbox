@@ -1,0 +1,3292 @@
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Meta name="ExplicitAutoJoints">true</Meta><Item class="Workspace" referent="RBX12"><Properties><string name="Name">Workspace</string></Properties></Item><Item class="Lighting" referent="RBX13"><Properties><string name="Name">Lighting</string><token name="Technology">4</token><float name="ClockTime">0</float></Properties></Item><Item class="ReplicatedStorage" referent="RBX15"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX14"><Properties><string name="Name">ComboKit</string></Properties><Item class="ModuleScript" referent="RBX0"><Properties><string name="Name">Util</string><ProtectedString name="Source"><![CDATA[-- Util : boîte à outils commune (création d'instances, courbes, tweens, boucle d'effets).
+-- Sous-ensemble Lua/Luau commun (testé par tools/mock_roblox.lua) : pas de += ni de continue.
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Debris = game:GetService("Debris")
+
+local Util = {}
+Util.failures = {}   -- propriétés refusées (consignées, jamais fatales)
+Util.errors = {}     -- erreurs d'effets rattrapées
+
+local rng = Random.new(20261205)
+
+------------------------------------------------------------------ maths
+function Util.rand(a, b) return rng:NextNumber(a, b) end
+function Util.randInt(a, b) return rng:NextInteger(a, b) end
+function Util.pick(t) return t[rng:NextInteger(1, #t)] end
+function Util.chance(p) return rng:NextNumber(0, 1) < p end
+function Util.clamp01(x) return math.clamp(x, 0, 1) end
+function Util.lerp(a, b, t) return a + (b - a) * t end
+function Util.rad(d) return d * math.pi / 180 end
+function Util.deg(r) return r * 180 / math.pi end
+function Util.smooth(x) x = math.clamp(x, 0, 1) return x * x * (3 - 2 * x) end
+function Util.outQuad(x) return 1 - (1 - x) * (1 - x) end
+function Util.outCubic(x) return 1 - (1 - x) ^ 3 end
+function Util.outQuart(x) return 1 - (1 - x) ^ 4 end
+function Util.outExpo(x) if x >= 1 then return 1 end return 1 - 2 ^ (-10 * x) end
+function Util.inQuad(x) return x * x end
+function Util.inCubic(x) return x * x * x end
+function Util.inOutSine(x) return -(math.cos(math.pi * x) - 1) / 2 end
+function Util.outBack(x) local c1 = 1.70158 local c3 = c1 + 1 return 1 + c3 * (x - 1) ^ 3 + c1 * (x - 1) ^ 2 end
+-- fondu d'une transparence de base selon l'intensité s (référence SIX : F(base,s) = 1-(1-base)*s)
+function Util.fade(base, s) return 1 - (1 - base) * s end
+function Util.lerpColor(a, b, t) return a:Lerp(b, t) end
+
+-- NumberSequence depuis {{t,v},...} ; ColorSequence depuis {{t,Color3},...}
+function Util.nsq(points)
+  local kp = {}
+  for i, p in ipairs(points) do kp[i] = NumberSequenceKeypoint.new(p[1], p[2]) end
+  return NumberSequence.new(kp)
+end
+function Util.csq(points)
+  local kp = {}
+  for i, p in ipairs(points) do kp[i] = ColorSequenceKeypoint.new(p[1], p[2]) end
+  return ColorSequence.new(kp)
+end
+function Util.csq2(a, b) return ColorSequence.new(a, b) end
+
+------------------------------------------------------------------ création
+-- N(classe, propriétés, parent) : un refus de propriété est consigné, pas fatal
+function Util.N(class, props, parent)
+  local inst = Instance.new(class)
+  if props then
+    for k, v in pairs(props) do
+      local ok, err = pcall(function() inst[k] = v end)
+      if not ok then
+        Util.failures[#Util.failures + 1] = class .. "." .. tostring(k) .. " : " .. tostring(err)
+      end
+    end
+  end
+  if parent then inst.Parent = parent end
+  return inst
+end
+local N = Util.N
+
+function Util.fxRoot()
+  local r = workspace:FindFirstChild("FX")
+  if not r then r = N("Folder", { Name = "FX" }, workspace) end
+  return r
+end
+
+-- Part d'effet : ancrée, sans collision, sans requête, sans ombre
+function Util.part(props, parent)
+  local p = Instance.new("Part")
+  p.Anchored = true
+  p.CanCollide = false
+  p.CanQuery = false
+  p.CanTouch = false
+  p.CastShadow = false
+  p.Material = Enum.Material.Neon
+  p.Size = Vector3.new(1, 1, 1)
+  if props then
+    for k, v in pairs(props) do
+      local ok, err = pcall(function() p[k] = v end)
+      if not ok then Util.failures[#Util.failures + 1] = "Part." .. tostring(k) .. " : " .. tostring(err) end
+    end
+  end
+  p.Parent = parent or Util.fxRoot()
+  return p
+end
+
+function Util.ball(cf, size, color, transp, parent)
+  return Util.part({ Shape = Enum.PartType.Ball, Size = Vector3.new(size, size, size), CFrame = cf, Color = color, Transparency = transp or 0 }, parent)
+end
+
+-- porte-émetteur invisible (les formes Sphere/Cylinder veulent une BasePart)
+function Util.host(cf, size, parent)
+  return Util.part({ Transparency = 1, Size = Vector3.new(size or 0.2, size or 0.2, size or 0.2), CFrame = cf, Material = Enum.Material.SmoothPlastic }, parent)
+end
+
+-- textures intégrées à Studio (bouche-trous, voir auras.md §11)
+Util.TEX = {
+  spark = "rbxasset://textures/particles/sparkles_main.dds",
+  smoke = "rbxasset://textures/particles/smoke_main.dds",
+  fire = "rbxasset://textures/particles/fire_main.dds",
+  glow = "rbxasset://textures/particles/explosion01_core_main.dds",
+  ring = "rbxasset://textures/particles/explosion01_shockwave_main.dds",
+  implode = "rbxasset://textures/particles/explosion01_implosion_main.dds",
+  vortex = "rbxasset://textures/particles/forcefield_vortex_main.dds",
+  square = "rbxasset://textures/particles/SquareParticle.png",
+}
+
+-- ParticleEmitter avec des valeurs de départ raisonnables (flux continu)
+function Util.emitter(parent, props)
+  local e = Instance.new("ParticleEmitter")
+  e.Texture = Util.TEX.spark
+  e.LightEmission = 1
+  e.LightInfluence = 0
+  e.Rate = 10
+  e.Lifetime = NumberRange.new(0.6, 1.0)
+  e.Speed = NumberRange.new(2, 4)
+  e.SpreadAngle = Vector2.new(30, 30)
+  e.Size = Util.nsq({ { 0, 0.3 }, { 0.3, 0.6 }, { 1, 0 } })
+  e.Transparency = Util.nsq({ { 0, 1 }, { 0.15, 0.1 }, { 0.7, 0.4 }, { 1, 1 } })
+  if props then
+    for k, v in pairs(props) do
+      local ok, err = pcall(function() e[k] = v end)
+      if not ok then Util.failures[#Util.failures + 1] = "ParticleEmitter." .. tostring(k) .. " : " .. tostring(err) end
+    end
+  end
+  e.Parent = parent
+  return e
+end
+
+function Util.attachment(parent, pos)
+  local a = Instance.new("Attachment")
+  if pos then a.Position = pos end
+  a.Parent = parent
+  return a
+end
+
+function Util.light(parent, color, brightness, range)
+  return N("PointLight", { Color = color, Brightness = brightness, Range = range, Shadows = false }, parent)
+end
+
+function Util.tween(inst, time, props, style, dir)
+  local tw = TweenService:Create(inst, TweenInfo.new(time, style or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out), props)
+  tw:Play()
+  return tw
+end
+
+function Util.debris(inst, t) Debris:AddItem(inst, t) return inst end
+function Util.destroy(inst) if inst and inst.Parent then inst:Destroy() end end
+function Util.later(t, fn) return task.delay(t, function() Util.safe(fn) end) end
+
+-- exécute fn en rattrapant les erreurs : un effet qui plante ne tue jamais le jeu
+function Util.safe(fn, ...)
+  local ok, err = pcall(fn, ...)
+  if not ok then
+    Util.errors[#Util.errors + 1] = tostring(err)
+    warn("[ComboKit] " .. tostring(err))
+  end
+  return ok
+end
+
+------------------------------------------------------------------ boucle d'effets
+local updaters = {}
+local connected = false
+local function ensureLoop()
+  if connected then return end
+  connected = true
+  RunService.RenderStepped:Connect(function(dt)
+    local now = os.clock()
+    for i = #updaters, 1, -1 do
+      local u = updaters[i]
+      if u then
+        local ok, res = pcall(u.fn, dt, now)
+        if not ok then
+          Util.errors[#Util.errors + 1] = tostring(res)
+          warn("[ComboKit] updater: " .. tostring(res))
+          table.remove(updaters, i)
+        elseif res == true then
+          table.remove(updaters, i)
+        end
+      end
+    end
+  end)
+end
+-- every(fn) : fn(dt, now) est appelée à chaque image ; renvoyer true la retire
+function Util.every(fn)
+  ensureLoop()
+  local u = { fn = fn }
+  updaters[#updaters + 1] = u
+  return u
+end
+function Util.stop(u)
+  for i = #updaters, 1, -1 do if updaters[i] == u then table.remove(updaters, i) end end
+end
+-- over(durée, fn(alpha), fin) : alpha 0 -> 1 ; fn(1) est toujours appelée une fois
+function Util.over(duration, fn, onDone, delay)
+  local t = -(delay or 0)
+  return Util.every(function(dt)
+    t = t + dt
+    if t < 0 then return false end
+    local a = math.clamp(t / duration, 0, 1)
+    fn(a)
+    if a >= 1 then
+      if onDone then onDone() end
+      return true
+    end
+    return false
+  end)
+end
+function Util.updaterCount() return #updaters end
+
+------------------------------------------------------------------ anneaux et sceaux (SurfaceGui)
+-- anneau plat : une Part invisible + SurfaceGui (Frame arrondi + UIStroke). Taille animée par Size.
+function Util.ringGui(part, color, thickness, face, canvas)
+  local sg = N("SurfaceGui", {
+    Face = face or Enum.NormalId.Top, SizingMode = Enum.SurfaceGuiSizingMode.FixedSize,
+    CanvasSize = Vector2.new(canvas or 512, canvas or 512), LightInfluence = 0, Brightness = 4, AlwaysOnTop = false,
+  }, part)
+  local f = N("Frame", { Size = UDim2.fromScale(0.94, 0.94), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1 }, sg)
+  N("UICorner", { CornerRadius = UDim.new(0.5, 0) }, f)
+  local st = N("UIStroke", { Color = color, Thickness = thickness, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Transparency = 0 }, f)
+  return sg, f, st
+end
+
+-- onde de choc au sol : diamètre d0 -> d1, épaisseur t0 -> t1 px, fondu
+function Util.shockRing(cf, d0, d1, dur, color, t0, t1, delay, tilt)
+  local part = Util.part({ Transparency = 1, Material = Enum.Material.SmoothPlastic, Size = Vector3.new(d0, 0.1, d0), CFrame = cf * (tilt or CFrame.new()) })
+  local sg, f, st = Util.ringGui(part, color, t0 or 24, nil, 512)
+  Util.over(dur, function(a)
+    local e = Util.outCubic(a)
+    local d = Util.lerp(d0, d1, e)
+    part.Size = Vector3.new(d, 0.1, d)
+    st.Thickness = math.max(0.5, Util.lerp(t0 or 24, t1 or 2, a))
+    st.Transparency = a * a
+  end, function() part:Destroy() end, delay)
+  return part
+end
+
+-- boule lumineuse qui rétrécit ou grossit (flash)
+function Util.flash(cf, s0, s1, dur, color, delay)
+  local b = Util.ball(cf, s0, color, 0)
+  Util.over(dur, function(a)
+    local s = Util.lerp(s0, s1, Util.outCubic(a))
+    b.Size = Vector3.new(s, s, s)
+    b.Transparency = Util.inQuad(a)
+  end, function() b:Destroy() end, delay)
+  return b
+end
+
+-- segment fin entre deux points (boîte néon orientée)
+function Util.segment(a, b, thick, color, transp, parent)
+  local d = b - a
+  local len = d.Magnitude
+  if len < 0.01 then return nil end
+  return Util.part({ Size = Vector3.new(thick, thick, len), CFrame = CFrame.lookAt(a + d / 2, b), Color = color, Transparency = transp or 0 }, parent)
+end
+
+-- éclair : ligne brisée de segments néon, s'efface en `life` secondes
+function Util.bolt(p0, p1, segs, jitter, thick, color, life, parent)
+  local folder = N("Folder", { Name = "Bolt" }, parent or Util.fxRoot())
+  local pts = { p0 }
+  local d = p1 - p0
+  for i = 1, segs - 1 do
+    local base = p0 + d * (i / segs)
+    pts[#pts + 1] = base + Vector3.new(Util.rand(-jitter, jitter), Util.rand(-jitter, jitter), Util.rand(-jitter, jitter))
+  end
+  pts[#pts + 1] = p1
+  local made = {}
+  for i = 1, #pts - 1 do
+    local s = Util.segment(pts[i], pts[i + 1], thick, color, 0, folder)
+    if s then made[#made + 1] = s end
+  end
+  Util.over(life, function(a)
+    for _, s in ipairs(made) do s.Transparency = a * a end
+  end, function() folder:Destroy() end)
+  return folder
+end
+
+return Util
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX1"><Properties><string name="Name">Rig</string><ProtectedString name="Source"><![CDATA[-- Rig : mannequin R15 « bloc » construit par script, avec FK maison.
+-- Pourquoi une FK maison ? Les Parts sont ancrées et AUCUNE soudure n'existe : chaque pièce est posée
+-- par CFrame (workspace:BulkMoveTo). Pas de physique, pas de Motor6D, déterminisme total.
+-- La pose utilise exactement la formule de Roblox : Part1 = Part0 * C0 * Transform * C1^-1
+-- avec Transform = Angles(rx,ry,rz) (en degrés dans les données) : mêmes valeurs qu'une pose KeyframeSequence.
+local Util = require(script.Parent.Util)
+local N = Util.N
+
+local Rig = {}
+Rig.__index = Rig
+
+-- nom, taille (studs), type de couleur
+Rig.PARTS = {
+  { "HumanoidRootPart", Vector3.new(2, 2, 1), "hidden" },
+  { "LowerTorso", Vector3.new(2, 0.4, 1), "pants" },
+  { "UpperTorso", Vector3.new(2, 1.6, 1), "coat" },
+  { "Head", Vector3.new(1.2, 1.2, 1.2), "skin" },
+  { "RightUpperArm", Vector3.new(1, 1.2, 1), "coat" },
+  { "RightLowerArm", Vector3.new(1, 1.1, 1), "coat" },
+  { "RightHand", Vector3.new(1, 0.4, 1), "glove" },
+  { "LeftUpperArm", Vector3.new(1, 1.2, 1), "coat" },
+  { "LeftLowerArm", Vector3.new(1, 1.1, 1), "coat" },
+  { "LeftHand", Vector3.new(1, 0.4, 1), "glove" },
+  { "RightUpperLeg", Vector3.new(1, 1.2, 1), "pants" },
+  { "RightLowerLeg", Vector3.new(1, 1.1, 1), "pants" },
+  { "RightFoot", Vector3.new(1, 0.3, 1.3), "boots" },
+  { "LeftUpperLeg", Vector3.new(1, 1.2, 1), "pants" },
+  { "LeftLowerLeg", Vector3.new(1, 1.1, 1), "pants" },
+  { "LeftFoot", Vector3.new(1, 0.3, 1.3), "boots" },
+}
+
+-- nom, parent, enfant, C0 (dans le parent), C1 (dans l'enfant). L'ordre est celui du calcul (parents d'abord).
+Rig.JOINTS = {
+  { "Root", "HumanoidRootPart", "LowerTorso", Vector3.new(0, -0.2, 0), Vector3.new(0, 0, 0) },
+  { "Waist", "LowerTorso", "UpperTorso", Vector3.new(0, 0.2, 0), Vector3.new(0, -0.8, 0) },
+  { "Neck", "UpperTorso", "Head", Vector3.new(0, 0.8, 0), Vector3.new(0, -0.6, 0) },
+  { "RightShoulder", "UpperTorso", "RightUpperArm", Vector3.new(1.5, 0.65, 0), Vector3.new(0, 0.45, 0) },
+  { "RightElbow", "RightUpperArm", "RightLowerArm", Vector3.new(0, -0.55, 0), Vector3.new(0, 0.55, 0) },
+  { "RightWrist", "RightLowerArm", "RightHand", Vector3.new(0, -0.55, 0), Vector3.new(0, 0.2, 0) },
+  { "LeftShoulder", "UpperTorso", "LeftUpperArm", Vector3.new(-1.5, 0.65, 0), Vector3.new(0, 0.45, 0) },
+  { "LeftElbow", "LeftUpperArm", "LeftLowerArm", Vector3.new(0, -0.55, 0), Vector3.new(0, 0.55, 0) },
+  { "LeftWrist", "LeftLowerArm", "LeftHand", Vector3.new(0, -0.55, 0), Vector3.new(0, 0.2, 0) },
+  { "RightHip", "LowerTorso", "RightUpperLeg", Vector3.new(0.5, -0.2, 0), Vector3.new(0, 0.6, 0) },
+  { "RightKnee", "RightUpperLeg", "RightLowerLeg", Vector3.new(0, -0.6, 0), Vector3.new(0, 0.55, 0) },
+  { "RightAnkle", "RightLowerLeg", "RightFoot", Vector3.new(0, -0.55, 0), Vector3.new(0, 0.15, 0.15) },
+  { "LeftHip", "LowerTorso", "LeftUpperLeg", Vector3.new(-0.5, -0.2, 0), Vector3.new(0, 0.6, 0) },
+  { "LeftKnee", "LeftUpperLeg", "LeftLowerLeg", Vector3.new(0, -0.6, 0), Vector3.new(0, 0.55, 0) },
+  { "LeftAnkle", "LeftLowerLeg", "LeftFoot", Vector3.new(0, -0.55, 0), Vector3.new(0, 0.15, 0.15) },
+}
+Rig.JOINT_NAMES = {}
+for i, j in ipairs(Rig.JOINTS) do Rig.JOINT_NAMES[i] = j[1] end
+
+local STYLES = {
+  hero = { skin = Color3.fromRGB(236, 190, 160), coat = Color3.fromRGB(24, 26, 40), pants = Color3.fromRGB(18, 19, 28), boots = Color3.fromRGB(12, 12, 16), glove = Color3.fromRGB(16, 16, 22), plate = Color3.fromRGB(44, 48, 66), hair = Color3.fromRGB(16, 16, 24) },
+  dummy = { skin = Color3.fromRGB(150, 140, 120), coat = Color3.fromRGB(96, 88, 76), pants = Color3.fromRGB(82, 76, 66), boots = Color3.fromRGB(60, 56, 50), glove = Color3.fromRGB(110, 100, 86), plate = Color3.fromRGB(70, 64, 56), hair = Color3.fromRGB(60, 56, 50) },
+}
+Rig.STYLES = STYLES
+
+local function colorOf(style, key)
+  local c = style[key]
+  if c then return c end
+  return Color3.new(0.5, 0.5, 0.5)
+end
+
+-- accessoires : {nom, partie parente, taille, décalage CFrame, couleur ou clé, matière, tint, hair, forme}
+local function accessories(kind, seed)
+  local L = {}
+  local function add(name, parent, size, off, color, mat, flags)
+    local a = { name = name, parent = parent, size = size, off = off, color = color, mat = mat or Enum.Material.SmoothPlastic }
+    if flags then for k, v in pairs(flags) do a[k] = v end end
+    L[#L + 1] = a
+  end
+  local NEON = Enum.Material.Neon
+  if kind == "dummy" then
+    add("Cible", "UpperTorso", Vector3.new(1.1, 1.1, 0.1), CFrame.new(0, 0.1, -0.56) * CFrame.Angles(0, 0, math.pi / 4), Color3.fromRGB(255, 60, 60), NEON, { tint = false })
+    add("CibleCentre", "UpperTorso", Vector3.new(0.5, 0.5, 0.12), CFrame.new(0, 0.1, -0.58) * CFrame.Angles(0, 0, math.pi / 4), Color3.fromRGB(255, 255, 255), NEON, {})
+    add("Bandeau", "Head", Vector3.new(1.26, 0.2, 1.26), CFrame.new(0, 0.2, 0), Color3.fromRGB(255, 80, 60), NEON, {})
+    return L
+  end
+  -- héros / mannequins
+  add("Plastron", "UpperTorso", Vector3.new(1.7, 1.15, 0.14), CFrame.new(0, 0.1, -0.56), "plate", nil, {})
+  add("Emblème", "UpperTorso", Vector3.new(0.5, 0.5, 0.08), CFrame.new(0, 0.18, -0.65) * CFrame.Angles(0, 0, math.pi / 4), "accent", NEON, { tint = true })
+  add("Ceinture", "LowerTorso", Vector3.new(2.1, 0.24, 1.1), CFrame.new(0, 0, 0), "plate", nil, {})
+  add("Boucle", "LowerTorso", Vector3.new(0.34, 0.2, 0.1), CFrame.new(0, 0, -0.58), "accent", NEON, { tint = true })
+  add("EpauletteD", "RightUpperArm", Vector3.new(1.18, 0.34, 1.18), CFrame.new(0, 0.5, 0), "plate", nil, {})
+  add("EpauletteG", "LeftUpperArm", Vector3.new(1.18, 0.34, 1.18), CFrame.new(0, 0.5, 0), "plate", nil, {})
+  add("BrassardD", "RightLowerArm", Vector3.new(1.08, 0.14, 1.08), CFrame.new(0, 0.05, 0), "accent", NEON, { tint = true })
+  add("BrassardG", "LeftLowerArm", Vector3.new(1.08, 0.14, 1.08), CFrame.new(0, 0.05, 0), "accent", NEON, { tint = true })
+  add("PoingD", "RightHand", Vector3.new(1.06, 0.12, 1.06), CFrame.new(0, 0.1, 0), "accent", NEON, { tint = true })
+  add("PoingG", "LeftHand", Vector3.new(1.06, 0.12, 1.06), CFrame.new(0, 0.1, 0), "accent", NEON, { tint = true })
+  add("GenouillereD", "RightLowerLeg", Vector3.new(1.06, 0.3, 1.06), CFrame.new(0, 0.5, 0), "plate", nil, {})
+  add("GenouillereG", "LeftLowerLeg", Vector3.new(1.06, 0.3, 1.06), CFrame.new(0, 0.5, 0), "plate", nil, {})
+  add("BotteD", "RightFoot", Vector3.new(1.02, 0.07, 1.34), CFrame.new(0, 0.08, 0), "accent", NEON, { tint = true })
+  add("BotteG", "LeftFoot", Vector3.new(1.02, 0.07, 1.34), CFrame.new(0, 0.08, 0), "accent", NEON, { tint = true })
+  add("OeilD", "Head", Vector3.new(0.3, 0.1, 0.06), CFrame.new(0.3, 0.1, -0.61), Color3.fromRGB(255, 255, 255), NEON, { eye = true })
+  add("OeilG", "Head", Vector3.new(0.3, 0.1, 0.06), CFrame.new(-0.3, 0.1, -0.61), Color3.fromRGB(255, 255, 255), NEON, { eye = true })
+  add("Bandeau", "Head", Vector3.new(1.26, 0.16, 1.26), CFrame.new(0, 0.32, 0), "accent", NEON, { tint = true })
+  -- cheveux : pointes vers le haut et l'arrière (silhouette anime), graine propre à chaque mannequin
+  local r = Random.new(seed or 1)
+  local count = 7
+  for i = 1, count do
+    local ang = (i / count) * math.pi * 2 + r:NextNumber(-0.2, 0.2)
+    local px, pz = math.cos(ang) * 0.42, math.sin(ang) * 0.42
+    local len = r:NextNumber(1.0, 1.9)
+    local dir = Vector3.new(px * 1.1, 1, 0.5 + pz * 0.9).Unit
+    local base = Vector3.new(px, 0.6, pz)
+    local right = dir:Cross(Vector3.new(0, 0, 1))
+    if right.Magnitude < 0.01 then right = Vector3.new(1, 0, 0) end
+    right = right.Unit
+    local cf = CFrame.fromMatrix(base + dir * (len / 2), right, dir)
+    add("Mèche" .. i, "Head", Vector3.new(0.5, len, 0.5), cf, "hair", nil, { hair = true })
+  end
+  add("MècheAvant", "Head", Vector3.new(0.5, 0.9, 0.3), CFrame.fromMatrix(Vector3.new(0.15, 0.78, -0.45), Vector3.new(1, 0, 0), Vector3.new(0.1, 1, -0.55).Unit), "hair", nil, { hair = true })
+  return L
+end
+
+-- construit un mannequin. opts : name, kind ("hero" | "dummy"), accent (Color3), seed, parent
+function Rig.build(opts)
+  local self = setmetatable({}, Rig)
+  local kind = opts.kind or "hero"
+  local style = STYLES[kind] or STYLES.hero
+  self.kind = kind
+  self.name = opts.name or "Rig"
+  self.style = style
+  self.accent = opts.accent or Color3.fromRGB(255, 190, 60)
+  self.cf = CFrame.new(0, 0, 0)
+  self.lift = 0
+  self.snap = true
+  self.model = N("Model", { Name = self.name }, opts.parent or workspace)
+  self.parts = {}
+  self.partList = {}
+  for _, def in ipairs(Rig.PARTS) do
+    local key = def[3]
+    local p = N("Part", {
+      Name = def[1], Size = def[2], Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = (def[1] ~= "HumanoidRootPart"),
+      Material = Enum.Material.SmoothPlastic, Color = (key == "hidden") and Color3.new(1, 1, 1) or colorOf(style, key),
+      Transparency = (key == "hidden") and 1 or 0, TopSurface = Enum.SurfaceType.Smooth, BottomSurface = Enum.SurfaceType.Smooth,
+    }, self.model)
+    self.parts[def[1]] = p
+    self.partList[#self.partList + 1] = p
+  end
+  self.model.PrimaryPart = self.parts.HumanoidRootPart
+  self.acc = {}
+  for _, a in ipairs(accessories(kind, opts.seed)) do
+    local col = a.color
+    if type(col) == "string" then
+      if col == "accent" then col = self.accent else col = colorOf(style, col) end
+    end
+    local p = N("Part", {
+      Name = a.name, Size = a.size, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false,
+      Material = a.mat, Color = col, TopSurface = Enum.SurfaceType.Smooth, BottomSurface = Enum.SurfaceType.Smooth,
+    }, self.model)
+    a.part = p
+    self.acc[#self.acc + 1] = a
+    self.partList[#self.partList + 1] = p
+  end
+  -- précalcul des liaisons
+  self.joints = {}
+  for i, j in ipairs(Rig.JOINTS) do
+    self.joints[i] = { name = j[1], parent = j[2], child = j[3], c0 = CFrame.new(j[4]), c1inv = CFrame.new(-j[5]) }
+  end
+  self.pose = nil
+  self.sleeping = false
+  self:applyPose({}, true)
+  return self
+end
+
+local function eul(t)
+  if not t then return nil end
+  return CFrame.Angles(math.rad(t[1] or 0), math.rad(t[2] or 0), math.rad(t[3] or 0))
+end
+
+local moveList, moveCF = {}, {}
+-- pose : table joint -> {rx, ry, rz} en degrés ; pose.RootPos = {x, y, z} (décalage local de la racine)
+function Rig:applyPose(pose, force)
+  if self.sleeping and not force then return end
+  self.pose = pose
+  local world = {}
+  local rp = pose.RootPos
+  local rootLocal = CFrame.new(0, 3, 0)
+  if rp then rootLocal = rootLocal * CFrame.new(rp[1] or 0, rp[2] or 0, rp[3] or 0) end
+  world.HumanoidRootPart = rootLocal
+  for _, j in ipairs(self.joints) do
+    local t = eul(pose[j.name])
+    local cf = world[j.parent] * j.c0
+    if t then cf = cf * t end
+    world[j.child] = cf * j.c1inv
+  end
+  -- plantage au sol : le point le plus bas des deux pieds touche y = 0 (sauf en l'air)
+  local shift = 0
+  if self.snap then
+    local lowest = 1e9
+    for _, fn in ipairs({ "RightFoot", "LeftFoot" }) do
+      local c = world[fn]
+      local rx = c.RightVector
+      local ux = c.UpVector
+      local lz = -c.LookVector
+      -- extension verticale de la boîte du pied (demi-tailles 0.5, 0.15, 0.65)
+      local ext = math.abs(rx.Y) * 0.5 + math.abs(ux.Y) * 0.15 + math.abs(lz.Y) * 0.65
+      local low = c.Y - ext
+      if low < lowest then lowest = low end
+    end
+    shift = -lowest
+  else
+    shift = 0
+  end
+  local base = self.cf * CFrame.new(0, shift + self.lift, 0)
+  self.shift = shift
+  local n = 0
+  for _, def in ipairs(Rig.PARTS) do
+    n = n + 1
+    moveList[n] = self.parts[def[1]]
+    moveCF[n] = base * world[def[1]]
+  end
+  for _, a in ipairs(self.acc) do
+    n = n + 1
+    moveList[n] = a.part
+    moveCF[n] = base * world[a.parent] * a.off
+  end
+  for i = #moveList, n + 1, -1 do moveList[i] = nil moveCF[i] = nil end
+  local ok = pcall(function() workspace:BulkMoveTo(moveList, moveCF, Enum.BulkMoveMode.FireCFrameChanged) end)
+  if not ok then
+    for i = 1, n do moveList[i].CFrame = moveCF[i] end
+  end
+  self.world = world
+end
+
+-- place le mannequin : position au sol + cap (yaw, radians)
+function Rig:setGround(pos, yaw)
+  self.cf = CFrame.new(pos) * CFrame.Angles(0, yaw or 0, 0)
+end
+function Rig:getPos() return self.cf.Position end
+function Rig:getYaw()
+  local lv = self.cf.LookVector
+  return math.atan2(-lv.X, -lv.Z)
+end
+function Rig:root() return self.parts.HumanoidRootPart end
+function Rig:partCF(name) return self.parts[name].CFrame end
+function Rig:center() return (self.cf * CFrame.new(0, 3 + self.lift, 0)).Position end
+
+function Rig:setTint(color)
+  self.accent = color
+  for _, a in ipairs(self.acc) do if a.tint then a.part.Color = color end end
+end
+function Rig:setEyes(color)
+  for _, a in ipairs(self.acc) do if a.eye then a.part.Color = color end end
+end
+function Rig:setHair(color, neon)
+  for _, a in ipairs(self.acc) do
+    if a.hair then
+      a.part.Color = color
+      a.part.Material = neon and Enum.Material.Neon or Enum.Material.SmoothPlastic
+    end
+  end
+end
+function Rig:setSleep(flag) self.sleeping = flag end
+
+-- afterimage : copie néon des 16 pièces principales qui s'efface
+function Rig:ghost(color, life, transp0)
+  local folder = N("Folder", { Name = "Ghost" }, Util.fxRoot())
+  local parts = {}
+  for _, def in ipairs(Rig.PARTS) do
+    if def[1] ~= "HumanoidRootPart" then
+      local src = self.parts[def[1]]
+      parts[#parts + 1] = Util.part({ Size = src.Size * 1.03, CFrame = src.CFrame, Color = color, Transparency = transp0 or 0.35 }, folder)
+    end
+  end
+  Util.over(life, function(a)
+    for _, p in ipairs(parts) do p.Transparency = Util.lerp(transp0 or 0.35, 1, a) end
+  end, function() folder:Destroy() end)
+end
+
+function Rig:destroy()
+  if self.model then self.model:Destroy() end
+end
+
+return Rig
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX2"><Properties><string name="Name">Seal</string><ProtectedString name="Source"><![CDATA[-- Seal : sceaux magiques, auréoles et cadrans dessinés en SurfaceGui sur UNE seule Part.
+-- Un sceau = Part plate invisible + SurfaceGui + CanvasGroup (fondu global via GroupTransparency)
+-- + des « groupes » (Frame plein cadre) qu'on fait tourner chacun à sa vitesse (engrenages, anneaux contre-rotatifs).
+-- Éléments : ring, poly (étoiles {n/m}), ticks, dots, disc, petals, rays, hand.
+local Util = require(script.Parent.Util)
+local N = Util.N
+
+local Seal = {}
+
+local function frame(parent, props)
+  props.BorderSizePixel = 0
+  return N("Frame", props, parent)
+end
+
+local function polar(r, a) return 0.5 + r * math.cos(a), 0.5 + r * math.sin(a) end
+
+local function addElement(group, el, colors, refs)
+  local col = colors[el.c or 1] or colors[1]
+  local t = el.t
+  if t == "ring" then
+    local f = frame(group, { Size = UDim2.fromScale(el.r * 2, el.r * 2), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1 })
+    N("UICorner", { CornerRadius = UDim.new(0.5, 0) }, f)
+    N("UIStroke", { Color = col, Thickness = el.w or 6, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Transparency = el.tr or 0 }, f)
+  elseif t == "disc" then
+    local f = frame(group, { Size = UDim2.fromScale(el.r * 2, el.r * 2), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = col, BackgroundTransparency = el.tr or 0 })
+    N("UICorner", { CornerRadius = UDim.new(0.5, 0) }, f)
+  elseif t == "poly" then
+    local n, m = el.n, el.m or 1
+    local rot = math.rad(el.rot or 0)
+    for k = 0, n - 1 do
+      local x0, y0 = polar(el.r, rot + (k / n) * math.pi * 2)
+      local x1, y1 = polar(el.r, rot + (((k + m) % n) / n) * math.pi * 2)
+      local dx, dy = x1 - x0, y1 - y0
+      local len = math.sqrt(dx * dx + dy * dy)
+      frame(group, { Size = UDim2.new(len, 0, 0, el.w or 5), Position = UDim2.fromScale((x0 + x1) / 2, (y0 + y1) / 2), AnchorPoint = Vector2.new(0.5, 0.5), Rotation = math.deg(math.atan2(dy, dx)), BackgroundColor3 = col, BackgroundTransparency = el.tr or 0 })
+    end
+  elseif t == "ticks" or t == "rays" then
+    local rot = math.rad(el.rot or 0)
+    for k = 0, el.n - 1 do
+      local a = rot + (k / el.n) * math.pi * 2
+      local rm = (el.r0 + el.r1) / 2
+      local x, y = polar(rm, a)
+      local w = el.w or 4
+      if el.alt and k % 2 == 1 then w = w * 0.5 end
+      frame(group, { Size = UDim2.new(el.r1 - el.r0, 0, 0, w), Position = UDim2.fromScale(x, y), AnchorPoint = Vector2.new(0.5, 0.5), Rotation = math.deg(a), BackgroundColor3 = col, BackgroundTransparency = el.tr or 0 })
+    end
+  elseif t == "dots" then
+    local rot = math.rad(el.rot or 0)
+    for k = 0, el.n - 1 do
+      local x, y = polar(el.r, rot + (k / el.n) * math.pi * 2)
+      local d = frame(group, { Size = UDim2.fromOffset(el.d or 12, el.d or 12), Position = UDim2.fromScale(x, y), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = col, BackgroundTransparency = el.tr or 0 })
+      N("UICorner", { CornerRadius = UDim.new(0.5, 0) }, d)
+    end
+  elseif t == "petals" then
+    -- pétales : ovales (Frame arrondi) rayonnant depuis le centre
+    local rot = math.rad(el.rot or 0)
+    for k = 0, el.n - 1 do
+      local a = rot + (k / el.n) * math.pi * 2
+      local rm = (el.r0 + el.r1) / 2
+      local x, y = polar(rm, a)
+      local f = frame(group, { Size = UDim2.fromScale(el.r1 - el.r0, el.pw or 0.1), Position = UDim2.fromScale(x, y), AnchorPoint = Vector2.new(0.5, 0.5), Rotation = math.deg(a), BackgroundTransparency = 1 })
+      N("UICorner", { CornerRadius = UDim.new(0.5, 0) }, f)
+      N("UIStroke", { Color = col, Thickness = el.w or 4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Transparency = el.tr or 0 }, f)
+    end
+  elseif t == "hand" then
+    -- aiguille : conteneur plein cadre qu'on fait tourner autour du centre ; l'aiguille part du centre vers le haut
+    local c = frame(group, { Size = UDim2.fromScale(1, 1), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1 })
+    frame(c, { Size = UDim2.new(0, el.w or 10, el.len, 0), Position = UDim2.fromScale(0.5, 0.5 - el.len / 2), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = col })
+    if el.name then refs[el.name] = c end
+  elseif t == "eye" then
+    local o = frame(group, { Size = UDim2.fromScale(el.r * 2, el.r * 1.2), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1 })
+    N("UICorner", { CornerRadius = UDim.new(0.5, 0) }, o)
+    N("UIStroke", { Color = col, Thickness = el.w or 8, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, o)
+    local iris = frame(o, { Size = UDim2.fromScale(0.42, 0.7), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = colors[el.c2 or 2] or col })
+    N("UICorner", { CornerRadius = UDim.new(0.5, 0) }, iris)
+    local pupil = frame(iris, { Size = UDim2.fromScale(0.4, 0.55), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = colors[el.c3 or 3] or Color3.new(0, 0, 0) })
+    N("UICorner", { CornerRadius = UDim.new(0.5, 0) }, pupil)
+    refs.pupil = pupil
+    refs.iris = iris
+  end
+end
+
+-- spec : { diameter, colors = {c1,c2,c3}, canvas, brightness, groups = { {spin = rad/s, elements = {...}} } }
+-- renvoie { part, group, refs, spins, update(t) }
+function Seal.build(spec, parent)
+  local D = spec.diameter
+  local vertical = spec.vertical == true
+  local part = Util.part({
+    Transparency = 1, Material = Enum.Material.SmoothPlastic,
+    Size = vertical and Vector3.new(D, D, 0.1) or Vector3.new(D, 0.1, D),
+  }, parent)
+  local face = vertical and Enum.NormalId.Front or Enum.NormalId.Top
+  local sg = N("SurfaceGui", {
+    Face = face, SizingMode = Enum.SurfaceGuiSizingMode.FixedSize, CanvasSize = Vector2.new(spec.canvas or 1024, spec.canvas or 1024),
+    LightInfluence = 0, Brightness = spec.brightness or 3, AlwaysOnTop = false,
+  }, part)
+  local group = N("CanvasGroup", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, GroupTransparency = spec.tr or 0.1 }, sg)
+  local refs = {}
+  local spins = {}
+  for i, g in ipairs(spec.groups) do
+    local cont = frame(group, { Size = UDim2.fromScale(1, 1), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1 })
+    for _, el in ipairs(g.elements) do addElement(cont, el, spec.colors, refs) end
+    spins[i] = { frame = cont, w = g.spin or 0, phase = g.phase or 0 }
+  end
+  local seal = { part = part, group = group, gui = sg, refs = refs, spins = spins, baseT = spec.tr or 0.1 }
+  function seal.update(t)
+    for _, s in ipairs(spins) do s.frame.Rotation = math.deg(s.w * t + s.phase) end
+  end
+  function seal.setFade(f) group.GroupTransparency = Util.fade(seal.baseT, f) end
+  return seal
+end
+
+return Seal
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX3"><Properties><string name="Name">AnimData</string><ProtectedString name="Source"><![CDATA[-- AnimData : poses et clips d'attaque (données pures, sans code).
+-- Convention : angles en degrés {rx, ry, rz} appliqués comme CFrame.Angles(rx, ry, rz) = Rx*Ry*Rz,
+-- c.-à-d. le Motor6D.Transform d'un rig R15 (axes du parent).
+--   Épaule : rx+ lève le bras vers l'avant, rz+ l'écarte vers +X (droite) ; pour le bras gauche rz- l'écarte.
+--   Coude  : rx+ plie l'avant-bras vers l'avant/le haut.     Genou : rx- plie vers l'arrière.
+--   Hanche : rx+ lève la cuisse vers l'avant.                  Taille : rx- penche en avant, ry+ tourne à gauche.
+-- Chaque clé : {temps_s, easing, {surcharges}} ; les articulations non citées gardent la valeur de la clé précédente.
+-- Easing appliqué sur le segment QUI ARRIVE à la clé : snap (arrive vite et s'arrête net), smooth, launch
+-- (démarre doucement puis accélère), flat (linéaire), hold (constante jusqu'à la clé), back (dépassement).
+-- Marqueurs : {temps_s, nom}. move : {t0, t1, distance} = déplacement de la racine par le code (pas dans le clip).
+local D = {}
+
+D.REST = {}
+
+D.GUARD = {
+  Root = { 0, 0, 0 },
+  Waist = { -8, -35, 0 }, Neck = { -4, 30, 0 },
+  LeftShoulder = { 50, 0, -10 }, LeftElbow = { 95, 0, 0 }, LeftWrist = { 0, 0, 0 },
+  RightShoulder = { 35, 0, 8 }, RightElbow = { 125, 0, 0 }, RightWrist = { 0, 0, 0 },
+  LeftHip = { 30, 0, -5 }, LeftKnee = { -40, 0, 0 }, LeftAnkle = { 10, 0, 0 },
+  RightHip = { 10, 0, 5 }, RightKnee = { -45, 0, 0 }, RightAnkle = { 35, 0, 0 },
+}
+
+D.clips = {}
+
+-- 1. Direct du bras arrière (cross). Démarrage 0,14 s, coup à 0,14 s, durée 0,50 s.
+D.clips.M1 = {
+  length = 0.50, fps = 30,
+  markers = { { 0.07, "TrailOn" }, { 0.14, "Hit" }, { 0.21, "TrailOff" }, { 0.30, "ComboWindow" } },
+  move = { { 0.06, 0.14, 1.3 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.07, "smooth", { Waist = { -8, -58, 0 }, RightShoulder = { 18, 0, 10 }, RightElbow = { 150, 0, 0 }, LeftShoulder = { 35, 0, -6 }, LeftElbow = { 130, 0, 0 }, RightHip = { 18, 0, 5 }, RightKnee = { -55, 0, 0 }, RightAnkle = { 38, 0, 0 } } },
+    { 0.14, "snap", { Waist = { -14, 18, 0 }, Neck = { -2, -8, 0 }, RightShoulder = { 94, 0, -3 }, RightElbow = { 4, 0, 0 }, LeftShoulder = { 38, 0, -8 }, LeftElbow = { 128, 0, 0 }, LeftHip = { 38, 0, -5 }, LeftKnee = { -52, 0, 0 }, LeftAnkle = { 14, 0, 0 }, RightHip = { -6, 0, 5 }, RightKnee = { -30, 0, 0 }, RightAnkle = { 34, 0, 0 } } },
+    { 0.21, "hold", {} },
+    { 0.50, "smooth", "GUARD" },
+  },
+}
+
+-- 2. Crochet du bras avant : balayage horizontal.
+D.clips.M2 = {
+  length = 0.54, fps = 30,
+  markers = { { 0.09, "TrailOn" }, { 0.17, "Hit" }, { 0.24, "TrailOff" }, { 0.32, "ComboWindow" } },
+  move = { { 0.07, 0.17, 1.0 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.08, "smooth", { Waist = { -10, 8, 4 }, LeftShoulder = { 8, -30, -88 }, LeftElbow = { 70, 0, 0 }, RightShoulder = { 40, 0, 8 }, RightElbow = { 130, 0, 0 }, LeftKnee = { -46, 0, 0 }, RightKnee = { -50, 0, 0 } } },
+    { 0.17, "snap", { Waist = { -14, -70, -4 }, Neck = { -2, 52, 0 }, LeftShoulder = { 8, -78, -88 }, LeftElbow = { 92, 0, 0 }, RightShoulder = { 50, 0, 6 }, RightElbow = { 120, 0, 0 }, LeftHip = { 36, 0, -5 }, LeftKnee = { -50, 0, 0 }, RightHip = { 8, 0, 5 } } },
+    { 0.24, "hold", {} },
+    { 0.54, "smooth", "GUARD" },
+  },
+}
+
+-- 3. Uppercut montant avec saut : accroupi puis détente.
+D.clips.M3 = {
+  length = 0.70, fps = 30,
+  markers = { { 0.10, "TrailOn" }, { 0.21, "Hit" }, { 0.32, "TrailOff" }, { 0.42, "ComboWindow" } },
+  move = { { 0.08, 0.21, 1.0 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.10, "smooth", { Waist = { -26, -20, 6 }, Neck = { 8, 14, 0 }, RightShoulder = { -26, 0, 14 }, RightElbow = { 58, 0, 0 }, LeftShoulder = { 56, 0, -12 }, LeftElbow = { 100, 0, 0 }, LeftHip = { 62, 0, -6 }, LeftKnee = { -86, 0, 0 }, LeftAnkle = { 24, 0, 0 }, RightHip = { 46, 0, 8 }, RightKnee = { -98, 0, 0 }, RightAnkle = { 50, 0, 0 }, Lift = 0 } },
+    { 0.21, "snap", { Waist = { 14, 10, 0 }, Neck = { 22, -10, 0 }, RightShoulder = { 172, 0, 4 }, RightElbow = { 18, 0, 0 }, LeftShoulder = { 44, 0, -22 }, LeftElbow = { 118, 0, 0 }, LeftHip = { -6, 0, -5 }, LeftKnee = { -12, 0, 0 }, LeftAnkle = { 22, 0, 0 }, RightHip = { 22, 0, 5 }, RightKnee = { -48, 0, 0 }, RightAnkle = { 26, 0, 0 }, Lift = 2.2 } },
+    { 0.32, "hold", {} },
+    { 0.52, "smooth", { Waist = { -10, -30, 0 }, Neck = { 0, 24, 0 }, RightShoulder = { 120, 0, 10 }, RightElbow = { 60, 0, 0 }, LeftHip = { 34, 0, -5 }, LeftKnee = { -50, 0, 0 }, LeftAnkle = { 16, 0, 0 }, RightHip = { 20, 0, 5 }, RightKnee = { -60, 0, 0 }, RightAnkle = { 40, 0, 0 }, Lift = 0.6 } },
+    { 0.70, "smooth", "GUARD" },
+  },
+}
+
+-- 4. Coup de pied circulaire avec rotation complète : l'angle ry de la taille/racine dépasse 360°.
+D.clips.M4 = {
+  length = 0.82, fps = 30,
+  markers = { { 0.20, "TrailOn" }, { 0.34, "Hit" }, { 0.44, "TrailOff" }, { 0.56, "ComboWindow" } },
+  move = { { 0.10, 0.34, 1.2 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.12, "smooth", { Root = { 0, 0, 0 }, Waist = { -6, -10, -4 }, Neck = { 0, 10, 0 }, LeftShoulder = { 20, 0, -60 }, LeftElbow = { 40, 0, 0 }, RightShoulder = { 20, 0, 60 }, RightElbow = { 40, 0, 0 }, LeftHip = { 24, 0, -6 }, LeftKnee = { -70, 0, 0 }, LeftAnkle = { 20, 0, 0 }, RightHip = { 76, 0, 10 }, RightKnee = { -108, 0, 0 }, RightAnkle = { 20, 0, 0 } } },
+    { 0.34, "snap", { Root = { 0, 330, 0 }, Waist = { 0, 6, -10 }, Neck = { 0, -4, 0 }, LeftShoulder = { 16, 0, -80 }, LeftElbow = { 20, 0, 0 }, RightShoulder = { 30, 0, 70 }, RightElbow = { 30, 0, 0 }, LeftHip = { 10, 0, -4 }, LeftKnee = { -26, 0, 0 }, LeftAnkle = { 16, 0, 0 }, RightHip = { 88, 0, 18 }, RightKnee = { -6, 0, 0 }, RightAnkle = { 4, 0, 0 } } },
+    { 0.46, "hold", {} },
+    { 0.60, "smooth", { Root = { 0, 360, 0 }, Waist = { -8, -35, 0 }, Neck = { -4, 30, 0 }, LeftShoulder = { 50, 0, -10 }, LeftElbow = { 95, 0, 0 }, RightShoulder = { 35, 0, 8 }, RightElbow = { 125, 0, 0 }, RightHip = { 40, 0, 6 }, RightKnee = { -60, 0, 0 }, RightAnkle = { 20, 0, 0 }, LeftHip = { 30, 0, -5 }, LeftKnee = { -46, 0, 0 }, LeftAnkle = { 14, 0, 0 } } },
+    { 0.82, "smooth", { Root = { 0, 360, 0 }, RightHip = { 10, 0, 5 }, RightKnee = { -45, 0, 0 }, RightAnkle = { 35, 0, 0 }, LeftHip = { 30, 0, -5 }, LeftKnee = { -40, 0, 0 }, LeftAnkle = { 10, 0, 0 } } },
+  },
+}
+
+-- 5. Finisher : saut, deux poings joints au-dessus de la tête, écrasement.
+D.clips.M5 = {
+  length = 1.20, fps = 30,
+  markers = { { 0.30, "TrailOn" }, { 0.58, "Hit" }, { 0.78, "TrailOff" }, { 0.92, "ComboWindow" } },
+  move = { { 0.40, 0.58, 1.6 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.20, "smooth", { Waist = { -22, -10, 0 }, Neck = { 12, 10, 0 }, LeftShoulder = { -30, 0, -22 }, LeftElbow = { 50, 0, 0 }, RightShoulder = { -30, 0, 22 }, RightElbow = { 50, 0, 0 }, LeftHip = { 60, 0, -8 }, LeftKnee = { -96, 0, 0 }, LeftAnkle = { 30, 0, 0 }, RightHip = { 60, 0, 8 }, RightKnee = { -96, 0, 0 }, RightAnkle = { 30, 0, 0 } } },
+    { 0.40, "snap", { Waist = { 22, 0, 0 }, Neck = { 28, 0, 0 }, LeftShoulder = { 168, 0, -12 }, LeftElbow = { 14, 0, 0 }, RightShoulder = { 168, 0, 12 }, RightElbow = { 14, 0, 0 }, LeftHip = { 12, 0, -6 }, LeftKnee = { -22, 0, 0 }, LeftAnkle = { 22, 0, 0 }, RightHip = { 6, 0, 6 }, RightKnee = { -30, 0, 0 }, RightAnkle = { 26, 0, 0 }, Lift = 3.4 } },
+    { 0.58, "snap", { Waist = { -40, 0, 0 }, Neck = { -22, 0, 0 }, LeftShoulder = { 52, 0, -6 }, LeftElbow = { 12, 0, 0 }, RightShoulder = { 52, 0, 6 }, RightElbow = { 12, 0, 0 }, LeftHip = { 74, 0, -8 }, LeftKnee = { -100, 0, 0 }, LeftAnkle = { 26, 0, 0 }, RightHip = { 52, 0, 8 }, RightKnee = { -110, 0, 0 }, RightAnkle = { 50, 0, 0 }, Lift = 0 } },
+    { 0.78, "hold", {} },
+    { 1.20, "smooth", "GUARD" },
+  },
+}
+
+-- Dash (E) : fente en avant, direct du bras arrière.
+D.clips.Dash = {
+  length = 0.62, fps = 30,
+  markers = { { 0.02, "DashStart" }, { 0.14, "TrailOn" }, { 0.26, "Hit" }, { 0.36, "TrailOff" }, { 0.46, "ComboWindow" } },
+  move = { { 0.02, 0.22, 11.0 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.08, "smooth", { Waist = { -38, -30, 0 }, Neck = { 18, 20, 0 }, LeftShoulder = { 70, 0, -12 }, LeftElbow = { 70, 0, 0 }, RightShoulder = { 20, 0, 8 }, RightElbow = { 150, 0, 0 }, LeftHip = { 60, 0, -6 }, LeftKnee = { -60, 0, 0 }, LeftAnkle = { 0, 0, 0 }, RightHip = { -40, 0, 6 }, RightKnee = { -30, 0, 0 }, RightAnkle = { 60, 0, 0 } } },
+    { 0.26, "snap", { Waist = { -34, 10, 0 }, Neck = { 22, -6, 0 }, RightShoulder = { 100, 0, -2 }, RightElbow = { 3, 0, 0 }, LeftShoulder = { 30, 0, -14 }, LeftElbow = { 120, 0, 0 }, LeftHip = { 84, 0, -8 }, LeftKnee = { -62, 0, 0 }, LeftAnkle = { 10, 0, 0 }, RightHip = { -46, 0, 6 }, RightKnee = { -12, 0, 0 }, RightAnkle = { 52, 0, 0 } } },
+    { 0.38, "hold", {} },
+    { 0.62, "smooth", "GUARD" },
+  },
+}
+
+-- Rafale (F) : deux directs très brefs, alternés par le code.
+D.clips.PunchR = {
+  length = 0.20, fps = 30,
+  markers = { { 0.05, "Hit" } },
+  move = {},
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.05, "snap", { Waist = { -12, 20, 0 }, Neck = { -2, -10, 0 }, RightShoulder = { 94, 0, -3 }, RightElbow = { 4, 0, 0 }, LeftShoulder = { 38, 0, -8 }, LeftElbow = { 128, 0, 0 } } },
+    { 0.20, "smooth", "GUARD" },
+  },
+}
+D.clips.PunchL = {
+  length = 0.20, fps = 30,
+  markers = { { 0.05, "Hit" } },
+  move = {},
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.05, "snap", { Waist = { -12, -56, 0 }, Neck = { -2, 44, 0 }, LeftShoulder = { 94, 0, -3 }, LeftElbow = { 4, 0, 0 }, RightShoulder = { 38, 0, 8 }, RightElbow = { 128, 0, 0 } } },
+    { 0.20, "smooth", "GUARD" },
+  },
+}
+
+-- Charge de l'ultime : accroupi, poings aux hanches, la tenue reste sur la dernière pose (hold).
+D.clips.Charge = {
+  length = 0.50, fps = 30, hold = true,
+  markers = {},
+  move = {},
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.50, "smooth", { Waist = { -26, -4, 0 }, Neck = { -10, 4, 0 }, LeftShoulder = { -14, 0, -22 }, LeftElbow = { 92, 0, 0 }, RightShoulder = { -14, 0, 22 }, RightElbow = { 92, 0, 0 }, LeftHip = { 66, 0, -16 }, LeftKnee = { -100, 0, 0 }, LeftAnkle = { 34, 0, 0 }, RightHip = { 66, 0, 16 }, RightKnee = { -100, 0, 0 }, RightAnkle = { 34, 0, 0 } } },
+  },
+}
+
+-- Libération : les deux paumes poussent vers l'avant.
+D.clips.Release = {
+  length = 1.10, fps = 30,
+  markers = { { 0.16, "Hit" }, { 0.90, "ComboWindow" } },
+  move = {},
+  keys = {
+    { 0.00, "hold", { Waist = { -26, -4, 0 }, Neck = { -10, 4, 0 }, LeftShoulder = { -14, 0, -22 }, LeftElbow = { 92, 0, 0 }, RightShoulder = { -14, 0, 22 }, RightElbow = { 92, 0, 0 }, LeftHip = { 66, 0, -16 }, LeftKnee = { -100, 0, 0 }, LeftAnkle = { 34, 0, 0 }, RightHip = { 66, 0, 16 }, RightKnee = { -100, 0, 0 }, RightAnkle = { 34, 0, 0 } } },
+    { 0.16, "snap", { Waist = { -14, 0, 0 }, Neck = { 4, 0, 0 }, LeftShoulder = { 90, 0, -10 }, LeftElbow = { 4, 0, 0 }, RightShoulder = { 90, 0, 10 }, RightElbow = { 4, 0, 0 }, LeftHip = { 52, 0, -16 }, LeftKnee = { -44, 0, 0 }, LeftAnkle = { -6, 0, 0 }, RightHip = { -30, 0, 16 }, RightKnee = { -24, 0, 0 }, RightAnkle = { 52, 0, 0 } } },
+    { 0.70, "hold", {} },
+    { 1.10, "smooth", "GUARD" },
+  },
+}
+
+-- Éveil : ramassé puis explosion de puissance, bras écartés, tête en arrière.
+D.clips.Awaken = {
+  length = 1.50, fps = 30,
+  markers = { { 0.55, "Burst" } },
+  move = {},
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.50, "smooth", { Waist = { -34, 0, 0 }, Neck = { -22, 0, 0 }, LeftShoulder = { -20, 0, -10 }, LeftElbow = { 70, 0, 0 }, RightShoulder = { -20, 0, 10 }, RightElbow = { 70, 0, 0 }, LeftHip = { 70, 0, -14 }, LeftKnee = { -108, 0, 0 }, LeftAnkle = { 36, 0, 0 }, RightHip = { 70, 0, 14 }, RightKnee = { -108, 0, 0 }, RightAnkle = { 36, 0, 0 } } },
+    { 0.62, "snap", { Waist = { 16, 0, 0 }, Neck = { 30, 0, 0 }, LeftShoulder = { 10, 0, -82 }, LeftElbow = { 24, 0, 0 }, RightShoulder = { 10, 0, 82 }, RightElbow = { 24, 0, 0 }, LeftHip = { 16, 0, -22 }, LeftKnee = { -34, 0, 0 }, LeftAnkle = { 18, 0, 0 }, RightHip = { 16, 0, 22 }, RightKnee = { -34, 0, 0 }, RightAnkle = { 18, 0, 0 }, Lift = 0.5 } },
+    { 1.05, "hold", {} },
+    { 1.50, "smooth", "GUARD" },
+  },
+}
+
+return D
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX4"><Properties><string name="Name">Anim</string><ProtectedString name="Source"><![CDATA[-- Anim : moteur d'animation par poses (clips de AnimData + locomotion procédurale + mélange).
+-- Une pose = { <Articulation> = {rx,ry,rz}, RootPos = {x,y,z}, Lift = n }. Les poses sont IMMUABLES une fois créées.
+local Util = require(script.Parent.Util)
+local Data = require(script.Parent.AnimData)
+
+local Anim = {}
+Anim.Data = Data
+
+local function copyPose(p)
+  local n = {}
+  for k, v in pairs(p) do
+    if type(v) == "table" then n[k] = { v[1], v[2], v[3] } else n[k] = v end
+  end
+  return n
+end
+Anim.copyPose = copyPose
+
+local function wrap(a)
+  -- ramène un angle dans [-180, 180]
+  return ((a + 180) % 360) - 180
+end
+
+-- surcharge : applique des modifications ({Joint = {..}}) sur une copie de la pose
+function Anim.with(base, over)
+  local n = copyPose(base)
+  for k, v in pairs(over) do
+    if type(v) == "table" then n[k] = { v[1], v[2], v[3] } else n[k] = v end
+  end
+  return n
+end
+
+------------------------------------------------------------------ easing
+local EASE = {
+  snap = function(u) return 1 - (1 - u) ^ 3 end,
+  smooth = function(u) return u * u * (3 - 2 * u) end,
+  launch = function(u) return u * u end,
+  flat = function(u) return u end,
+  back = function(u) local c1 = 1.70158 local c3 = c1 + 1 return 1 + c3 * (u - 1) ^ 3 + c1 * (u - 1) ^ 2 end,
+  hold = function(u) if u >= 1 then return 1 end return 0 end,
+}
+Anim.EASE = EASE
+
+------------------------------------------------------------------ résolution et échantillonnage
+local function overlay(prev, over)
+  if over == "GUARD" then
+    local n = copyPose(Data.GUARD)
+    n.Lift = 0
+    return n
+  end
+  local n = copyPose(prev)
+  for k, v in pairs(over) do
+    if type(v) == "table" then n[k] = { v[1], v[2], v[3] } else n[k] = v end
+  end
+  return n
+end
+
+-- transforme les clés « surcharges » d'un clip en poses complètes (mises en cache)
+function Anim.resolve(clip)
+  if clip._res then return clip._res end
+  local res = {}
+  local prev = copyPose(Data.GUARD)
+  prev.Lift = 0
+  for i, k in ipairs(clip.keys) do
+    local pose = overlay(prev, k[3])
+    res[i] = { t = k[1], ease = k[2], pose = pose }
+    prev = pose
+  end
+  clip._res = res
+  return res
+end
+
+local function lerpTriple(a, b, e)
+  a = a or { 0, 0, 0 }
+  b = b or { 0, 0, 0 }
+  return { a[1] + (b[1] - a[1]) * e, a[2] + (b[2] - a[2]) * e, a[3] + (b[3] - a[3]) * e }
+end
+
+function Anim.blend(a, b, w)
+  if w <= 0 then return a end
+  if w >= 1 then return b end
+  local n = {}
+  for k, v in pairs(a) do
+    if k == "Lift" then n.Lift = v + ((b.Lift or 0) - v) * w
+    else n[k] = lerpTriple(v, b[k], w) end
+  end
+  for k, v in pairs(b) do
+    if n[k] == nil then
+      if k == "Lift" then n.Lift = (a.Lift or 0) + (v - (a.Lift or 0)) * w
+      else n[k] = lerpTriple(a[k], v, w) end
+    end
+  end
+  return n
+end
+
+local function normalized(p)
+  local n = {}
+  for k, v in pairs(p) do
+    if type(v) == "table" and k ~= "RootPos" then n[k] = { wrap(v[1]), wrap(v[2]), wrap(v[3]) } else n[k] = v end
+  end
+  return n
+end
+
+function Anim.sample(clip, t)
+  local res = Anim.resolve(clip)
+  if t <= res[1].t then return res[1].pose end
+  for i = 2, #res do
+    if t <= res[i].t then
+      local a, b = res[i - 1], res[i]
+      local u = (t - a.t) / math.max(b.t - a.t, 1e-6)
+      local f = EASE[b.ease] or EASE.smooth
+      return Anim.blend(a.pose, b.pose, f(u))
+    end
+  end
+  return res[#res].pose
+end
+
+-- distance de déplacement cumulée prévue par le clip à l'instant t (poussée de racine faite par le code)
+function Anim.moveAt(clip, t)
+  local d = 0
+  for _, m in ipairs(clip.move or {}) do
+    local u = math.clamp((t - m[1]) / math.max(m[2] - m[1], 1e-6), 0, 1)
+    d = d + m[3] * (1 - (1 - u) ^ 2)
+  end
+  return d
+end
+
+------------------------------------------------------------------ locomotion procédurale
+function Anim.idlePose(t)
+  local b = math.sin(t * 2.4)
+  local p = copyPose(Data.GUARD)
+  p.Waist = { -8 + b * 1.2, -35, 0 }
+  p.LeftShoulder = { 50 + b * 1.6, 0, -10 }
+  p.RightShoulder = { 35 + b * 1.2, 0, 8 }
+  p.LeftKnee = { -40 - b * 1.5, 0, 0 }
+  p.RightKnee = { -45 - b * 1.5, 0, 0 }
+  p.Neck = { -4 - b * 0.6, 30, 0 }
+  p.RootPos = { 0, -0.02 * b, 0 }
+  p.Lift = 0
+  return p
+end
+
+-- course : phase en radians, s = 0..1 (intensité)
+function Anim.runPose(phase, s)
+  local sn, cs = math.sin(phase), math.cos(phase)
+  local p = {}
+  local hipR = 52 * sn
+  local hipL = -52 * sn
+  local kneeR = -(18 + 66 * math.max(0, cs))
+  local kneeL = -(18 + 66 * math.max(0, -cs))
+  p.Root = { 0, 0, 0 }
+  p.RightHip = { hipR, 0, 3 }
+  p.LeftHip = { hipL, 0, -3 }
+  p.RightKnee = { kneeR, 0, 0 }
+  p.LeftKnee = { kneeL, 0, 0 }
+  p.RightAnkle = { -(hipR + kneeR) * 0.55, 0, 0 }
+  p.LeftAnkle = { -(hipL + kneeL) * 0.55, 0, 0 }
+  p.Waist = { -16 * s, 12 * sn, 0 }
+  p.Neck = { 8 * s, -12 * sn, 0 }
+  p.RightShoulder = { -62 * sn, 0, 10 }
+  p.LeftShoulder = { 62 * sn, 0, -10 }
+  p.RightElbow = { 95, 0, 0 }
+  p.LeftElbow = { 95, 0, 0 }
+  p.RootPos = { 0, 0, 0 }
+  p.Lift = 0.12 * math.abs(math.cos(phase))
+  return p
+end
+
+-- en l'air : vy > 0 montée (jambes repliées), vy < 0 chute (jambes tendues, bras écartés)
+function Anim.airPose(vy)
+  local up = math.clamp(vy / 40, -1, 1)
+  local p = {}
+  p.Root = { 0, 0, 0 }
+  p.Waist = { -10, -10, 0 }
+  p.Neck = { 6, 10, 0 }
+  p.LeftShoulder = { 70 + 30 * up, 0, -40 }
+  p.RightShoulder = { 70 + 30 * up, 0, 40 }
+  p.LeftElbow = { 50, 0, 0 }
+  p.RightElbow = { 50, 0, 0 }
+  p.LeftHip = { 38 + 20 * up, 0, -8 }
+  p.RightHip = { 14 - 10 * up, 0, 8 }
+  p.LeftKnee = { -70 - 20 * up, 0, 0 }
+  p.RightKnee = { -50 - 20 * up, 0, 0 }
+  p.LeftAnkle = { 20, 0, 0 }
+  p.RightAnkle = { 10, 0, 0 }
+  p.Lift = 0
+  return p
+end
+
+-- recul d'un mannequin touché : k = 0..1 (intensité), t = temps depuis le choc
+function Anim.staggerPose(t, k, side)
+  local u = math.clamp(t / 0.5, 0, 1)
+  local a = (1 - u) * k
+  local p = {}
+  p.Root = { 0, 0, 0 }
+  p.Waist = { 22 * a, 18 * a * side, 10 * a * side }
+  p.Neck = { 28 * a, -14 * a * side, 0 }
+  p.LeftShoulder = { 40 + 80 * a, 0, -30 - 30 * a }
+  p.RightShoulder = { 40 + 80 * a, 0, 30 + 30 * a }
+  p.LeftElbow = { 30 + 50 * a, 0, 0 }
+  p.RightElbow = { 30 + 50 * a, 0, 0 }
+  p.LeftHip = { 14 * a, 0, -4 }
+  p.RightHip = { -10 * a, 0, 4 }
+  p.LeftKnee = { -22 * a, 0, 0 }
+  p.RightKnee = { -14 * a, 0, 0 }
+  p.Lift = 0
+  return p
+end
+
+------------------------------------------------------------------ lecteur
+local Player = {}
+Player.__index = Player
+
+function Anim.newPlayer(rig)
+  local self = setmetatable({}, Player)
+  self.rig = rig
+  self.clip = nil
+  self.t = 0
+  self.speed = 1
+  self.since = 0
+  self.freeze = 0
+  self.last = Anim.idlePose(0)
+  self.stopT = nil
+  return self
+end
+
+-- opts : speed, onMarker(nom), onDone(), fadeIn, fadeOut
+function Player:play(name, opts)
+  opts = opts or {}
+  local clip = Data.clips[name]
+  if not clip then error("clip inconnu : " .. tostring(name)) end
+  self.clip = clip
+  self.name = name
+  self.t = 0
+  self.since = 0
+  self.speed = opts.speed or 1
+  self.onMarker = opts.onMarker
+  self.onDone = opts.onDone
+  self.fadeIn = opts.fadeIn or 0.06
+  self.fadeOut = opts.fadeOut or 0.14
+  self.from = self.last
+  self.fired = {}
+  self.stopT = nil
+  Anim.resolve(clip)
+end
+
+function Player:stop(fadeOut)
+  if self.clip and self.clip.hold then self.stopT = 0 self.fadeOut = fadeOut or self.fadeOut
+  else self.clip = nil end
+end
+function Player:isPlaying() return self.clip ~= nil end
+function Player:current() return self.name end
+function Player:hitstop(d) if d > self.freeze then self.freeze = d end end
+function Player:progress() if not self.clip then return 0 end return self.t end
+
+-- renvoie la pose finale (et la pose précédente de la clé : pour déplacer la racine voir moveAt)
+function Player:update(dt, loco)
+  local out = loco
+  local step = dt
+  if self.freeze > 0 then
+    self.freeze = self.freeze - dt
+    step = 0
+  end
+  if self.clip then
+    local clip = self.clip
+    self.since = self.since + dt
+    local prevT = self.t
+    self.t = self.t + step * self.speed
+    for i, m in ipairs(clip.markers) do
+      if not self.fired[i] and self.t >= m[1] then
+        self.fired[i] = true
+        if self.onMarker then Util.safe(self.onMarker, m[2], self.t) end
+      end
+    end
+    local pose = Anim.sample(clip, math.min(self.t, clip.length))
+    local inW = math.clamp(self.since / math.max(self.fadeIn, 1e-4), 0, 1)
+    if inW < 1 then pose = Anim.blend(self.from, pose, Util.smooth(inW)) end
+    local outW = 1
+    if self.stopT ~= nil then
+      self.stopT = self.stopT + dt
+      outW = 1 - math.clamp(self.stopT / math.max(self.fadeOut, 1e-4), 0, 1)
+    elseif not clip.hold then
+      local remaining = clip.length - self.t
+      outW = math.clamp(remaining / math.max(self.fadeOut, 1e-4), 0, 1)
+    end
+    if outW < 1 then pose = Anim.blend(loco, pose, Util.smooth(outW)) end
+    out = pose
+    local finished = false
+    if self.stopT ~= nil and outW <= 0 then finished = true end
+    if (not clip.hold) and self.t >= clip.length then finished = true end
+    if finished then
+      self.clip = nil
+      local cb = self.onDone
+      self.onDone = nil
+      if cb then Util.safe(cb) end
+    end
+  end
+  out = normalized(out)
+  self.last = out
+  return out
+end
+
+return Anim
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX5"><Properties><string name="Name">Aura</string><ProtectedString name="Source"><![CDATA[-- Aura : six auras persistantes en trois couches (petite = corps, moyenne = orbites, grande = sol et forme géante),
+-- pilotées par UN curseur d'intensité s (0..1) : une aura grandit au lieu d'empiler des couches (auras.md §5).
+--   s1 = couche 1 (corps)  s2 = couche 2 (orbites)  s3 = couche 3 (sceau, piliers, forme géante)
+-- Une identité = une forme + un mouvement + un rythme (auras.md §3) ; la couleur vient après.
+local Util = require(script.Parent.Util)
+local Seal = require(script.Parent.Seal)
+local N = Util.N
+local C = Color3.fromRGB
+
+local Aura = {}
+Aura.ORDER = { "solaire", "eclipse", "foudre", "abysse", "sylve", "chronos" }
+
+-- palette fermée (≈ 5 couleurs) : p corps, s secondaire, a accent (≈ 10 %), d encre sombre saturée, w cœur clair FIN
+Aura.INFO = {
+  solaire = { name = "SOLAIRE", idee = "Majesté verticale et lente : couronne de rayons, aréole, pulsation de cœur.",
+    p = C(255, 176, 40), s = C(255, 104, 20), a = C(255, 236, 170), d = C(80, 20, 4), w = C(255, 248, 224) },
+  eclipse = { name = "ÉCLIPSE", idee = "Convergence et tremblement : le vide aspire, l'halo se brise, le glitch saute.",
+    p = C(176, 64, 255), s = C(236, 60, 200), a = C(245, 235, 255), d = C(10, 2, 26), w = C(240, 222, 255) },
+  foudre = { name = "FOUDRE", idee = "Staccato électrique : éclairs courts, orbes rapides, colonnes qui frappent.",
+    p = C(70, 220, 255), s = C(40, 110, 255), a = C(255, 255, 255), d = C(4, 16, 56), w = C(230, 252, 255) },
+  abysse = { name = "ABYSSE", idee = "Fluidité et regard : rubans d'eau, ondes concentriques, un œil qui suit la caméra.",
+    p = C(40, 210, 230), s = C(30, 100, 230), a = C(190, 255, 240), d = C(2, 26, 52), w = C(224, 255, 255) },
+  sylve = { name = "SYLVE", idee = "Croissance et respiration : feuilles en hélice, lucioles, sceau-fleur.",
+    p = C(80, 230, 120), s = C(180, 255, 90), a = C(255, 170, 205), d = C(4, 36, 16), w = C(236, 255, 226) },
+  chronos = { name = "CHRONOS", idee = "Crans exacts : cadran géant, aiguille qui claque, engrenages contre-rotatifs.",
+    p = C(220, 232, 255), s = C(255, 200, 90), a = C(120, 160, 255), d = C(10, 14, 40), w = C(255, 255, 255) },
+}
+
+------------------------------------------------------------------ kit
+local Kit = {}
+Kit.__index = Kit
+
+local function newKit(rig, id)
+  local k = setmetatable({}, Kit)
+  k.rig = rig
+  k.id = id
+  k.pal = Aura.INFO[id]
+  k.folder = N("Folder", { Name = "Aura_" .. rig.name }, Util.fxRoot())
+  k.regs = {}
+  k.ticks = {}
+  k.s = 0
+  k.target = 0
+  k.sl = { 0, 0, 0 }
+  k.sleeping = false
+  k.cam = Vector3.new(0, 10, 30)
+  k.timers = {}
+  return k
+end
+
+function Kit:reg(layer, fn)
+  self.regs[#self.regs + 1] = { layer = layer, fn = fn }
+  fn(self.sl[layer])
+end
+function Kit:tick(fn) self.ticks[#self.ticks + 1] = fn end
+function Kit:center() return self.rig:center() end
+function Kit:ground() return self.rig.cf.Position end
+function Kit:att(partName, pos) return Util.attachment(self.rig.parts[partName], pos) end
+function Kit:applyLayers()
+  for _, r in ipairs(self.regs) do r.fn(self.sl[r.layer]) end
+end
+
+function Kit:emit(layer, parent, props, rate)
+  local e = Util.emitter(parent, props)
+  e.Rate = 0
+  e.Enabled = false
+  self:reg(layer, function(sl) e.Rate = rate * sl e.Enabled = sl > 0.02 end)
+  return e
+end
+
+function Kit:part(layer, props)
+  local base = props.Transparency or 0
+  local p = Util.part(props, self.folder)
+  self:reg(layer, function(sl) p.Transparency = Util.fade(base, sl) end)
+  return p
+end
+
+-- anneau plat (SurfaceGui) qui suit un point, fondu par couche
+function Kit:ring(layer, diameter, color, thick, faces)
+  local part = Util.part({ Transparency = 1, Material = Enum.Material.SmoothPlastic, Size = Vector3.new(diameter, 0.1, diameter) }, self.folder)
+  local strokes = {}
+  for _, face in ipairs(faces or { Enum.NormalId.Top, Enum.NormalId.Bottom }) do
+    local sg, f, st = Util.ringGui(part, color, thick, face, 512)
+    strokes[#strokes + 1] = st
+  end
+  self:reg(layer, function(sl) for _, st in ipairs(strokes) do st.Transparency = 1 - sl end end)
+  return part
+end
+
+function Kit:seal(layer, spec)
+  local s = Seal.build(spec, self.folder)
+  self:reg(layer, function(sl) s.setFade(sl) end)
+  return s
+end
+
+function Kit:light(layer, parent, color, brightness, range)
+  local l = Util.light(parent, color, brightness, range)
+  self:reg(layer, function(sl) l.Brightness = brightness * sl l.Enabled = sl > 0.02 end)
+  return l
+end
+
+-- minuterie : appelle fn quand la période est écoulée (période aléatoire entre a et b)
+function Kit:every(key, a, b, dt, fn)
+  local t = (self.timers[key] or Util.rand(0, a)) - dt
+  if t <= 0 then
+    fn()
+    t = Util.rand(a, b)
+  end
+  self.timers[key] = t
+end
+
+------------------------------------------------------------------ motifs
+local function edge(kit, color, ot)
+  local h = N("Highlight", { Adornee = kit.rig.model, FillTransparency = 1, OutlineColor = color, OutlineTransparency = ot, DepthMode = Enum.HighlightDepthMode.Occluded }, kit.folder)
+  kit:reg(1, function(sl) h.OutlineTransparency = Util.fade(ot, sl) h.Enabled = sl > 0.02 end)
+end
+
+-- flammes empilées (encre sombre / corps / cœur) : la valeur avant la teinte
+local function flames(kit, layer, o)
+  for _, spot in ipairs(o.spots) do
+    local a = kit:att(spot[1], spot[2] or Vector3.new(0, 0, 0))
+    local function mk(color, size, life, rate, le, z)
+      kit:emit(layer, a, {
+        Texture = o.tex or Util.TEX.fire, Color = color, LightEmission = le, ZOffset = z,
+        Size = Util.nsq({ { 0, size * 0.4 }, { 0.25, size }, { 1, 0 } }),
+        Lifetime = NumberRange.new(life * 0.8, life), Speed = NumberRange.new(0.3, 1.4), SpreadAngle = Vector2.new(25, 25),
+        Acceleration = Vector3.new(0, o.accel or 6, 0), Rotation = NumberRange.new(-180, 180), RotSpeed = NumberRange.new(-70, 70),
+        Transparency = Util.nsq({ { 0, 1 }, { 0.12, 0.15 }, { 0.6, 0.5 }, { 1, 1 } }),
+      }, rate)
+    end
+    mk(Util.csq2(o.ink, o.ink), o.size * 1.35, o.life * 1.1, o.rate * 0.7, 0, -1)
+    mk(Util.csq({ { 0, o.head or o.body }, { 0.3, o.body }, { 1, o.tail or o.ink } }), o.size, o.life, o.rate, o.le or 0.6, 0)
+    mk(Util.csq2(o.core, o.core), o.size * 0.5, o.life * 0.7, o.rate * 0.6, 1, 1)
+  end
+end
+
+local function embers(kit, layer, color, rate, spread)
+  for _, spot in ipairs({ { "UpperTorso", Vector3.new(0, 0, 0) }, { "LowerTorso", Vector3.new(0, 0, 0) }, { "Head", Vector3.new(0, 0, 0) } }) do
+    local a = kit:att(spot[1], spot[2])
+    kit:emit(layer, a, {
+      Texture = Util.TEX.spark, Color = Util.csq2(color, color), Size = Util.nsq({ { 0, 0.35 }, { 0.5, 0.25 }, { 1, 0 } }),
+      Lifetime = NumberRange.new(1.0, 2.0), Speed = NumberRange.new(1, 3), SpreadAngle = Vector2.new(spread or 180, spread or 180),
+      Acceleration = Vector3.new(0, 3, 0), Drag = 1, Transparency = Util.nsq({ { 0, 0.1 }, { 0.8, 0.3 }, { 1, 1 } }),
+    }, rate)
+  end
+end
+
+local function crown(kit, layer, o)
+  local rays = {}
+  for i = 1, o.n do
+    local long = (i % 2 == 1)
+    local L = long and o.len or o.len * 0.6
+    local p = kit:part(layer, { Size = Vector3.new(0.17, L, 0.17), Color = long and o.c1 or o.c2, Transparency = 0.05 })
+    rays[i] = { part = p, len = L, ang = (i / o.n) * math.pi * 2 }
+  end
+  local ringp = kit:ring(layer, o.r * 2.2, o.c1, 10, nil)
+  kit:tick(function(dt, t)
+    local base = kit.rig.parts.Head.Position + Vector3.new(0, o.height, 0)
+    for _, r in ipairs(rays) do
+      local a = r.ang + t * o.speed
+      local radial = Vector3.new(math.cos(a), 0, math.sin(a))
+      local d = (radial * math.sin(o.tilt) + Vector3.new(0, math.cos(o.tilt), 0)).Unit
+      local tangent = Vector3.new(-math.sin(a), 0, math.cos(a))
+      r.part.CFrame = CFrame.fromMatrix(base + radial * o.r + d * (r.len / 2), tangent, d)
+    end
+    ringp.CFrame = CFrame.new(base + Vector3.new(0, 0.05, 0)) * CFrame.Angles(0, t * o.speed * 2, 0)
+  end)
+end
+
+-- orbes / éclats / feuilles qui tournent autour du corps
+local function orbit(kit, layer, o)
+  local items = {}
+  for i = 1, o.count do
+    local p, extra
+    if o.style == "shard" then
+      p = kit:part(layer, { Size = Vector3.new(0.34, 1.4, 0.34), Color = o.ink, Material = Enum.Material.SmoothPlastic })
+      extra = kit:part(layer, { Size = Vector3.new(0.44, 1.5, 0.12), Color = o.c1, Transparency = 0.1 })
+    elseif o.style == "leaf" then
+      p = kit:part(layer, { Size = Vector3.new(0.7, 0.07, 0.36), Color = o.c1, Material = Enum.Material.SmoothPlastic })
+    elseif o.style == "tick" then
+      p = kit:part(layer, { Size = Vector3.new(0.22, 0.9, 0.22), Color = o.c1 })
+      extra = kit:part(layer, { Shape = Enum.PartType.Ball, Size = Vector3.new(0.6, 0.6, 0.6), Color = o.c2, Transparency = 0.2 })
+    else
+      p = kit:part(layer, { Shape = Enum.PartType.Ball, Size = Vector3.new(o.size, o.size, o.size), Color = o.c1, Transparency = 0.05, Material = o.mat or Enum.Material.Neon })
+      extra = kit:part(layer, { Shape = Enum.PartType.Ball, Size = Vector3.new(o.size * 1.9, o.size * 1.9, o.size * 1.9), Color = o.c2, Transparency = 0.72 })
+    end
+    if o.trail then
+      local a0 = Util.attachment(p, Vector3.new(0, o.size * 0.3, 0))
+      local a1 = Util.attachment(p, Vector3.new(0, -o.size * 0.3, 0))
+      local tr = N("Trail", { Attachment0 = a0, Attachment1 = a1, Lifetime = o.trail, Color = Util.csq2(o.c1, o.c2), Transparency = Util.nsq({ { 0, 0.15 }, { 1, 1 } }), WidthScale = Util.nsq({ { 0, 1 }, { 1, 0 } }), LightEmission = 1, Brightness = 2, FaceCamera = true }, p)
+      kit:reg(layer, function(sl) tr.Enabled = sl > 0.05 end)
+    end
+    items[i] = { p = p, extra = extra, ph = (i / o.count) * math.pi * 2 + (o.phase or 0), k = i }
+  end
+  kit:tick(function(dt, t, sl)
+    local c = kit:center()
+    local tilt = CFrame.Angles(o.tiltX or 0, 0, o.tiltZ or 0)
+    for _, it in ipairs(items) do
+      local ang
+      if o.step then
+        local k = math.floor(t / o.step)
+        local u = math.clamp(((t / o.step) - k) * 4, 0, 1)
+        ang = it.ph + k * o.stepAngle + o.stepAngle * Util.outBack(u)
+      else
+        ang = it.ph + t * o.speed
+      end
+      local breathe = 1 + (o.breathe or 0) * math.sin(t * 3.1)
+      local h = (o.height or 0) + (o.bob or 0) * math.sin(ang * 1.7 + it.ph)
+      if o.rise then
+        local u = ((t * o.rise + it.ph / (math.pi * 2) * o.span) % o.span) / o.span
+        h = (u - 0.5) * o.span + (o.height or 0)
+        local e = math.sin(math.pi * u)
+        local tr = Util.fade(0.1 + (1 - e) * 0.9, sl[layer])
+        it.p.Transparency = tr
+        if it.extra then it.extra.Transparency = math.min(1, tr + 0.1) end
+      end
+      local off = tilt * Vector3.new(math.cos(ang) * o.radius * breathe, h, math.sin(ang) * o.radius * breathe)
+      local pos = c + off
+      local cf
+      if o.style == "shard" or o.style == "leaf" then
+        cf = CFrame.new(pos) * CFrame.Angles(t * 2 + it.ph, t * 1.3 + it.k, it.ph)
+      elseif o.style == "tick" then
+        cf = CFrame.lookAt(pos, c) * CFrame.Angles(math.pi / 2, 0, 0)
+      else
+        cf = CFrame.new(pos)
+      end
+      it.p.CFrame = cf
+      if it.extra then it.extra.CFrame = cf end
+    end
+  end)
+end
+
+-- éclairs brefs autour du corps
+local function bolts(kit, layer, o)
+  kit:tick(function(dt, t, sl)
+    if sl[layer] < 0.2 then return end
+    kit:every("bolt" .. layer .. (o.key or ""), o.a, o.b, dt, function()
+      for i = 1, o.count do
+        local c = kit:center() + Vector3.new(Util.rand(-1.2, 1.2), Util.rand(-2.4, 2.4), Util.rand(-1.2, 1.2))
+        local dir = Vector3.new(Util.rand(-1, 1), Util.rand(-0.6, 1), Util.rand(-1, 1)).Unit
+        Util.bolt(c, c + dir * Util.rand(o.len * 0.6, o.len), 5, o.len * 0.18, o.thick, Util.chance(0.2) and o.c2 or o.c1, Util.rand(0.08, 0.16))
+      end
+    end)
+  end)
+end
+
+local function converge(kit, layer, o)
+  local host = Util.host(CFrame.new(0, 0, 0), o.radius * 2, kit.folder)
+  kit:emit(layer, host, {
+    Texture = o.tex or Util.TEX.spark, Color = Util.csq2(o.c1, o.c2), Shape = Enum.ParticleEmitterShape.Sphere, ShapeInOut = Enum.ParticleEmitterShapeInOut.Inward,
+    ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface, Speed = NumberRange.new(o.radius * 0.9, o.radius * 1.2), Lifetime = NumberRange.new(0.8, 1.1),
+    Size = Util.nsq({ { 0, 0 }, { 0.2, o.size }, { 0.9, o.size * 0.5 }, { 1, 0 } }), Transparency = Util.nsq({ { 0, 1 }, { 0.2, 0.2 }, { 0.9, 0.3 }, { 1, 1 } }),
+  }, o.rate)
+  kit:tick(function() host.CFrame = CFrame.new(kit:center()) end)
+end
+
+-- sceau plat au sol (ou cadran vertical tourné vers la caméra)
+local function seal(kit, layer, spec, o)
+  o = o or {}
+  local s = kit:seal(layer, spec)
+  kit:tick(function(dt, t)
+    local c = kit:center()
+    local g = kit:ground()
+    if spec.vertical then
+      local dir = (c - kit.cam)
+      if dir.Magnitude < 0.1 then dir = Vector3.new(0, 0, -1) end
+      dir = dir.Unit
+      local pos = c + dir * (o.behind or 2.5) + Vector3.new(0, o.up or 1.2, 0)
+      s.part.CFrame = CFrame.lookAt(pos, kit.cam)
+    else
+      s.part.CFrame = CFrame.new(g.X, g.Y + (o.y or 0.08), g.Z)
+    end
+    s.update(t)
+    if o.onTick then o.onTick(s, t, dt) end
+  end)
+  return s
+end
+
+local function risingRings(kit, layer, o)
+  kit:tick(function(dt, t, sl)
+    if sl[layer] < 0.3 then return end
+    kit:every("rr" .. layer .. o.color.R, o.a, o.b, dt, function()
+      local part = Util.part({ Transparency = 1, Material = Enum.Material.SmoothPlastic, Size = Vector3.new(o.d0, 0.1, o.d0) }, kit.folder)
+      local sts = {}
+      for _, f in ipairs({ Enum.NormalId.Top, Enum.NormalId.Bottom }) do
+        local sg, fr, st = Util.ringGui(part, o.color, o.w or 10, f, 512)
+        sts[#sts + 1] = st
+      end
+      local life = o.life or 1.2
+      Util.over(life, function(a)
+        local g = kit:ground()
+        local d = Util.lerp(o.d0, o.d1, Util.outQuad(a))
+        part.Size = Vector3.new(d, 0.1, d)
+        part.CFrame = CFrame.new(g.X, g.Y + 0.2 + a * (o.h or 7), g.Z)
+        for _, st in ipairs(sts) do st.Transparency = Util.fade(a * a, sl[layer]) end
+      end, function() part:Destroy() end)
+    end)
+  end)
+end
+
+local function ripples(kit, layer, o)
+  kit:tick(function(dt, t, sl)
+    if sl[layer] < 0.3 then return end
+    kit:every("rp" .. layer, o.a, o.b, dt, function()
+      local g = kit:ground()
+      Util.shockRing(CFrame.new(g.X, g.Y + 0.1, g.Z), o.d0, o.d1, o.life, o.color, o.w0, 1)
+    end)
+  end)
+end
+
+-- faisceaux qui s'effacent vers le haut (jamais de plaque opaque qui masque le personnage)
+local function pillars(kit, layer, o)
+  local list = {}
+  for i = 1, o.n do
+    local lo = Util.host(CFrame.new(0, 0, 0), 0.2, kit.folder)
+    local hi = Util.host(CFrame.new(0, 0, 0), 0.2, kit.folder)
+    local a0 = Util.attachment(lo)
+    local a1 = Util.attachment(hi)
+    local b = N("Beam", {
+      Attachment0 = a0, Attachment1 = a1, Width0 = o.w, Width1 = o.w * 0.5, FaceCamera = true, Segments = 1, LightEmission = 1, LightInfluence = 0,
+      Brightness = 2, Color = Util.csq2(o.c1, o.c2), Transparency = Util.nsq({ { 0, 0.15 }, { 0.5, 0.65 }, { 1, 1 } }),
+    }, lo)
+    kit:reg(layer, function(sl) b.Enabled = sl > 0.02 b.Width0 = o.w * sl b.Width1 = o.w * 0.5 * sl end)
+    list[i] = { lo = lo, hi = hi, ang = (i / o.n) * math.pi * 2 + (o.phase or 0) }
+  end
+  kit:tick(function(dt, t)
+    local g = kit:ground()
+    for _, p in ipairs(list) do
+      local a = p.ang + t * (o.spin or 0)
+      local pos = g + Vector3.new(math.cos(a) * o.radius, 0, math.sin(a) * o.radius)
+      p.lo.CFrame = CFrame.new(pos)
+      p.hi.CFrame = CFrame.new(pos + Vector3.new(0, o.height, 0))
+    end
+  end)
+end
+
+local function groundGlow(kit, layer, color, size)
+  local host = Util.host(CFrame.new(0, 0, 0), 0.2, kit.folder)
+  kit:emit(layer, host, {
+    Texture = Util.TEX.glow, Color = Util.csq2(color, color), Orientation = Enum.ParticleOrientation.VelocityPerpendicular, Speed = NumberRange.new(0.001, 0.001),
+    Lifetime = NumberRange.new(1.6, 2.2), SpreadAngle = Vector2.new(0, 0), Size = Util.nsq({ { 0, size * 0.8 }, { 1, size } }), EmissionDirection = Enum.NormalId.Top,
+    Transparency = Util.nsq({ { 0, 1 }, { 0.3, 0.55 }, { 0.7, 0.65 }, { 1, 1 } }), LightEmission = 1, Brightness = 2,
+  }, 1.2)
+  kit:tick(function() local g = kit:ground() host.CFrame = CFrame.new(g.X, g.Y + 0.12, g.Z) end)
+end
+
+-- rubans d'eau : Beams courbes entre le corps et un point qui orbite
+local function ribbons(kit, layer, o)
+  local list = {}
+  for i = 1, o.n do
+    local src = kit:att(o.src[(i - 1) % #o.src + 1], Vector3.new(0, 0, 0))
+    local endp = Util.host(CFrame.new(0, 0, 0), 0.2, kit.folder)
+    local a1 = Util.attachment(endp)
+    local b = N("Beam", {
+      Attachment0 = src, Attachment1 = a1, Width0 = o.w, Width1 = 0.05, FaceCamera = true, Segments = 24, CurveSize0 = o.curve, CurveSize1 = -o.curve,
+      LightEmission = 1, LightInfluence = 0, Brightness = 2, Color = Util.csq2(o.c1, o.c2), Transparency = Util.nsq({ { 0, 0.15 }, { 1, 0.9 } }),
+    }, endp)
+    kit:reg(layer, function(sl) b.Enabled = sl > 0.02 b.Width0 = o.w * sl end)
+    list[i] = { host = endp, ph = (i / o.n) * math.pi * 2 }
+  end
+  kit:tick(function(dt, t)
+    local c = kit:center()
+    for _, r in ipairs(list) do
+      local a = r.ph + t * o.speed
+      r.host.CFrame = CFrame.new(c + Vector3.new(math.cos(a) * o.radius, math.sin(a * 0.8 + r.ph) * 2.2 + 0.4, math.sin(a) * o.radius))
+    end
+  end)
+end
+
+local function glitch(kit, layer, o)
+  kit:tick(function(dt, t, sl)
+    if sl[layer] < 0.2 then return end
+    kit:every("gl" .. layer, o.a, o.b, dt, function()
+      local c = kit:center()
+      for i = 1, 3 do
+        local w = Util.rand(1.2, 3.2)
+        local pos = c + Vector3.new(Util.rand(-1.6, 1.6), Util.rand(-2.6, 2.6), Util.rand(-1.2, 1.2))
+        local bar = Util.part({ Size = Vector3.new(w, 0.12, 0.12), CFrame = CFrame.new(pos), Color = Util.chance(0.5) and o.c1 or o.c2 })
+        Util.debris(bar, Util.rand(0.05, 0.12))
+      end
+    end)
+  end)
+end
+
+------------------------------------------------------------------ recettes
+local function sealSpec(D, colors, groups, extra)
+  local s = { diameter = D, colors = colors, groups = groups, canvas = 1024, brightness = 3, tr = 0.12 }
+  if extra then for k, v in pairs(extra) do s[k] = v end end
+  return s
+end
+
+local R = {}
+local SPOTS_BODY = { { "RightFoot" }, { "LeftFoot" }, { "LowerTorso" }, { "RightUpperArm" }, { "LeftUpperArm" }, { "UpperTorso", Vector3.new(0, 0.4, 0) } }
+
+R.solaire = function(k)
+  local p = k.pal
+  edge(k, p.p, 0.3)
+  flames(k, 1, { spots = SPOTS_BODY, ink = p.d, body = p.p, head = p.a, tail = p.s, core = p.w, size = 2.6, life = 1.3, rate = 9, accel = 7 })
+  embers(k, 1, p.p, 7)
+  crown(k, 1, { n = 16, len = 1.7, r = 1.25, tilt = 0.5, height = 1.5, c1 = p.p, c2 = p.s, speed = 0.35 })
+  k:light(1, k.rig.parts.UpperTorso, p.p, 0.9, 9)
+  orbit(k, 2, { count = 3, radius = 3.4, speed = 0.9, bob = 0.5, size = 0.7, c1 = p.a, c2 = p.p, trail = 0.5, tiltX = 0.15 })
+  risingRings(k, 2, { a = 1.8, b = 2.4, color = p.p, d0 = 3.2, d1 = 4.6, w = 9, h = 7 })
+  seal(k, 3, sealSpec(24, { p.p, p.s, p.a }, {
+    { spin = 0.12, elements = { { t = "ring", r = 0.49, w = 10, c = 1 }, { t = "ticks", n = 48, r0 = 0.455, r1 = 0.485, w = 4, c = 2 }, { t = "poly", n = 12, m = 5, r = 0.42, w = 5, c = 1 }, { t = "dots", n = 12, r = 0.45, d = 18, c = 3 } } },
+    { spin = -0.2, elements = { { t = "ring", r = 0.33, w = 6, c = 2 }, { t = "rays", n = 12, r0 = 0.16, r1 = 0.31, w = 10, c = 1, alt = true }, { t = "ring", r = 0.15, w = 8, c = 3 }, { t = "disc", r = 0.06, c = 3 } } },
+  }), {})
+  pillars(k, 3, { n = 8, radius = 8, height = 26, w = 2.6, c1 = p.p, c2 = p.a, spin = 0.1 })
+  local halo = seal(k, 3, sealSpec(15, { p.p, p.s, p.a }, {
+    { spin = 0.08, elements = { { t = "ring", r = 0.48, w = 12, c = 1 }, { t = "rays", n = 32, r0 = 0.36, r1 = 0.47, w = 6, c = 2, alt = true }, { t = "ring", r = 0.34, w = 5, c = 3 } } },
+  }, { vertical = true, brightness = 4 }), { behind = 2.8, up = 1.6 })
+  groundGlow(k, 3, p.s, 26)
+end
+
+R.eclipse = function(k)
+  local p = k.pal
+  edge(k, p.a, 0.25)
+  flames(k, 1, { spots = SPOTS_BODY, ink = p.d, body = p.d, head = p.p, tail = p.d, core = p.w, size = 2.4, life = 1.2, rate = 9, accel = 6, le = 0, tex = Util.TEX.smoke })
+  embers(k, 1, p.s, 8, 120)
+  converge(k, 1, { radius = 7, rate = 16, size = 0.35, c1 = p.p, c2 = p.s })
+  glitch(k, 1, { a = 0.2, b = 0.6, c1 = p.p, c2 = p.a })
+  local frag = seal(k, 1, sealSpec(6.4, { p.a, p.p, p.s }, {
+    { spin = 0.9, elements = { { t = "ring", r = 0.48, w = 14, c = 1 } } },
+    { spin = -0.6, elements = { { t = "ring", r = 0.4, w = 8, c = 2 } } },
+  }, { vertical = true, brightness = 4 }), { behind = 1.0, up = 1.5 })
+  orbit(k, 2, { count = 4, radius = 3.3, speed = 1.6, bob = 0.8, style = "shard", ink = p.d, c1 = p.p, tiltZ = 0.35 })
+  converge(k, 2, { radius = 16, rate = 30, size = 0.5, c1 = p.s, c2 = p.p, tex = Util.TEX.implode })
+  seal(k, 3, sealSpec(24, { p.p, p.a, p.d }, {
+    { spin = -0.18, elements = { { t = "disc", r = 0.16, c = 3 }, { t = "ring", r = 0.18, w = 22, c = 1 }, { t = "ring", r = 0.2, w = 5, c = 2 }, { t = "rays", n = 16, r0 = 0.22, r1 = 0.36, w = 8, c = 1, alt = true }, { t = "ring", r = 0.47, w = 8, c = 1 }, { t = "poly", n = 8, m = 3, r = 0.44, w = 4, c = 2 } } },
+    { spin = 0.35, elements = { { t = "ring", r = 0.4, w = 4, c = 2 }, { t = "dots", n = 8, r = 0.4, d = 16, c = 2 } } },
+  }), {})
+  bolts(k, 3, { a = 0.5, b = 1.1, count = 2, len = 5, thick = 0.18, c1 = p.p, c2 = p.a, key = "e" })
+  pillars(k, 3, { n = 5, radius = 7, height = 20, w = 2.0, c1 = p.p, c2 = p.d, spin = -0.25 })
+  groundGlow(k, 3, p.p, 24)
+end
+
+R.foudre = function(k)
+  local p = k.pal
+  edge(k, p.p, 0.25)
+  flames(k, 1, { spots = SPOTS_BODY, ink = p.d, body = p.s, head = p.p, tail = p.d, core = p.w, size = 1.8, life = 0.7, rate = 11, accel = 12, le = 0.9, tex = Util.TEX.spark })
+  embers(k, 1, p.a, 14, 180)
+  bolts(k, 1, { a = 0.12, b = 0.3, count = 2, len = 3, thick = 0.12, c1 = p.p, c2 = p.a })
+  k:light(1, k.rig.parts.UpperTorso, p.p, 1.4, 11)
+  orbit(k, 2, { count = 3, radius = 3.0, speed = 3.2, bob = 0.9, size = 0.6, c1 = p.a, c2 = p.p, trail = 0.35, tiltZ = 0.5 })
+  bolts(k, 2, { a = 0.25, b = 0.6, count = 1, len = 7, thick = 0.2, c1 = p.p, c2 = p.a, key = "f" })
+  seal(k, 3, sealSpec(22, { p.p, p.s, p.a }, {
+    { spin = 0.7, elements = { { t = "ring", r = 0.49, w = 8, c = 1 }, { t = "poly", n = 6, m = 2, r = 0.44, w = 8, c = 2 }, { t = "ticks", n = 36, r0 = 0.45, r1 = 0.485, w = 4, c = 3 } } },
+    { spin = -1.3, elements = { { t = "poly", n = 6, m = 1, r = 0.3, w = 6, c = 1 }, { t = "ring", r = 0.28, w = 5, c = 3 }, { t = "dots", n = 6, r = 0.3, d = 20, c = 1 } } },
+  }), {})
+  k:tick(function(dt, t, sl)
+    if sl[3] < 0.3 then return end
+    k:every("strike", 0.5, 1.1, dt, function()
+      local g = k:ground()
+      local a = Util.rand(0, math.pi * 2)
+      local r = Util.rand(5, 10)
+      local base = g + Vector3.new(math.cos(a) * r, 0, math.sin(a) * r)
+      Util.bolt(base + Vector3.new(0, 34, 0), base, 9, 2.0, 0.32, p.a, 0.18)
+      Util.bolt(base + Vector3.new(0, 34, 0), base, 9, 2.4, 0.7, p.p, 0.14)
+      Util.shockRing(CFrame.new(base.X, base.Y + 0.1, base.Z), 1, 7, 0.4, p.p, 14, 1)
+      Util.flash(CFrame.new(base.X, base.Y + 0.6, base.Z), 2.4, 0.4, 0.2, p.a)
+    end)
+  end)
+  groundGlow(k, 3, p.s, 22)
+end
+
+R.abysse = function(k)
+  local p = k.pal
+  edge(k, p.p, 0.3)
+  ribbons(k, 1, { n = 3, src = { "RightUpperArm", "LeftUpperArm", "LowerTorso" }, radius = 3.0, speed = 1.1, w = 1.4, curve = 3, c1 = p.p, c2 = p.s })
+  for _, spot in ipairs({ { "UpperTorso", Vector3.new(0, 0.4, 0) }, { "LowerTorso", Vector3.new(0, 0, 0) } }) do
+    local a = k:att(spot[1], spot[2])
+    k:emit(1, a, { Texture = Util.TEX.glow, Color = Util.csq2(p.a, p.p), LightEmission = 0.6, Size = Util.nsq({ { 0, 0.1 }, { 0.5, 0.3 }, { 1, 0.15 } }), Lifetime = NumberRange.new(1.4, 2.2), Speed = NumberRange.new(0.5, 1.4), SpreadAngle = Vector2.new(80, 80), Acceleration = Vector3.new(0, 3.5, 0), Transparency = Util.nsq({ { 0, 1 }, { 0.2, 0.45 }, { 0.8, 0.5 }, { 1, 1 } }) }, 12)
+  end
+  local eye = seal(k, 1, sealSpec(3.4, { p.a, p.p, p.d }, { { spin = 0, elements = { { t = "eye", r = 0.46, w = 18, c = 1, c2 = 2, c3 = 3 } } } }, { vertical = true, brightness = 3 }), { behind = 0.8, up = 3.3 })
+  orbit(k, 2, { count = 3, radius = 3.0, speed = 0.7, bob = 0.7, size = 1.3, c1 = p.p, c2 = p.s, mat = Enum.Material.ForceField, tiltX = 0.25 })
+  risingRings(k, 2, { a = 1.2, b = 1.6, color = p.p, d0 = 3.6, d1 = 5.2, w = 8, h = 6, life = 1.4 })
+  ripples(k, 3, { a = 0.8, b = 1.0, d0 = 1, d1 = 24, life = 1.8, color = p.p, w0 = 12 })
+  seal(k, 3, sealSpec(24, { p.p, p.s, p.a }, {
+    { spin = 0.15, elements = { { t = "ring", r = 0.49, w = 9, c = 1 }, { t = "ring", r = 0.4, w = 4, c = 2 }, { t = "petals", n = 6, r0 = 0.1, r1 = 0.38, pw = 0.14, w = 5, c = 1 }, { t = "dots", n = 24, r = 0.45, d = 10, c = 3 } } },
+  }), {})
+  pillars(k, 3, { n = 5, radius = 7, height = 18, w = 2.2, c1 = p.p, c2 = p.a, spin = 0.2 })
+  groundGlow(k, 3, p.s, 24)
+end
+
+R.sylve = function(k)
+  local p = k.pal
+  edge(k, p.p, 0.3)
+  orbit(k, 1, { count = 12, radius = 2.2, rise = 0.5, span = 7, style = "leaf", c1 = p.p, speed = 1.4, breathe = 0.08 })
+  orbit(k, 1, { count = 8, radius = 2.6, rise = 0.3, span = 6, size = 0.25, c1 = p.w, c2 = p.s, speed = 0.9, bob = 0.3 })
+  embers(k, 1, p.s, 6, 160)
+  k:light(1, k.rig.parts.UpperTorso, p.p, 0.7, 9)
+  orbit(k, 2, { count = 6, radius = 3.2, speed = -0.8, style = "leaf", c1 = p.a, rise = 0.25, span = 5, height = 1 })
+  orbit(k, 2, { count = 34, radius = 1.9, rise = 0.18, span = 7.5, size = 0.32, c1 = p.s, c2 = p.p, speed = 1.7, breathe = 0.06 })
+  risingRings(k, 2, { a = 2.4, b = 3.0, color = p.s, d0 = 3.0, d1 = 4.2, w = 7, h = 6, life = 1.8 })
+  seal(k, 3, sealSpec(24, { p.p, p.s, p.a }, {
+    { spin = 0.1, elements = { { t = "ring", r = 0.49, w = 9, c = 1 }, { t = "petals", n = 8, r0 = 0.12, r1 = 0.44, pw = 0.2, w = 6, c = 1 }, { t = "petals", n = 8, r0 = 0.1, r1 = 0.3, pw = 0.12, w = 5, c = 3, rot = 22.5 }, { t = "dots", n = 16, r = 0.47, d = 12, c = 2 } } },
+    { spin = -0.15, elements = { { t = "ring", r = 0.1, w = 10, c = 2 }, { t = "disc", r = 0.04, c = 3 } } },
+  }), {})
+  pillars(k, 3, { n = 6, radius = 7, height = 20, w = 2.0, c1 = p.p, c2 = p.s, spin = 0.12 })
+  groundGlow(k, 3, p.p, 24)
+end
+
+R.chronos = function(k)
+  local p = k.pal
+  edge(k, p.p, 0.3)
+  embers(k, 1, p.s, 8, 120)
+  local waist = seal(k, 1, sealSpec(5, { p.p, p.s, p.a }, {
+    { spin = 0, elements = { { t = "ring", r = 0.49, w = 8, c = 1 }, { t = "ticks", n = 12, r0 = 0.4, r1 = 0.48, w = 6, c = 2 }, { t = "hand", name = "h1", len = 0.34, w = 12, c = 2 } } },
+  }), { y = 0 })
+  waist.part.Size = Vector3.new(5, 0.1, 5)
+  waist.onWaist = true
+  k:tick(function(dt, t)
+    waist.part.CFrame = CFrame.new(k:center() + Vector3.new(0, 0.1, 0))
+    local n = math.floor(t * 2)
+    local u = math.clamp((t * 2 - n) * 5, 0, 1)
+    waist.refs.h1.Rotation = (n + Util.outBack(u)) * 30
+  end)
+  orbit(k, 2, { count = 4, radius = 3.2, step = 0.5, stepAngle = math.pi / 2 / 1, style = "tick", c1 = p.p, c2 = p.s, size = 0.6, tiltX = 0.12 })
+  risingRings(k, 2, { a = 1.0, b = 1.0, color = p.s, d0 = 3.4, d1 = 4.4, w = 6, h = 6, life = 0.9 })
+  local gear = function(D, spin, teeth, ph)
+    return sealSpec(D, { p.p, p.s, p.a }, { { spin = spin, phase = ph, elements = { { t = "ring", r = 0.4, w = 8, c = 1 }, { t = "ticks", n = teeth, r0 = 0.4, r1 = 0.49, w = 10, c = 2 }, { t = "ring", r = 0.16, w = 6, c = 1 }, { t = "rays", n = 6, r0 = 0.16, r1 = 0.38, w = 5, c = 3 } } } })
+  end
+  seal(k, 3, sealSpec(26, { p.p, p.s, p.a }, {
+    { spin = 0.12, elements = { { t = "ring", r = 0.49, w = 10, c = 1 }, { t = "ticks", n = 60, r0 = 0.455, r1 = 0.485, w = 3, c = 3 }, { t = "ticks", n = 12, r0 = 0.42, r1 = 0.485, w = 8, c = 2 } } },
+    { spin = -0.25, elements = { { t = "ring", r = 0.32, w = 5, c = 2 }, { t = "poly", n = 12, m = 5, r = 0.3, w = 3, c = 1 } } },
+  }), {})
+  local g1 = seal(k, 3, gear(9, 0.9, 16, 0), { y = 0.1 })
+  local g2 = seal(k, 3, gear(6, -1.35, 12, 0.3), { y = 0.1 })
+  k:tick(function(dt, t)
+    local g = k:ground()
+    g1.part.CFrame = CFrame.new(g.X + 6.5, g.Y + 0.1, g.Z + 4)
+    g2.part.CFrame = CFrame.new(g.X - 6, g.Y + 0.1, g.Z - 5)
+  end)
+  local clock = seal(k, 3, sealSpec(16, { p.p, p.s, p.a }, {
+    { spin = 0, elements = { { t = "ring", r = 0.49, w = 12, c = 1 }, { t = "ticks", n = 12, r0 = 0.4, r1 = 0.47, w = 10, c = 2 }, { t = "ticks", n = 60, r0 = 0.44, r1 = 0.47, w = 3, c = 3 }, { t = "hand", name = "sec", len = 0.4, w = 8, c = 2 }, { t = "hand", name = "min", len = 0.3, w = 14, c = 1 }, { t = "disc", r = 0.03, c = 2 } } },
+  }, { vertical = true, brightness = 4 }), { behind = 2.8, up = 1.6 })
+  k:tick(function(dt, t)
+    local n = math.floor(t)
+    local u = math.clamp((t - n) * 6, 0, 1)
+    clock.refs.sec.Rotation = (n + Util.outBack(u)) * 6
+    clock.refs.min.Rotation = t * 0.5
+  end)
+  groundGlow(k, 3, p.s, 22)
+end
+
+------------------------------------------------------------------ API
+function Aura.new(rig, id)
+  local k = newKit(rig, id)
+  R[id](k)
+  k:applyLayers()
+  return k
+end
+
+function Kit:setTarget(s) self.target = math.clamp(s, 0, 1) end
+function Kit:setIntensity(s) self.target = s self.s = s end
+function Kit:getIntensity() return self.target end
+
+function Kit:setSleep(flag)
+  if flag == self.sleeping then return end
+  self.sleeping = flag
+  if flag then
+    self.sl = { 0, 0, 0 }
+    self:applyLayers()
+  else
+    self.s = -1 -- force le recalcul
+  end
+end
+
+local function layers(s)
+  return Util.smooth((s - 0.02) / 0.33), Util.smooth((s - 0.28) / 0.4), Util.smooth((s - 0.62) / 0.38)
+end
+
+function Kit:update(dt, t, camPos)
+  if self.sleeping then return end
+  self.cam = camPos or self.cam
+  local diff = self.target - self.s
+  if math.abs(diff) > 0.001 or self.s < 0 then
+    self.s = (self.s < 0) and self.target or (self.s + diff * math.min(1, dt * 3))
+    local a, b, c = layers(self.s)
+    self.sl = { a, b, c }
+    self:applyLayers()
+  end
+  if self.s <= 0.02 then return end
+  for _, fn in ipairs(self.ticks) do
+    local ok, err = pcall(fn, dt, t, self.sl)
+    if not ok then
+      Util.errors[#Util.errors + 1] = "aura " .. self.id .. " : " .. tostring(err)
+      warn("[ComboKit] aura " .. self.id .. " : " .. tostring(err))
+    end
+  end
+end
+
+-- éveil : événement mis en scène (anneaux au sol + flash + colonne), pas un état
+function Kit:burst(power)
+  power = power or 1
+  local g = self:ground()
+  local p = self.pal
+  Util.flash(CFrame.new(g.X, g.Y + 3, g.Z), 1, 12 * power, 0.35, p.w)
+  for i = 1, 3 do
+    Util.shockRing(CFrame.new(g.X, g.Y + 0.1, g.Z), 2, 20 * power + i * 6, 0.7 + i * 0.12, i == 2 and p.a or p.p, 26, 2, (i - 1) * 0.08)
+  end
+  local col = Util.part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(40, 5, 5), CFrame = CFrame.new(g.X, g.Y + 20, g.Z) * CFrame.Angles(0, 0, math.pi / 2), Color = p.p, Transparency = 0.35 })
+  Util.over(0.6, function(a)
+    local w = 5 * (1 - a * 0.9)
+    col.Size = Vector3.new(40 + a * 20, w, w)
+    col.Transparency = 0.35 + a * 0.65
+  end, function() col:Destroy() end)
+end
+
+function Kit:destroy()
+  self.folder:Destroy()
+  self.ticks = {}
+  self.regs = {}
+end
+
+return Aura
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX6"><Properties><string name="Name">Fx</string><ProtectedString name="Source"><![CDATA[-- Fx : effets de combat (impacts, croissants, ondes, fissures, débris, rayon d'ultime, charge).
+-- Principes appliqués (vfx-principes.md) : un flash qui est la plus grande chose à l'écran à t=0 ; le reste à +0,03 s et plus,
+-- décalé ; fond d'encre sombre derrière la couleur ; le blanc est une forme FINE ; l'intensité ne fait que descendre ;
+-- chaque palier du combo est plus grand, plus vif et visiblement différent.
+local Util = require(script.Parent.Util)
+local Seal = require(script.Parent.Seal)
+local N = Util.N
+
+local Fx = {}
+Fx.onShake = nil   -- fonction(force, durée) branchée par la caméra
+Fx.onFlash = nil   -- fonction(couleur, durée, force) branchée par l'UI
+Fx.onFov = nil     -- fonction(delta, durée)
+
+local V3 = Vector3.new
+
+-- rafale d'un ParticleEmitter jetable
+function Fx.puff(pos, props, count, life)
+  local host = Util.host(CFrame.new(pos), 0.2)
+  local e = Util.emitter(host, props)
+  e.Rate = 0
+  e:Emit(count)
+  Util.debris(host, (life or 1.5) + 0.5)
+  return host
+end
+
+-- étoile d'impact : 4 aiguilles fines qui se croisent
+local function star(pos, color, len, life, thick, delay)
+  local roll = Util.rand(0, math.pi)
+  local lookAt = CFrame.new(pos) * CFrame.Angles(Util.rand(0, 6), Util.rand(0, 6), roll)
+  local bars = {}
+  for i = 1, 3 do
+    bars[i] = Util.part({ Size = V3(thick, thick, len), CFrame = lookAt * CFrame.Angles(0, 0, (i - 1) * math.pi / 3), Color = color, Transparency = 1 })
+  end
+  Util.over(life, function(a)
+    local s = 1 - a * 0.5
+    for _, b in ipairs(bars) do
+      local th = math.max(0.03, thick * (1 - a))
+      b.Size = V3(th, th, len * (0.4 + 1.2 * Util.outCubic(a)) * s)
+      b.Transparency = a < 0.05 and 1 or Util.inQuad(a)
+    end
+  end, function() for _, b in ipairs(bars) do b:Destroy() end end, delay)
+end
+
+-- impact : power 1..5
+function Fx.impact(pos, pal, power, dir)
+  local pw = power or 1
+  -- 0 : flash (la plus grande chose à l'écran), fond d'encre, boule chaude
+  local ink = Util.ball(CFrame.new(pos), 1.2 * pw + 1, pal.d, 0.1)
+  Util.over(0.22, function(a) local s = (1.2 * pw + 1) * (1 + a * 1.4) ink.Size = V3(s, s, s) ink.Transparency = 0.1 + a * 0.9 end, function() ink:Destroy() end)
+  Util.flash(CFrame.new(pos), 1.5 + pw * 1.6, 0.5, 0.16, pal.w)
+  Util.flash(CFrame.new(pos), 1 + pw * 1.0, 3 + pw * 2.4, 0.28, pal.p, 0.03)
+  -- +0,03 s : étoiles (couleur + blanc fin)
+  star(pos, pal.p, 3.5 + pw * 1.8, 0.22, 0.5, 0.02)
+  star(pos, pal.w, 2.6 + pw * 1.2, 0.16, 0.2, 0.02)
+  -- +0,05 s : anneau et étincelles
+  Util.shockRing(CFrame.new(pos) * CFrame.Angles(Util.rand(0.4, 1.3), Util.rand(0, 6), 0), 1, 5 + pw * 3.2, 0.3, pal.p, 22 + pw * 3, 1, 0.05)
+  Fx.puff(pos, {
+    Texture = Util.TEX.spark, Color = Util.csq({ { 0, pal.w }, { 0.4, pal.p }, { 1, pal.s } }), Orientation = Enum.ParticleOrientation.VelocityParallel,
+    Speed = NumberRange.new(18, 48 + pw * 8), Drag = 4, SpreadAngle = Vector2.new(180, 180), Lifetime = NumberRange.new(0.22, 0.5),
+    Size = Util.nsq({ { 0, 1.2 + pw * 0.3 }, { 1, 0 } }), Squash = Util.nsq({ { 0, -0.6 }, { 1, -0.6 } }), Rotation = NumberRange.new(-90, -90),
+    Transparency = Util.nsq({ { 0, 0 }, { 0.7, 0.3 }, { 1, 1 } }), Brightness = 3,
+  }, 10 + pw * 6, 0.7)
+  Fx.puff(pos, {
+    Texture = Util.TEX.smoke, Color = Util.csq2(Color3.fromRGB(120, 112, 128), Color3.fromRGB(90, 84, 100)), LightEmission = 0, LightInfluence = 0.6,
+    Speed = NumberRange.new(3, 9), Drag = 3, SpreadAngle = Vector2.new(180, 180), Lifetime = NumberRange.new(0.5, 1.0),
+    Size = Util.nsq({ { 0, 1.5 }, { 1, 4 + pw } }), Transparency = Util.nsq({ { 0, 0.6 }, { 1, 1 } }),
+  }, 3 + pw * 2, 1.2)
+  -- lumière brève
+  local host = Util.host(CFrame.new(pos), 0.2)
+  local l = Util.light(host, pal.p, 3 + pw * 1.5, 10 + pw * 4)
+  Util.over(0.45, function(a) l.Brightness = (3 + pw * 1.5) * (1 - a) end, function() host:Destroy() end)
+  if Fx.onShake then Fx.onShake(0.25 + pw * 0.22, 0.12 + pw * 0.03) end
+end
+
+-- croissant de slash : un Trail balayé par une pièce qui tourne (pas de mesh)
+-- cf : repère du pivot ; axe de balayage = Y local ; rayon r, largeur w ; angles en radians
+function Fx.slash(cf, r, w, a0, a1, dur, pal, life)
+  local host = Util.part({ Transparency = 1, Material = Enum.Material.SmoothPlastic, Size = V3(0.2, 0.2, 0.2), CFrame = cf * CFrame.Angles(0, a0, 0) })
+  local function trail(c1, c2, width, lifetime, le, bright)
+    local a0 = Util.attachment(host, V3(0, 0, -(r - width / 2)))
+    local a1 = Util.attachment(host, V3(0, 0, -(r + width / 2)))
+    return N("Trail", { Attachment0 = a0, Attachment1 = a1, Lifetime = lifetime, Enabled = false, Color = Util.csq2(c1, c2), LightEmission = le, Brightness = bright, FaceCamera = false,
+      Transparency = Util.nsq({ { 0, 0.05 }, { 0.5, 0.35 }, { 1, 1 } }), MinLength = 0.01 }, host)
+  end
+  local t1 = trail(pal.d, pal.d, w * 1.25, life * 1.15, 0, 1)            -- fond d'encre
+  local t2 = trail(pal.p, pal.s, w, life, 0.8, 3)                         -- corps
+  local t3 = trail(pal.w, pal.a, w * 0.3, life * 0.8, 1, 6)               -- cœur fin
+  local first = true
+  Util.over(dur, function(a)
+    host.CFrame = cf * CFrame.Angles(0, Util.lerp(a0, a1, Util.outQuad(a)), 0)
+    if first then t1.Enabled = true t2.Enabled = true t3.Enabled = true first = false end
+  end, function()
+    t1.Enabled = false t2.Enabled = false t3.Enabled = false
+    Util.debris(host, life + 0.4)
+  end)
+end
+
+-- poussière
+function Fx.dust(pos, n, size, spread)
+  Fx.puff(pos + V3(0, 0.4, 0), {
+    Texture = Util.TEX.smoke, Color = Util.csq2(Color3.fromRGB(150, 140, 160), Color3.fromRGB(96, 90, 108)), LightEmission = 0, LightInfluence = 0.7,
+    Speed = NumberRange.new(spread * 0.4, spread), Drag = 3, SpreadAngle = Vector2.new(90, 90), EmissionDirection = Enum.NormalId.Top,
+    Lifetime = NumberRange.new(0.8, 1.6), Size = Util.nsq({ { 0, size * 0.4 }, { 1, size } }), Transparency = Util.nsq({ { 0, 0.45 }, { 0.5, 0.7 }, { 1, 1 } }),
+    Rotation = NumberRange.new(-180, 180), RotSpeed = NumberRange.new(-40, 40),
+  }, n, 2)
+end
+
+-- fissures rayonnantes au sol : encre dessous, couleur dessus, extinction lente
+function Fx.cracks(pos, pal, radius, n, life)
+  local made = {}
+  for i = 1, n do
+    local a = (i / n) * math.pi * 2 + Util.rand(-0.2, 0.2)
+    local p0 = V3(pos.X, pos.Y + 0.06, pos.Z)
+    local len = radius * Util.rand(0.6, 1.0)
+    local segs = 4
+    local cur = p0
+    for s = 1, segs do
+      local dir = V3(math.cos(a + Util.rand(-0.35, 0.35)), 0, math.sin(a + Util.rand(-0.35, 0.35)))
+      local nxt = cur + dir * (len / segs)
+      local w = (1 - s / (segs + 1)) * 0.7 + 0.15
+      local ink = Util.segment(cur, nxt, w * 2.0, pal.d, 0.1)
+      local glow = Util.segment(cur + V3(0, 0.03, 0), nxt + V3(0, 0.03, 0), w, pal.p, 0)
+      if ink then made[#made + 1] = { ink, 0.1 } end
+      if glow then made[#made + 1] = { glow, 0 } end
+      cur = nxt
+    end
+  end
+  Util.over(life or 1.6, function(a)
+    for _, m in ipairs(made) do
+      local f = (a < 0.3) and 0 or ((a - 0.3) / 0.7)
+      m[1].Transparency = Util.fade(m[2], 1 - f)
+    end
+  end, function() for _, m in ipairs(made) do m[1]:Destroy() end end)
+end
+
+-- débris balistiques
+function Fx.debris(pos, pal, n, power)
+  local chunks = {}
+  for i = 1, n do
+    local s = Util.rand(0.35, 1.2)
+    local a = Util.rand(0, math.pi * 2)
+    local sp = Util.rand(8, 22) * (0.6 + power * 0.18)
+    chunks[i] = {
+      p = Util.part({ Size = V3(s, s * Util.rand(0.5, 1), s * Util.rand(0.6, 1.1)), CFrame = CFrame.new(pos + V3(0, 0.6, 0)), Color = Color3.fromRGB(46, 42, 56), Material = Enum.Material.Slate }),
+      v = V3(math.cos(a) * sp, Util.rand(14, 34) * (0.6 + power * 0.15), math.sin(a) * sp),
+      pos = pos + V3(Util.rand(-1, 1), 0.6, Util.rand(-1, 1)), rot = V3(Util.rand(-6, 6), Util.rand(-6, 6), Util.rand(-6, 6)), ang = V3(0, 0, 0), bounced = false,
+    }
+    -- liseré de la couleur de l'aura (arête chaude des éclats)
+    chunks[i].p.Color = (i % 3 == 0) and pal.p or Color3.fromRGB(46, 42, 56)
+    if i % 3 == 0 then chunks[i].p.Material = Enum.Material.Neon end
+  end
+  local t = 0
+  Util.every(function(dt)
+    t = t + dt
+    for _, c in ipairs(chunks) do
+      c.v = c.v - V3(0, 78 * dt, 0)
+      c.pos = c.pos + c.v * dt
+      if c.pos.Y < pos.Y + 0.2 then
+        c.pos = V3(c.pos.X, pos.Y + 0.2, c.pos.Z)
+        if not c.bounced then c.v = V3(c.v.X * 0.5, -c.v.Y * 0.35, c.v.Z * 0.5) c.bounced = true else c.v = V3(0, 0, 0) c.rot = V3(0, 0, 0) end
+      end
+      c.ang = c.ang + c.rot * dt
+      c.p.CFrame = CFrame.new(c.pos) * CFrame.Angles(c.ang.X, c.ang.Y, c.ang.Z)
+      if t > 1.1 then c.p.Transparency = math.clamp((t - 1.1) / 0.5, 0, 1) end
+    end
+    if t > 1.6 then
+      for _, c in ipairs(chunks) do c.p:Destroy() end
+      return true
+    end
+    return false
+  end)
+end
+
+-- onde de choc complète : anneaux + poussière en couronne
+function Fx.shockwave(pos, pal, radius)
+  local cf = CFrame.new(pos.X, pos.Y + 0.1, pos.Z)
+  Util.shockRing(cf, 2, radius * 2, 0.55, pal.p, 30, 2)
+  Util.shockRing(cf, 1, radius * 1.5, 0.45, pal.w, 12, 1, 0.04)
+  Util.shockRing(cf, 2, radius * 2.4, 0.8, pal.s, 44, 3, 0.09)
+  Fx.dust(pos, 26, 7, radius * 1.1)
+end
+
+-- colonne de lumière qui part de l'impact
+function Fx.pillar(pos, pal, height, width)
+  local col = Util.part({ Shape = Enum.PartType.Cylinder, Size = V3(height, width, width), CFrame = CFrame.new(pos.X, pos.Y + height / 2, pos.Z) * CFrame.Angles(0, 0, math.pi / 2), Color = pal.p, Transparency = 0.3 })
+  local core = Util.part({ Shape = Enum.PartType.Cylinder, Size = V3(height, width * 0.4, width * 0.4), CFrame = col.CFrame, Color = pal.w, Transparency = 0.1 })
+  Util.over(0.7, function(a)
+    local k = 1 - Util.outCubic(a)
+    col.Size = V3(height * (1 + a * 0.4), width * (0.3 + 0.7 * k), width * (0.3 + 0.7 * k))
+    local cw = math.max(0.05, width * 0.4 * k)
+    core.Size = V3(height * (1 + a * 0.4), cw, cw)
+    col.Transparency = 0.3 + a * 0.7
+    core.Transparency = 0.1 + a * 0.9
+    col.CFrame = CFrame.new(pos.X, pos.Y + col.Size.X / 2, pos.Z) * CFrame.Angles(0, 0, math.pi / 2)
+    core.CFrame = col.CFrame
+  end, function() col:Destroy() core:Destroy() end)
+end
+
+-- signature de chaque aura sur l'impact
+function Fx.flavor(id, pos, pal, power)
+  if id == "solaire" then
+    Fx.puff(pos, { Texture = Util.TEX.spark, Color = Util.csq2(pal.a, pal.s), Speed = NumberRange.new(6, 16), Acceleration = V3(0, 10, 0), Drag = 1.5, SpreadAngle = Vector2.new(60, 60), EmissionDirection = Enum.NormalId.Top,
+      Lifetime = NumberRange.new(0.8, 1.5), Size = Util.nsq({ { 0, 0.7 }, { 1, 0 } }) }, 12 + power * 4, 1.6)
+  elseif id == "eclipse" then
+    local b = Util.ball(CFrame.new(pos), 0.2, pal.d, 0)
+    Util.over(0.3, function(a) local s = 0.2 + 5 * math.sin(a * math.pi) b.Size = V3(s, s, s) end, function() b:Destroy() end)
+    for i = 1, 2 do Util.bolt(pos, pos + V3(Util.rand(-4, 4), Util.rand(-2, 4), Util.rand(-4, 4)), 5, 0.8, 0.16, pal.p, 0.14) end
+  elseif id == "foudre" then
+    for i = 1, 3 + power do Util.bolt(pos, pos + V3(Util.rand(-5, 5), Util.rand(-1, 5), Util.rand(-5, 5)), 6, 1.0, 0.18, Util.chance(0.4) and pal.a or pal.p, 0.14) end
+  elseif id == "abysse" then
+    Fx.puff(pos, { Texture = Util.TEX.glow, Color = Util.csq2(pal.a, pal.p), LightEmission = 0.5, Speed = NumberRange.new(8, 18), Acceleration = V3(0, -30, 0), SpreadAngle = Vector2.new(70, 70), EmissionDirection = Enum.NormalId.Top,
+      Lifetime = NumberRange.new(0.5, 0.9), Size = Util.nsq({ { 0, 0.5 }, { 1, 0.15 } }) }, 14 + power * 4, 1.2)
+  elseif id == "sylve" then
+    for i = 1, 5 + power * 2 do
+      local leaf = Util.part({ Size = V3(0.7, 0.07, 0.36), CFrame = CFrame.new(pos), Color = Util.chance(0.5) and pal.p or pal.s, Material = Enum.Material.SmoothPlastic })
+      local v = V3(Util.rand(-8, 8), Util.rand(6, 14), Util.rand(-8, 8))
+      local p0 = pos
+      local rx, rz = Util.rand(-8, 8), Util.rand(-8, 8)
+      Util.over(1.1, function(a)
+        local t = a * 1.1
+        leaf.CFrame = CFrame.new(p0 + v * t - V3(0, 9 * t * t, 0)) * CFrame.Angles(rx * t, 0, rz * t)
+        leaf.Transparency = Util.inCubic(a)
+      end, function() leaf:Destroy() end)
+    end
+  elseif id == "chronos" then
+    local s = Seal.build({ diameter = 5 + power, vertical = true, colors = { pal.p, pal.s, pal.a }, canvas = 512, brightness = 4, tr = 0, groups = { { spin = 0, elements = { { t = "ring", r = 0.48, w = 10, c = 1 }, { t = "ticks", n = 12, r0 = 0.38, r1 = 0.47, w = 8, c = 2 }, { t = "hand", len = 0.3, w = 10, c = 2, name = "h" } } } } })
+    local cam = workspace.CurrentCamera.CFrame.Position
+    Util.over(0.45, function(a)
+      s.part.CFrame = CFrame.lookAt(pos, cam)
+      s.refs.h.Rotation = a * 360
+      s.group.GroupTransparency = a * a
+    end, function() s.part:Destroy() end)
+  end
+end
+
+------------------------------------------------------------------ rayon de l'ultime
+-- origine : position de départ, dir : direction (unitaire). Renvoie le point d'arrivée.
+function Fx.nova(origin, dir, pal, opts)
+  opts = opts or {}
+  local L = opts.length or 130
+  local hold = opts.hold or 1.4
+  local up = V3(0, 1, 0)
+  local base = CFrame.lookAt(origin, origin + dir) * CFrame.Angles(0, math.pi / 2, 0)
+  local function layer(radius, color, tr, mat)
+    local p = Util.part({ Shape = Enum.PartType.Cylinder, Size = V3(1, radius * 2, radius * 2), CFrame = base, Color = color, Transparency = tr, Material = mat or Enum.Material.Neon })
+    return p
+  end
+  local outer = layer(6.5, pal.s, 0.7)
+  local mid = layer(4.0, pal.p, 0.3)
+  local core = layer(1.7, pal.w, 0.0)
+  local ink = layer(7.6, pal.d, 0.45, Enum.Material.SmoothPlastic)
+  local host = Util.host(CFrame.new(origin), 0.2)
+  local light = Util.light(host, pal.p, 5, 50)
+  local total = 0.3 + hold + 0.4
+  Fx.flash(origin, pal)
+  local sx, sy = 0, 0
+  Util.over(total, function(a)
+    local t = a * total
+    local grow = math.clamp(t / 0.25, 0, 1)
+    local shrink = 1 - math.clamp((t - 0.3 - hold) / 0.4, 0, 1)
+    local k = Util.outBack(grow) * shrink
+    local len = L * Util.outCubic(grow)
+    local pulse = 1 + 0.07 * math.sin(t * 38) + 0.05 * math.sin(t * 61)
+    local function set(p, r, tr)
+      local rr = math.max(0.05, r * k * pulse)
+      p.Size = V3(math.max(0.1, len), rr * 2, rr * 2)
+      p.CFrame = base * CFrame.new(len / 2, 0, 0)
+      p.Transparency = tr
+    end
+    -- le repère de base a son axe X le long de dir : on décale vers l'avant le long de -X local
+    set(outer, 6.5, 0.7 + (1 - shrink) * 0.3)
+    set(mid, 4.0, 0.3 + (1 - shrink) * 0.7)
+    set(core, 1.7, (1 - shrink) * 1)
+    set(ink, 7.6, 0.45 + (1 - shrink) * 0.55)
+    light.Brightness = 5 * k
+  end, function() outer:Destroy() mid:Destroy() core:Destroy() ink:Destroy() host:Destroy() end)
+  -- anneaux propulsés le long du rayon
+  local rings = 0
+  Util.over(0.3 + hold, function(a)
+    local t = a * (0.3 + hold)
+    local want = math.floor(t / 0.09)
+    while rings < want do
+      rings = rings + 1
+      local right = dir:Cross(up)
+      if right.Magnitude < 0.01 then right = V3(1, 0, 0) end
+      right = right.Unit
+      local part = Util.part({ Transparency = 1, Material = Enum.Material.SmoothPlastic, Size = V3(9, 0.1, 9) })
+      local sgs = {}
+      for _, f in ipairs({ Enum.NormalId.Top, Enum.NormalId.Bottom }) do
+        local sg, fr, st = Util.ringGui(part, rings % 2 == 0 and pal.w or pal.p, 18, f, 512)
+        sgs[#sgs + 1] = st
+      end
+      Util.over(0.55, function(b)
+        local d = Util.lerp(8, 20, b)
+        part.Size = V3(d, 0.1, d)
+        part.CFrame = CFrame.fromMatrix(origin + dir * (b * L * 0.9), right, dir)
+        for _, st in ipairs(sgs) do st.Transparency = b * b end
+      end, function() part:Destroy() end)
+    end
+  end)
+  -- onde de choc qui court sur le sol sous le rayon
+  for i = 1, 8 do
+    local d = (i / 8) * L * 0.9
+    local gp = origin + dir * d
+    Util.later(i * 0.035, function()
+      Util.shockRing(CFrame.new(gp.X, origin.Y - 2.8, gp.Z), 3, 22, 0.5, pal.p, 20, 2)
+      Fx.dust(V3(gp.X, origin.Y - 3, gp.Z), 8, 6, 14)
+    end)
+  end
+  -- explosion finale au bout
+  local far = origin + dir * (L * 0.88)
+  local ground = V3(far.X, origin.Y - 3, far.Z)
+  Util.later(0.28, function()
+    Fx.shockwave(ground, pal, 30)
+    Fx.cracks(ground, pal, 26, 14, 2.4)
+    Fx.debris(ground, pal, 34, 4)
+    Fx.pillar(ground, pal, 90, 14)
+    Util.flash(CFrame.new(far.X, origin.Y, far.Z), 4, 44, 0.8, pal.w)
+    Util.flash(CFrame.new(far.X, origin.Y, far.Z), 3, 60, 1.0, pal.p, 0.05)
+    if Fx.onShake then Fx.onShake(1.6, 0.6) end
+  end)
+  return far
+end
+
+function Fx.flash(pos, pal)
+  Util.flash(CFrame.new(pos), 3, 26, 0.35, pal.w)
+  for i = 1, 3 do Util.shockRing(CFrame.new(pos) * CFrame.Angles(math.pi / 2, 0, 0), 2, 16 + i * 6, 0.45, pal.p, 20, 2, i * 0.05) end
+end
+
+------------------------------------------------------------------ charge de l'ultime
+-- renvoie un objet {stop(pop)} ; la charge converge vers la poitrine, un sceau grandit au sol, une sphère d'énergie se forme.
+function Fx.charge(rig, pal)
+  local h = { alive = true }
+  local folder = N("Folder", { Name = "Charge" }, Util.fxRoot())
+  local ground = rig.cf.Position
+  local seal = Seal.build({ diameter = 30, colors = { pal.p, pal.s, pal.a }, canvas = 1024, brightness = 4, tr = 0.1, groups = {
+    { spin = 0.6, elements = { { t = "ring", r = 0.49, w = 10, c = 1 }, { t = "poly", n = 8, m = 3, r = 0.44, w = 6, c = 2 }, { t = "ticks", n = 48, r0 = 0.45, r1 = 0.485, w = 4, c = 3 } } },
+    { spin = -1.0, elements = { { t = "ring", r = 0.3, w = 8, c = 1 }, { t = "poly", n = 6, m = 2, r = 0.28, w = 6, c = 2 }, { t = "dots", n = 6, r = 0.3, d = 20, c = 3 } } },
+  } }, folder)
+  local orb = Util.ball(CFrame.new(rig:center()), 0.5, pal.w, 0, folder)
+  local shell = Util.ball(CFrame.new(rig:center()), 1, pal.p, 0.5, folder)
+  local shell2 = Util.ball(CFrame.new(rig:center()), 1.4, pal.s, 0.75, folder)
+  local host = Util.host(CFrame.new(rig:center()), 36, folder)
+  Util.emitter(host, {
+    Texture = Util.TEX.spark, Color = Util.csq2(pal.p, pal.a), Shape = Enum.ParticleEmitterShape.Sphere, ShapeInOut = Enum.ParticleEmitterShapeInOut.Inward, ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface,
+    Speed = NumberRange.new(16, 24), Lifetime = NumberRange.new(0.8, 1.1), Rate = 70, Size = Util.nsq({ { 0, 0 }, { 0.2, 0.7 }, { 1, 0.1 } }),
+    Transparency = Util.nsq({ { 0, 1 }, { 0.2, 0.1 }, { 0.9, 0.3 }, { 1, 1 } }), Brightness = 2,
+  })
+  local light = Util.light(host, pal.p, 0, 40)
+  local pil = {}
+  for i = 1, 6 do
+    local lo = Util.host(CFrame.new(0, 0, 0), 0.2, folder)
+    local hi = Util.host(CFrame.new(0, 0, 0), 0.2, folder)
+    local b = N("Beam", { Attachment0 = Util.attachment(lo), Attachment1 = Util.attachment(hi), Width0 = 0, Width1 = 0, FaceCamera = true, Segments = 1, LightEmission = 1, LightInfluence = 0, Brightness = 2,
+      Color = Util.csq2(pal.p, pal.a), Transparency = Util.nsq({ { 0, 0.15 }, { 0.5, 0.7 }, { 1, 1 } }) }, lo)
+    pil[i] = { lo = lo, hi = hi, b = b, ang = (i / 6) * math.pi * 2 }
+  end
+  local t0 = os.clock()
+  local upd = Util.every(function(dt)
+    if not h.alive then return true end
+    local t = os.clock() - t0
+    local g = Util.clamp01(t / 1.6)
+    seal.part.CFrame = CFrame.new(ground.X, ground.Y + 0.1, ground.Z)
+    seal.update(t)
+    seal.group.GroupTransparency = Util.fade(0.1, Util.smooth(t / 0.6))
+    local c = rig:center() + rig.cf.LookVector * 1.6 + V3(0, 0.4, 0)
+    local s = 0.5 + 5.5 * Util.smooth(g) + 0.25 * math.sin(t * 30) * g
+    orb.Size = V3(s, s, s) orb.CFrame = CFrame.new(c)
+    shell.Size = V3(s * 1.6, s * 1.6, s * 1.6) shell.CFrame = CFrame.new(c)
+    shell2.Size = V3(s * 2.3, s * 2.3, s * 2.3) shell2.CFrame = CFrame.new(c)
+    host.CFrame = CFrame.new(c)
+    light.Brightness = 6 * g
+    for _, p in ipairs(pil) do
+      local a = p.ang + t * 0.6
+      local r = 12 + 6 * (1 - g)
+      local pos = ground + V3(math.cos(a) * r, 0, math.sin(a) * r)
+      p.lo.CFrame = CFrame.new(pos)
+      p.hi.CFrame = CFrame.new(pos + V3(0, 30, 0))
+      p.b.Width0 = 2.4 * g
+      p.b.Width1 = 1.2 * g
+    end
+    return false
+  end)
+  function h.stop(pop)
+    if not h.alive then return end
+    h.alive = false
+    Util.stop(upd)
+    local c = orb.Position
+    folder:Destroy()
+    if pop then
+      Util.flash(CFrame.new(c), 6, 2, 0.15, pal.w)
+    end
+  end
+  return h
+end
+
+-- anneau d'onde posé au sol (pos au niveau du sol, diamètre final d)
+function Fx.shockRingGround(pos, pal, d)
+  Util.shockRing(CFrame.new(pos.X, 0.12, pos.Z), 2, d, 0.4, pal.p, 20, 2)
+  Util.shockRing(CFrame.new(pos.X, 0.14, pos.Z), 1, d * 0.6, 0.3, pal.w, 8, 1, 0.04)
+end
+
+return Fx
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX7"><Properties><string name="Name">Cam</string><ProtectedString name="Source"><![CDATA[-- Cam : caméra à la troisième personne (orbite, zoom, secousses, coup de FOV, cadrage d'ultime).
+local Util = require(script.Parent.Util)
+
+local Cam = {}
+Cam.yaw = 0          -- 0 = la caméra est derrière le héros, côté +Z
+Cam.pitch = 0.32
+Cam.dist = 24
+Cam.fov = 70
+Cam.ult = 0          -- 0..1 : cadrage d'ultime (rapproché, plus bas)
+Cam.ultTarget = 0
+local shakeForce, shakeTime, shakeDur = 0, 0, 1
+local fovAdd, fovDur, fovT = 0, 1, 0
+local focus = Vector3.new(0, 4, 0)
+local cam
+
+function Cam.init()
+  cam = workspace.CurrentCamera
+  cam.CameraType = Enum.CameraType.Scriptable
+  cam.FieldOfView = Cam.fov
+end
+
+function Cam.rotate(dx, dy)
+  Cam.yaw = Cam.yaw - dx * 0.0065
+  Cam.pitch = math.clamp(Cam.pitch + dy * 0.0055, -0.1, 1.2)
+end
+function Cam.zoom(d) Cam.dist = math.clamp(Cam.dist - d * 2.2, 9, 60) end
+
+function Cam.shake(force, dur)
+  if force >= shakeForce * math.max(0, 1 - shakeTime / shakeDur) then
+    shakeForce = force
+    shakeTime = 0
+    shakeDur = math.max(dur, 0.05)
+  end
+end
+function Cam.punchFov(delta, dur) fovAdd = delta fovDur = dur fovT = 0 end
+function Cam.setUlt(a) Cam.ultTarget = a end
+
+-- direction avant de la caméra projetée au sol
+function Cam.forward() return Vector3.new(-math.sin(Cam.yaw), 0, -math.cos(Cam.yaw)) end
+function Cam.right() return Vector3.new(math.cos(Cam.yaw), 0, -math.sin(Cam.yaw)) end
+function Cam.position() return cam and cam.CFrame.Position or Vector3.new(0, 10, 30) end
+
+function Cam.update(dt, target)
+  if not cam then return end
+  focus = focus:Lerp(target + Vector3.new(0, 1.2, 0), math.min(1, dt * 9))
+  Cam.ult = Cam.ult + (Cam.ultTarget - Cam.ult) * math.min(1, dt * 2.5)
+  local u = Util.smooth(Cam.ult)
+  local dist = Cam.dist * (1 - 0.38 * u)
+  local pitch = Cam.pitch * (1 - 0.7 * u) + 0.02 * u
+  local dir = Vector3.new(math.sin(Cam.yaw) * math.cos(pitch), math.sin(pitch), math.cos(Cam.yaw) * math.cos(pitch))
+  local pos = focus + dir * dist
+  local look = focus + Vector3.new(0, 0.8 * u, 0)
+  local cf = CFrame.lookAt(pos, look)
+  if shakeTime < shakeDur then
+    shakeTime = shakeTime + dt
+    local k = shakeForce * math.max(0, 1 - shakeTime / shakeDur)
+    cf = cf * CFrame.new(Util.rand(-1, 1) * k * 0.45, Util.rand(-1, 1) * k * 0.45, 0) * CFrame.Angles(0, 0, Util.rand(-1, 1) * k * 0.012)
+  end
+  cam.CFrame = cf
+  fovT = fovT + dt
+  local f = 0
+  if fovT < fovDur then f = fovAdd * (1 - Util.outCubic(fovT / fovDur)) end
+  cam.FieldOfView = Cam.fov + f + 6 * u
+end
+
+return Cam
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX8"><Properties><string name="Name">World</string><ProtectedString name="Source"><![CDATA[-- World : arène nocturne, éclairage, post-traitement, piédestaux de la galerie d'auras.
+local Util = require(script.Parent.Util)
+local Seal = require(script.Parent.Seal)
+local Aura = require(script.Parent.Aura)
+local N = Util.N
+local V3 = Vector3.new
+local C = Color3.fromRGB
+
+local World = {}
+World.RADIUS = 96
+World.GALLERY_RADIUS = 58
+World.pedestals = {}
+
+local lighting = game:GetService("Lighting")
+local fx = {}
+
+local function lightingSetup()
+  lighting.ClockTime = 0
+  lighting.Brightness = 1.6
+  lighting.Ambient = C(52, 58, 96)
+  lighting.OutdoorAmbient = C(64, 72, 112)
+  lighting.GlobalShadows = true
+  lighting.EnvironmentDiffuseScale = 0.6
+  lighting.EnvironmentSpecularScale = 0.6
+  lighting.ExposureCompensation = 0.1
+  for _, c in ipairs(lighting:GetChildren()) do
+    if c:IsA("PostEffect") or c:IsA("Atmosphere") or c:IsA("Sky") then c:Destroy() end
+  end
+  fx.atmo = N("Atmosphere", { Density = 0.3, Offset = 0.25, Color = C(70, 80, 140), Decay = C(20, 24, 56), Glare = 0, Haze = 1.4 }, lighting)
+  fx.bloom = N("BloomEffect", { Intensity = 0.9, Size = 28, Threshold = 0.9 }, lighting)
+  fx.cc = N("ColorCorrectionEffect", { Contrast = 0.12, Saturation = 0.18, Brightness = 0, TintColor = C(255, 255, 255) }, lighting)
+  fx.dof = N("DepthOfFieldEffect", { FarIntensity = 0.2, FocusDistance = 55, InFocusRadius = 70, NearIntensity = 0 }, lighting)
+  fx.rays = N("SunRaysEffect", { Intensity = 0.02, Spread = 0.5 }, lighting)
+end
+
+function World.build()
+  lightingSetup()
+  local root = N("Folder", { Name = "Arene" }, workspace)
+  -- sol : disque sombre (Cylinder : axe X -> on le couche)
+  local floor = Util.part({ Shape = Enum.PartType.Cylinder, Size = V3(2, World.RADIUS * 2, World.RADIUS * 2), CFrame = CFrame.new(0, -1, 0) * CFrame.Angles(0, 0, math.pi / 2),
+    Color = C(14, 16, 28), Material = Enum.Material.SmoothPlastic, Transparency = 0 }, root)
+  floor.Name = "Sol"
+  floor.CanCollide = true
+  floor.CanQuery = true
+  floor.Reflectance = 0.06
+  -- grande rosace décorative, très discrète : orientation et échelle de l'arène
+  local deco = Seal.build({ diameter = World.RADIUS * 2 - 4, colors = { C(60, 80, 160), C(40, 60, 130), C(90, 110, 200) }, canvas = 2048, brightness = 1.6, tr = 0.55, groups = {
+    { spin = 0, elements = { { t = "ring", r = 0.495, w = 6, c = 1 }, { t = "ring", r = 0.48, w = 2, c = 2 }, { t = "ticks", n = 96, r0 = 0.46, r1 = 0.48, w = 3, c = 2 }, { t = "ring", r = 0.3, w = 3, c = 2 },
+      { t = "poly", n = 12, m = 5, r = 0.46, w = 3, c = 2 }, { t = "ring", r = 0.12, w = 4, c = 3 } } },
+  } }, root)
+  deco.part.CFrame = CFrame.new(0, 0.04, 0)
+  -- socle de combat au centre (là où le héros apparaît)
+  local ring = Seal.build({ diameter = 16, colors = { C(255, 255, 255), C(120, 160, 255), C(255, 255, 255) }, canvas = 1024, brightness = 2.2, tr = 0.5, groups = {
+    { spin = 0, elements = { { t = "ring", r = 0.49, w = 5, c = 1 }, { t = "ticks", n = 36, r0 = 0.44, r1 = 0.47, w = 3, c = 2 } } },
+  } }, root)
+  ring.part.CFrame = CFrame.new(0, 0.06, 14)
+  -- mur de piliers : couleurs des six auras en alternance
+  local order = Aura.ORDER
+  for i = 1, 24 do
+    local a = (i / 24) * math.pi * 2
+    local id = order[(i - 1) % #order + 1]
+    local col = Aura.INFO[id].p
+    local r = World.RADIUS - 2
+    local pos = V3(math.cos(a) * r, 0, math.sin(a) * r)
+    local h = (i % 2 == 0) and 26 or 18
+    local pil = Util.part({ Size = V3(4, h, 4), CFrame = CFrame.lookAt(pos + V3(0, h / 2, 0), V3(0, h / 2, 0)), Color = C(18, 20, 34), Material = Enum.Material.SmoothPlastic }, root)
+    local cap = Util.part({ Size = V3(4.4, 0.6, 4.4), CFrame = CFrame.lookAt(pos + V3(0, h + 0.3, 0), V3(0, h + 0.3, 0)), Color = col }, root)
+    local strip = Util.part({ Size = V3(0.5, h - 2, 0.3), CFrame = CFrame.lookAt(pos + V3(0, h / 2, 0) - (pos.Unit * 2.1), V3(0, h / 2, 0)), Color = col, Transparency = 0.25 }, root)
+    Util.light(cap, col, 1.6, 26)
+  end
+  -- piédestaux de la galerie
+  for i, id in ipairs(order) do
+    local a = ((i - 1) / #order) * math.pi * 2 + math.pi / 6
+    local pos = V3(math.cos(a) * World.GALLERY_RADIUS, 0, math.sin(a) * World.GALLERY_RADIUS)
+    local info = Aura.INFO[id]
+    local base = Util.part({ Shape = Enum.PartType.Cylinder, Size = V3(1.4, 9, 9), CFrame = CFrame.new(pos.X, 0.7, pos.Z) * CFrame.Angles(0, 0, math.pi / 2), Color = C(22, 24, 40), Material = Enum.Material.SmoothPlastic }, root)
+    local rim = Util.part({ Transparency = 1, Material = Enum.Material.SmoothPlastic, Size = V3(8.6, 0.1, 8.6), CFrame = CFrame.new(pos.X, 1.42, pos.Z) }, root)
+    Util.ringGui(rim, info.p, 14, Enum.NormalId.Top, 512)
+    local plate = Util.part({ Transparency = 1, Material = Enum.Material.SmoothPlastic, Size = V3(10, 0.2, 10), CFrame = CFrame.new(pos.X, 11, pos.Z) }, root)
+    local bb = N("BillboardGui", { Size = UDim2.fromOffset(360, 110), StudsOffset = V3(0, 0, 0), AlwaysOnTop = false, LightInfluence = 0, MaxDistance = 140, Brightness = 2 }, plate)
+    N("TextLabel", { Size = UDim2.new(1, 0, 0.5, 0), BackgroundTransparency = 1, Text = info.name, TextColor3 = info.p, Font = Enum.Font.GothamBlack, TextSize = 38, TextStrokeTransparency = 0.5, TextStrokeColor3 = info.d }, bb)
+    N("TextLabel", { Size = UDim2.new(1, 0, 0.5, 0), Position = UDim2.fromScale(0, 0.5), BackgroundTransparency = 1, Text = tostring(i) .. "  ·  touche " .. tostring(i), TextColor3 = C(210, 218, 240), Font = Enum.Font.GothamMedium, TextSize = 18, TextStrokeTransparency = 0.7 }, bb)
+    World.pedestals[i] = { id = id, pos = pos, angle = a }
+  end
+  -- poussières d'étoiles : particules lentes sur toute l'arène
+  local host = Util.host(CFrame.new(0, 30, 0), 1, root)
+  host.Size = V3(190, 60, 190)
+  Util.emitter(host, { Texture = Util.TEX.spark, Color = Util.csq2(C(160, 180, 255), C(255, 255, 255)), Shape = Enum.ParticleEmitterShape.Box, ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume,
+    Rate = 30, Lifetime = NumberRange.new(6, 10), Speed = NumberRange.new(0.2, 1.2), SpreadAngle = Vector2.new(180, 180), Size = Util.nsq({ { 0, 0.12 }, { 0.5, 0.22 }, { 1, 0.1 } }),
+    Transparency = Util.nsq({ { 0, 1 }, { 0.2, 0.4 }, { 0.8, 0.5 }, { 1, 1 } }), LightEmission = 1 })
+  return root
+end
+
+-- assombrit la scène pendant l'ultime (a = 0..1)
+function World.darken(a, dur)
+  local d = dur or 0.8
+  Util.tween(lighting, d, { Brightness = Util.lerp(1.6, 0.35, a), ExposureCompensation = Util.lerp(0.1, -0.5, a) })
+  if fx.cc then Util.tween(fx.cc, d, { Contrast = Util.lerp(0.12, 0.35, a), Saturation = Util.lerp(0.18, 0.4, a) }) end
+  if fx.atmo then Util.tween(fx.atmo, d, { Density = Util.lerp(0.3, 0.45, a) }) end
+end
+
+function World.bloomPulse(peak, dur)
+  if not fx.bloom then return end
+  fx.bloom.Intensity = peak
+  Util.tween(fx.bloom, dur, { Intensity = 0.9 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+end
+
+return World
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX9"><Properties><string name="Name">UI</string><ProtectedString name="Source"><![CDATA[-- UI : interface de l'atelier (choix d'aura, barre de coups, compteur de combo, flash plein écran, bandes d'ultime).
+local Util = require(script.Parent.Util)
+local Aura = require(script.Parent.Aura)
+local N = Util.N
+local C = Color3.fromRGB
+
+local UI = {}
+UI.cb = { aura = nil, action = nil }
+local gui, flashFrame, barTop, barBottom, titleLabel, comboLabel, pips, auraButtons, descLabel, intensityFill, statsLabel
+local comboT = 0
+
+local FONT = Enum.Font.GothamBold
+
+local function label(parent, props)
+  props.BackgroundTransparency = props.BackgroundTransparency or 1
+  props.Font = props.Font or FONT
+  props.TextColor3 = props.TextColor3 or C(235, 240, 255)
+  return N("TextLabel", props, parent)
+end
+
+function UI.build()
+  local pg = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+  local old = pg:FindFirstChild("ComboKitUI")
+  if old then old:Destroy() end
+  gui = N("ScreenGui", { Name = "ComboKitUI", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 10 }, pg)
+
+  -- panneau des auras (à gauche)
+  local panel = N("Frame", { Size = UDim2.fromOffset(300, 392), Position = UDim2.new(0, 18, 0.5, -196), BackgroundColor3 = C(10, 12, 22), BackgroundTransparency = 0.22, BorderSizePixel = 0 }, gui)
+  N("UICorner", { CornerRadius = UDim.new(0, 12) }, panel)
+  N("UIStroke", { Color = C(90, 110, 190), Transparency = 0.5, Thickness = 1.5 }, panel)
+  label(panel, { Size = UDim2.new(1, -20, 0, 26), Position = UDim2.fromOffset(14, 8), Text = "AURAS  ·  touches 1 à 6", TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = C(170, 190, 255) })
+  auraButtons = {}
+  for i, id in ipairs(Aura.ORDER) do
+    local info = Aura.INFO[id]
+    local b = N("TextButton", { Size = UDim2.new(1, -24, 0, 38), Position = UDim2.fromOffset(12, 40 + (i - 1) * 44), BackgroundColor3 = C(22, 26, 44), BorderSizePixel = 0, Text = "", AutoButtonColor = true }, panel)
+    N("UICorner", { CornerRadius = UDim.new(0, 8) }, b)
+    local stripe = N("Frame", { Size = UDim2.new(0, 6, 1, -10), Position = UDim2.fromOffset(6, 5), BackgroundColor3 = info.p, BorderSizePixel = 0 }, b)
+    N("UICorner", { CornerRadius = UDim.new(0, 3) }, stripe)
+    label(b, { Size = UDim2.new(1, -30, 1, 0), Position = UDim2.fromOffset(22, 0), Text = tostring(i) .. "   " .. info.name, TextSize = 17, TextXAlignment = Enum.TextXAlignment.Left })
+    b.MouseButton1Click:Connect(function() if UI.cb.aura then UI.cb.aura(id) end end)
+    auraButtons[id] = { button = b, stripe = stripe }
+  end
+  descLabel = label(panel, { Size = UDim2.new(1, -28, 0, 64), Position = UDim2.fromOffset(14, 308), Text = "", TextSize = 14, TextWrapped = true, Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = C(200, 208, 230) })
+  -- jauge d'intensité
+  local ib = N("Frame", { Size = UDim2.new(1, -28, 0, 8), Position = UDim2.new(0, 14, 1, -14), BackgroundColor3 = C(30, 34, 56), BorderSizePixel = 0 }, panel)
+  N("UICorner", { CornerRadius = UDim.new(0, 4) }, ib)
+  intensityFill = N("Frame", { Size = UDim2.fromScale(0.55, 1), BackgroundColor3 = C(255, 200, 80), BorderSizePixel = 0 }, ib)
+  N("UICorner", { CornerRadius = UDim.new(0, 4) }, intensityFill)
+
+  -- barre d'actions (en bas)
+  local bar = N("Frame", { Size = UDim2.fromOffset(560, 74), Position = UDim2.new(0.5, -280, 1, -96), BackgroundTransparency = 1 }, gui)
+  local actions = { { "attack", "CLIC", "COMBO ×5" }, { "dash", "E", "DASH" }, { "barrage", "F", "RAFALE" }, { "ultimate", "G", "ULTIME" }, { "awaken", "R", "ÉVEIL" } }
+  for i, a in ipairs(actions) do
+    local b = N("TextButton", { Size = UDim2.fromOffset(104, 70), Position = UDim2.fromOffset((i - 1) * 114, 0), BackgroundColor3 = C(10, 12, 22), BackgroundTransparency = 0.2, BorderSizePixel = 0, Text = "" }, bar)
+    N("UICorner", { CornerRadius = UDim.new(0, 10) }, b)
+    N("UIStroke", { Color = C(110, 130, 210), Transparency = 0.45, Thickness = 1.5 }, b)
+    label(b, { Size = UDim2.new(1, 0, 0, 34), Position = UDim2.fromOffset(0, 6), Text = a[2], TextSize = 24, TextColor3 = C(255, 214, 110) })
+    label(b, { Size = UDim2.new(1, 0, 0, 22), Position = UDim2.fromOffset(0, 42), Text = a[3], TextSize = 14, TextColor3 = C(200, 208, 235) })
+    b.MouseButton1Click:Connect(function() if UI.cb.action then UI.cb.action(a[1]) end end)
+  end
+
+  -- compteur de combo (haut, centre)
+  comboLabel = label(gui, { Size = UDim2.fromOffset(400, 60), Position = UDim2.new(0.5, -200, 0, 70), Text = "", TextSize = 46, Font = Enum.Font.GothamBlack, TextStrokeTransparency = 0.4, TextTransparency = 1 })
+  pips = {}
+  for i = 1, 5 do
+    local p = N("Frame", { Size = UDim2.fromOffset(46, 8), Position = UDim2.new(0.5, -135 + (i - 1) * 56, 0, 140), BackgroundColor3 = C(255, 255, 255), BackgroundTransparency = 1, BorderSizePixel = 0 }, gui)
+    N("UICorner", { CornerRadius = UDim.new(0, 4) }, p)
+    pips[i] = p
+  end
+
+  -- titre central géant (éveil, ultime)
+  titleLabel = label(gui, { Size = UDim2.fromOffset(900, 140), Position = UDim2.new(0.5, -450, 0.3, -70), Text = "", TextSize = 120, Font = Enum.Font.GothamBlack, TextTransparency = 1, TextStrokeTransparency = 1 })
+
+  -- bandes cinéma et flash
+  barTop = N("Frame", { Size = UDim2.new(1, 0, 0, 0), BackgroundColor3 = C(0, 0, 0), BorderSizePixel = 0 }, gui)
+  barBottom = N("Frame", { Size = UDim2.new(1, 0, 0, 0), Position = UDim2.new(0, 0, 1, 0), AnchorPoint = Vector2.new(0, 1), BackgroundColor3 = C(0, 0, 0), BorderSizePixel = 0 }, gui)
+  flashFrame = N("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = C(255, 255, 255), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 50 }, gui)
+
+  -- aide et stats
+  label(gui, { Size = UDim2.fromOffset(520, 70), Position = UDim2.new(0, 18, 0, 14), Text = "ÉTAPE 2 · ATELIER D'AURAS & COMBOS\nZQSD/WASD : bouger · Espace : saut · Clic droit + souris : caméra · Molette : zoom · [ ] : intensité", TextSize = 13, TextWrapped = true, Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = C(190, 200, 235), TextStrokeTransparency = 0.6 })
+  statsLabel = label(gui, { Size = UDim2.fromOffset(300, 20), Position = UDim2.new(1, -316, 0, 12), Text = "", TextSize = 13, TextXAlignment = Enum.TextXAlignment.Right, Font = Enum.Font.GothamMedium, TextColor3 = C(150, 165, 210) })
+  return gui
+end
+
+function UI.setAura(id)
+  local info = Aura.INFO[id]
+  for k, v in pairs(auraButtons) do
+    v.button.BackgroundColor3 = (k == id) and C(44, 52, 92) or C(22, 26, 44)
+  end
+  descLabel.Text = info.name .. " — " .. info.idee
+  descLabel.TextColor3 = info.a
+  intensityFill.BackgroundColor3 = info.p
+end
+
+function UI.setIntensity(s) intensityFill.Size = UDim2.fromScale(math.clamp(s, 0.02, 1), 1) end
+function UI.setStats(text) statsLabel.Text = text end
+
+-- compteur de combo : n = nombre de coups, step = palier (1..5) pour les pastilles
+function UI.combo(n, step, color)
+  comboT = 2.2
+  comboLabel.Text = tostring(n) .. " HITS"
+  comboLabel.TextColor3 = color
+  comboLabel.TextTransparency = 0
+  comboLabel.Rotation = Util.rand(-3, 3)
+  comboLabel.TextSize = 40
+  Util.tween(comboLabel, 0.12, { TextSize = 58, Rotation = 0 }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+  for i, p in ipairs(pips) do
+    p.BackgroundColor3 = color
+    p.BackgroundTransparency = (i <= step) and 0 or 0.8
+  end
+end
+function UI.comboTick(dt)
+  if comboT > 0 then
+    comboT = comboT - dt
+    if comboT <= 0.5 then
+      local a = 1 - math.max(0, comboT) / 0.5
+      comboLabel.TextTransparency = a
+      for _, p in ipairs(pips) do p.BackgroundTransparency = math.max(p.BackgroundTransparency, a) end
+    end
+  end
+end
+
+function UI.flash(color, dur, strength)
+  flashFrame.BackgroundColor3 = color
+  flashFrame.BackgroundTransparency = 1 - (strength or 0.8)
+  Util.tween(flashFrame, dur or 0.4, { BackgroundTransparency = 1 })
+end
+
+function UI.bars(on)
+  local h = on and 90 or 0
+  Util.tween(barTop, 0.6, { Size = UDim2.new(1, 0, 0, h) })
+  Util.tween(barBottom, 0.6, { Size = UDim2.new(1, 0, 0, h) })
+end
+
+-- gros titre qui claque à l'écran
+function UI.title(text, color)
+  titleLabel.Text = text
+  titleLabel.TextColor3 = color
+  titleLabel.TextStrokeColor3 = C(0, 0, 0)
+  titleLabel.TextTransparency = 0
+  titleLabel.TextStrokeTransparency = 0.3
+  titleLabel.TextSize = 220
+  Util.tween(titleLabel, 0.25, { TextSize = 120 }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+  Util.later(1.0, function()
+    Util.tween(titleLabel, 0.6, { TextTransparency = 1, TextStrokeTransparency = 1 })
+  end)
+end
+
+-- nombre de dégâts flottant dans le monde
+function UI.damage(pos, text, color, big)
+  local host = Util.part({ Transparency = 1, Material = Enum.Material.SmoothPlastic, Size = Vector3.new(0.2, 0.2, 0.2), CFrame = CFrame.new(pos) })
+  local bb = N("BillboardGui", { Size = UDim2.fromOffset(260, 70), AlwaysOnTop = true, LightInfluence = 0, MaxDistance = 220 }, host)
+  local l = label(bb, { Size = UDim2.fromScale(1, 1), Text = text, TextColor3 = color, TextSize = big and 52 or 32, Font = Enum.Font.GothamBlack, TextStrokeTransparency = 0.3 })
+  local ox = Util.rand(-1.4, 1.4)
+  Util.over(0.9, function(a)
+    host.CFrame = CFrame.new(pos + Vector3.new(ox * a, 3.2 * Util.outCubic(a), 0))
+    l.TextTransparency = Util.inCubic(a)
+    l.TextStrokeTransparency = 0.3 + 0.7 * Util.inCubic(a)
+  end, function() host:Destroy() end)
+end
+
+return UI
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX10"><Properties><string name="Name">Dummy</string><ProtectedString name="Source"><![CDATA[-- Dummy : mannequin d'entraînement. Reçoit les coups : recul, envol, tournoiement, flash, retour à son poste.
+local Util = require(script.Parent.Util)
+local Rig = require(script.Parent.Rig)
+local Anim = require(script.Parent.Anim)
+local N = Util.N
+local V3 = Vector3.new
+
+local Dummy = {}
+Dummy.__index = Dummy
+
+function Dummy.new(name, home, yaw)
+  local self = setmetatable({}, Dummy)
+  self.rig = Rig.build({ name = name, kind = "dummy", accent = Color3.fromRGB(255, 80, 60) })
+  self.home = home
+  self.pos = home
+  self.yaw = yaw or 0
+  self.vel = V3(0, 0, 0)
+  self.vy = 0
+  self.h = 0
+  self.stag = 99
+  self.k = 0
+  self.side = 1
+  self.spin = 0
+  self.spinRate = 0
+  self.freeze = 0
+  self.t = 0
+  self.hits = 0
+  self.hl = N("Highlight", { Adornee = self.rig.model, FillColor = Color3.fromRGB(255, 255, 255), FillTransparency = 1, OutlineColor = Color3.fromRGB(255, 255, 255), OutlineTransparency = 1, DepthMode = Enum.HighlightDepthMode.Occluded }, self.rig.model)
+  self:applyVisual(0)
+  return self
+end
+
+-- dir : direction (plate) du coup ; force : vitesse horizontale ; launch : vitesse verticale
+function Dummy:hit(dir, force, launch, color)
+  self.vel = V3(dir.X, 0, dir.Z).Unit * force
+  if launch > 0 then
+    self.vy = launch
+    self.spinRate = (force + launch) * 9
+  end
+  self.stag = 0
+  self.k = math.clamp(0.5 + force / 60, 0.5, 1)
+  self.side = Util.chance(0.5) and 1 or -1
+  self.hits = self.hits + 1
+  self.hl.FillTransparency = 0.25
+  self.hl.OutlineTransparency = 0
+  self.hl.OutlineColor = color
+  self.hl.FillColor = color:Lerp(Color3.new(1, 1, 1), 0.6)
+  Util.tween(self.hl, 0.35, { FillTransparency = 1, OutlineTransparency = 1 })
+end
+
+function Dummy:chest() return self.pos + V3(0, 3.8 + self.h, 0) end
+function Dummy:isAirborne() return self.h > 0.05 or self.vy > 0 end
+
+function Dummy:applyVisual(dt)
+  local pose
+  local air = self:isAirborne()
+  if self.stag < 0.7 or air then
+    pose = Anim.staggerPose(self.stag, self.k, self.side)
+  else
+    local b = math.sin(self.t * 1.6)
+    pose = { Waist = { b * 1.0, 0, 0 }, LeftShoulder = { 0, 0, -4 }, RightShoulder = { 0, 0, 4 }, Lift = 0 }
+  end
+  if air and self.spinRate > 0 then
+    self.spin = self.spin + self.spinRate * dt
+    pose = Anim.with(pose, { Root = { self.spin, 0, 0 } })
+    self.rig.snap = false
+  else
+    self.rig.snap = true
+    self.spin = 0
+  end
+  self.rig.lift = self.h + (pose.Lift or 0)
+  self.rig:setGround(self.pos, self.yaw)
+  self.rig:applyPose(pose)
+end
+
+function Dummy:update(dt, t, heroPos)
+  self.t = t
+  if self.freeze > 0 then
+    self.freeze = self.freeze - dt
+    return
+  end
+  self.stag = self.stag + dt
+  local air = self:isAirborne()
+  if air then
+    self.vy = self.vy - 95 * dt
+    self.h = self.h + self.vy * dt
+    if self.h <= 0 then
+      self.h = 0
+      self.vy = 0
+      self.spinRate = 0
+      self.vel = self.vel * 0.3
+      self.stag = 0.2
+    end
+  end
+  self.pos = self.pos + self.vel * dt
+  local r = self.pos.Magnitude
+  if r > 88 then self.pos = self.pos.Unit * 88 end
+  self.vel = self.vel * math.max(0, 1 - (air and 0.4 or 5) * dt)
+  if (not air) and self.stag > 1.3 and self.vel.Magnitude < 1 then
+    local to = self.home - self.pos
+    if to.Magnitude > 0.4 then
+      self.pos = self.pos + to.Unit * math.min(to.Magnitude, 9 * dt)
+    end
+  end
+  if heroPos and not air then
+    local d = heroPos - self.pos
+    local want = math.atan2(-d.X, -d.Z)
+    local diff = ((want - self.yaw + math.pi) % (math.pi * 2)) - math.pi
+    self.yaw = self.yaw + diff * math.min(1, dt * 5)
+  end
+  self:applyVisual(dt)
+end
+
+return Dummy
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX11"><Properties><string name="Name">Hero</string><ProtectedString name="Source"><![CDATA[-- Hero : le personnage jouable. Machine à états (free / attack / dash / barrage / charge / release / awaken),
+-- combo en 5 coups avec tampon d'entrée et fenêtre ComboWindow, auto-visée, détection de touche,
+-- escalade des effets à chaque palier, hit-stop. Les effets suivent les MARQUEURS de l'animation (TrailOn, Hit, TrailOff...).
+local Util = require(script.Parent.Util)
+local Rig = require(script.Parent.Rig)
+local Anim = require(script.Parent.Anim)
+local Aura = require(script.Parent.Aura)
+local Fx = require(script.Parent.Fx)
+local V3 = Vector3.new
+
+local Hero = {}
+Hero.__index = Hero
+
+local SPEED = 24
+local GRAVITY = 120
+local JUMP = 52
+local ARENA = 90
+
+-- une ligne par coup du combo : chaque palier est plus grand, plus vif, visiblement différent
+local STEP = {
+  { clip = "M1", power = 1.0, dmg = 120, force = 15, launch = 0,  hs = 0.05, range = 7.5,  cone = 0.25, pivot = V3(0, 0.9, 0),  tilt = 0,           a0 = 0.7,  a1 = -0.2, r = 4.4, w = 2.2, life = 0.22 },
+  { clip = "M2", power = 1.5, dmg = 170, force = 18, launch = 0,  hs = 0.06, range = 8,    cone = 0.1,  pivot = V3(0, 0.9, 0),  tilt = 0,           a0 = 1.1,  a1 = -0.9, r = 4.8, w = 2.6, life = 0.26 },
+  { clip = "M3", power = 2.3, dmg = 260, force = 10, launch = 52, hs = 0.08, range = 8.5,  cone = 0.1,  pivot = V3(0, 0.4, 0),  tilt = -math.pi / 2, a0 = -0.5, a1 = 2.2,  r = 5.6, w = 3.4, life = 0.3 },
+  { clip = "M4", power = 3.2, dmg = 380, force = 26, launch = 12, hs = 0.1,  range = 10,   cone = -2,   pivot = V3(0, -0.5, 0), tilt = 0,           a0 = -1.6, a1 = 1.0,  r = 5.6, w = 3.2, life = 0.34 },
+  { clip = "M5", power = 4.8, dmg = 900, force = 38, launch = 64, hs = 0.14, range = 13,   cone = -2,   pivot = V3(0, 1.2, 0),  tilt = -math.pi / 2, a0 = 2.8,  a1 = -0.2, r = 7.8, w = 5.8, life = 0.4 },
+}
+
+local function flat(v) return V3(v.X, 0, v.Z) end
+local function yawOf(d) return math.atan2(-d.X, -d.Z) end
+local function angDiff(a, b) return ((b - a + math.pi) % (math.pi * 2)) - math.pi end
+
+function Hero.new(env)
+  local self = setmetatable({}, Hero)
+  self.env = env
+  self.rig = Rig.build({ name = "Heros", kind = "hero", accent = Aura.INFO.solaire.p, seed = 7 })
+  self.player = Anim.newPlayer(self.rig)
+  self.pos = V3(0, 0, 14)
+  self.yaw = 0
+  self.vel = V3(0, 0, 0)
+  self.h = 0
+  self.vy = 0
+  self.state = "free"
+  self.combo = 0          -- dernier coup joué (1..5)
+  self.window = false     -- ComboWindow ouverte
+  self.buffer = false     -- coup demandé pendant l'attaque
+  self.expire = 0         -- temps restant avant que le combo retombe
+  self.hits = 0           -- compteur affiché
+  self.phase = 0
+  self.moveBlend = 0
+  self.moveD = 0
+  self.ghostT = 0
+  self.baseS = 0.55
+  self.boost = 0
+  self.comboBoost = 0
+  self.t = 0
+  self.auraId = nil
+  self.kit = nil
+  self.charge = nil
+  self:setAura("solaire")
+  return self
+end
+
+function Hero:pal() return Aura.INFO[self.auraId] end
+
+function Hero:setAura(id)
+  if self.kit then self.kit:destroy() end
+  self.auraId = id
+  local pal = Aura.INFO[id]
+  self.kit = Aura.new(self.rig, id)
+  self.rig:setTint(pal.p)
+  self.rig:setEyes(pal.a)
+  self.rig:setHair(pal.d, false)
+  self:applyIntensity()
+  if self.env.ui then self.env.ui.setAura(id) end
+end
+
+function Hero:applyIntensity()
+  local s = math.clamp(self.baseS + self.boost + self.comboBoost, 0, 1)
+  self.kit:setTarget(s)
+  if self.env.ui then self.env.ui.setIntensity(self.baseS) end
+end
+
+function Hero:setIntensity(s)
+  self.baseS = math.clamp(s, 0, 1)
+  self:applyIntensity()
+end
+
+------------------------------------------------------------------ outils de combat
+function Hero:forward() return V3(-math.sin(self.yaw), 0, -math.cos(self.yaw)) end
+function Hero:center() return self.rig:center() end
+
+function Hero:nearest(maxDist)
+  local best, bd = nil, maxDist
+  for _, d in ipairs(self.env.dummies) do
+    local dist = flat(d.pos - self.pos).Magnitude
+    if dist < bd then best, bd = d, dist end
+  end
+  return best, bd
+end
+
+-- tourne vers la cible la plus proche (auto-visée) ; renvoie la cible
+function Hero:aim(maxDist)
+  local t, dist = self:nearest(maxDist or 34)
+  if t then
+    local d = flat(t.pos - self.pos)
+    if d.Magnitude > 0.1 then self.yaw = yawOf(d) end
+  end
+  return t, dist
+end
+
+function Hero:targetsInCone(range, cone)
+  local out = {}
+  local fwd = self:forward()
+  for _, d in ipairs(self.env.dummies) do
+    local to = flat(d.pos - self.pos)
+    local dist = to.Magnitude
+    if dist <= range and (cone < -1 or dist < 1.5 or to.Unit:Dot(fwd) >= cone) then
+      out[#out + 1] = d
+    end
+  end
+  return out
+end
+
+function Hero:hitTargets(list, power, dmg, force, launch, hs, big)
+  local pal = self:pal()
+  local any = false
+  for _, d in ipairs(list) do
+    any = true
+    local dir = flat(d.pos - self.pos)
+    if dir.Magnitude < 0.1 then dir = self:forward() end
+    d:hit(dir, force, launch, pal.p)
+    d.freeze = hs
+    local at = d:chest()
+    Fx.impact(at, pal, power, dir.Unit)
+    Fx.flavor(self.auraId, at, pal, power)
+    if self.env.ui then
+      self.env.ui.damage(at + V3(0, 1.5, 0), tostring(math.floor(dmg * Util.rand(0.9, 1.1))), pal.a, big)
+    end
+  end
+  if any then self.player:hitstop(hs) end
+  return any
+end
+
+function Hero:bumpCombo(n, step)
+  self.hits = self.hits + n
+  if self.env.ui then self.env.ui.combo(self.hits, step, self:pal().p) end
+end
+
+function Hero:ghost(life) self.rig:ghost(self:pal().p, life or 0.3, 0.55) end
+
+-- avance la racine selon le clip (le clip ne déplace pas la racine : c'est le code)
+function Hero:pushRoot(clip)
+  local d = Anim.moveAt(clip, self.player:progress())
+  local delta = d - self.moveD
+  self.moveD = d
+  if delta ~= 0 then
+    local t, dist = self:nearest(40)
+    local step = delta
+    if t and delta > 0 then
+      local to = flat(t.pos - self.pos)
+      local ahead = to.Unit:Dot(self:forward())
+      if ahead > 0.5 then step = math.min(delta, math.max(0, to.Magnitude - 3.2)) end
+    end
+    self.pos = self.pos + self:forward() * step
+  end
+end
+
+------------------------------------------------------------------ combo de 5 coups
+function Hero:attack()
+  if self.state == "free" then
+    if self.expire <= 0 then self.combo = 0 end
+    self:startStep(self.combo % 5 + 1)
+  elseif self.state == "attack" then
+    if self.window then
+      self:startStep(self.combo % 5 + 1)
+    else
+      self.buffer = true
+    end
+  end
+end
+
+function Hero:startStep(n)
+  local cfg = STEP[n]
+  self.state = "attack"
+  self.combo = n
+  self.window = false
+  self.buffer = false
+  self.moveD = 0
+  self.expire = 0
+  if n == 1 then self.hits = 0 end
+  self:aim(34)
+  self.comboBoost = 0.07 * n
+  self:applyIntensity()
+  local pal = self:pal()
+  local clip = Anim.Data.clips[cfg.clip]
+  self.curClip = clip
+  self.player:play(cfg.clip, {
+    onMarker = function(name) self:onMarker(name, n) end,
+    onDone = function()
+      if self.state == "attack" and self.combo == n then
+        self.state = "free"
+        self.expire = 0.55
+      end
+    end,
+  })
+  if n >= 4 then self:ghost(0.35) end
+end
+
+function Hero:onMarker(name, n)
+  local cfg = STEP[n]
+  local pal = self:pal()
+  if name == "TrailOn" then
+    local base = CFrame.new(self.pos + V3(0, 3 + self.h + (self.rig.lift - self.h) + cfg.pivot.Y, 0)) * CFrame.Angles(0, self.yaw, 0) * CFrame.Angles(0, 0, cfg.tilt)
+    local dur = (n == 5) and 0.18 or 0.12
+    Fx.slash(base, cfg.r, cfg.w, cfg.a0, cfg.a1, dur, pal, cfg.life)
+    if n >= 3 then self:ghost(0.3) end
+  elseif name == "Hit" then
+    local list = self:targetsInCone(cfg.range, cfg.cone)
+    local any = self:hitTargets(list, cfg.power, cfg.dmg, cfg.force, cfg.launch, cfg.hs, n >= 4)
+    if any then self:bumpCombo(#list, n) end
+    local ground = V3(self.pos.X, 0, self.pos.Z) + self:forward() * 3.5
+    if n == 3 then
+      Fx.dust(ground, 8, 5, 10)
+      Fx.shockRingGround(ground, pal, 14)
+    elseif n == 4 then
+      Fx.dust(V3(self.pos.X, 0, self.pos.Z), 14, 7, 16)
+      Fx.shockwave(V3(self.pos.X, 0.1, self.pos.Z), pal, 18)
+      if self.env.cam then self.env.cam.punchFov(5, 0.3) end
+    elseif n == 5 then
+      local g = V3(self.pos.X, 0, self.pos.Z) + self:forward() * 4.5
+      Fx.shockwave(g, pal, 34)
+      Fx.cracks(g, pal, 20, 12, 2.2)
+      Fx.debris(g, pal, 26, 3.2)
+      Fx.pillar(g, pal, 48, 9)
+      Fx.dust(g, 18, 9, 20)
+      if self.env.world then self.env.world.bloomPulse(2.6, 0.6) end
+      if self.env.cam then self.env.cam.punchFov(14, 0.45) end
+      if Fx.onShake then Fx.onShake(1.2, 0.5) end
+      if self.env.ui then self.env.ui.flash(pal.p, 0.35, 0.35) end
+      self.kit:burst(0.7)
+    end
+  elseif name == "ComboWindow" then
+    self.window = true
+    if self.buffer and n < 5 then
+      self.buffer = false
+      self:startStep(n + 1)
+    elseif self.buffer and n == 5 then
+      self.buffer = false
+      self.window = false
+      self:startStep(1)
+    end
+  end
+end
+
+------------------------------------------------------------------ dash (E)
+function Hero:dash()
+  if self.state ~= "free" and not (self.state == "attack" and self.window) then return end
+  self.state = "dash"
+  self.moveD = 0
+  self.buffer = false
+  self:aim(40)
+  local pal = self:pal()
+  self.curClip = Anim.Data.clips.Dash
+  self.comboBoost = 0.15
+  self:applyIntensity()
+  local lastGhost = 0
+  self.player:play("Dash", {
+    onMarker = function(name)
+      if name == "DashStart" then
+        Fx.dust(V3(self.pos.X, 0, self.pos.Z), 10, 6, 14)
+        Fx.shockRingGround(V3(self.pos.X, 0, self.pos.Z), pal, 10)
+        if self.env.cam then self.env.cam.punchFov(10, 0.4) end
+        self:ghost(0.4)
+      elseif name == "TrailOn" then
+        local base = CFrame.new(self.pos + V3(0, 3.6, 0)) * CFrame.Angles(0, self.yaw, 0)
+        Fx.slash(base, 5, 2.4, 0.5, -0.1, 0.1, pal, 0.2)
+      elseif name == "Hit" then
+        local list = self:targetsInCone(9, 0.2)
+        if self:hitTargets(list, 2.0, 220, 30, 8, 0.07, false) then self:bumpCombo(#list, 2) end
+        self:ghost(0.3)
+      end
+    end,
+    onDone = function()
+      self.state = "free"
+      self.expire = 0.4
+      self.combo = 0
+    end,
+  })
+end
+
+------------------------------------------------------------------ rafale (F)
+function Hero:barrage()
+  if self.state ~= "free" then return end
+  self.state = "barrage"
+  self.buffer = false
+  self:aim(34)
+  local pal = self:pal()
+  self.hits = 0
+  self.comboBoost = 0.25
+  self:applyIntensity()
+  local total = 12
+  local i = 0
+  local function nextPunch()
+    i = i + 1
+    local last = (i == total)
+    self.player:play((i % 2 == 1) and "PunchR" or "PunchL", {
+      speed = 1.3, fadeIn = 0.02, fadeOut = 0.03,
+      onMarker = function()
+        local list = self:targetsInCone(8, 0.2)
+        local p = last and 3.6 or (1.0 + i * 0.1)
+        if self:hitTargets(list, p, last and 700 or 60, last and 34 or 3, last and 40 or 0, last and 0.14 or 0.025, last) then
+          self:bumpCombo(#list, math.min(5, 1 + math.floor(i / 3)))
+        end
+        if i % 3 == 0 then self:ghost(0.25) end
+        local base = CFrame.new(self.pos + V3(0, 3.2 + Util.rand(-0.6, 0.8), 0)) * CFrame.Angles(0, self.yaw + Util.rand(-0.3, 0.3), Util.rand(-0.5, 0.5))
+        Fx.slash(base, 4.6, 1.6, 0.6, -0.4, 0.07, pal, 0.14)
+        if last then
+          local g = V3(self.pos.X, 0, self.pos.Z) + self:forward() * 4
+          Fx.shockwave(g, pal, 26)
+          Fx.cracks(g, pal, 14, 9, 1.8)
+          Fx.pillar(g, pal, 34, 7)
+          if self.env.cam then self.env.cam.punchFov(12, 0.4) end
+        end
+      end,
+      onDone = function()
+        if i < total then nextPunch() else
+          self.state = "free"
+          self.expire = 0.3
+          self.combo = 0
+        end
+      end,
+    })
+    self.pos = self.pos + self:forward() * 0.35
+  end
+  nextPunch()
+end
+
+------------------------------------------------------------------ ultime (Q)
+function Hero:ultimate()
+  if self.state ~= "free" then return end
+  self.state = "charge"
+  local pal = self:pal()
+  local env = self.env
+  self:aim(60)
+  self.player:play("Charge")
+  self.charge = Fx.charge(self.rig, pal)
+  self.boost = 0.4
+  self:applyIntensity()
+  if env.world then env.world.darken(1, 0.9) end
+  if env.ui then env.ui.bars(true) end
+  if env.cam then env.cam.setUlt(1) end
+  Util.later(1.8, function()
+    if self.state ~= "charge" then return end
+    self.state = "release"
+    self.charge.stop(true)
+    self.charge = nil
+    self:aim(80)
+    self.player:play("Release", {
+      fadeIn = 0.04,
+      onMarker = function(name)
+        if name == "Hit" then
+          local fwd = self:forward()
+          local origin = self:center() + fwd * 2.5 + V3(0, 0.6, 0)
+          Fx.nova(origin, fwd, pal, { length = 130, hold = 1.4 })
+          if env.ui then env.ui.flash(pal.w, 0.8, 0.9) env.ui.title(Aura.INFO[self.auraId].name, pal.p) end
+          if env.world then env.world.bloomPulse(4, 1.4) end
+          if env.cam then env.cam.punchFov(26, 0.8) end
+          if Fx.onShake then Fx.onShake(2.0, 1.2) end
+          self.kit:burst(1.6)
+          -- tout ce qui est dans le couloir du rayon est balayé
+          for _, d in ipairs(env.dummies) do
+            local to = d.pos - self.pos
+            local along = to:Dot(fwd)
+            local side = (flat(to) - fwd * along).Magnitude
+            if along > 0 and side < 11 then
+              Util.later(0.1 + along / 130 * 0.28, function()
+                self:hitTargets({ d }, 4.6, 2400, 52, 70, 0.1, true)
+              end)
+            end
+          end
+          self:bumpCombo(#env.dummies, 5)
+        end
+      end,
+      onDone = function()
+        self.state = "free"
+        self.expire = 0
+        self.combo = 0
+      end,
+    })
+    Util.later(2.8, function()
+      if env.world then env.world.darken(0, 1.4) end
+      if env.ui then env.ui.bars(false) end
+      if env.cam then env.cam.setUlt(0) end
+      self.boost = 0
+      self:applyIntensity()
+    end)
+  end)
+end
+
+------------------------------------------------------------------ éveil (R)
+function Hero:awaken()
+  if self.state ~= "free" then return end
+  self.state = "awaken"
+  local pal = self:pal()
+  local env = self.env
+  self.player:play("Awaken", {
+    onMarker = function(name)
+      if name == "Burst" then
+        self.kit:burst(1.5)
+        self.boost = 0.45
+        self:applyIntensity()
+        self.rig:setHair(pal.p, true)
+        if env.ui then env.ui.flash(pal.w, 0.6, 0.7) env.ui.title("ÉVEIL", pal.p) end
+        if env.world then env.world.bloomPulse(3.4, 1.0) end
+        if env.cam then env.cam.punchFov(20, 0.6) end
+        if Fx.onShake then Fx.onShake(1.4, 0.8) end
+        local g = V3(self.pos.X, 0, self.pos.Z)
+        Fx.shockwave(g, pal, 30)
+        Fx.cracks(g, pal, 16, 12, 2.4)
+        Fx.pillar(g, pal, 60, 10)
+        Fx.debris(g, pal, 22, 2.4)
+        Util.later(7, function()
+          self.boost = 0
+          self:applyIntensity()
+          self.rig:setHair(pal.d, false)
+        end)
+      end
+    end,
+    onDone = function() self.state = "free" end,
+  })
+end
+
+------------------------------------------------------------------ saut
+function Hero:jump()
+  if self.state == "free" and self.h <= 0.05 then
+    self.vy = JUMP
+    Fx.dust(V3(self.pos.X, 0, self.pos.Z), 6, 4, 8)
+  end
+end
+
+------------------------------------------------------------------ boucle
+-- mv : direction de marche en coordonnées monde (longueur <= 1), camPos : position caméra
+function Hero:update(dt, t, mv, camPos)
+  self.t = t
+  if self.expire > 0 then
+    self.expire = self.expire - dt
+    if self.expire <= 0 then
+      self.combo = 0
+      self.comboBoost = 0
+      self:applyIntensity()
+    end
+  end
+  local moving = mv.Magnitude > 0.1
+  -- déplacement libre
+  if self.state == "free" then
+    local want = moving and (mv.Unit * math.min(1, mv.Magnitude) * SPEED) or V3(0, 0, 0)
+    self.vel = self.vel:Lerp(want, math.min(1, dt * (moving and 12 or 9)))
+    self.pos = self.pos + self.vel * dt
+    if moving then
+      local want_yaw = yawOf(mv)
+      self.yaw = self.yaw + angDiff(self.yaw, want_yaw) * math.min(1, dt * 14)
+    end
+  else
+    self.vel = self.vel * math.max(0, 1 - 8 * dt)
+  end
+  if self.curClip and (self.state == "attack" or self.state == "dash") then self:pushRoot(self.curClip) end
+  -- verticale
+  if self.h > 0 or self.vy > 0 then
+    self.vy = self.vy - GRAVITY * dt
+    self.h = self.h + self.vy * dt
+    if self.h <= 0 then
+      self.h = 0
+      if self.vy < -20 then Fx.dust(V3(self.pos.X, 0, self.pos.Z), 6, 4, 8) end
+      self.vy = 0
+    end
+  end
+  -- limite de l'arène
+  local r = flat(self.pos).Magnitude
+  if r > ARENA then self.pos = flat(self.pos).Unit * ARENA end
+  -- pose
+  local speed = flat(self.vel).Magnitude
+  self.moveBlend = self.moveBlend + ((speed > 3 and 1 or 0) - self.moveBlend) * math.min(1, dt * 12)
+  self.phase = self.phase + dt * (6 + speed * 0.42)
+  local loco
+  if self.h > 0.05 then
+    loco = Anim.airPose(self.vy)
+  else
+    local idle = Anim.idlePose(t)
+    loco = self.moveBlend > 0.02 and Anim.blend(idle, Anim.runPose(self.phase, math.min(1, speed / SPEED)), self.moveBlend) or idle
+  end
+  local out = self.player:update(dt, loco)
+  self.rig.snap = self.h <= 0.05
+  self.rig.lift = self.h + (out.Lift or 0)
+  self.rig:setGround(self.pos, self.yaw)
+  self.rig:applyPose(out)
+  -- images rémanentes à la course
+  if self.state == "free" and speed > SPEED * 0.8 then
+    self.ghostT = self.ghostT - dt
+    if self.ghostT <= 0 then
+      self.ghostT = 0.09
+      if self.baseS > 0.5 then self.rig:ghost(self:pal().p, 0.22, 0.75) end
+    end
+  end
+  self.kit:update(dt, t, camPos)
+end
+
+return Hero
+]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="RBX17"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX16"><Properties><string name="Name">Server</string><ProtectedString name="Source"><![CDATA[-- Script serveur : pas de personnage Roblox par défaut, l'atelier est entièrement piloté par le client.
+local Players = game:GetService("Players")
+Players.CharacterAutoLoads = false
+local function clear(plr)
+  if plr.Character then plr.Character:Destroy() end
+end
+for _, p in ipairs(Players:GetPlayers()) do clear(p) end
+Players.PlayerAdded:Connect(function(p)
+  p.CharacterAdded:Connect(function(c) task.defer(function() c:Destroy() end) end)
+end)
+]]></ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="RBX21"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX19"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX18"><Properties><string name="Name">Main</string><ProtectedString name="Source"><![CDATA[-- Main (LocalScript) : assemble l'atelier : monde, interface, caméra, héros, mannequins d'entraînement, galerie des six auras.
+-- Touches : WASD/flèches (ZQSD selon le clavier) · Espace saut · 1-6 auras · clic = combo ×5 · E dash · F rafale · G ultime · R éveil · [ ] intensité
+local RS = game:GetService("ReplicatedStorage")
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
+
+local Kit = RS:WaitForChild("ComboKit")
+local function req(n) return require(Kit:WaitForChild(n)) end
+local Util = req("Util")
+local Rig = req("Rig")
+local Anim = req("Anim")
+local Aura = req("Aura")
+local Fx = req("Fx")
+local Cam = req("Cam")
+local World = req("World")
+local UI = req("UI")
+local Hero = req("Hero")
+local Dummy = req("Dummy")
+local V3 = Vector3.new
+
+pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, false) end)
+
+World.build()
+UI.build()
+Cam.init()
+Fx.onShake = Cam.shake
+Fx.onFov = Cam.punchFov
+Fx.onFlash = UI.flash
+
+-- mannequins d'entraînement : ils reculent, s'envolent, tournoient, puis reviennent à leur poste
+local dummies = {}
+local spots = { V3(-14, 0, -2), V3(14, 0, -2), V3(0, 0, -16), V3(0, 0, -36) }
+for i, p in ipairs(spots) do
+  local d = Dummy.new("Mannequin" .. i, p, math.atan2(-(0 - p.X), -(14 - p.Z)))
+  dummies[i] = d
+end
+
+local hero = Hero.new({ dummies = dummies, ui = UI, cam = Cam, world = World })
+
+UI.cb.aura = function(id) hero:setAura(id) end
+UI.cb.action = function(name)
+  if name == "attack" then hero:attack()
+  elseif name == "dash" then hero:dash()
+  elseif name == "barrage" then hero:barrage()
+  elseif name == "ultimate" then hero:ultimate()
+  elseif name == "awaken" then hero:awaken() end
+end
+
+-- galerie : six mannequins, chacun avec son aura au maximum, qui s'éveillent à tour de rôle
+local gallery = {}
+for i, ped in ipairs(World.pedestals) do
+  local info = Aura.INFO[ped.id]
+  local rig = Rig.build({ name = "Galerie_" .. ped.id, kind = "hero", accent = info.p, seed = 20 + i })
+  rig:setTint(info.p) rig:setEyes(info.a) rig:setHair(info.d, false)
+  local yaw = math.atan2(ped.pos.X, ped.pos.Z)  -- regarde vers le centre
+  rig:setGround(V3(ped.pos.X, 1.42, ped.pos.Z), yaw)
+  rig:applyPose(Anim.idlePose(0))
+  local kit = Aura.new(rig, ped.id)
+  kit:setTarget(0.85)
+  local player = Anim.newPlayer(rig)
+  gallery[i] = { rig = rig, kit = kit, player = player, pos = ped.pos, next = 3 + i * 1.7, sleeping = false, pal = info }
+end
+
+UI.setAura("solaire")
+UI.setIntensity(hero.baseS)
+
+------------------------------------------------------------------ entrées
+local rmb = false
+local function key(k) return UIS:IsKeyDown(k) end
+
+UIS.InputBegan:Connect(function(input, processed)
+  if input.UserInputType == Enum.UserInputType.MouseButton2 then
+    rmb = true
+    pcall(function() UIS.MouseBehavior = Enum.MouseBehavior.LockCurrentPosition end)
+    return
+  end
+  if processed then return end
+  if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+    hero:attack()
+  elseif input.UserInputType == Enum.UserInputType.Keyboard then
+    local kc = input.KeyCode
+    if kc == Enum.KeyCode.E then hero:dash()
+    elseif kc == Enum.KeyCode.F then hero:barrage()
+    elseif kc == Enum.KeyCode.G then hero:ultimate()
+    elseif kc == Enum.KeyCode.R then hero:awaken()
+    elseif kc == Enum.KeyCode.Space then hero:jump()
+    elseif kc == Enum.KeyCode.LeftBracket then hero:setIntensity(hero.baseS - 0.08)
+    elseif kc == Enum.KeyCode.RightBracket then hero:setIntensity(hero.baseS + 0.08)
+    else
+      local keys = { Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three, Enum.KeyCode.Four, Enum.KeyCode.Five, Enum.KeyCode.Six }
+      for i, k in ipairs(keys) do
+        if kc == k then hero:setAura(Aura.ORDER[i]) end
+      end
+    end
+  end
+end)
+UIS.InputEnded:Connect(function(input)
+  if input.UserInputType == Enum.UserInputType.MouseButton2 then
+    rmb = false
+    pcall(function() UIS.MouseBehavior = Enum.MouseBehavior.Default end)
+  end
+end)
+UIS.InputChanged:Connect(function(input)
+  if input.UserInputType == Enum.UserInputType.MouseMovement and rmb then
+    Cam.rotate(input.Delta.X, input.Delta.Y)
+  elseif input.UserInputType == Enum.UserInputType.MouseWheel then
+    Cam.zoom(input.Position.Z ~= 0 and input.Position.Z or input.Delta.Z)
+  end
+end)
+
+local function moveVector()
+  local f, r = 0, 0
+  if key(Enum.KeyCode.W) or key(Enum.KeyCode.Up) or key(Enum.KeyCode.Z) then f = f + 1 end
+  if key(Enum.KeyCode.S) or key(Enum.KeyCode.Down) then f = f - 1 end
+  if key(Enum.KeyCode.D) or key(Enum.KeyCode.Right) then r = r + 1 end
+  if key(Enum.KeyCode.A) or key(Enum.KeyCode.Left) or key(Enum.KeyCode.Q) then r = r - 1 end
+  local v = Cam.forward() * f + Cam.right() * r
+  if v.Magnitude > 1 then v = v.Unit end
+  return v
+end
+
+------------------------------------------------------------------ boucle
+local t = 0
+local statT, frames = 0, 0
+RunService.RenderStepped:Connect(function(dt)
+  dt = math.min(dt, 0.05)
+  t = t + dt
+  local camPos = Cam.position()
+  hero:update(dt, t, moveVector(), camPos)
+  for _, d in ipairs(dummies) do d:update(dt, t, hero.pos) end
+  for i, g in ipairs(gallery) do
+    local dist = (g.pos - hero.pos).Magnitude
+    if g.sleeping and dist < 136 then g.sleeping = false g.rig:setSleep(false) g.kit:setSleep(false)
+    elseif (not g.sleeping) and dist > 160 then g.sleeping = true g.rig:setSleep(true) g.kit:setSleep(true) end
+    if not g.sleeping then
+      g.t = (g.t or 0) + dt
+      if t >= g.next then
+        g.next = t + 10
+        g.player:play("Awaken")
+        Util.later(0.55, function()
+          g.kit:burst(1.2)
+          g.kit:setTarget(1)
+          Util.later(4, function() g.kit:setTarget(0.85) end)
+        end)
+      end
+      g.rig:applyPose(g.player:update(dt, Anim.idlePose(t + i)))
+      g.kit:update(dt, t, camPos)
+    end
+  end
+  Cam.update(dt, hero.pos + V3(0, 3, 0))
+  UI.comboTick(dt)
+  frames = frames + 1
+  statT = statT + dt
+  if statT >= 0.5 then
+    UI.setStats(string.format("%d FPS · %d animations d'effets", math.floor(frames / statT + 0.5), Util.updaterCount()))
+    frames, statT = 0, 0
+  end
+end)
+]]></ProtectedString></Properties></Item></Item><Item class="StarterCharacterScripts" referent="RBX20"><Properties><string name="Name">StarterCharacterScripts</string></Properties></Item></Item></roblox>
