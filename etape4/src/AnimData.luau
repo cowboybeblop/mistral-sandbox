@@ -1,0 +1,158 @@
+-- AnimData : poses et clips du Cogneur (données pures).
+-- Torse, cou, jambes : Euler en degrés {rx, ry, rz} (Transform R15). Root ry+ = tourne à gauche, Waist rx- = penche en avant,
+-- Hip rx+ = jambe en avant, Knee rx- = genou plié. Les hanches reçoivent ry = -Root ry : les pieds restent orientés
+-- vers l'avant quand le bassin pivote (pas de patinage visible des pieds).
+-- Poings : RF / LF = {x, y, z, coude} dans le repère de la racine (X droite, Y haut, -Z avant ; épaules à y ≈ 1,5,
+-- menton à y ≈ 1,8). Le poing va où on le dit, l'IK s'occupe du bras. Un direct = un poing qui part en ligne droite.
+-- Clé : {temps_s, easing, surcharges} ; easing du segment QUI ARRIVE (snap = arrive vite et s'arrête net).
+-- Marqueurs : TrailOn/TrailOff (la traînée suit les jointures), Hit, ComboWindow, + Pull, Land.
+-- move : {t0, t1, distance} = poussée de racine faite par le code. fist : 1 droit, -1 gauche, 0 les deux.
+local D = {}
+
+D.GUARD = {
+  Root = { 0, -18, 0 },
+  Waist = { -6, -6, 0 }, Neck = { 2, 22, 0 },
+  RF = { 0.8, 1.72, -1.0, 25 },
+  LF = { -0.45, 1.85, -1.55, 15 },
+  LeftHip = { 26, 18, -6 }, LeftKnee = { -30, 0, 0 }, LeftAnkle = { 6, 0, 0 },
+  RightHip = { -16, 18, 8 }, RightKnee = { -26, 0, 0 }, RightAnkle = { 34, 0, 0 },
+  RootPos = { 0, 0, 0 }, Lift = 0, Snap = 1,
+}
+
+local function with(a, b)
+  local n = {}
+  for k, v in pairs(a) do n[k] = v end
+  for k, v in pairs(b) do n[k] = v end
+  return n
+end
+-- rotation du bassin avec contre-rotation des hanches (pieds plantés)
+local function hips(rootY, lh, rh)
+  return { Root = { 0, rootY, 0 }, LeftHip = { lh[1], -rootY, lh[2] }, RightHip = { rh[1], -rootY, rh[2] } }
+end
+
+D.clips = {}
+
+-- 1. JAB GAUCHE : court, sec, le poing avant part droit devant ; l'épaule gauche avance, le menton reste caché.
+D.clips.J1 = {
+  length = 0.4, fist = -1,
+  markers = { { 0.06, "TrailOn" }, { 0.11, "Hit" }, { 0.15, "TrailOff" }, { 0.16, "ComboWindow" } },
+  move = { { 0.03, 0.13, 1.1 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.05, "smooth", with(hips(-14, { 26, -6 }, { -16, 8 }), { LF = { -0.62, 1.8, -1.2, 10 }, Waist = { -4, -2, 0 } }) },
+    { 0.11, "snap", with(hips(-30, { 34, -6 }, { -22, 8 }), { LF = { -0.3, 1.9, -3.5, 5 }, RF = { 0.75, 1.8, -0.95, 25 }, Waist = { -10, -16, 0 }, Neck = { 0, 40, 0 },
+      LeftKnee = { -36, 0, 0 }, RightKnee = { -20, 0, 0 }, RightAnkle = { 40, 0, 0 }, RootPos = { 0, -0.1, -0.2 } }) },
+    { 0.17, "out", { LF = { -0.34, 1.88, -3.25, 5 } } },
+    { 0.40, "smooth", "GUARD" },
+  },
+}
+
+-- 2. DIRECT DROIT : la hanche arrière tourne, le talon droit se lève, le poing arrière traverse toute la garde.
+D.clips.J2 = {
+  length = 0.5, fist = 1,
+  markers = { { 0.08, "TrailOn" }, { 0.15, "Hit" }, { 0.19, "TrailOff" }, { 0.2, "ComboWindow" } },
+  move = { { 0.05, 0.17, 1.6 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.07, "smooth", with(hips(-26, { 28, -6 }, { -14, 8 }), { RF = { 1.0, 1.65, -0.6, 30 }, LF = { -0.6, 1.9, -1.3, 15 }, Waist = { -6, -14, 0 }, Neck = { 2, 36, 0 },
+      RightKnee = { -34, 0, 0 }, RootPos = { 0, -0.15, 0 } }) },
+    { 0.15, "snap", with(hips(22, { 40, -6 }, { -30, 6 }), { RF = { 0.12, 1.85, -3.6, 0 }, LF = { -0.75, 1.85, -0.95, 20 }, Waist = { -14, 22, 0 }, Neck = { 2, -38, 0 },
+      LeftKnee = { -44, 0, 0 }, LeftAnkle = { 10, 0, 0 }, RightKnee = { -12, 0, 0 }, RightAnkle = { 50, 0, 0 }, RootPos = { 0, -0.25, -0.3 } }) },
+    { 0.22, "out", { RF = { 0.14, 1.83, -3.35, 0 } } },
+    { 0.50, "smooth", "GUARD" },
+  },
+}
+
+-- 3. CROCHET PLONGEANT : grande fente basse, le poing gauche arrive de côté en arc (coude à l'horizontale).
+D.clips.J3 = {
+  length = 0.62, fist = -1,
+  markers = { { 0.11, "TrailOn" }, { 0.2, "Hit" }, { 0.27, "TrailOff" }, { 0.29, "ComboWindow" } },
+  move = { { 0.06, 0.22, 2.4 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.10, "smooth", with(hips(-36, { 36, -8 }, { -12, 8 }), { LF = { -1.95, 1.35, -0.45, 85 }, RF = { 0.7, 1.8, -0.9, 25 }, Waist = { -10, -22, -6 }, Neck = { 0, 50, 0 },
+      LeftKnee = { -48, 0, 0 }, RightKnee = { -44, 0, 0 }, RootPos = { 0, -0.3, 0 } }) },
+    { 0.16, "flat", with(hips(-18, { 50, -9 }, { -24, 9 }), { LF = { -2.0, 1.6, -1.6, 88 }, Waist = { -18, -12, -4 }, Neck = { 0, 30, 0 } }) },
+    { 0.21, "snap", with(hips(0, { 62, -10 }, { -36, 10 }), { LF = { -0.5, 1.6, -2.05, 90 }, RF = { 0.85, 1.75, -0.85, 25 }, Waist = { -24, 6, 6 }, Neck = { 0, -6, 0 },
+      LeftKnee = { -82, 0, 0 }, LeftAnkle = { 24, 0, 0 }, RightKnee = { -14, 0, 0 }, RightAnkle = { 52, 0, 0 }, RootPos = { 0, -0.65, -0.3 } }) },
+    { 0.28, "out", { LF = { 0.45, 1.5, -1.6, 90 }, Root = { 0, 20, 0 }, LeftHip = { 62, -20, -10 }, RightHip = { -36, -20, 10 }, Waist = { -24, 22, 8 }, Neck = { 0, -30, 0 } } },
+    { 0.62, "smooth", "GUARD" },
+  },
+}
+
+-- 4. UPPERCUT : on plonge (genoux pliés, poing bas), puis tout le corps se déplie vers le haut ; petit décollage.
+D.clips.J4 = {
+  length = 0.85, fist = 1,
+  markers = { { 0.15, "TrailOn" }, { 0.24, "Hit" }, { 0.3, "TrailOff" }, { 0.42, "ComboWindow" }, { 0.5, "Land" } },
+  move = { { 0.08, 0.26, 2.0 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.14, "smooth", with(hips(-24, { 48, -8 }, { 16, 8 }), { RF = { 0.75, 0.55, -1.0, 0 }, LF = { -0.55, 1.85, -1.2, 15 }, Waist = { -26, -16, 0 }, Neck = { 16, 34, 0 },
+      LeftKnee = { -80, 0, 0 }, LeftAnkle = { 30, 0, 0 }, RightKnee = { -84, 0, 0 }, RightAnkle = { 44, 0, 0 }, RootPos = { 0, -0.7, 0 } }) },
+    { 0.20, "flat", with(hips(0, { 30, -8 }, { 0, 8 }), { RF = { 0.45, 1.8, -1.9, -5 }, Waist = { -6, 0, 0 }, Neck = { 6, 10, 0 }, LeftKnee = { -50, 0, 0 }, RightKnee = { -46, 0, 0 },
+      RootPos = { 0, -0.35, -0.2 } }) },
+    { 0.25, "snap", with(hips(26, { 20, -6 }, { -26, 6 }), { RF = { 0.25, 3.6, -1.7, -10 }, LF = { -0.8, 1.6, -0.7, 25 }, Waist = { 14, 24, 0 }, Neck = { -14, -30, 0 },
+      LeftKnee = { -20, 0, 0 }, LeftAnkle = { 20, 0, 0 }, RightKnee = { -6, 0, 0 }, RightAnkle = { 54, 0, 0 }, Lift = 0.9, RootPos = { 0, 0.2, -0.3 } }) },
+    { 0.36, "out", { RF = { 0.3, 3.7, -1.5, -10 }, Lift = 0.7 } },
+    { 0.52, "launch", { Lift = 0, Waist = { -4, 18, 0 }, RF = { 0.5, 2.4, -1.4, 0 }, LeftKnee = { -46, 0, 0 }, RightKnee = { -40, 0, 0 }, RootPos = { 0, -0.35, -0.2 } } },
+    { 0.85, "smooth", "GUARD" },
+  },
+}
+
+-- COUP CHARGÉ (E maintenu) : armé loin derrière, tout le poids sur la jambe arrière ; tenu tant que la touche l'est.
+local CHARGED = with(hips(-50, { 46, -8 }, { -6, 10 }), { RF = { 1.75, 1.95, 1.3, 70 }, LF = { -0.3, 1.9, -1.8, 15 }, Waist = { -12, -24, 0 }, Neck = { 0, 64, 0 },
+  LeftKnee = { -58, 0, 0 }, LeftAnkle = { 16, 0, 0 }, RightKnee = { -58, 0, 0 }, RightAnkle = { 38, 0, 0 }, RootPos = { 0, -0.55, 0.3 } })
+D.CHARGED = CHARGED
+D.clips.Charge = {
+  length = 0.3, hold = true, fist = 1,
+  markers = {},
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.30, "back", CHARGED },
+  },
+}
+D.clips.ChargeRelease = {
+  length = 0.8, fist = 1,
+  markers = { { 0.02, "TrailOn" }, { 0.09, "Hit" }, { 0.13, "TrailOff" } },
+  move = { { 0.0, 0.12, 3.0 } },
+  keys = {
+    { 0.00, "hold", CHARGED },
+    { 0.09, "snap", with(hips(30, { 58, -8 }, { -40, 8 }), { RF = { 0.1, 1.85, -3.8, 0 }, LF = { -0.9, 1.7, -0.6, 30 }, Waist = { -18, 28, 0 }, Neck = { 0, -50, 0 },
+      LeftKnee = { -70, 0, 0 }, LeftAnkle = { 20, 0, 0 }, RightKnee = { -8, 0, 0 }, RightAnkle = { 60, 0, 0 }, RootPos = { 0, -0.6, -0.5 } }) },
+    { 0.24, "out", { RF = { 0.12, 1.82, -3.55, 0 }, Waist = { -16, 30, 0 } } },
+    { 0.80, "smooth", "GUARD" },
+  },
+}
+
+-- FRACAS (F) : bras grands ouverts (on attire ce qui est à gauche et à droite), puis les deux poings se rejoignent devant.
+D.clips.Clap = {
+  length = 0.85, fist = 0,
+  markers = { { 0.2, "TrailOn" }, { 0.22, "Pull" }, { 0.32, "Hit" }, { 0.35, "TrailOff" } },
+  move = { { 0.24, 0.34, 1.0 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.14, "smooth", { Root = { 0, 0, 0 }, RF = { 2.9, 1.95, -0.4, 0 }, LF = { -2.9, 1.95, -0.4, 0 }, Waist = { 10, 0, 0 }, Neck = { -6, 0, 0 },
+      LeftHip = { 12, 0, -16 }, RightHip = { 6, 0, 16 }, LeftKnee = { -40, 0, 0 }, RightKnee = { -40, 0, 0 }, LeftAnkle = { 20, 0, 0 }, RightAnkle = { 26, 0, 0 },
+      RootPos = { 0, -0.3, 0 } } },
+    { 0.22, "smooth", { RF = { 2.75, 2.0, 0.35, 10 }, LF = { -2.75, 2.0, 0.35, 10 }, Waist = { 14, 0, 0 } } },
+    { 0.32, "snap", { RF = { 0.32, 1.9, -2.45, 90 }, LF = { -0.32, 1.9, -2.45, 90 }, Waist = { -16, 0, 0 }, Neck = { 8, 0, 0 }, LeftHip = { 30, 0, -12 }, RightHip = { 0, 0, 12 },
+      LeftKnee = { -52, 0, 0 }, RightKnee = { -30, 0, 0 }, RootPos = { 0, -0.45, -0.2 } } },
+    { 0.42, "out", { RF = { 0.3, 1.85, -2.3, 90 }, LF = { -0.3, 1.85, -2.3, 90 } } },
+    { 0.85, "smooth", "GUARD" },
+  },
+}
+
+-- ESQUIVE (Espace) : pas glissé bas, garde serrée, buste penché ; la racine est poussée par le code.
+D.clips.Dodge = {
+  length = 0.42, fist = 1,
+  markers = { { 0.3, "ComboWindow" } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.08, "snap", with(hips(-10, { 40, -8 }, { -30, 8 }), { RF = { 0.5, 1.6, -0.9, 10 }, LF = { -0.5, 1.65, -1.0, 10 }, Waist = { -30, -4, 0 }, Neck = { 22, 10, 0 },
+      LeftKnee = { -70, 0, 0 }, RightKnee = { -50, 0, 0 }, LeftAnkle = { 26, 0, 0 }, RightAnkle = { 40, 0, 0 }, RootPos = { 0, -0.6, 0 } }) },
+    { 0.24, "flat", { Waist = { -24, -4, 0 } } },
+    { 0.42, "smooth", "GUARD" },
+  },
+}
+
+return D

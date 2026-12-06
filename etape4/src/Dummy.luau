@@ -1,0 +1,164 @@
+-- Dummy : mannequin d'entraînement (début de MMO). Plaque de nom et barre de vie qui se régénère.
+-- La réaction dépend du coup reçu : tête projetée (jab, direct), torsion (crochet), plié (coup chargé), envol (uppercut).
+-- Un ressort amorti (Anim.staggerPose) fait revenir le buste en dépassant un peu : c'est ce qui donne le « poids ».
+-- Le recul glisse au sol en soulevant un peu de poussière, puis le mannequin revient à son poste.
+local Util = require(script.Parent.Util)
+local Rig = require(script.Parent.Rig)
+local Anim = require(script.Parent.Anim)
+local N = Util.N
+local V3 = Vector3.new
+local C = Color3.fromRGB
+
+local Dummy = {}
+Dummy.__index = Dummy
+Dummy.MAX_HP = 2000
+
+local function plate(self, name)
+  local bb = N("BillboardGui", { Name = "Plaque", Adornee = self.rig.parts.Head, Size = UDim2.fromOffset(150, 34), StudsOffsetWorldSpace = V3(0, 3.4, 0),
+    AlwaysOnTop = false, MaxDistance = 90, LightInfluence = 0 }, self.rig.model)
+  N("TextLabel", { Size = UDim2.new(1, 0, 0, 16), BackgroundTransparency = 1, Text = name, Font = Enum.Font.GothamBold, TextSize = 13,
+    TextColor3 = C(255, 236, 190), TextStrokeTransparency = 0.4 }, bb)
+  local back = N("Frame", { Size = UDim2.new(1, -20, 0, 8), Position = UDim2.fromOffset(10, 20), BackgroundColor3 = C(30, 24, 24), BorderSizePixel = 0 }, bb)
+  N("UICorner", { CornerRadius = UDim.new(0, 3) }, back)
+  N("UIStroke", { Color = C(10, 8, 8), Thickness = 1 }, back)
+  self.lag = N("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = C(255, 230, 170), BorderSizePixel = 0 }, back)
+  N("UICorner", { CornerRadius = UDim.new(0, 3) }, self.lag)
+  self.fill = N("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = C(206, 56, 46), BorderSizePixel = 0 }, back)
+  N("UICorner", { CornerRadius = UDim.new(0, 3) }, self.fill)
+end
+
+function Dummy.new(name, home, yaw)
+  local self = setmetatable({}, Dummy)
+  self.rig = Rig.build({ name = name, kind = "dummy" })
+  self.home = home
+  self.pos = home
+  self.yaw = yaw or 0
+  self.vel = V3(0, 0, 0)
+  self.vy, self.h = 0, 0
+  self.stag, self.k, self.side, self.kind = 99, 0, 1, "head"
+  self.spin, self.spinRate = 0, 0
+  self.freeze, self.t, self.hits = 0, 0, 0
+  self.hp, self.lagHp, self.regenT = Dummy.MAX_HP, Dummy.MAX_HP, 0
+  self.dustT = 0
+  self.hl = N("Highlight", { Adornee = self.rig.model, FillColor = C(255, 255, 255), FillTransparency = 1, OutlineColor = C(255, 255, 255), OutlineTransparency = 1, DepthMode = Enum.HighlightDepthMode.Occluded }, self.rig.model)
+  plate(self, "Mannequin d'entraînement")
+  self:applyVisual(0)
+  return self
+end
+
+-- dir : direction (plate) du coup. o = { force, launch, kind, side, color, dmg }
+function Dummy:hit(dir, o)
+  local flatDir = V3(dir.X, 0, dir.Z)
+  if flatDir.Magnitude < 0.01 then flatDir = V3(0, 0, -1) end
+  self.vel = flatDir.Unit * (o.force or 8)
+  if (o.launch or 0) > 0 then
+    self.vy = o.launch
+    self.spinRate = o.spin or 0
+  end
+  self.stag = 0
+  self.kind = o.kind or "head"
+  self.side = o.side or (Util.chance(0.5) and 1 or -1)
+  self.k = math.clamp(0.55 + (o.force or 8) / 40, 0.55, 1.2)
+  self.hits = self.hits + 1
+  self.hp = self.hp - (o.dmg or 0)
+  if self.hp <= 0 then self.hp = Dummy.MAX_HP self.lagHp = Dummy.MAX_HP end
+  self.regenT = 2.5
+  -- flash blanc très bref (une image), puis teinte d'or qui s'efface
+  self.hl.FillColor = C(255, 255, 255)
+  self.hl.OutlineColor = o.color or C(255, 220, 140)
+  self.hl.FillTransparency = 0.05
+  self.hl.OutlineTransparency = 0
+  Util.tween(self.hl, 0.22, { FillTransparency = 1, OutlineTransparency = 1 })
+  self.fill.Size = UDim2.fromScale(math.clamp(self.hp / Dummy.MAX_HP, 0, 1), 1)
+end
+
+-- attire le mannequin vers un point (Fracas) : glissade rapide
+function Dummy:pull(to, dur)
+  local from = self.pos
+  local target = V3(to.X, 0, to.Z)
+  self.pulling = true
+  Util.over(dur, function(a)
+    self.pos = from:Lerp(target, Util.outCubic(a))
+  end, function() self.pulling = false end)
+end
+
+function Dummy:chest() return self.pos + V3(0, 4.1 + self.h, 0) end
+function Dummy:head() return self.pos + V3(0, 5.6 + self.h, 0) end
+function Dummy:isAirborne() return self.h > 0.05 or self.vy > 0 end
+
+function Dummy:applyVisual(dt)
+  local pose
+  local air = self:isAirborne()
+  if self.stag < 1.2 or air then
+    pose = Anim.staggerPose(self.stag, self.k, self.side, air and "lift" or self.kind)
+  else
+    local b = math.sin(self.t * 1.6)
+    pose = { Waist = { b * 1.0, 0, 0 }, LeftShoulder = { 20, 0, -14 }, RightShoulder = { 20, 0, 14 }, LeftElbow = { 20, 0, 0 }, RightElbow = { 20, 0, 0 }, Lift = 0 }
+  end
+  if air and self.spinRate ~= 0 then
+    self.spin = self.spin + self.spinRate * dt
+    pose = Anim.with(pose, { Root = { self.spin, 0, 0 } })
+    self.rig.snap = false
+  else
+    self.rig.snap = true
+    self.spin = 0
+  end
+  self.rig.lift = self.h
+  self.rig:setGround(self.pos, self.yaw)
+  self.rig:applyPose(pose)
+end
+
+function Dummy:update(dt, t, heroPos, Fx)
+  self.t = t
+  -- barre de vie : la partie claire rattrape lentement la rouge, puis régénération après 2,5 s sans coup
+  self.lagHp = self.lagHp + (self.hp - self.lagHp) * math.min(1, dt * 3)
+  self.lag.Size = UDim2.fromScale(math.clamp(self.lagHp / Dummy.MAX_HP, 0, 1), 1)
+  if self.regenT > 0 then self.regenT = self.regenT - dt
+  elseif self.hp < Dummy.MAX_HP then
+    self.hp = math.min(Dummy.MAX_HP, self.hp + Dummy.MAX_HP * 0.35 * dt)
+    self.fill.Size = UDim2.fromScale(self.hp / Dummy.MAX_HP, 1)
+  end
+  if self.freeze > 0 then
+    self.freeze = self.freeze - dt
+    return
+  end
+  self.stag = self.stag + dt
+  local air = self:isAirborne()
+  if air then
+    self.vy = self.vy - 95 * dt
+    self.h = self.h + self.vy * dt
+    if self.h <= 0 then
+      self.h, self.vy, self.spinRate = 0, 0, 0
+      self.vel = self.vel * 0.3
+      self.stag = 0.15
+      self.kind = "gut"
+      if Fx then Fx.dust(self.pos, 8, 3, V3(0, 0, 0), 0.8) end
+    end
+  end
+  if not self.pulling then self.pos = self.pos + self.vel * dt end
+  -- glissade au sol : petites bouffées de poussière sous les pieds tant que ça glisse vite
+  local sp = self.vel.Magnitude
+  if Fx and not air and sp > 6 then
+    self.dustT = self.dustT - dt
+    if self.dustT <= 0 then
+      self.dustT = 0.06
+      Fx.dust(self.pos, 2, 1.4, -self.vel.Unit, 0.5)
+    end
+  end
+  local r = self.pos.Magnitude
+  if r > 70 then self.pos = self.pos.Unit * 70 end
+  self.vel = self.vel * math.max(0, 1 - (air and 0.4 or 7) * dt)
+  if (not air) and self.stag > 1.2 and self.vel.Magnitude < 1 and not self.pulling then
+    local to = self.home - self.pos
+    if to.Magnitude > 0.4 then self.pos = self.pos + to.Unit * math.min(to.Magnitude, 8 * dt) end
+  end
+  if heroPos and not air then
+    local d = heroPos - self.pos
+    local want = math.atan2(-d.X, -d.Z)
+    local diff = ((want - self.yaw + math.pi) % (math.pi * 2)) - math.pi
+    self.yaw = self.yaw + diff * math.min(1, dt * 4)
+  end
+  self:applyVisual(dt)
+end
+
+return Dummy

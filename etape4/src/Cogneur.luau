@@ -1,0 +1,479 @@
+-- Cogneur : le bagarreur jouable (coups de poing de base, début de MMO). Machine à états :
+-- free / attack / charge / release / clap / dodge.
+-- Principe repris de l'étape 3 : LA TRAÎNÉE SUIT LES JOINTURES. Au marqueur TrailOn, on échantillonne le clip (60 Hz)
+-- avec la même FK + IK que le corps ; le ruban et la détection de touche utilisent ces mêmes points.
+-- Ce qui fait la qualité d'un coup de base (dans l'ordre) : anticipation courte -> départ sec -> ARRÊT SUR IMAGE au
+-- contact -> réaction de la cible propre au coup -> petit effet très bref -> retour en garde fluide.
+local Util = require(script.Parent.Util)
+local Rig = require(script.Parent.Rig)
+local Anim = require(script.Parent.Anim)
+local Fx = require(script.Parent.Fx)
+local V3 = Vector3.new
+local K = Fx.COL
+
+local H = {}
+H.__index = H
+
+local SPEED, ARENA = 22, 62
+local CD = { charge = 3, clap = 5, dodge = 0.8 }
+local REACH = 4.6 -- distance racine -> centre de la cible au contact (bras tendu) ; chaque coup peut la changer
+
+-- une ligne par coup du combo : chaque coup est un peu plus lourd et réagit différemment
+local STEP = {
+  { clip = "J1", reach = 4.5, dmg = 42, force = 7, launch = 0, hs = 0.045, kind = "head", star = 1.6, ring = 0, lines = 3, shake = 0.12, crit = false },
+  { clip = "J2", reach = 4.6, dmg = 58, force = 10, launch = 0, hs = 0.06, kind = "head", star = 2.1, ring = 1.8, lines = 4, shake = 0.2, crit = false },
+  { clip = "J3", reach = 3.4, dmg = 74, force = 12, launch = 0, hs = 0.075, kind = "side", star = 2.4, ring = 2.4, lines = 0, shake = 0.3, crit = false },
+  { clip = "J4", reach = 3.4, dmg = 120, force = 6, launch = 22, hs = 0.1, kind = "lift", star = 3.0, ring = 3.2, lines = 5, shake = 0.55, crit = true, up = true },
+}
+
+local function flat(v) return V3(v.X, 0, v.Z) end
+local function yawOf(d) return math.atan2(-d.X, -d.Z) end
+local function angDiff(a, b) return ((b - a + math.pi) % (math.pi * 2)) - math.pi end
+local function segDist(p, a, b)
+  local ab = b - a
+  local l2 = ab:Dot(ab)
+  if l2 < 1e-6 then return (p - a).Magnitude end
+  local u = math.clamp((p - a):Dot(ab) / l2, 0, 1)
+  return (p - (a + ab * u)).Magnitude
+end
+
+------------------------------------------------------------------ construction
+function H.new(env)
+  local self = setmetatable({}, H)
+  self.env = env
+  self.rig = Rig.build({ name = "Cogneur", kind = "brawler" })
+  self.player = Anim.newPlayer(self.rig)
+  self.pos = V3(0, 0, 16)
+  self.yaw = 0
+  self.vel = V3(0, 0, 0)
+  self.h = 0
+  self.state = "free"
+  self.combo, self.expire, self.hits = 0, 0, 0
+  self.window, self.buffer = false, false
+  self.moveD, self.moveK = 0, 1
+  self.phase, self.moveBlend = 0, 0
+  self.cd = { charge = 0, clap = 0, dodge = 0 }
+  self.charge, self.gatherT = 0, 0
+  self.t = 0
+  self.rig:setGround(self.pos, self.yaw)
+  self.rig:applyPose(Anim.idlePose(0), true)
+  self.rig:resetChains()
+  return self
+end
+
+function H:forward() return V3(-math.sin(self.yaw), 0, -math.cos(self.yaw)) end
+function H:right() return V3(math.cos(self.yaw), 0, -math.sin(self.yaw)) end
+function H:ground() return V3(self.pos.X, 0, self.pos.Z) end
+
+function H:nearest(maxDist, from)
+  local best, bd = nil, maxDist
+  from = from or self.pos
+  for _, d in ipairs(self.env.dummies) do
+    local dist = flat(d.pos - from).Magnitude
+    if dist < bd then best, bd = d, dist end
+  end
+  return best, bd
+end
+-- ciblage doux : se tourne vers la cible la plus proche à portée (pas de verrou)
+function H:aim(maxDist)
+  local t, dist = self:nearest(maxDist or 12)
+  if t then
+    local d = flat(t.pos - self.pos)
+    if d.Magnitude > 0.1 then self.yaw = yawOf(d) end
+  end
+  return t, dist
+end
+
+------------------------------------------------------------------ la traînée suit les jointures
+function H:endSweep()
+  if self.sweep then self:emitSweep(true) end
+  self.sweep = nil
+end
+
+function H:startSweep(clip, t0, opts)
+  opts = opts or {}
+  self:endSweep()
+  local t1 = Anim.marker(clip, "TrailOff") or (t0 + 0.15)
+  local sides = (clip.fist == 0) and { 1, -1 } or { clip.fist or 1 }
+  local samples = {}
+  local ts = t0
+  while ts <= t1 + 1e-6 do
+    local pose = Anim.sample(clip, ts)
+    local world, shift = self.rig:solve(pose)
+    local smp = { ts = ts, mv = Anim.moveAt(clip, ts) }
+    for _, s in ipairs(sides) do smp[s] = self.rig:fistFor(world, shift, pose.Lift or 0, s) end
+    samples[#samples + 1] = smp
+    ts = ts + 1 / 60
+  end
+  local W = opts.width or 0.8
+  local L = opts.life or 0.2
+  local strokes = {}
+  for _, s in ipairs(sides) do
+    strokes[s] = Fx.trail({ width = W, life = L, filaments = opts.filaments or 2, color = opts.color })
+  end
+  self.sweep = { clip = clip, t1 = t1, samples = samples, idx = 1, sides = sides, strokes = strokes, segs = {}, hitFrom = 1, last = {} }
+end
+
+-- pose les points de la traînée jusqu'au temps courant du clip (repère du personnage -> monde)
+function H:emitSweep(force)
+  local s = self.sweep
+  if not s then return end
+  local now = self.player:progress()
+  local n = #s.samples
+  while s.idx <= n and (force or s.samples[s.idx].ts <= now + 1e-4) do
+    local smp = s.samples[s.idx]
+    -- les points sont posés à l'instant où le clip les atteint : la racine courante est la bonne (à une image près)
+    local base = CFrame.new(self.pos) * CFrame.Angles(0, self.yaw, 0) * CFrame.new(0, self.h, 0)
+    local u = (s.idx - 1) / math.max(1, n - 1)
+    local press = 0.3 + 0.9 * math.sin(math.pi * math.clamp(u, 0.05, 0.95)) ^ 0.6
+    for _, side in ipairs(s.sides) do
+      local p = base * smp[side]
+      s.strokes[side]:add(p, press)
+      if s.last[side] then s.segs[#s.segs + 1] = { s.last[side], p, side } end
+      s.last[side] = p
+    end
+    s.idx = s.idx + 1
+  end
+  if s.idx > n then
+    for _, st in pairs(s.strokes) do st:finish(3) end
+    self.lastSweep = s
+    self.sweep = nil
+  end
+end
+
+-- cibles touchées par les jointures depuis la dernière touche ; renvoie { {dummy, point de contact, côté} }
+function H:sweepTargets(tol)
+  local s = self.sweep or self.lastSweep
+  local out = {}
+  if not s then return out end
+  for _, d in ipairs(self.env.dummies) do
+    local c = d:chest()
+    local best, bp, bs = 1e9, nil, 1
+    for i = s.hitFrom, #s.segs do
+      local g = s.segs[i]
+      local dd = math.min(segDist(c, g[1], g[2]), segDist(d:head(), g[1], g[2]) + 0.4)
+      if dd < best then best, bp, bs = dd, g[2], g[3] end
+    end
+    if best <= (tol or 2.8) then out[#out + 1] = { d, bp, bs } end
+  end
+  s.hitFrom = #s.segs + 1
+  return out
+end
+
+------------------------------------------------------------------ impact
+-- cfg : dmg, force, launch, hs, kind, star, ring, lines, shake, crit, up ; side = poing qui frappe
+function H:strike(d, cfg, fistPos, side, power)
+  power = power or 1
+  local dir = flat(d.pos - self.pos)
+  if dir.Magnitude < 0.1 then dir = self:forward() end
+  dir = dir.Unit
+  -- point de contact : à la surface de la cible, côté du poing
+  local c = cfg.up and d:head() or d:chest()
+  local toFist = (fistPos or (c - dir)) - c
+  local at = c + (toFist.Magnitude > 0.01 and toFist.Unit or -dir) * 0.85
+  local crit = cfg.crit or Util.chance(0.12)
+  local dmg = math.floor(cfg.dmg * power * Util.rand(0.92, 1.08) * (crit and 1.5 or 1))
+  -- hook : la cible tourne dans le sens du poing ; sinon le côté du poing
+  local turn = (cfg.kind == "side") and -side or side
+  d:hit(dir, { force = cfg.force * power, launch = cfg.launch, kind = cfg.kind, side = turn, dmg = dmg, spin = cfg.up and -220 or 0 })
+  -- 1) arrêt sur image : héros et cible figés ensemble (le coup « rentre »)
+  d.freeze = cfg.hs
+  self.player:hitstop(cfg.hs)
+  -- 2) effets du contact, tous plus courts que 0,2 s, l'or est la seule couleur
+  Fx.flash(at, 0.5 * power, 1.4 * power, 0.07, K.white)
+  Fx.star(at, cfg.star * (0.8 + 0.2 * power), K.gold, 0.1 + 0.02 * power)
+  Fx.sparks(at, (cfg.up and V3(0, 1, 0) or dir) + V3(0, 0.35, 0), math.floor(6 + 4 * power), 18 + 6 * power)
+  if cfg.ring > 0 then
+    local nrm = cfg.up and V3(0, 1, 0) or ((cfg.kind == "side") and (dir + self:right() * side * 0.8) or dir)
+    Fx.ring(at, nrm, 0.3, cfg.ring * (0.8 + 0.2 * power), 0.16, 0.22 + 0.08 * power)
+  end
+  if cfg.lines > 0 then
+    local ld = cfg.up and V3(0, 1, 0) or dir
+    Fx.speedLines(at - ld * 1.2, ld, cfg.lines, 3 + power * 1.5, 0.7, 0.16)
+  end
+  Fx.dust(d.pos + dir * 0.6, cfg.up and 4 or 2, 2, dir, 0.6)
+  local ui = self.env.ui
+  if ui then ui.damage(at + V3(0, 1.2, 0), tostring(dmg), crit) end
+  if self.env.cam then self.env.cam.shake(cfg.shake * power, 0.08 + 0.04 * power) end
+  return at
+end
+
+function H:bumpCombo(n)
+  self.hits = self.hits + n
+  if self.env.ui then self.env.ui.combo(self.hits) end
+end
+
+------------------------------------------------------------------ racine
+function H:pushRoot(clip)
+  local d = Anim.moveAt(clip, self.player:progress()) * self.moveK
+  local delta = d - self.moveD
+  self.moveD = d
+  if delta == 0 then return end
+  local step = delta
+  if delta > 0 then
+    local t = self:nearest(20)
+    if t then
+      local to = flat(t.pos - self.pos)
+      if to.Magnitude > 0.01 and to.Unit:Dot(self:forward()) > 0.6 then step = math.min(delta, math.max(0, to.Magnitude - (self.reach or REACH))) end
+    end
+  end
+  self.pos = self.pos + self:forward() * step
+end
+
+-- allonge la poussée du clip pour atteindre la cible (rapprochement de 4 studs au plus)
+function H:gapClose(clip, dist, maxExtra)
+  local total = Anim.moveAt(clip, clip.length)
+  self.moveK = 1
+  if dist and total > 0 then
+    local extra = math.clamp(dist - (self.reach or REACH) - total, 0, maxExtra or 4)
+    self.moveK = (total + extra) / total
+  end
+end
+
+function H:play(name, onMarker, onDone, fadeIn)
+  local clip = Anim.Data.clips[name]
+  self.curClip = clip
+  self.moveD = 0
+  self.player:play(name, { fadeIn = fadeIn or 0.06, onMarker = onMarker, onDone = onDone })
+  return clip
+end
+
+------------------------------------------------------------------ combo ×4
+function H:attack()
+  if self.state == "free" then
+    if self.expire <= 0 then self.combo = 0 end
+    self:startStep(self.combo % 4 + 1)
+  elseif self.state == "attack" then
+    if self.window then self:startStep(self.combo % 4 + 1) else self.buffer = true end
+  end
+end
+
+function H:startStep(n)
+  local cfg = STEP[n]
+  local clip = Anim.Data.clips[cfg.clip]
+  self.state = "attack"
+  self.combo = n
+  self.window, self.buffer = false, false
+  self.expire = 0
+  self:endSweep()
+  if n == 1 then self.hits = 0 end
+  local _, dist = self:aim(12)
+  self.reach = cfg.reach
+  self:gapClose(clip, dist, 4)
+  self:play(cfg.clip, function(name, mt) self:onMarker(name, n, mt) end, function()
+    if self.state == "attack" and self.combo == n then
+      self.state = "free"
+      self.expire = 0.7
+    end
+  end, n == 1 and 0.05 or 0.07)
+end
+
+function H:onMarker(name, n, mt)
+  local cfg = STEP[n]
+  local clip = Anim.Data.clips[cfg.clip]
+  if name == "TrailOn" then
+    self:startSweep(clip, mt, { width = (n == 4) and 1.0 or 0.75, life = (n >= 3) and 0.26 or 0.18, filaments = (n >= 3) and 3 or 2 })
+  elseif name == "TrailOff" then
+    self:emitSweep(true)
+  elseif name == "Hit" then
+    self:emitSweep()
+    local list = self:sweepTargets(2.8)
+    for _, h in ipairs(list) do self:strike(h[1], cfg, h[2], h[3]) end
+    if #list > 0 then self:bumpCombo(#list) end
+    if n == 4 then
+      -- finisseur : le pied d'appui écrase le sol (poussière en anneau), rien de plus
+      Fx.dust(self:ground() + self:forward() * 1.2, 6, 3, V3(0, 0, 0), 0.7)
+      Fx.ring(self:ground() + V3(0, 0.15, 0), V3(0, 1, 0), 0.8, 4.2, 0.28, 0.3, K.dust)
+      if #list > 0 and self.env.cam then self.env.cam.punchFov(-5, 0.3) end
+    elseif #list == 0 then
+      -- coup dans le vide : juste un souffle (on voit quand même la portée)
+      Fx.speedLines(self.rig:fistWorld(clip.fist or 1), self:forward(), 2, 2.2, 0.4, 0.12, K.white)
+    end
+  elseif name == "Land" then
+    Fx.dust(self:ground(), 3, 2, V3(0, 0, 0), 0.5)
+  elseif name == "ComboWindow" then
+    self.window = true
+    if self.buffer then
+      self.buffer = false
+      self:startStep(n % 4 + 1)
+    end
+  end
+end
+
+------------------------------------------------------------------ coup chargé (E maintenu)
+function H:chargeStart()
+  if self.state ~= "free" or self.cd.charge > 0 then return end
+  self.state = "charge"
+  self.charge = 0
+  self:endSweep()
+  self:aim(14)
+  self:play("Charge", nil, nil, 0.1)
+  if self.env.ui then self.env.ui.cast("Coup chargé", 0) end
+end
+
+function H:chargeRelease()
+  if self.state ~= "charge" then return end
+  local k = math.clamp(self.charge / 1.1, 0, 1)
+  self.state = "release"
+  self.cd.charge = CD.charge
+  local _, dist = self:aim(16)
+  local clip = Anim.Data.clips.ChargeRelease
+  self.reach = 4.8
+  self:gapClose(clip, dist, 3 + 4 * k)
+  local power = 1 + 1.2 * k
+  local cfg = { dmg = 160 + 260 * k, force = 16 + 14 * k, launch = 0, hs = 0.08 + 0.07 * k, kind = "gut", star = 2.6, ring = 3.0, lines = math.floor(4 + 6 * k), shake = 0.35, crit = k >= 0.99 }
+  if self.env.ui then self.env.ui.cast(nil) end
+  self:play("ChargeRelease", function(name, mt)
+    if name == "TrailOn" then
+      self:startSweep(clip, mt, { width = 1.0 + 0.5 * k, life = 0.28, filaments = 3 })
+    elseif name == "TrailOff" then
+      self:emitSweep(true)
+    elseif name == "Hit" then
+      self:emitSweep()
+      self.rig:setKnuckles(0)
+      local fwd = self:forward()
+      -- souffle du coup : lignes de vitesse en cône devant (même sans cible : la portée se lit)
+      Fx.speedLines(self.rig:fistWorld(1), fwd, cfg.lines, 5 + 4 * k, 1.2 + k, 0.2)
+      local list = self:sweepTargets(3.2)
+      for _, h in ipairs(list) do self:strike(h[1], cfg, h[2], 1, power) end
+      if #list > 0 then self:bumpCombo(#list) end
+      Fx.dust(self:ground() - fwd * 1.5, 5, 2.5, -fwd, 0.7)
+      if k >= 0.99 then
+        Fx.cracks(self:ground() + fwd * 0.5, 3.5, 5, 1.6)
+        if self.env.cam then self.env.cam.punchFov(-8, 0.35) end
+      end
+    end
+  end, function() if self.state == "release" then self.state = "free" end end, 0.03)
+end
+
+------------------------------------------------------------------ fracas (F) : attire gauche et droite, poings qui se rejoignent
+function H:clap()
+  if self.state ~= "free" or self.cd.clap > 0 then return end
+  self.state = "clap"
+  self.cd.clap = CD.clap
+  self:endSweep()
+  local clip = Anim.Data.clips.Clap
+  -- pas de visée : le fracas prend ce qui est à gauche ET à droite, on garde l'orientation du joueur
+  self.moveK = 1
+  local grabbed = {}
+  self:play("Clap", function(name, mt)
+    if name == "TrailOn" then
+      self:startSweep(clip, mt, { width = 0.8, life = 0.24, filaments = 2 })
+    elseif name == "TrailOff" then
+      self:emitSweep(true)
+    elseif name == "Pull" then
+      local fwd, rt = self:forward(), self:right()
+      local meet = self.pos + fwd * 3.4
+      for _, d in ipairs(self.env.dummies) do
+        local to = flat(d.pos - self.pos)
+        if to.Magnitude < 11 and to.Magnitude > 0.1 and to.Unit:Dot(fwd) > -0.3 then
+          local s = (to:Dot(rt) >= 0) and 1 or -1
+          d:pull(meet + rt * s * 1.6, 0.1)
+          grabbed[#grabbed + 1] = { d, s }
+          Fx.speedLines(d:chest(), -rt * s, 2, 2.5, 0.5, 0.12)
+        end
+      end
+    elseif name == "Hit" then
+      self:emitSweep()
+      local meet = (self.rig:fistWorld(1) + self.rig:fistWorld(-1)) / 2
+      local cfg = { dmg = 90, force = 4, launch = 0, hs = 0.09, kind = "side", star = 2.8, ring = 3.2, lines = 0, shake = 0.4, crit = false }
+      for _, g in ipairs(grabbed) do self:strike(g[1], cfg, meet, -g[2]) end
+      if #grabbed > 0 then self:bumpCombo(#grabbed) end
+      Fx.star(meet, 2.2, K.gold, 0.12)
+      Fx.ring(meet, self:forward(), 0.3, 3.0, 0.18, 0.3)
+      Fx.sparks(meet, V3(0, 1, 0), 10, 16)
+      if self.env.cam then self.env.cam.shake(0.3, 0.12) end
+    end
+  end, function() if self.state == "clap" then self.state = "free" end end, 0.06)
+end
+
+------------------------------------------------------------------ esquive (Espace)
+function H:dodge(mv)
+  local can = self.state == "free" or (self.state == "attack" and self.window)
+  if not can or self.cd.dodge > 0 then return end
+  self.cd.dodge = CD.dodge
+  self:endSweep()
+  self.state = "dodge"
+  local dir = (mv and mv.Magnitude > 0.1) and flat(mv).Unit or -self:forward()
+  if dir:Dot(self:forward()) > -0.5 then self.yaw = yawOf(dir) end
+  local from = self.pos
+  local to = from + dir * 9
+  self.rig:ghost(K.dust2, 0.25, 0.55)
+  Fx.dust(self:ground(), 3, 1.8, -dir, 0.5)
+  self.curClip = nil
+  self.player:play("Dodge", { fadeIn = 0.04, onDone = function() if self.state == "dodge" then self.state = "free" end end })
+  Util.over(0.26, function(a)
+    self.pos = from:Lerp(to, Util.outCubic(a))
+  end, function() Fx.dust(self:ground(), 2, 1.4, dir, 0.4) end)
+  Util.later(0.1, function() self.rig:ghost(K.dust2, 0.2, 0.65) end)
+end
+
+------------------------------------------------------------------ boucle
+function H:update(dt, t, mv)
+  self.t = t
+  for k, v in pairs(self.cd) do
+    if v > 0 then self.cd[k] = math.max(0, v - dt) end
+    if self.env.ui then self.env.ui.cooldown(k, self.cd[k] / CD[k]) end
+  end
+  if self.expire > 0 then
+    self.expire = self.expire - dt
+    if self.expire <= 0 then self.combo = 0 end
+  end
+  local moving = mv.Magnitude > 0.1
+  if self.state == "free" then
+    local want = moving and (mv.Unit * math.min(1, mv.Magnitude) * SPEED) or V3(0, 0, 0)
+    self.vel = self.vel:Lerp(want, math.min(1, dt * (moving and 10 or 8)))
+    self.pos = self.pos + self.vel * dt
+    if moving then self.yaw = self.yaw + angDiff(self.yaw, yawOf(mv)) * math.min(1, dt * 12) end
+  else
+    self.vel = self.vel * math.max(0, 1 - 10 * dt)
+  end
+  if self.state == "charge" then
+    -- charge : jointures qui chauffent, étincelles qui convergent, barre d'incantation ; relâche auto au bout de 1,4 s
+    self.charge = self.charge + dt
+    local k = math.clamp(self.charge / 1.1, 0, 1)
+    self.rig:setKnuckles(k, 1)
+    if self.env.ui then self.env.ui.cast("Coup chargé", k) end
+    self.gatherT = self.gatherT - dt
+    if self.gatherT <= 0 then
+      self.gatherT = 0.09
+      Fx.gather(self.rig:fistWorld(1), 2.2 - 0.8 * k, 2 + math.floor(3 * k), k >= 1 and K.white or K.gold2)
+    end
+    if k >= 1 and not self.fullFlash then
+      self.fullFlash = true
+      Fx.star(self.rig:fistWorld(1), 1.4, K.gold, 0.12)
+      if self.env.cam then self.env.cam.shake(0.08, 0.1) end
+    end
+    if self.charge >= 1.4 then self:chargeRelease() end
+  else
+    self.fullFlash = false
+  end
+  if self.curClip and (self.state == "attack" or self.state == "release" or self.state == "clap") and self.player.clip == self.curClip then
+    self:pushRoot(self.curClip)
+  end
+  -- collision simple avec les mannequins : on ne les traverse pas
+  for _, d in ipairs(self.env.dummies) do
+    local to = flat(self.pos - d.pos)
+    local m = to.Magnitude
+    if m < 3.0 and not d:isAirborne() then
+      self.pos = flat(d.pos) + (m > 0.01 and to.Unit or -self:forward()) * 3.0 + V3(0, self.pos.Y, 0)
+    end
+  end
+  local r = flat(self.pos).Magnitude
+  if r > ARENA then self.pos = flat(self.pos).Unit * ARENA end
+  -- pose
+  local speed = flat(self.vel).Magnitude
+  self.moveBlend = self.moveBlend + ((speed > 3 and 1 or 0) - self.moveBlend) * math.min(1, dt * 10)
+  self.phase = self.phase + dt * (6 + speed * 0.42)
+  local idle = Anim.idlePose(t)
+  local loco = (self.moveBlend > 0.02) and Anim.blend(idle, Anim.runPose(self.phase, math.min(1, speed / SPEED)), self.moveBlend) or idle
+  local out = self.player:update(dt, loco)
+  self.rig.snap = true
+  self.rig.lift = self.h
+  self.rig:setGround(self.pos, self.yaw)
+  self.rig:applyPose(out)
+  self.rig:updateChains(math.min(dt, 1 / 30))
+  self:emitSweep()
+end
+
+return H

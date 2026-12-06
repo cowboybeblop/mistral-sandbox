@@ -1,0 +1,21 @@
+ÉTAPE 4 — LE COGNEUR : coups de poing de base (début de MMO), inspirés de Sett (skin de base)
+
+Ouvrir dist/etape4_cogneur.rbxlx dans Roblox Studio, puis Play.
+
+Touches
+  WASD / ZQSD / flèches : bouger       Clic droit + souris : tourner la caméra     Molette : zoom
+  Clic                  : poings ×4 (jab, direct, crochet plongeant, uppercut) — recliquer pendant le coup enchaîne
+  E (maintenir)         : coup chargé (barre d'incantation ; pleine puissance à 1,1 s, relâché tout seul à 1,4 s)
+  F                     : fracas (se placer entre les deux mannequins de gauche et de droite)
+  Espace                : esquive (dans la direction de déplacement, sinon pas en arrière)
+
+Réglages en direct (barre de commande de Studio) : _G.Cogneur
+  ex. : _G.Cogneur.env.cam.dist = 30
+
+Organisation (ReplicatedStorage/Cogneur)
+  Rig       personnage et mannequins, FK + IK des poings (on écrit où va le poing, pas l'angle du bras)
+  AnimData  poses et clips (données pures) ; Anim : lecteur, mélanges, locomotion, réactions des mannequins
+  Fx        effets sobres : ruban des jointures, étoile d'impact, onde brisée, lignes de vitesse, poussière, fissures
+  Cogneur   le personnage jouable (états, combo, charge, fracas, esquive, arrêt sur image)
+  Dummy     mannequin : réaction selon le coup, ressort amorti, glissade, barre de vie qui se régénère
+  World, UI, Cam, Util
