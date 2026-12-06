@@ -219,3 +219,10 @@ Mêmes bases que le poing (§2 à §10) ; ce qui s'ajoute, validé à l'étape 5
   < 0,2 s. Une marque de coupe fine (un trait légèrement courbe qui traverse l'impact) remplace l'étoile pour un tranchant ; l'étoile reste pour l'estoc.
 - **Rythme du jeu d'assassin** : plus serré que le poing (coups de base de 0,25 à 0,5 s, rafale de 0,20 s) mais toujours une phrase : le finisseur
   garde sa tenue et son arrêt sur image (0,16 à 0,24 s), seuls les coups intermédiaires sont courts (0,02 à 0,045 s).
+- **Suites après le finisseur** : une fenêtre d'environ 1 s après le 4e coup ; chaque touche (Q, E, F, Espace) joue sa compétence PUIS fait pointer le clic suivant sur sa
+  propre chaîne de 3 coups (`routes` par arme). Thèmes qui se distinguent bien : Q = traversée + volée rapide, E = coups plus appuyés, F = contournement (glissade autour de la cible),
+  Espace = esquive + riposte. Hors de la fenêtre, la compétence reste utilisable seule.
+- **Ultime en l'air** (toupie qui monte, lancer, rappel) : un seul clip long avec marqueurs (`Hit..`, `Throw`, `Land`, `Recall`), suspension avant le lancer, recul du héros à
+  6,5-9 studs de la cible pendant la montée, dagues cachées entre le lancer et le rappel, rappel qui frappe la cible couchée (le sol la retient ~2 s).
+- **Téléportation vers un objet posé** (dague plantée) : la même compétence que la traversée avec une destination différente ; on peut l'assigner à une 2e touche (Espace).
+

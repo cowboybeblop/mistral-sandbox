@@ -80,6 +80,14 @@ sans le vrai rendu Roblox.
   le finisseur garde malgré tout sa tenue et son arrêt sur image.
   → `methodes-eprouvees.md` §13.
 
+- **2026-12-06 · étape 5 · suites et ultime** · « après combo ×4, E doit continuer le combo » ; « Espace vers la dague plantée » ; « un R comme celui de Katarina,
+  en l'air : toupie, deux dagues dans les yeux, rappel avec la cible au sol » ; puis « pas assez de temps en l'air, trop proche de la cible (on ne voit pas lancer),
+  ralentir le R ».
+  → **Règles** : (1) si une touche avait une suite à l'étape précédente, elle doit en avoir une à la suivante : chaque touche ouvre SA suite après le finisseur ;
+  (2) une compétence en l'air a besoin d'une **suspension** (≈ 0,4 s avant le geste clé) et d'une **distance de lecture** (le héros se place à 6,5-9 studs de la
+  cible pendant la montée) : sinon on ne voit pas le geste ; (3) un ultime se joue 2,5 à 3 s, avec descente lente.
+  → `methodes-eprouvees.md` §13.
+
 ## Constats en pratique (ce que j'ai vu, mesuré ou vérifié hors Studio)
 
 - **Simulateur d'API** · Un faux Roblox piloté par le dictionnaire officiel de l'API refuse toute propriété
@@ -126,6 +134,8 @@ sans le vrai rendu Roblox.
   Le journal des touches l'a révélé (la touche de passage ne trouvait personne).
 - **Caméra de contrôle qui change de côté** · Couper son lissage, sinon l'image est vide au moment du retournement.
 - **Rayon de collision** · Par arme : 4,0 pour une lame de 5 studs, 3,0 pour des dagues. Sinon la lame traverse le corps de la cible.
+- **Ripostes** · Après une esquive de 10 studs la riposte ne voyait plus la cible (portée de visée 12) : viser à 18 et autoriser un rapprochement de 8 studs.
+- **Contournement** · Une suite « qui tourne autour de la cible » = une glissade en arc pendant l'armement (rayon qui tend vers la portée du coup), le héros restant face à la cible.
 - **Touches** · En AZERTY, Q sert à aller à gauche. Une compétence sur Q ne se déclenche que dans sa fenêtre
   (case allumée), avec une touche de secours.
 
