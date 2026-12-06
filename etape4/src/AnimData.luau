@@ -412,4 +412,64 @@ D.clips.L3 = {
   },
 }
 
+------------------------------------------------------------------ PHRASÉ (rythme des combos)
+-- Un combo se lit comme une phrase musicale : des temps courts, une respiration, puis UN temps fort.
+-- Plutôt que de retoucher chaque clé, on insère des temps morts dans les clips (les poses ne changent pas) :
+--   pause(clip, t, d) : à l'instant t, le corps tient sa pose d pendant d secondes (clés, marqueurs et poussées décalés).
+--   tempo(clip, k)    : tout le clip joue k fois plus vite (k > 1 = plus serré).
+local function pause(clip, at, d)
+  local keys = {}
+  for _, k in ipairs(clip.keys) do
+    if k[1] > at + 1e-6 then keys[#keys + 1] = { k[1] + d, k[2], k[3] } else keys[#keys + 1] = k end
+    if math.abs(k[1] - at) < 1e-6 then keys[#keys + 1] = { at + d, "smooth", {} } end
+  end
+  clip.keys = keys
+  for _, m in ipairs(clip.markers) do if m[1] > at + 1e-6 then m[1] = m[1] + d end end
+  for _, mv in ipairs(clip.move or {}) do
+    if mv[1] >= at - 1e-6 then mv[1], mv[2] = mv[1] + d, mv[2] + d
+    elseif mv[2] > at then mv[2] = mv[2] + d end
+  end
+  clip.length = clip.length + d
+  clip._res = nil
+end
+local function tempo(clip, k)
+  for _, key in ipairs(clip.keys) do key[1] = key[1] / k end
+  for _, m in ipairs(clip.markers) do m[1] = m[1] / k end
+  for _, mv in ipairs(clip.move or {}) do mv[1], mv[2] = mv[1] / k, mv[2] / k end
+  clip.length = clip.length / k
+  clip._res = nil
+end
+D.pause, D.tempo = pause, tempo
+local C = D.clips
+
+-- Base « ta-ta… TAAA » : jab et direct serrés, une demi-respiration avant le crochet, l'uppercut se prépare à vue.
+tempo(C.J1, 1.1)
+tempo(C.J2, 1.08)
+pause(C.J3, 0.10, 0.06)          -- le poing armé sur le côté reste une fraction : on voit venir le crochet
+pause(C.J4, 0.14, 0.12)          -- accroupi, poing bas : tenue avant de se déplier
+pause(C.J4, 0.48, 0.15) -- bras en l'air tenu, la cible s'envole (fin de geste)
+
+-- Relance « TAM · TAM · ta-ta-tatata… BOUM » : deux grands coups posés, puis ça accélère, puis le temps fort.
+pause(C.K1, 0.14, 0.05)
+tempo(C.K3, 1.15)
+tempo(C.K4, 1.35)                -- rafale encore plus serrée : le contraste avec le plaqueur
+pause(C.K5, 0.22, 0.14)          -- poing au-dessus de la tête : la tenue qui annonce le plaqueur
+pause(C.K5, 0.59, 0.15)          -- poing au sol, buste penché : on reste sur l'impact
+
+-- Éclat « BAM · ta-ta… VLAN » : le coude et le genou s'enchaînent sec, le bélier se charge à vue.
+tempo(C.E1, 1.1)
+tempo(C.E2, 1.1)
+pause(C.E3, 0.16, 0.12)
+pause(C.E3, 0.46, 0.15)
+
+-- Étau « ta-ta… TOC » : foie et uppercut court collés, le buste se cambre (tenue) avant le coup de tête.
+tempo(C.F1, 1.1)
+tempo(C.F2, 1.1)
+pause(C.F3, 0.24, 0.12)
+pause(C.F3, 0.52, 0.12)
+
+-- Fauche « TCHAC · tam-tam… VLOUF » : le low kick pose le rythme, le retourné s'arme genou replié.
+pause(C.L3, 0.26, 0.1)
+pause(C.L3, 0.52, 0.14)
+
 return D

@@ -87,6 +87,44 @@ Trois touches y donnent trois suites différentes :
   - le coude ramenait le poing contre la poitrine, donc la traînée des jointures ne touchait jamais.
 - Simulateur : les trois suites touchent en entier, soit 4 + 1 + 3 et 4 + 1 + 5 coups.
 
+### Rythme : les combos écrits comme des phrases (après ton retour « trop monotone »)
+Le défaut venait de mes réglages. Tous les coups avaient le même découpage : un élan de 0,07 à 0,15 s et 0,3 à 0,45 s
+entre deux touches. L'arrêt sur image d'un finisseur ne valait que 2 à 3 fois celui d'un jab, et la fenêtre
+d'enchaînement s'ouvrait juste après chaque touche. Le résultat était un métronome.
+
+**Méthode** : chaque combo est une phrase, avec des temps courts, une respiration puis **un** temps fort. Je ne
+retouche pas les poses : j'insère des temps morts dans les clips (`pause(clip, t, durée)`) ou je les resserre
+(`tempo(clip, k)`). Ce sont deux fonctions de 20 lignes à la fin d'`AnimData.luau`.
+
+| Phrase | Écarts entre touches (simulateur) | Ce qui a changé |
+|---|---|---|
+| Base « ta-ta… TAAA » | 0,33 · 0,40 · 0,53 s (avant : 0,32 · 0,35 · 0,42) | jab et direct serrés ; ½ temps d'armé visible avant le crochet ; l'uppercut tient l'accroupi 0,12 s, puis le bras en l'air 0,15 s |
+| Relance « TAM · TAM · ta-tatata… BOUM » | 0,40 · 0,27 · 0,13 · 0,10 · **0,57** | les deux grands coups posés, puis accélération (direct ×1,15, rafale ×1,35) ; le plaqueur tient le poing au-dessus de la tête 0,14 s et reste sur l'impact 0,15 s |
+| Éclat « BAM · ta-ta… VLAN » | 0,45 · 0,30 · **0,51** | coude et genou plus secs ; bélier armé à vue (0,12 s) |
+| Étau « ta-ta… TOC » | 0,35 · 0,26 · **0,65** | foie et uppercut court collés ; le buste se cambre et tient avant le coup de tête |
+| Fauche « TCHAC · tam-tam… VLOUF » | 0,43 · 0,32 · **0,56** | le retourné s'arme genou replié (tenue 0,1 s) |
+
+**Le temps fort** (tous les finisseurs, et le coup chargé à pleine charge) :
+- **arrêt sur image en paliers** :
+
+  | Coup | Arrêt au contact |
+  |---|---|
+  | jab | 0,03 s |
+  | direct | 0,05 s |
+  | crochet | 0,07 s |
+  | finisseurs | 0,20 à 0,24 s, soit 7 à 8 fois un jab (avant : 2 à 3 fois) |
+
+- **zoom caméra** au contact ;
+- **0,25 s de ralenti** juste après l'arrêt : le jeu tourne à 30 %, puis revient progressivement. La cible part au
+  ralenti, tandis que la caméra et l'interface restent en temps réel ;
+- **fin de geste tenue** de 0,15 s. L'enchaînement suivant ne s'ouvre qu'après : on ne peut plus écraser le
+  finisseur en cliquant ;
+- **des effets qui restent** : poussière qui retombe en 1,2 s, onde au sol, étoile plus longue. Les coups courants
+  gardent leurs effets brefs, ce qui fait le contraste.
+
+À juger dans Studio : le ralenti (30 % pendant 0,25 s) peut paraître trop marqué si on enchaîne beaucoup de
+finisseurs. Les réglages sont `SLOW_T` et `SLOW_K` en tête de `Cogneur.luau`.
+
 ## 3. Choix de méthode (nouveautés par rapport à l'étape 3)
 1. **Les poings sont posés par IK, pas par angles.**
    - Une pose dit où va le poing, dans le repère de la racine (`RF = {x, y, z, coude}`). L'IK à deux segments place
@@ -157,4 +195,6 @@ Trois touches y donnent trois suites différentes :
 - [ ] 4 clics puis E (simple pression) puis 3 clics, et 4 clics puis F puis 3 clics : les deux suites partent et
       finissent bien (le bélier repousse, le coup de tête sonne).
 - [ ] 4 clics puis Espace puis 3 clics : le low kick met bien la cible à genou, puis le retourné la repousse.
+- [ ] Le rythme : les coups de base restent vifs, chaque finisseur « pèse » (tenue, arrêt, ralenti), et l'ensemble
+      n'est plus monotone sans devenir lent.
 - [ ] En AZERTY : Q-gauche ne déclenche pas la relance par erreur pendant les déplacements. Sinon, utiliser R.

@@ -94,8 +94,10 @@ local t, statT, frames = 0, 0, 0
 RunService.RenderStepped:Connect(function(dt)
   dt = math.min(dt, 0.05)
   t = t + dt
-  hero:update(dt, t, moveVector())
-  for _, d in ipairs(dummies) do d:update(dt, t, hero.pos, Fx) end
+  -- ralenti des finisseurs : le héros et les mannequins ralentissent, la caméra et l'interface restent en temps réel
+  local gdt = dt * hero:timeScale(dt)
+  hero:update(gdt, t, moveVector())
+  for _, d in ipairs(dummies) do d:update(gdt, t, hero.pos, Fx) end
   Cam.update(dt, hero.pos + V3(0, 3, 0))
   UI.comboTick(dt)
   frames = frames + 1

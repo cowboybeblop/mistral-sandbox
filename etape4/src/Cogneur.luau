@@ -17,33 +17,36 @@ H.__index = H
 local SPEED, ARENA = 22, 62
 local CD = { charge = 3, clap = 5, dodge = 0.8, relance = 1 }
 local RELANCE_CD = 6
+local SLOW_T, SLOW_K = 0.25, 0.3
 local REACH = 4.6 -- distance racine -> centre de la cible au contact (bras tendu) ; chaque coup peut la changer
 
--- une ligne par coup du combo : chaque coup est un peu plus lourd et réagit différemment
+-- une ligne par coup du combo : chaque coup est un peu plus lourd et réagit différemment.
+-- Arrêt sur image (hs) en PALIERS : 0,03 jab -> 0,05 -> 0,07 -> 0,20-0,24 pour les finisseurs (fin = true).
+-- Un finisseur ajoute : zoom caméra, court ralenti après l'arrêt (la cible part au ralenti), effets qui restent au sol.
 local STEP = {
-  { clip = "J1", reach = 4.5, dmg = 42, force = 7, launch = 0, hs = 0.045, kind = "head", star = 1.6, ring = 0, lines = 3, shake = 0.12, crit = false },
-  { clip = "J2", reach = 4.6, dmg = 58, force = 10, launch = 0, hs = 0.06, kind = "head", star = 2.1, ring = 1.8, lines = 4, shake = 0.2, crit = false },
-  { clip = "J3", reach = 3.4, dmg = 74, force = 12, launch = 0, hs = 0.075, kind = "side", star = 2.4, ring = 2.4, lines = 0, shake = 0.3, crit = false },
-  { clip = "J4", reach = 3.4, dmg = 120, force = 6, launch = 22, hs = 0.1, kind = "lift", star = 3.0, ring = 3.2, lines = 5, shake = 0.55, crit = true, up = true },
+  { clip = "J1", reach = 4.5, dmg = 42, force = 7, launch = 0, hs = 0.03, kind = "head", star = 1.6, ring = 0, lines = 3, shake = 0.12, crit = false },
+  { clip = "J2", reach = 4.6, dmg = 58, force = 10, launch = 0, hs = 0.05, kind = "head", star = 2.1, ring = 1.8, lines = 4, shake = 0.2, crit = false },
+  { clip = "J3", reach = 3.4, dmg = 74, force = 12, launch = 0, hs = 0.07, kind = "side", star = 2.4, ring = 2.4, lines = 0, shake = 0.3, crit = false },
+  { clip = "J4", reach = 3.4, dmg = 120, force = 6, launch = 22, hs = 0.2, kind = "lift", star = 3.0, ring = 3.2, lines = 5, shake = 0.55, crit = true, up = true, fin = true },
   -- suite (après Q) : ample -> compact -> plaqué au sol. Peu de recul (force basse) pour garder la cible à portée.
   { clip = "K1", reach = 3.5, dmg = 90, force = 4, launch = 0, hs = 0.07, kind = "side", star = 2.6, ring = 2.6, lines = 0, shake = 0.3, crit = false, name = "Grand crochet" },
-  { clip = "K2", reach = 3.5, dmg = 90, force = 4, launch = 0, hs = 0.065, kind = "side", star = 2.5, ring = 2.4, lines = 0, shake = 0.28, crit = false, name = "Revers" },
-  { clip = "K3", reach = 4.3, dmg = 70, force = 3, launch = 0, hs = 0.05, kind = "head", star = 2.0, ring = 0, lines = 3, shake = 0.18, crit = false, name = "Direct court" },
-  { clip = "K4", reach = 4.3, dmg = 50, force = 2, launch = 0, hs = 0.04, kind = "head", star = 1.7, ring = 0, lines = 2, shake = 0.14, crit = false, name = "Rafale" },
-  { clip = "K5", reach = 3.6, dmg = 260, force = 3, launch = 0, hs = 0.14, kind = "gut", star = 3.4, ring = 0, lines = 0, shake = 0.5, crit = true, floor = true, name = "Crochet plaqueur" },
+  { clip = "K2", reach = 3.5, dmg = 90, force = 4, launch = 0, hs = 0.06, kind = "side", star = 2.5, ring = 2.4, lines = 0, shake = 0.28, crit = false, name = "Revers" },
+  { clip = "K3", reach = 4.3, dmg = 70, force = 3, launch = 0, hs = 0.045, kind = "head", star = 2.0, ring = 0, lines = 3, shake = 0.18, crit = false, name = "Direct court" },
+  { clip = "K4", reach = 4.3, dmg = 50, force = 2, launch = 0, hs = 0.03, kind = "head", star = 1.7, ring = 0, lines = 2, shake = 0.14, crit = false, name = "Rafale" },
+  { clip = "K5", reach = 3.6, dmg = 260, force = 3, launch = 0, hs = 0.24, kind = "gut", star = 3.4, ring = 0, lines = 0, shake = 0.5, crit = true, floor = true, name = "Crochet plaqueur", fin = true },
 }
 -- enchaînements ouverts après l'uppercut : E (express) puis clic -> 10-12, F (fracas) puis clic -> 13-15
-STEP[10] = { clip = "E1", reach = 3.3, dmg = 70, force = 5, launch = 0, hs = 0.06, kind = "side", star = 2.0, ring = 0, lines = 0, shake = 0.2, name = "Coude", elbow = true }
-STEP[11] = { clip = "E2", reach = 3.2, dmg = 80, force = 3, launch = 0, hs = 0.08, kind = "gut", star = 2.4, ring = 2.0, lines = 0, shake = 0.3, name = "Genou", knee = true }
-STEP[12] = { clip = "E3", reach = 4.4, dmg = 180, force = 32, launch = 0, hs = 0.12, kind = "gut", star = 3.0, ring = 3.0, lines = 6, shake = 0.6, crit = true, name = "Bélier" }
-STEP[13] = { clip = "F1", reach = 3.4, dmg = 70, force = 2, launch = 0, hs = 0.07, kind = "gut", star = 2.0, ring = 0, lines = 0, shake = 0.2, name = "Au foie" }
-STEP[14] = { clip = "F2", reach = 3.4, dmg = 80, force = 2, launch = 9, hs = 0.07, kind = "lift", up = true, star = 2.4, ring = 2.0, lines = 3, shake = 0.3, name = "Uppercut court" }
-STEP[15] = { clip = "F3", reach = 3.2, dmg = 200, force = 22, launch = 0, hs = 0.14, kind = "head", star = 3.2, ring = 2.6, lines = 0, shake = 0.6, crit = true, name = "Coup de tête", head = true }
+STEP[10] = { clip = "E1", reach = 3.3, dmg = 70, force = 5, launch = 0, hs = 0.05, kind = "side", star = 2.0, ring = 0, lines = 0, shake = 0.2, name = "Coude", elbow = true }
+STEP[11] = { clip = "E2", reach = 3.2, dmg = 80, force = 3, launch = 0, hs = 0.07, kind = "gut", star = 2.4, ring = 2.0, lines = 0, shake = 0.3, name = "Genou", knee = true }
+STEP[12] = { clip = "E3", reach = 4.4, dmg = 180, force = 32, launch = 0, hs = 0.22, kind = "gut", star = 3.0, ring = 3.0, lines = 6, shake = 0.6, crit = true, name = "Bélier", fin = true }
+STEP[13] = { clip = "F1", reach = 3.4, dmg = 70, force = 2, launch = 0, hs = 0.06, kind = "gut", star = 2.0, ring = 0, lines = 0, shake = 0.2, name = "Au foie" }
+STEP[14] = { clip = "F2", reach = 3.4, dmg = 80, force = 2, launch = 9, hs = 0.06, kind = "lift", up = true, star = 2.4, ring = 2.0, lines = 3, shake = 0.3, name = "Uppercut court" }
+STEP[15] = { clip = "F3", reach = 3.2, dmg = 200, force = 22, launch = 0, hs = 0.22, kind = "head", star = 3.2, ring = 2.6, lines = 0, shake = 0.6, crit = true, name = "Coup de tête", head = true, fin = true }
 -- Espace après l'uppercut : low kick (16) puis clics -> 17-19
 STEP[16] = { clip = "S0", reach = 3.4, dmg = 60, force = 1, launch = 0, hs = 0.08, kind = "gut", star = 2.0, ring = 0, lines = 0, shake = 0.3, name = "Low kick", foot = true, kneel = true }
-STEP[17] = { clip = "L1", reach = 3.4, dmg = 80, force = 1, launch = 0, hs = 0.08, kind = "head", star = 2.4, ring = 2.2, lines = 0, shake = 0.3, name = "Marteau" }
-STEP[18] = { clip = "L2", reach = 3.4, dmg = 80, force = 3, launch = 0, hs = 0.07, kind = "lift", star = 2.3, ring = 0, lines = 2, shake = 0.25, name = "Crochet remontant", standUp = true }
-STEP[19] = { clip = "L3", reach = 3.8, dmg = 220, force = 34, launch = 0, hs = 0.13, kind = "gut", star = 3.2, ring = 3.0, lines = 5, shake = 0.6, crit = true, name = "Retourné", foot = true }
+STEP[17] = { clip = "L1", reach = 3.4, dmg = 80, force = 1, launch = 0, hs = 0.07, kind = "head", star = 2.4, ring = 2.2, lines = 0, shake = 0.3, name = "Marteau" }
+STEP[18] = { clip = "L2", reach = 3.4, dmg = 80, force = 3, launch = 0, hs = 0.06, kind = "lift", star = 2.3, ring = 0, lines = 2, shake = 0.25, name = "Crochet remontant", standUp = true }
+STEP[19] = { clip = "L3", reach = 3.8, dmg = 220, force = 34, launch = 0, hs = 0.22, kind = "gut", star = 3.2, ring = 3.0, lines = 5, shake = 0.6, crit = true, name = "Retourné", foot = true, fin = true }
 -- coup suivant dans chaque chaîne (nil = fin de chaîne, on repart au jab)
 local NXT = { 2, 3, 4, nil, 6, 7, 8, 9, nil, 11, 12, nil, 14, 15, nil, 17, 18, 19, nil }
 local NAMES = { "Jab", "Direct", "Crochet plongeant", "Uppercut" }
@@ -78,6 +81,7 @@ function H.new(env)
   self.phase, self.moveBlend = 0, 0
   self.cd = { charge = 0, clap = 0, dodge = 0, relance = 0 }
   self.relanceCd = 0
+  self.slowDelay, self.slowT = 0, 0
   self.ext = false
   self.charge, self.gatherT = 0, 0
   self.t = 0
@@ -207,6 +211,11 @@ function H:strike(d, cfg, fistPos, side, power)
   -- 1) arrêt sur image : héros et cible figés ensemble (le coup « rentre »)
   d.freeze = cfg.hs
   self.player:hitstop(cfg.hs)
+  if cfg.fin then
+    -- temps fort : après l'arrêt sur image, 0,25 s de ralenti (la cible part lentement, puis tout reprend)
+    self.slowDelay, self.slowT = cfg.hs, SLOW_T
+    if self.env.cam then self.env.cam.punchFov(-9, 0.5) end
+  end
   -- 2) effets du contact, tous plus courts que 0,2 s, l'or est la seule couleur
   Fx.flash(at, 0.5 * power, 1.4 * power, 0.07, K.white)
   Fx.star(at, cfg.star * (0.8 + 0.2 * power), K.gold, 0.1 + 0.02 * power)
@@ -219,7 +228,14 @@ function H:strike(d, cfg, fistPos, side, power)
     local ld = cfg.up and V3(0, 1, 0) or dir
     Fx.speedLines(at - ld * 1.2, ld, cfg.lines, 3 + power * 1.5, 0.7, 0.16)
   end
-  Fx.dust(d.pos + dir * 0.6, cfg.up and 4 or 2, 2, dir, 0.6)
+  if cfg.fin then
+    -- effets qui RESTENT : poussière qui retombe lentement, onde au sol, étoile un peu plus longue
+    Fx.dust(d.pos + dir * 0.6, 10, 3.5, dir, 1.2)
+    Fx.ring(V3(d.pos.X, 0.15, d.pos.Z), V3(0, 1, 0), 1, 6, 0.5, 0.35, K.dust)
+    Fx.star(at, cfg.star * 1.3, K.gold, 0.18)
+  else
+    Fx.dust(d.pos + dir * 0.6, cfg.up and 4 or 2, 2, dir, 0.6)
+  end
   local ui = self.env.ui
   if ui then ui.damage(at + V3(0, 1.2, 0), tostring(dmg), crit) end
   if self.env.cam then self.env.cam.shake(cfg.shake * power, 0.08 + 0.04 * power) end
@@ -480,7 +496,7 @@ function H:chargeRelease()
   self.reach = 4.8
   self:gapClose(clip, dist, 3 + 4 * k)
   local power = 1 + 1.2 * k
-  local cfg = { dmg = 160 + 260 * k, force = 16 + 14 * k, launch = 0, hs = 0.08 + 0.07 * k, kind = "gut", star = 2.6, ring = 3.0, lines = math.floor(4 + 6 * k), shake = 0.35, crit = k >= 0.99 }
+  local cfg = { dmg = 160 + 260 * k, force = 16 + 14 * k, launch = 0, hs = 0.08 + 0.07 * k, kind = "gut", star = 2.6, ring = 3.0, lines = math.floor(4 + 6 * k), shake = 0.35, crit = k >= 0.99, fin = k >= 0.99 }
   -- en ouverture d'enchaînement, le chargé express ne repousse presque pas : la cible doit rester à portée du coude
   if self.routeNext then cfg.force = 5 cfg.hs = 0.09 end
   if self.env.ui then self.env.ui.cast(nil) end
@@ -585,6 +601,21 @@ function H:dodge(mv)
 end
 
 ------------------------------------------------------------------ boucle
+-- échelle de temps du jeu (ralenti des finisseurs) : appelée par Main avec le dt réel, avant les mises à jour
+function H:timeScale(dt)
+  if self.slowDelay > 0 then
+    self.slowDelay = self.slowDelay - dt
+    return 1
+  end
+  if self.slowT > 0 then
+    self.slowT = self.slowT - dt
+    local u = 1 - math.max(0, self.slowT) / SLOW_T
+    -- ralenti plein pendant 60 %, puis retour progressif à la vitesse normale
+    return u < 0.6 and SLOW_K or SLOW_K + (1 - SLOW_K) * Util.smooth((u - 0.6) / 0.4)
+  end
+  return 1
+end
+
 function H:update(dt, t, mv)
   self.t = t
   if self.relanceCd > 0 then self.relanceCd = math.max(0, self.relanceCd - dt) end
