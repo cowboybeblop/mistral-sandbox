@@ -11,6 +11,12 @@ local C = Color3.fromRGB
 
 local Dummy = {}
 Dummy.__index = Dummy
+-- genou à terre (low kick) : 0,1 s pour tomber, tenu jusqu'à 1,3 s, relevé en 0,35 s (un coup « standUp » relève plus tôt)
+local KNEEL_T, RISE_T = 1.3, 0.35
+local KNEEL = { Root = { 0, 0, 0 }, Waist = { -28, 0, 0 }, Neck = { 18, 0, 0 },
+  LeftHip = { 80, 0, -6 }, LeftKnee = { -85, 0, 0 }, LeftAnkle = { 4, 0, 0 },
+  RightHip = { -15, 0, 6 }, RightKnee = { -100, 0, 0 }, RightAnkle = { 40, 0, 0 },
+  LeftShoulder = { 30, 0, -10 }, RightShoulder = { 30, 0, 10 }, LeftElbow = { 30, 0, 0 }, RightElbow = { 30, 0, 0 }, Lift = 0 }
 Dummy.MAX_HP = 2000
 
 local function plate(self, name)
@@ -56,6 +62,12 @@ function Dummy:hit(dir, o)
     self.spinRate = o.spin or 0
   end
   self.stag = 0
+  if o.kneel then
+    -- fauché : même s'il retombait encore de l'uppercut, il est ramené au sol, sur un genou
+    self.kneel = 0
+    self.h, self.vy, self.spinRate, self.spin = 0, 0, 0, 0
+  end
+  if o.standUp and self.kneel then self.kneel = math.max(self.kneel, KNEEL_T) end
   if o.floor then
     -- plaqué au sol : chute immédiate sur le dos, rebond, reste à terre, se relève
     self.down = 0
@@ -89,8 +101,15 @@ function Dummy:pull(to, dur)
   end, function() self.pulling = false end)
 end
 
-function Dummy:chest() return self.pos + V3(0, (self.down and 0.8 or 4.1) + self.h, 0) end
-function Dummy:head() return self.pos + V3(0, 5.6 + self.h, 0) end
+function Dummy:kneelW()
+  local t = self.kneel
+  if not t then return 0 end
+  if t < 0.1 then return Util.outQuad(t / 0.1) end
+  if t < KNEEL_T then return 1 end
+  return 1 - Util.smooth((t - KNEEL_T) / RISE_T)
+end
+function Dummy:chest() return self.pos + V3(0, (self.down and 0.8 or 4.1 - 1.2 * self:kneelW()) + self.h, 0) end
+function Dummy:head() return self.pos + V3(0, 5.6 - 1.3 * self:kneelW() + self.h, 0) end
 function Dummy:isAirborne() return self.h > 0.05 or self.vy > 0 end
 
 -- au sol : 0-0,1 s chute (couché sur le dos), rebond jusqu'à 0,28 s, à terre jusqu'à 1,5 s, relevé en 0,5 s
@@ -126,6 +145,8 @@ function Dummy:applyVisual(dt)
     local b = math.sin(self.t * 1.6)
     pose = { Waist = { b * 1.0, 0, 0 }, LeftShoulder = { 20, 0, -14 }, RightShoulder = { 20, 0, 14 }, LeftElbow = { 20, 0, 0 }, RightElbow = { 20, 0, 0 }, Lift = 0 }
   end
+  local kw = self:kneelW()
+  if kw > 0 and not air then pose = Anim.blend(pose, Anim.with(KNEEL, { Waist = { -28 + (pose.Waist and pose.Waist[1] or 0) * 0.5, 0, 0 } }), kw) end
   if air and self.spinRate ~= 0 then
     self.spin = self.spin + self.spinRate * dt
     pose = Anim.with(pose, { Root = { self.spin, 0, 0 } })
@@ -157,6 +178,10 @@ function Dummy:update(dt, t, heroPos, Fx)
   if self.down then
     self.down = self.down + dt
     if self.down >= DOWN_T + UP_T then self.down = nil self.stag = 1.2 end
+  end
+  if self.kneel then
+    self.kneel = self.kneel + dt
+    if self.kneel >= KNEEL_T + RISE_T then self.kneel = nil end
   end
   local air = self:isAirborne()
   if air then

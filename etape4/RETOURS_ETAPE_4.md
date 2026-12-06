@@ -65,6 +65,17 @@ Trois touches y donnent trois suites différentes :
 | 4 clics · **E** · clic ×3 | chargé express, sans maintenir (~60 %, presque pas de recul) | coude (le coude frappe), genou (les mains tirent la cible vers le bas) | **bélier** : double direct, la cible glisse loin |
 | 4 clics · **F** · clic ×3 | fracas (le « sort qui rapproche » : la cible est collée) | crochet au foie, uppercut court (petit décollage) | **coup de tête** : la tête de la cible part en arrière |
 
+| 4 clics · **Espace** · clic ×3 | **low kick** : la jambe tendue balaie bas, la cible pose un genou à terre | marteau (poing vers le bas sur la cible à genou), crochet remontant (elle se relève sous le coup) | **coup de pied retourné** : un tour complet, talon dans le buste, la cible part loin |
+
+- Pour la fauche, j'ai trouvé l'angle du low kick **par calcul** plutôt qu'à l'œil :
+  - Le premier jet frappait à 2,3 studs sur la droite.
+  - Une recherche sur (rotation du bassin, flexion et ouverture de la hanche) a placé le pied devant, à hauteur de
+    cuisse (0,1 ; 1,4 ; -3,1).
+  - La trajectoire est maintenant un vrai arc bas : derrière, puis à droite, puis devant, puis à gauche.
+- Le retourné fait un tour complet dans le clip (Root ry de -18 à -378). La dernière clé garde ce tour : c'est la
+  règle déjà notée à l'étape 3.
+- Si la cible retombe encore de l'uppercut, le low kick la ramène au sol, à genou. Sans ça, on fauchait un mannequin
+  en plein vol.
 - Chaque suite a sa propre fin et sa propre réaction de cible : **au sol** (Q), **repoussée** (E), **sonnée sur
   place** (F). Les enchaînements se distinguent donc même sans regarder l'animation.
 - Hors de la fenêtre, E et F gardent leur comportement normal : coup chargé à maintenir, fracas seul.
@@ -145,4 +156,5 @@ Trois touches y donnent trois suites différentes :
       reste à terre et se relève proprement.
 - [ ] 4 clics puis E (simple pression) puis 3 clics, et 4 clics puis F puis 3 clics : les deux suites partent et
       finissent bien (le bélier repousse, le coup de tête sonne).
+- [ ] 4 clics puis Espace puis 3 clics : le low kick met bien la cible à genou, puis le retourné la repousse.
 - [ ] En AZERTY : Q-gauche ne déclenche pas la relance par erreur pendant les déplacements. Sinon, utiliser R.

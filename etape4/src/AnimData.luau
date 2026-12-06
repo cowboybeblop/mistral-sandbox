@@ -344,4 +344,72 @@ D.clips.F3 = {
   },
 }
 
+-- Route « Fauche » (4 clics · Espace · clic ×3) : low kick qui met la cible à genou, puis on profite de la cible basse.
+-- S0 LOW KICK : la jambe droite tendue balaie bas (rz = jambe ouverte sur le côté), le bassin tourne à gauche.
+D.clips.S0 = {
+  length = 0.62, fist = 1, foot = true, cone = true,
+  markers = { { 0.12, "TrailOn" }, { 0.21, "Hit" }, { 0.28, "TrailOff" }, { 0.34, "ComboWindow" } },
+  move = { { 0.05, 0.2, 1.0 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.10, "smooth", { Root = { 0, -25, 0 }, RightHip = { -25, 25, 10 }, RightKnee = { -50, 0, 0 }, LeftHip = { 30, 25, -6 }, LeftKnee = { -46, 0, 0 },
+      Waist = { -6, -14, 0 }, Neck = { 0, 36, 0 }, RF = { 0.8, 1.75, -1.0, 25 }, LF = { -0.5, 1.85, -1.4, 15 }, RootPos = { 0, -0.3, 0 } } },
+    { 0.17, "flat", { Root = { 0, 10, 0 }, RightHip = { 35, -10, 50 }, RightKnee = { -30, 0, 0 }, LeftHip = { 28, -10, -6 } } },
+    { 0.22, "snap", { Root = { 0, 40, 0 }, RightHip = { 70, -40, 30 }, RightKnee = { -6, 0, 0 }, RightAnkle = { -10, 0, 0 }, LeftHip = { 22, -40, -6 }, LeftKnee = { -30, 0, 0 },
+      Waist = { -6, 6, -14 }, Neck = { 0, -40, 12 }, LF = { -1.5, 1.5, 0.4, 40 }, RF = { 0.6, 1.95, -0.9, 25 }, RootPos = { 0, -0.2, -0.5 } } },
+    { 0.30, "out", { Root = { 0, 55, 0 }, RightHip = { 66, -55, 14 }, LeftHip = { 22, -55, -6 }, Neck = { 0, -52, 12 } } },
+    { 0.44, "smooth", { Root = { 0, 15, 0 }, RightHip = { -5, -15, 12 }, RightKnee = { -30, 0, 0 }, LeftHip = { 26, -15, -6 }, Waist = { -6, 0, 0 }, Neck = { 0, -10, 0 } } },
+    { 0.62, "smooth", "GUARD" },
+  },
+}
+-- L1 MARTEAU : poing levé haut, frappe vers le bas sur la cible à genou
+D.clips.L1 = {
+  length = 0.55, fist = 1,
+  markers = { { 0.13, "TrailOn" }, { 0.2, "Hit" }, { 0.25, "TrailOff" }, { 0.27, "ComboWindow" } },
+  move = { { 0.05, 0.2, 0.6 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.12, "smooth", with(hips(-20, { 28, -8 }, { -14, 8 }), { RF = { 0.9, 3.4, -0.6, 150 }, Waist = { 8, -14, 0 }, Neck = { -4, 30, 0 } }) },
+    { 0.20, "snap", with(hips(14, { 44, -8 }, { -24, 8 }), { RF = { 0.3, 1.0, -2.6, 60 }, LF = { -0.8, 1.7, -0.8, 25 }, Waist = { -30, 10, 0 }, Neck = { 20, -16, 0 },
+      LeftKnee = { -56, 0, 0 }, RightKnee = { -30, 0, 0 }, RootPos = { 0, -0.45, -0.2 } }) },
+    { 0.28, "out", { RF = { 0.3, 0.9, -2.4, 60 } } },
+    { 0.55, "smooth", "GUARD" },
+  },
+}
+-- L2 CROCHET REMONTANT : du bas vers le haut, la cible se relève sous le coup
+D.clips.L2 = {
+  length = 0.5, fist = -1,
+  markers = { { 0.08, "TrailOn" }, { 0.16, "Hit" }, { 0.21, "TrailOff" }, { 0.23, "ComboWindow" } },
+  move = { { 0.04, 0.16, 0.6 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.08, "smooth", with(hips(-30, { 40, -8 }, { -10, 8 }), { LF = { -1.6, 0.6, -0.6, 80 }, Waist = { -24, -18, -6 }, Neck = { 14, 40, 0 },
+      LeftKnee = { -62, 0, 0 }, RightKnee = { -54, 0, 0 }, RootPos = { 0, -0.55, 0 } }) },
+    { 0.16, "snap", with(hips(10, { 30, -8 }, { -22, 8 }), { LF = { -0.2, 2.4, -2.2, 85 }, RF = { 0.8, 1.8, -0.9, 25 }, Waist = { 0, 14, 6 }, Neck = { -6, -16, 0 },
+      LeftKnee = { -30, 0, 0 }, RightKnee = { -16, 0, 0 }, RightAnkle = { 44, 0, 0 }, RootPos = { 0, -0.1, -0.2 } }) },
+    { 0.24, "out", { LF = { 0.1, 2.6, -2.0, 85 } } },
+    { 0.50, "smooth", "GUARD" },
+  },
+}
+-- L3 RETOURNÉ : un tour sur soi (Root ry -18 -> -378 : la dernière clé GARDE le tour), talon droit dans le buste.
+local GSPIN = {}
+for k, v in pairs(D.GUARD) do GSPIN[k] = v end
+GSPIN.Root = { 0, -378, 0 }
+D.clips.L3 = {
+  length = 0.85, fist = 1, foot = true, cone = true,
+  markers = { { 0.27, "TrailOn" }, { 0.33, "Hit" }, { 0.4, "TrailOff" } },
+  move = { { 0.1, 0.33, 1.4 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.12, "smooth", { Root = { 0, -80, 0 }, LeftHip = { 30, 0, -6 }, LeftKnee = { -40, 0, 0 }, RightHip = { 10, 0, 8 }, RightKnee = { -50, 0, 0 },
+      Waist = { -6, -20, 0 }, Neck = { 0, 60, 0 }, RootPos = { 0, -0.2, 0 } } },
+    { 0.26, "flat", { Root = { 10, -160, 0 }, RightHip = { -20, 0, 10 }, RightKnee = { -90, 0, 0 }, Waist = { -10, -10, 0 }, Neck = { 0, 40, 0 } } },
+    { 0.33, "snap", { Root = { 25, -200, 0 }, RightHip = { -90, 0, 6 }, RightKnee = { -4, 0, 0 }, RightAnkle = { 30, 0, 0 }, LeftKnee = { -30, 0, 0 }, LeftAnkle = { 20, 0, 0 },
+      Waist = { -10, 0, 0 }, Neck = { -10, 20, 0 }, RootPos = { 0, -0.2, -0.6 } } },
+    { 0.42, "out", { Root = { 22, -212, 0 }, RightHip = { -82, 0, 6 } } },
+    { 0.62, "smooth", { Root = { 0, -300, 0 }, RightHip = { 0, 0, 8 }, RightKnee = { -40, 0, 0 }, Waist = { -6, 0, 0 }, Neck = { 0, 0, 0 }, RootPos = { 0, -0.1, -0.4 } } },
+    { 0.85, "smooth", GSPIN },
+  },
+}
+
 return D

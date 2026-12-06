@@ -329,6 +329,17 @@ function Rig:fistFor(world, shift, liftExtra, side)
   local hand = side > 0 and world.RightHand or world.LeftHand
   return (CFrame.new(0, shift + liftExtra, 0) * hand * Rig.KNUCKLE).Position
 end
+-- pied (cou-de-pied / tibia bas) pour les coups de pied : même principe que les jointures
+Rig.INSTEP = CFrame.new(0, 0.1, -0.2)
+function Rig:footFor(world, shift, liftExtra, side)
+  local foot = side > 0 and world.RightFoot or world.LeftFoot
+  return (CFrame.new(0, shift + liftExtra, 0) * foot * Rig.INSTEP).Position
+end
+function Rig:footWorld(side)
+  if not self.world then return self.cf.Position end
+  local foot = side > 0 and self.world.RightFoot or self.world.LeftFoot
+  return (self.base * foot * Rig.INSTEP).Position
+end
 function Rig:fistWorld(side)
   if not self.world then return self.cf.Position end
   local hand = side > 0 and self.world.RightHand or self.world.LeftHand

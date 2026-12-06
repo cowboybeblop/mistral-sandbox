@@ -55,8 +55,9 @@ function(Rig, Anim, rig, clipName)
   while t <= t1 + 1e-6 do
     local pose = Anim.sample(clip, t)
     local world, shift = rig:solve(pose)
-    local p = rig:fistFor(world, shift, pose.Lift or 0, 1)
-    local q = rig:fistFor(world, shift, pose.Lift or 0, -1)
+    local f = clip.foot and rig.footFor or rig.fistFor
+    local p = f(rig, world, shift, pose.Lift or 0, 1)
+    local q = f(rig, world, shift, pose.Lift or 0, -1)
     local mv = Anim.moveAt(clip, t)
     out[#out + 1] = { p.X, p.Y, p.Z - mv, q.X, q.Y, q.Z - mv }
     t = t + 1/60

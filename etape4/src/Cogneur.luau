@@ -39,11 +39,16 @@ STEP[12] = { clip = "E3", reach = 4.4, dmg = 180, force = 32, launch = 0, hs = 0
 STEP[13] = { clip = "F1", reach = 3.4, dmg = 70, force = 2, launch = 0, hs = 0.07, kind = "gut", star = 2.0, ring = 0, lines = 0, shake = 0.2, name = "Au foie" }
 STEP[14] = { clip = "F2", reach = 3.4, dmg = 80, force = 2, launch = 9, hs = 0.07, kind = "lift", up = true, star = 2.4, ring = 2.0, lines = 3, shake = 0.3, name = "Uppercut court" }
 STEP[15] = { clip = "F3", reach = 3.2, dmg = 200, force = 22, launch = 0, hs = 0.14, kind = "head", star = 3.2, ring = 2.6, lines = 0, shake = 0.6, crit = true, name = "Coup de tête", head = true }
+-- Espace après l'uppercut : low kick (16) puis clics -> 17-19
+STEP[16] = { clip = "S0", reach = 3.4, dmg = 60, force = 1, launch = 0, hs = 0.08, kind = "gut", star = 2.0, ring = 0, lines = 0, shake = 0.3, name = "Low kick", foot = true, kneel = true }
+STEP[17] = { clip = "L1", reach = 3.4, dmg = 80, force = 1, launch = 0, hs = 0.08, kind = "head", star = 2.4, ring = 2.2, lines = 0, shake = 0.3, name = "Marteau" }
+STEP[18] = { clip = "L2", reach = 3.4, dmg = 80, force = 3, launch = 0, hs = 0.07, kind = "lift", star = 2.3, ring = 0, lines = 2, shake = 0.25, name = "Crochet remontant", standUp = true }
+STEP[19] = { clip = "L3", reach = 3.8, dmg = 220, force = 34, launch = 0, hs = 0.13, kind = "gut", star = 3.2, ring = 3.0, lines = 5, shake = 0.6, crit = true, name = "Retourné", foot = true }
 -- coup suivant dans chaque chaîne (nil = fin de chaîne, on repart au jab)
-local NXT = { 2, 3, 4, nil, 6, 7, 8, 9, nil, 11, 12, nil, 14, 15, nil }
+local NXT = { 2, 3, 4, nil, 6, 7, 8, 9, nil, 11, 12, nil, 14, 15, nil, 17, 18, 19, nil }
 local NAMES = { "Jab", "Direct", "Crochet plongeant", "Uppercut" }
 for i, st in pairs(STEP) do st.name = st.name or NAMES[i] st.nxt = NXT[i] end
-local WIDTH = { 0.75, 0.75, 0.75, 1.0, 1.1, 1.0, 0.7, 0.6, 1.3, 0.7, 0.7, 1.2, 0.8, 0.8, 0.8 }
+local WIDTH = { 0.75, 0.75, 0.75, 1.0, 1.1, 1.0, 0.7, 0.6, 1.3, 0.7, 0.7, 1.2, 0.8, 0.8, 0.8, 0.9, 0.9, 0.8, 1.2 }
 
 local function flat(v) return V3(v.X, 0, v.Z) end
 local function yawOf(d) return math.atan2(-d.X, -d.Z) end
@@ -122,7 +127,9 @@ function H:startSweep(clip, t0, opts)
     local pose = Anim.sample(clip, ts)
     local world, shift = self.rig:solve(pose)
     local smp = { ts = ts, mv = Anim.moveAt(clip, ts) }
-    for _, s in ipairs(sides) do smp[s] = self.rig:fistFor(world, shift, pose.Lift or 0, s) end
+    for _, s in ipairs(sides) do
+      smp[s] = clip.foot and self.rig:footFor(world, shift, pose.Lift or 0, s) or self.rig:fistFor(world, shift, pose.Lift or 0, s)
+    end
     samples[#samples + 1] = smp
     ts = ts + 1 / 60
   end
@@ -196,7 +203,7 @@ function H:strike(d, cfg, fistPos, side, power)
   local dmg = math.floor(cfg.dmg * power * Util.rand(0.92, 1.08) * (crit and 1.5 or 1))
   -- hook : la cible tourne dans le sens du poing ; sinon le côté du poing
   local turn = (cfg.kind == "side") and -side or side
-  d:hit(dir, { force = cfg.force * power, launch = cfg.launch, kind = cfg.kind, side = turn, dmg = dmg, spin = cfg.up and -220 or 0, floor = cfg.floor })
+  d:hit(dir, { force = cfg.force * power, launch = cfg.launch, kind = cfg.kind, side = turn, dmg = dmg, spin = cfg.up and -220 or 0, floor = cfg.floor, kneel = cfg.kneel, standUp = cfg.standUp })
   -- 1) arrêt sur image : héros et cible figés ensemble (le coup « rentre »)
   d.freeze = cfg.hs
   self.player:hitstop(cfg.hs)
@@ -370,9 +377,17 @@ function H:onMarker(name, n, mt)
     self:emitSweep(true)
   elseif name == "Hit" then
     self:emitSweep()
-    local list = clip.noTrail and self:coneTargets(cfg) or self:sweepTargets(2.8)
+    local list = (clip.noTrail or clip.cone) and self:coneTargets(cfg) or self:sweepTargets(2.8)
     for _, h in ipairs(list) do self:strike(h[1], cfg, h[2], h[3]) end
     if #list > 0 then self:bumpCombo(#list) end
+    if n == 16 then
+      -- low kick : petite gerbe de poussière au pied d'appui de la cible, elle plie
+      for _, h in ipairs(list) do Fx.dust(h[1].pos, 4, 2, self:forward(), 0.5) end
+    elseif n == 19 then
+      local fwd = self:forward()
+      Fx.speedLines(self.rig:footWorld(1), fwd, 4, 5, 0.6, 0.18)
+      if #list > 0 and self.env.cam then self.env.cam.punchFov(-7, 0.35) end
+    end
     if n == 12 then
       -- bélier : la cible part loin en glissant ; double souffle et poussière derrière le Cogneur
       local fwd = self:forward()
@@ -421,6 +436,7 @@ function H:coneTargets(cfg)
   local fwd = self:forward()
   local p
   if cfg.head then p = self.rig.parts.Head.Position
+  elseif cfg.foot then p = self.rig:footWorld(1)
   elseif cfg.elbow then p = (self.rig.parts.RightLowerArm.CFrame * CFrame.new(0, 0.6, 0)).Position
   else p = (self.rig.parts.RightUpperLeg.CFrame * CFrame.new(0, -0.65, -0.4)).Position end
   for _, d in ipairs(self.env.dummies) do
@@ -543,6 +559,12 @@ end
 
 ------------------------------------------------------------------ esquive (Espace)
 function H:dodge(mv)
+  -- juste après l'uppercut, Espace ne fait pas d'esquive : il lance le low kick et ouvre l'enchaînement « Fauche »
+  if self:canRoute() then
+    if self.env.ui then self.env.ui.combo(self.hits, "Fauche !") end
+    self:startStep(16)
+    return
+  end
   local can = self.state == "free" or (self.state == "attack" and self.window)
   if not can or self.cd.dodge > 0 then return end
   self.cd.dodge = CD.dodge
@@ -569,7 +591,7 @@ function H:update(dt, t, mv)
   -- la case Q n'est « allumée » que pendant la fenêtre après l'uppercut
   self.cd.relance = self:canRelance() and 0 or 1
   if self.env.ui and self.env.ui.hint then
-    self.env.ui.hint(self:canRoute() and "Q : relance   ·   E : éclat   ·   F : étau" or nil)
+    self.env.ui.hint(self:canRoute() and "Q : relance   ·   E : éclat   ·   F : étau   ·   Espace : fauche" or nil)
   end
   for k, v in pairs(self.cd) do
     if v > 0 and k ~= "relance" then self.cd[k] = math.max(0, v - dt) end

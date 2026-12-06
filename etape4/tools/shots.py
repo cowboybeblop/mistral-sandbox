@@ -88,9 +88,11 @@ def route_shots(key, prefix, frames):
         step(1)
     tap(key)
     for clipname, t, name in frames:
-        if clipname not in ("ChargeRelease", "Clap"): click()
+        if clipname not in ("ChargeRelease", "Clap", "S0") and not (clipname == "L3" and name.startswith("3b")): click()
         until(clipname, t); shot(prefix + name)
 route_shots("E", "2", [("ChargeRelease", 0.11, "0_eclat_express"), ("E1", 0.16, "1_coude"), ("E2", 0.21, "2_genou"), ("E3", 0.26, "3_belier")])
 step(30); shot("23b_belier_recul")
 route_shots("F", "3", [("Clap", 0.34, "0_etau_fracas"), ("F1", 0.16, "1_foie"), ("F2", 0.15, "2_uppercut_court"), ("F3", 0.31, "3_coup_de_tete")])
+route_shots("Space", "4", [("S0", 0.23, "0_low_kick"), ("L1", 0.21, "1_marteau"), ("L2", 0.17, "2_crochet_remontant"), ("L3", 0.27, "3a_retourne_tour"), ("L3", 0.34, "3b_retourne_contact")])
+step(30); shot("43c_retourne_recul")
 report(mock)

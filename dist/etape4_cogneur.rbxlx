@@ -611,6 +611,17 @@ function Rig:fistFor(world, shift, liftExtra, side)
   local hand = side > 0 and world.RightHand or world.LeftHand
   return (CFrame.new(0, shift + liftExtra, 0) * hand * Rig.KNUCKLE).Position
 end
+-- pied (cou-de-pied / tibia bas) pour les coups de pied : même principe que les jointures
+Rig.INSTEP = CFrame.new(0, 0.1, -0.2)
+function Rig:footFor(world, shift, liftExtra, side)
+  local foot = side > 0 and world.RightFoot or world.LeftFoot
+  return (CFrame.new(0, shift + liftExtra, 0) * foot * Rig.INSTEP).Position
+end
+function Rig:footWorld(side)
+  if not self.world then return self.cf.Position end
+  local foot = side > 0 and self.world.RightFoot or self.world.LeftFoot
+  return (self.base * foot * Rig.INSTEP).Position
+end
 function Rig:fistWorld(side)
   if not self.world then return self.cf.Position end
   local hand = side > 0 and self.world.RightHand or self.world.LeftHand
@@ -1069,6 +1080,74 @@ D.clips.F3 = {
       LeftKnee = { -46, 0, 0 }, RightAnkle = { 50, 0, 0 }, RootPos = { 0, -0.3, -0.4 } }) },
     { 0.40, "out", { Waist = { -30, 0, 0 }, RF = { 1.0, 1.7, -1.6, 30 }, LF = { -1.0, 1.7, -1.6, 30 } } },
     { 0.75, "smooth", "GUARD" },
+  },
+}
+
+-- Route « Fauche » (4 clics · Espace · clic ×3) : low kick qui met la cible à genou, puis on profite de la cible basse.
+-- S0 LOW KICK : la jambe droite tendue balaie bas (rz = jambe ouverte sur le côté), le bassin tourne à gauche.
+D.clips.S0 = {
+  length = 0.62, fist = 1, foot = true, cone = true,
+  markers = { { 0.12, "TrailOn" }, { 0.21, "Hit" }, { 0.28, "TrailOff" }, { 0.34, "ComboWindow" } },
+  move = { { 0.05, 0.2, 1.0 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.10, "smooth", { Root = { 0, -25, 0 }, RightHip = { -25, 25, 10 }, RightKnee = { -50, 0, 0 }, LeftHip = { 30, 25, -6 }, LeftKnee = { -46, 0, 0 },
+      Waist = { -6, -14, 0 }, Neck = { 0, 36, 0 }, RF = { 0.8, 1.75, -1.0, 25 }, LF = { -0.5, 1.85, -1.4, 15 }, RootPos = { 0, -0.3, 0 } } },
+    { 0.17, "flat", { Root = { 0, 10, 0 }, RightHip = { 35, -10, 50 }, RightKnee = { -30, 0, 0 }, LeftHip = { 28, -10, -6 } } },
+    { 0.22, "snap", { Root = { 0, 40, 0 }, RightHip = { 70, -40, 30 }, RightKnee = { -6, 0, 0 }, RightAnkle = { -10, 0, 0 }, LeftHip = { 22, -40, -6 }, LeftKnee = { -30, 0, 0 },
+      Waist = { -6, 6, -14 }, Neck = { 0, -40, 12 }, LF = { -1.5, 1.5, 0.4, 40 }, RF = { 0.6, 1.95, -0.9, 25 }, RootPos = { 0, -0.2, -0.5 } } },
+    { 0.30, "out", { Root = { 0, 55, 0 }, RightHip = { 66, -55, 14 }, LeftHip = { 22, -55, -6 }, Neck = { 0, -52, 12 } } },
+    { 0.44, "smooth", { Root = { 0, 15, 0 }, RightHip = { -5, -15, 12 }, RightKnee = { -30, 0, 0 }, LeftHip = { 26, -15, -6 }, Waist = { -6, 0, 0 }, Neck = { 0, -10, 0 } } },
+    { 0.62, "smooth", "GUARD" },
+  },
+}
+-- L1 MARTEAU : poing levé haut, frappe vers le bas sur la cible à genou
+D.clips.L1 = {
+  length = 0.55, fist = 1,
+  markers = { { 0.13, "TrailOn" }, { 0.2, "Hit" }, { 0.25, "TrailOff" }, { 0.27, "ComboWindow" } },
+  move = { { 0.05, 0.2, 0.6 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.12, "smooth", with(hips(-20, { 28, -8 }, { -14, 8 }), { RF = { 0.9, 3.4, -0.6, 150 }, Waist = { 8, -14, 0 }, Neck = { -4, 30, 0 } }) },
+    { 0.20, "snap", with(hips(14, { 44, -8 }, { -24, 8 }), { RF = { 0.3, 1.0, -2.6, 60 }, LF = { -0.8, 1.7, -0.8, 25 }, Waist = { -30, 10, 0 }, Neck = { 20, -16, 0 },
+      LeftKnee = { -56, 0, 0 }, RightKnee = { -30, 0, 0 }, RootPos = { 0, -0.45, -0.2 } }) },
+    { 0.28, "out", { RF = { 0.3, 0.9, -2.4, 60 } } },
+    { 0.55, "smooth", "GUARD" },
+  },
+}
+-- L2 CROCHET REMONTANT : du bas vers le haut, la cible se relève sous le coup
+D.clips.L2 = {
+  length = 0.5, fist = -1,
+  markers = { { 0.08, "TrailOn" }, { 0.16, "Hit" }, { 0.21, "TrailOff" }, { 0.23, "ComboWindow" } },
+  move = { { 0.04, 0.16, 0.6 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.08, "smooth", with(hips(-30, { 40, -8 }, { -10, 8 }), { LF = { -1.6, 0.6, -0.6, 80 }, Waist = { -24, -18, -6 }, Neck = { 14, 40, 0 },
+      LeftKnee = { -62, 0, 0 }, RightKnee = { -54, 0, 0 }, RootPos = { 0, -0.55, 0 } }) },
+    { 0.16, "snap", with(hips(10, { 30, -8 }, { -22, 8 }), { LF = { -0.2, 2.4, -2.2, 85 }, RF = { 0.8, 1.8, -0.9, 25 }, Waist = { 0, 14, 6 }, Neck = { -6, -16, 0 },
+      LeftKnee = { -30, 0, 0 }, RightKnee = { -16, 0, 0 }, RightAnkle = { 44, 0, 0 }, RootPos = { 0, -0.1, -0.2 } }) },
+    { 0.24, "out", { LF = { 0.1, 2.6, -2.0, 85 } } },
+    { 0.50, "smooth", "GUARD" },
+  },
+}
+-- L3 RETOURNÉ : un tour sur soi (Root ry -18 -> -378 : la dernière clé GARDE le tour), talon droit dans le buste.
+local GSPIN = {}
+for k, v in pairs(D.GUARD) do GSPIN[k] = v end
+GSPIN.Root = { 0, -378, 0 }
+D.clips.L3 = {
+  length = 0.85, fist = 1, foot = true, cone = true,
+  markers = { { 0.27, "TrailOn" }, { 0.33, "Hit" }, { 0.4, "TrailOff" } },
+  move = { { 0.1, 0.33, 1.4 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.12, "smooth", { Root = { 0, -80, 0 }, LeftHip = { 30, 0, -6 }, LeftKnee = { -40, 0, 0 }, RightHip = { 10, 0, 8 }, RightKnee = { -50, 0, 0 },
+      Waist = { -6, -20, 0 }, Neck = { 0, 60, 0 }, RootPos = { 0, -0.2, 0 } } },
+    { 0.26, "flat", { Root = { 10, -160, 0 }, RightHip = { -20, 0, 10 }, RightKnee = { -90, 0, 0 }, Waist = { -10, -10, 0 }, Neck = { 0, 40, 0 } } },
+    { 0.33, "snap", { Root = { 25, -200, 0 }, RightHip = { -90, 0, 6 }, RightKnee = { -4, 0, 0 }, RightAnkle = { 30, 0, 0 }, LeftKnee = { -30, 0, 0 }, LeftAnkle = { 20, 0, 0 },
+      Waist = { -10, 0, 0 }, Neck = { -10, 20, 0 }, RootPos = { 0, -0.2, -0.6 } } },
+    { 0.42, "out", { Root = { 22, -212, 0 }, RightHip = { -82, 0, 6 } } },
+    { 0.62, "smooth", { Root = { 0, -300, 0 }, RightHip = { 0, 0, 8 }, RightKnee = { -40, 0, 0 }, Waist = { -6, 0, 0 }, Neck = { 0, 0, 0 }, RootPos = { 0, -0.1, -0.4 } } },
+    { 0.85, "smooth", GSPIN },
   },
 }
 
@@ -2194,6 +2273,12 @@ local C = Color3.fromRGB
 
 local Dummy = {}
 Dummy.__index = Dummy
+-- genou à terre (low kick) : 0,1 s pour tomber, tenu jusqu'à 1,3 s, relevé en 0,35 s (un coup « standUp » relève plus tôt)
+local KNEEL_T, RISE_T = 1.3, 0.35
+local KNEEL = { Root = { 0, 0, 0 }, Waist = { -28, 0, 0 }, Neck = { 18, 0, 0 },
+  LeftHip = { 80, 0, -6 }, LeftKnee = { -85, 0, 0 }, LeftAnkle = { 4, 0, 0 },
+  RightHip = { -15, 0, 6 }, RightKnee = { -100, 0, 0 }, RightAnkle = { 40, 0, 0 },
+  LeftShoulder = { 30, 0, -10 }, RightShoulder = { 30, 0, 10 }, LeftElbow = { 30, 0, 0 }, RightElbow = { 30, 0, 0 }, Lift = 0 }
 Dummy.MAX_HP = 2000
 
 local function plate(self, name)
@@ -2239,6 +2324,12 @@ function Dummy:hit(dir, o)
     self.spinRate = o.spin or 0
   end
   self.stag = 0
+  if o.kneel then
+    -- fauché : même s'il retombait encore de l'uppercut, il est ramené au sol, sur un genou
+    self.kneel = 0
+    self.h, self.vy, self.spinRate, self.spin = 0, 0, 0, 0
+  end
+  if o.standUp and self.kneel then self.kneel = math.max(self.kneel, KNEEL_T) end
   if o.floor then
     -- plaqué au sol : chute immédiate sur le dos, rebond, reste à terre, se relève
     self.down = 0
@@ -2272,8 +2363,15 @@ function Dummy:pull(to, dur)
   end, function() self.pulling = false end)
 end
 
-function Dummy:chest() return self.pos + V3(0, (self.down and 0.8 or 4.1) + self.h, 0) end
-function Dummy:head() return self.pos + V3(0, 5.6 + self.h, 0) end
+function Dummy:kneelW()
+  local t = self.kneel
+  if not t then return 0 end
+  if t < 0.1 then return Util.outQuad(t / 0.1) end
+  if t < KNEEL_T then return 1 end
+  return 1 - Util.smooth((t - KNEEL_T) / RISE_T)
+end
+function Dummy:chest() return self.pos + V3(0, (self.down and 0.8 or 4.1 - 1.2 * self:kneelW()) + self.h, 0) end
+function Dummy:head() return self.pos + V3(0, 5.6 - 1.3 * self:kneelW() + self.h, 0) end
 function Dummy:isAirborne() return self.h > 0.05 or self.vy > 0 end
 
 -- au sol : 0-0,1 s chute (couché sur le dos), rebond jusqu'à 0,28 s, à terre jusqu'à 1,5 s, relevé en 0,5 s
@@ -2309,6 +2407,8 @@ function Dummy:applyVisual(dt)
     local b = math.sin(self.t * 1.6)
     pose = { Waist = { b * 1.0, 0, 0 }, LeftShoulder = { 20, 0, -14 }, RightShoulder = { 20, 0, 14 }, LeftElbow = { 20, 0, 0 }, RightElbow = { 20, 0, 0 }, Lift = 0 }
   end
+  local kw = self:kneelW()
+  if kw > 0 and not air then pose = Anim.blend(pose, Anim.with(KNEEL, { Waist = { -28 + (pose.Waist and pose.Waist[1] or 0) * 0.5, 0, 0 } }), kw) end
   if air and self.spinRate ~= 0 then
     self.spin = self.spin + self.spinRate * dt
     pose = Anim.with(pose, { Root = { self.spin, 0, 0 } })
@@ -2340,6 +2440,10 @@ function Dummy:update(dt, t, heroPos, Fx)
   if self.down then
     self.down = self.down + dt
     if self.down >= DOWN_T + UP_T then self.down = nil self.stag = 1.2 end
+  end
+  if self.kneel then
+    self.kneel = self.kneel + dt
+    if self.kneel >= KNEEL_T + RISE_T then self.kneel = nil end
   end
   local air = self:isAirborne()
   if air then
@@ -2421,11 +2525,16 @@ STEP[12] = { clip = "E3", reach = 4.4, dmg = 180, force = 32, launch = 0, hs = 0
 STEP[13] = { clip = "F1", reach = 3.4, dmg = 70, force = 2, launch = 0, hs = 0.07, kind = "gut", star = 2.0, ring = 0, lines = 0, shake = 0.2, name = "Au foie" }
 STEP[14] = { clip = "F2", reach = 3.4, dmg = 80, force = 2, launch = 9, hs = 0.07, kind = "lift", up = true, star = 2.4, ring = 2.0, lines = 3, shake = 0.3, name = "Uppercut court" }
 STEP[15] = { clip = "F3", reach = 3.2, dmg = 200, force = 22, launch = 0, hs = 0.14, kind = "head", star = 3.2, ring = 2.6, lines = 0, shake = 0.6, crit = true, name = "Coup de tête", head = true }
+-- Espace après l'uppercut : low kick (16) puis clics -> 17-19
+STEP[16] = { clip = "S0", reach = 3.4, dmg = 60, force = 1, launch = 0, hs = 0.08, kind = "gut", star = 2.0, ring = 0, lines = 0, shake = 0.3, name = "Low kick", foot = true, kneel = true }
+STEP[17] = { clip = "L1", reach = 3.4, dmg = 80, force = 1, launch = 0, hs = 0.08, kind = "head", star = 2.4, ring = 2.2, lines = 0, shake = 0.3, name = "Marteau" }
+STEP[18] = { clip = "L2", reach = 3.4, dmg = 80, force = 3, launch = 0, hs = 0.07, kind = "lift", star = 2.3, ring = 0, lines = 2, shake = 0.25, name = "Crochet remontant", standUp = true }
+STEP[19] = { clip = "L3", reach = 3.8, dmg = 220, force = 34, launch = 0, hs = 0.13, kind = "gut", star = 3.2, ring = 3.0, lines = 5, shake = 0.6, crit = true, name = "Retourné", foot = true }
 -- coup suivant dans chaque chaîne (nil = fin de chaîne, on repart au jab)
-local NXT = { 2, 3, 4, nil, 6, 7, 8, 9, nil, 11, 12, nil, 14, 15, nil }
+local NXT = { 2, 3, 4, nil, 6, 7, 8, 9, nil, 11, 12, nil, 14, 15, nil, 17, 18, 19, nil }
 local NAMES = { "Jab", "Direct", "Crochet plongeant", "Uppercut" }
 for i, st in pairs(STEP) do st.name = st.name or NAMES[i] st.nxt = NXT[i] end
-local WIDTH = { 0.75, 0.75, 0.75, 1.0, 1.1, 1.0, 0.7, 0.6, 1.3, 0.7, 0.7, 1.2, 0.8, 0.8, 0.8 }
+local WIDTH = { 0.75, 0.75, 0.75, 1.0, 1.1, 1.0, 0.7, 0.6, 1.3, 0.7, 0.7, 1.2, 0.8, 0.8, 0.8, 0.9, 0.9, 0.8, 1.2 }
 
 local function flat(v) return V3(v.X, 0, v.Z) end
 local function yawOf(d) return math.atan2(-d.X, -d.Z) end
@@ -2504,7 +2613,9 @@ function H:startSweep(clip, t0, opts)
     local pose = Anim.sample(clip, ts)
     local world, shift = self.rig:solve(pose)
     local smp = { ts = ts, mv = Anim.moveAt(clip, ts) }
-    for _, s in ipairs(sides) do smp[s] = self.rig:fistFor(world, shift, pose.Lift or 0, s) end
+    for _, s in ipairs(sides) do
+      smp[s] = clip.foot and self.rig:footFor(world, shift, pose.Lift or 0, s) or self.rig:fistFor(world, shift, pose.Lift or 0, s)
+    end
     samples[#samples + 1] = smp
     ts = ts + 1 / 60
   end
@@ -2578,7 +2689,7 @@ function H:strike(d, cfg, fistPos, side, power)
   local dmg = math.floor(cfg.dmg * power * Util.rand(0.92, 1.08) * (crit and 1.5 or 1))
   -- hook : la cible tourne dans le sens du poing ; sinon le côté du poing
   local turn = (cfg.kind == "side") and -side or side
-  d:hit(dir, { force = cfg.force * power, launch = cfg.launch, kind = cfg.kind, side = turn, dmg = dmg, spin = cfg.up and -220 or 0, floor = cfg.floor })
+  d:hit(dir, { force = cfg.force * power, launch = cfg.launch, kind = cfg.kind, side = turn, dmg = dmg, spin = cfg.up and -220 or 0, floor = cfg.floor, kneel = cfg.kneel, standUp = cfg.standUp })
   -- 1) arrêt sur image : héros et cible figés ensemble (le coup « rentre »)
   d.freeze = cfg.hs
   self.player:hitstop(cfg.hs)
@@ -2752,9 +2863,17 @@ function H:onMarker(name, n, mt)
     self:emitSweep(true)
   elseif name == "Hit" then
     self:emitSweep()
-    local list = clip.noTrail and self:coneTargets(cfg) or self:sweepTargets(2.8)
+    local list = (clip.noTrail or clip.cone) and self:coneTargets(cfg) or self:sweepTargets(2.8)
     for _, h in ipairs(list) do self:strike(h[1], cfg, h[2], h[3]) end
     if #list > 0 then self:bumpCombo(#list) end
+    if n == 16 then
+      -- low kick : petite gerbe de poussière au pied d'appui de la cible, elle plie
+      for _, h in ipairs(list) do Fx.dust(h[1].pos, 4, 2, self:forward(), 0.5) end
+    elseif n == 19 then
+      local fwd = self:forward()
+      Fx.speedLines(self.rig:footWorld(1), fwd, 4, 5, 0.6, 0.18)
+      if #list > 0 and self.env.cam then self.env.cam.punchFov(-7, 0.35) end
+    end
     if n == 12 then
       -- bélier : la cible part loin en glissant ; double souffle et poussière derrière le Cogneur
       local fwd = self:forward()
@@ -2803,6 +2922,7 @@ function H:coneTargets(cfg)
   local fwd = self:forward()
   local p
   if cfg.head then p = self.rig.parts.Head.Position
+  elseif cfg.foot then p = self.rig:footWorld(1)
   elseif cfg.elbow then p = (self.rig.parts.RightLowerArm.CFrame * CFrame.new(0, 0.6, 0)).Position
   else p = (self.rig.parts.RightUpperLeg.CFrame * CFrame.new(0, -0.65, -0.4)).Position end
   for _, d in ipairs(self.env.dummies) do
@@ -2925,6 +3045,12 @@ end
 
 ------------------------------------------------------------------ esquive (Espace)
 function H:dodge(mv)
+  -- juste après l'uppercut, Espace ne fait pas d'esquive : il lance le low kick et ouvre l'enchaînement « Fauche »
+  if self:canRoute() then
+    if self.env.ui then self.env.ui.combo(self.hits, "Fauche !") end
+    self:startStep(16)
+    return
+  end
   local can = self.state == "free" or (self.state == "attack" and self.window)
   if not can or self.cd.dodge > 0 then return end
   self.cd.dodge = CD.dodge
@@ -2951,7 +3077,7 @@ function H:update(dt, t, mv)
   -- la case Q n'est « allumée » que pendant la fenêtre après l'uppercut
   self.cd.relance = self:canRelance() and 0 or 1
   if self.env.ui and self.env.ui.hint then
-    self.env.ui.hint(self:canRoute() and "Q : relance   ·   E : éclat   ·   F : étau" or nil)
+    self.env.ui.hint(self:canRoute() and "Q : relance   ·   E : éclat   ·   F : étau   ·   Espace : fauche" or nil)
   end
   for k, v in pairs(self.cd) do
     if v > 0 and k ~= "relance" then self.cd[k] = math.max(0, v - dt) end
@@ -3035,10 +3161,12 @@ Touches
                           Le combo continue sur 5 coups : grand crochet, revers (amples), direct court, rafale (compacts),
                           crochet plaqueur qui écrase le mannequin au sol. En ZQSD, Q sert aussi à aller à gauche : il ne
                           déclenche la relance que pendant sa fenêtre.
-  ENCHAÎNEMENTS — juste après l'uppercut (4e clic), un rappel s'affiche « Q : relance · E : éclat · F : étau » :
+  ENCHAÎNEMENTS — juste après l'uppercut (4e clic), un rappel s'affiche « Q : relance · E : éclat · F : étau · Espace : fauche » :
     4 clics · Q · clic ×5   relance        grand crochet, revers, direct court, rafale, crochet plaqueur (au sol)
     4 clics · E · clic ×3   éclat          chargé express (sans maintenir), coude, genou, bélier (repousse loin)
     4 clics · F · clic ×3   étau           fracas (attire la cible), crochet au foie, uppercut court, coup de tête
+    4 clics · Espace · clic ×3  fauche     low kick (la cible pose un genou), marteau, crochet remontant (elle se relève),
+                                           coup de pied retourné (repousse loin). Hors de la fenêtre, Espace = esquive.
   E (maintenir)         : coup chargé (barre d'incantation ; pleine puissance à 1,1 s, relâché tout seul à 1,4 s)
   F                     : fracas (se placer entre les deux mannequins de gauche et de droite)
   Espace                : esquive (dans la direction de déplacement, sinon pas en arrière)
