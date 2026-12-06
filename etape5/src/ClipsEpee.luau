@@ -141,6 +141,63 @@ return function(D)
       { 0.19, "out", with(hips(-34, { 38, -6 }, { -22, 8 }), { RF = RH(-48, 1.6, 2.5, 60), RB = BD(-62, 58, 180), Waist = { -4, -26, 0 }, Neck = { 0, 30, 0 } }) },
       { 0.4, "smooth", "GUARD" } } }
 
+  ------------------------------------------------------------------ SUITES APRÈS LE FINISSEUR (E : coups lourds, F : contournement)
+  -- E · LOURDS : trois coups plus lents et plus appuyés, qui ne laissent pas partir la cible. Coup de garde, grande taille, lame montante.
+  C.H1 = { length = 0.36, guard = "epee", hands = { 1 },
+    markers = { { 0.06, "TrailOn" }, { 0.11, "Hit" }, { 0.16, "TrailOff" }, { 0.2, "ComboWindow" } },
+    move = { { 0.02, 0.1, 0.8 } },
+    keys = { { 0, "hold", {} },
+      { 0.06, "smooth", with(hips(-20, { 30, -6 }, { -14, 8 }), { RF = { 1.1, 1.3, -0.1, 40 }, RB = BD(-10, 70, 0), LF = { -1.5, 1.4, 0.2, 30 }, Waist = { -6, -14, 0 }, RootPos = { 0, -0.15, 0.05 } }) },
+      { 0.11, "snap", with(hips(10, { 44, -6 }, { -24, 8 }), { RF = { 0.5, 1.5, -1.7, 30 }, RB = BD(-4, 62, 0), Waist = { -16, 10, 0 }, LeftKnee = { -50, 0, 0 }, RootPos = { 0, -0.3, -0.35 } }) },
+      { 0.17, "out", { RF = { 0.5, 1.5, -1.5, 30 } } },
+      { 0.36, "smooth", "GUARD" } } }
+  C.H2 = { length = 0.55, guard = "epee", hands = { 1 },
+    markers = { { 0.12, "TrailOn" }, { 0.2, "Hit" }, { 0.28, "TrailOff" }, { 0.3, "ComboWindow" } },
+    move = { { 0.08, 0.2, 1.6 } },
+    keys = { { 0, "hold", {} },
+      { 0.12, "smooth", with(hips(-48, { 34, -6 }, { -16, 8 }), { RF = RH(-110, 1.9, 1.9, 60), RB = BD(-120, 25, 0), LF = { -1.3, 1.5, 0.5, 30 }, Waist = { -6, -34, 0 }, Neck = { 0, 40, 0 },
+        LeftKnee = { -56, 0, 0 }, RightKnee = { -52, 0, 0 }, RootPos = { 0, -0.35, 0.2 } }) },
+      { 0.2, "snap", with(hips(14, { 50, -6 }, { -28, 8 }), { RF = RH(-8, 2.0, 1.4, 40), RB = BD(-5, -6, 0), LF = { -1.6, 1.1, -0.2, 30 }, Waist = { -12, 16, 0 }, Neck = { 0, -14, 0 },
+        LeftKnee = { -70, 0, 0 }, RootPos = { 0, -0.5, -0.4 } }) },
+      { 0.29, "out", with(hips(50, { 46, -6 }, { -26, 8 }), { RF = RH(88, 1.6, 1.1, 50), RB = BD(100, -10, 0), Waist = { -8, 38, 0 } }) },
+      { 0.55, "smooth", "GUARD" } } }
+  C.H3 = { length = 0.8, guard = "epee", hands = { 1 },
+    markers = { { 0.2, "TrailOn" }, { 0.3, "Hit" }, { 0.4, "TrailOff" }, { 0.46, "ComboWindow" } },
+    move = { { 0.1, 0.3, 1.8 } },
+    keys = { { 0, "hold", {} },
+      { 0.16, "smooth", with(hips(30, { 40, -6 }, { -14, 8 }), { RF = RH(70, 1.8, 0.3, 50), RB = BD(80, -60, 0), LF = { -0.8, 1.2, 0.2, 30 }, Waist = { -24, 22, 0 }, Neck = { 4, -24, 0 },
+        LeftKnee = { -80, 0, 0 }, RightKnee = { -76, 0, 0 }, RootPos = { 0, -0.7, 0.2 } }) },
+      { 0.3, "snap", with(hips(-8, { 52, -6 }, { -24, 8 }), { RF = RH(4, 2.0, 1.4, 40), RB = BD(3, 22, 0), LF = { -1.4, 1.3, -0.2, 30 }, Waist = { -10, -8, 0 }, Neck = { 0, 6, 0 },
+        LeftKnee = { -60, 0, 0 }, RightKnee = { -20, 0, 0 }, Lift = 0.3, RootPos = { 0, -0.35, -0.4 } }) },
+      { 0.42, "out", with(hips(-30, { 20, -6 }, { 0, 8 }), { RF = RH(-30, 1.4, 3.0, 150), RB = BD(-40, 72, 0), LF = { -1.2, 2.6, 0, 120 }, Waist = { 6, -24, 0 }, LeftKnee = { -20, 0, 0 }, RightKnee = { -20, 0, 0 }, Lift = 1.0 }) },
+      { 0.8, "smooth", "GUARD" } } }
+  -- F · CONTOURNEMENT : trois coups qui tournent autour de la cible (le héros glisse sur le côté pendant l'armement).
+  C.M1 = { length = 0.3, guard = "epee", hands = { 1 },
+    markers = { { 0.05, "TrailOn" }, { 0.1, "Hit" }, { 0.15, "TrailOff" }, { 0.16, "ComboWindow" } },
+    keys = { { 0, "hold", {} },
+      { 0.05, "smooth", with(hips(-30, { 36, -6 }, { -14, 8 }), { RF = RH(-72, 1.9, 1.0, 50), RB = BD(-80, -6, 0), LF = { -1.5, 1.0, 0.4, 30 }, Waist = { -24, -24, 0 }, Neck = { 6, 30, 0 },
+        LeftKnee = { -60, 0, 0 }, RightKnee = { -56, 0, 0 }, RootPos = { 0, -0.5, 0.1 } }) },
+      { 0.1, "snap", with(hips(8, { 46, -6 }, { -24, 8 }), { RF = RH(-5, 2.0, 1.1, 40), RB = BD(-3, 0, 0), Waist = { -26, 10, 0 }, Neck = { 0, -10, 0 }, RootPos = { 0, -0.55, -0.2 } }) },
+      { 0.16, "out", with(hips(32, { 40, -6 }, { -22, 8 }), { RF = RH(60, 1.7, 1.0, 50), RB = BD(76, -10, 0), Waist = { -20, 28, 0 } }) },
+      { 0.3, "smooth", "GUARD" } } }
+  C.M2 = { length = 0.3, guard = "epee", hands = { 1 },
+    markers = { { 0.05, "TrailOn" }, { 0.1, "Hit" }, { 0.16, "TrailOff" }, { 0.16, "ComboWindow" } },
+    keys = { { 0, "hold", {} },
+      { 0.05, "smooth", with(hips(30, { 34, -6 }, { -16, 8 }), { RF = RH(72, 1.7, 2.3, 50), RB = BD(82, 15, 180), LF = { -0.8, 1.4, 0.2, 30 }, Waist = { -6, 24, 0 }, Neck = { 0, -28, 0 }, RootPos = { 0, -0.15, 0.1 } }) },
+      { 0.1, "snap", with(hips(-12, { 44, -6 }, { -22, 8 }), { RF = RH(5, 2.0, 2.0, 40), RB = BD(4, 6, 180), Waist = { -10, -12, 0 }, Neck = { 0, 12, 0 }, RootPos = { 0, -0.2, -0.2 } }) },
+      { 0.16, "out", with(hips(-36, { 38, -6 }, { -22, 8 }), { RF = RH(-66, 1.7, 2.2, 50), RB = BD(-80, 12, 180), Waist = { -6, -30, 0 } }) },
+      { 0.3, "smooth", "GUARD" } } }
+  C.M3 = { length = 0.75, guard = "epee", hands = { 1 },
+    markers = { { 0.22, "TrailOn" }, { 0.3, "Hit" }, { 0.35, "TrailOff" }, { 0.42, "ComboWindow" } },
+    move = { { 0.16, 0.3, 2.2 } },
+    keys = { { 0, "hold", {} },
+      { 0.16, "smooth", with(hips(-52, { 30, -6 }, { -10, 8 }), { RF = { 1.0, 1.05, 0.3, 30 }, RB = BD(-4, 6, 0), LF = { -1.7, 1.5, -0.3, 20 }, Waist = { -8, -30, 0 }, Neck = { 0, 36, 0 },
+        LeftKnee = { -56, 0, 0 }, RightKnee = { -50, 0, 0 }, RootPos = { 0, -0.4, 0.35 } }) },
+      { 0.3, "snap", with(hips(24, { 70, -8 }, { -36, 8 }), { RF = { 0.3, 1.4, -1.5, 0 }, RB = BD(2, 2, 0), LF = { -1.4, 1.8, 0.6, 40 }, Waist = { -24, 20, 0 }, Neck = { 6, -26, 0 },
+        LeftKnee = { -86, 0, 0 }, LeftAnkle = { 26, 0, 0 }, RightKnee = { -8, 0, 0 }, RightAnkle = { 58, 0, 0 }, RootPos = { 0, -0.7, -0.55 } }) },
+      { 0.42, "out", { RF = { 0.35, 1.4, -1.3, 0 } } },
+      { 0.75, "smooth", "GUARD" } } }
+
   ------------------------------------------------------------------ PHRASÉ
   -- Base « ta-ta… TAA… BOUM » : taille et revers serrés (sans respirer), l'estoc se retire à vue avant de partir,
   -- le tourbillon s'enroule (tenue) puis reste sur son geste après la touche.
@@ -158,4 +215,11 @@ return function(D)
   -- Éventail : la grande diagonale finale s'arme une demi-seconde plus haut ; la fente se retire avant de partir.
   pause(C.EV, 0.33, 0.06)
   pause(C.EF, 0.1, 0.08)
+  -- Lourds « toc … TAAC … FENDS » : la garde frappe sec, la taille s'arme loin, la lame montante part de très bas.
+  pause(C.H2, 0.12, 0.08)
+  pause(C.H3, 0.16, 0.1)
+  pause(C.H3, 0.42, 0.08)
+  -- Contournement « ssst-ssst … PIQUE » : deux coupes glissées sans respirer, l'estoc de flanc se retire à vue.
+  pause(C.M3, 0.16, 0.08)
+  pause(C.M3, 0.3, 0.06)
 end

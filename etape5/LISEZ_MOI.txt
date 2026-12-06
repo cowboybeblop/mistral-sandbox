@@ -1,4 +1,13 @@
-ÉTAPE 5 · LES ARMES DE BASE : L'ÉPÉE (le Duelliste) ET LES DAGUES (la Lame courte)
+ÉTAPE 5 · LES ARMES DE BASE : L'SUITES APRÈS LE FINISSEUR (comme à l'étape 4)
+  Juste après le 4e coup (tourbillon / pirouette), pendant sa fenêtre d'environ 1 s, chaque touche ouvre SA suite : on appuie, puis on clique.
+    Q : la traversée, puis 3 clics (volée / rafale)
+    E : la compétence, puis 3 coups plus appuyés (épée : coup de garde · taille lourde · lame montante ; dagues : planté · planté gauche · croix montante)
+    F : la compétence, puis 3 coups qui CONTOURNENT la cible (on glisse autour d'elle pendant l'armement) :
+        épée : glissade · contre-pas · estoc de flanc ; dagues : glissade · contre-glissade · double estoc
+    Espace : esquive, puis le clic lance la riposte
+  Les touches Q, E, F gardent aussi leur effet seul, en dehors de cette fenêtre (sans suite).
+
+ÉPÉE (le Duelliste) ET LES DAGUES (la Lame courte)
 ================================================================================
 
 Même logique que l'étape 4 (attaques de base d'un début de MMO) : sobre, lisible, répétable des centaines de fois ; le poids vient du

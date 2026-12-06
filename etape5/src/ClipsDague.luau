@@ -149,6 +149,60 @@ return function(D)
       { 0.24, "out", { LF = { -0.5, 1.8, -1.7, 10 } } },
       { 0.42, "smooth", "GUARD" } } }
 
+  ------------------------------------------------------------------ SUITES APRÈS LE FINISSEUR (E : coups appuyés, F : contournement)
+  -- E · APPUYÉS : on plante de haut en bas, une dague puis l'autre, puis une croix qui remonte et soulève la cible.
+  C.N1 = { length = 0.3, guard = "dague", hands = { 1 },
+    markers = { { 0.06, "TrailOn" }, { 0.11, "Hit" }, { 0.16, "TrailOff" }, { 0.17, "ComboWindow" } },
+    move = { { 0.03, 0.11, 1.2 } },
+    keys = { { 0, "hold", {} },
+      { 0.06, "smooth", with(hips(-18, { 36, -6 }, { -14, 8 }), { RF = { 0.8, 2.9, -0.4, 150 }, RB = BD(0, 62, 0), Waist = { -6, -12, 0 }, Neck = { 0, 20, 0 }, RootPos = { 0, -0.2, 0.05 } }) },
+      { 0.11, "snap", with(hips(8, { 46, -6 }, { -24, 8 }), { RF = { 0.4, 1.8, -1.7, 10 }, RB = BD(0, -50, 0), Waist = { -26, 10, 0 }, Neck = { 8, -10, 0 }, LeftKnee = { -58, 0, 0 }, RootPos = { 0, -0.5, -0.3 } }) },
+      { 0.17, "out", { RF = { 0.4, 1.5, -1.6, 10 }, RB = BD(0, -62, 0) } },
+      { 0.3, "smooth", "GUARD" } } }
+  C.N2 = { length = 0.3, guard = "dague", hands = { -1 },
+    markers = { { 0.06, "TrailOn" }, { 0.11, "Hit" }, { 0.16, "TrailOff" }, { 0.17, "ComboWindow" } },
+    move = { { 0.03, 0.11, 1.2 } },
+    keys = { { 0, "hold", {} },
+      { 0.06, "smooth", with(hips(18, { 36, -6 }, { -14, 8 }), { LF = { -0.8, 2.9, -0.4, 150 }, LB = BD(0, 62, 0), Waist = { -6, 12, 0 }, Neck = { 0, -20, 0 }, RootPos = { 0, -0.2, 0.05 } }) },
+      { 0.11, "snap", with(hips(-8, { 46, -6 }, { -24, 8 }), { LF = { -0.4, 1.8, -1.7, 10 }, LB = BD(0, -50, 0), Waist = { -26, -10, 0 }, Neck = { 8, 10, 0 }, LeftKnee = { -58, 0, 0 }, RootPos = { 0, -0.5, -0.3 } }) },
+      { 0.17, "out", { LF = { -0.4, 1.5, -1.6, 10 }, LB = BD(0, -62, 0) } },
+      { 0.3, "smooth", "GUARD" } } }
+  C.N3 = { length = 0.8, guard = "dague", hands = { 1, -1 },
+    markers = { { 0.2, "TrailOn" }, { 0.3, "Hit" }, { 0.4, "TrailOff" }, { 0.46, "ComboWindow" } },
+    move = { { 0.1, 0.3, 1.6 } },
+    keys = { { 0, "hold", {} },
+      { 0.16, "smooth", with(hips(0, { 40, -6 }, { -16, 8 }), { RF = { 1.9, 0.6, -0.6, 40 }, RB = BD(-50, -30, 0), LF = { -1.9, 0.6, -0.6, 40 }, LB = BD(50, -30, 0), Waist = { -24, 0, 0 }, Neck = { 8, 0, 0 },
+        LeftKnee = { -78, 0, 0 }, RightKnee = { -74, 0, 0 }, RootPos = { 0, -0.65, 0.1 } }) },
+      { 0.3, "snap", with(hips(0, { 54, -6 }, { -24, 8 }), { RF = { -0.4, 1.7, -1.7, 20 }, RB = BD(20, 25, 0), LF = { 0.4, 1.7, -1.7, 20 }, LB = BD(-20, 25, 0), Waist = { -12, 0, 0 },
+        LeftKnee = { -56, 0, 0 }, RightKnee = { -24, 0, 0 }, Lift = 0.3, RootPos = { 0, -0.4, -0.4 } }) },
+      { 0.42, "out", { RF = { -1.3, 2.8, -1.2, 40 }, RB = BD(30, 65, 0), LF = { 1.3, 2.8, -1.2, 40 }, LB = BD(-30, 65, 0), Lift = 0.9, Waist = { 8, 0, 0 } } },
+      { 0.8, "smooth", "GUARD" } } }
+  -- F · CONTOURNEMENT : on tourne autour de la cible (glissade pendant l'armement), deux entailles basses puis un double estoc.
+  C.O1 = { length = 0.26, guard = "dague", hands = { 1 },
+    markers = { { 0.05, "TrailOn" }, { 0.09, "Hit" }, { 0.15, "TrailOff" }, { 0.15, "ComboWindow" } },
+    keys = { { 0, "hold", {} },
+      { 0.05, "smooth", with(hips(-26, { 36, -6 }, { -14, 8 }), { RF = RH(-72, 1.5, 0.9, 40), RB = BD(-76, -8, 0), Waist = { -26, -22, 0 }, Neck = { 6, 30, 0 }, RootPos = { 0, -0.55, 0.05 } }) },
+      { 0.09, "snap", with(hips(14, { 46, -6 }, { -24, 8 }), { RF = RH(-6, 1.9, 1.0, 30), RB = BD(-5, 0, 0), Waist = { -28, 10, 0 }, LeftKnee = { -58, 0, 0 }, RootPos = { 0, -0.6, -0.2 } }) },
+      { 0.15, "out", with(hips(36, { 40, -6 }, { -22, 8 }), { RF = RH(52, 1.5, 1.0, 40), RB = BD(62, -6, 0), Waist = { -22, 26, 0 } }) },
+      { 0.26, "smooth", "GUARD" } } }
+  C.O2 = { length = 0.26, guard = "dague", hands = { -1 },
+    markers = { { 0.05, "TrailOn" }, { 0.09, "Hit" }, { 0.15, "TrailOff" }, { 0.15, "ComboWindow" } },
+    keys = { { 0, "hold", {} },
+      { 0.05, "smooth", with(hips(26, { 36, -6 }, { -14, 8 }), { LF = RH(72, 1.5, 0.9, 40), LB = BD(76, -8, 0), Waist = { -26, 22, 0 }, Neck = { 6, -30, 0 }, RootPos = { 0, -0.55, 0.05 } }) },
+      { 0.09, "snap", with(hips(-14, { 46, -6 }, { -24, 8 }), { LF = RH(6, 1.9, 1.0, 30), LB = BD(5, 0, 0), Waist = { -28, -10, 0 }, LeftKnee = { -58, 0, 0 }, RootPos = { 0, -0.6, -0.2 } }) },
+      { 0.15, "out", with(hips(-36, { 40, -6 }, { -22, 8 }), { LF = RH(-52, 1.5, 1.0, 40), LB = BD(-62, -6, 0), Waist = { -22, -26, 0 } }) },
+      { 0.26, "smooth", "GUARD" } } }
+  C.O3 = { length = 0.7, guard = "dague", hands = { 1, -1 },
+    markers = { { 0.2, "TrailOn" }, { 0.26, "Hit" }, { 0.32, "TrailOff" }, { 0.4, "ComboWindow" } },
+    move = { { 0.18, 0.26, 1.8 } },
+    keys = { { 0, "hold", {} },
+      { 0.16, "smooth", with(hips(-20, { 40, -6 }, { -18, 8 }), { RF = { 1.0, 1.1, -0.4, 30 }, RB = BD(0, 4, 0), LF = { -1.0, 1.1, -0.4, 30 }, LB = BD(0, 4, 0), Waist = { -26, 0, 0 }, Neck = { 8, 0, 0 },
+        LeftKnee = { -76, 0, 0 }, RightKnee = { -72, 0, 0 }, RootPos = { 0, -0.6, 0.2 } }) },
+      { 0.26, "snap", with(hips(0, { 58, -6 }, { -28, 8 }), { RF = { 0.6, 1.5, -1.9, 10 }, RB = BD(0, 2, 0), LF = { -0.6, 1.5, -1.9, 10 }, LB = BD(0, 2, 0), Waist = { -28, 0, 0 }, Neck = { 10, 0, 0 },
+        LeftKnee = { -80, 0, 0 }, RightKnee = { -12, 0, 0 }, RootPos = { 0, -0.7, -0.5 } }) },
+      { 0.38, "out", { RF = { 0.6, 1.5, -1.7, 10 }, LF = { -0.6, 1.5, -1.7, 10 } } },
+      { 0.7, "smooth", "GUARD" } } }
+
   ------------------------------------------------------------------ PHRASÉ
   -- Base « tac-tac-tac… BAM » : tout est serré, nerveux ; seule la pirouette s'accroupit à vue avant de tourner
   -- et reste sur sa seconde touche. La rafale est encore plus courte, le bond s'arme en l'air avant de planter les lames.
@@ -163,4 +217,9 @@ return function(D)
   pause(C.G3, 0.22, 0.12)
   pause(C.G3, 0.3, 0.1)
   pause(C.T1, 0.08, 0.04)
+  -- Appuyés « toc … toc … BAM » ; Contournement « ssst-ssst … PIC » : seule la croix montante et le double estoc se préparent à vue.
+  pause(C.N3, 0.16, 0.1)
+  pause(C.N3, 0.3, 0.08)
+  pause(C.O3, 0.16, 0.08)
+  pause(C.O3, 0.26, 0.06)
 end

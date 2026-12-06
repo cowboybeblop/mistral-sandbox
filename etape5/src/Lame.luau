@@ -305,6 +305,12 @@ function H:nextStep()
   return st and st.nxt or 1
 end
 
+-- fenêtre d'enchaînement : juste après le finisseur (4e coup), E et F ouvrent chacun une suite différente (comme à l'étape 4)
+function H:canRoute()
+  if self.combo ~= 4 or self.routeNext then return false end
+  return (self.state == "attack" and self.window) or (self.state == "free" and self.expire > 0)
+end
+
 function H:canAct()
   return self.state == "free" or ((self.state == "attack" or self.state == "dodge") and self.window)
 end
@@ -326,8 +332,33 @@ function H:cast(key)
   local ready = self.cd[key] <= 0 or (key == "q" and self.planted ~= nil)
   if not ready or not self:canAct() then return end
   self.cd[key] = (key == "q" and self.planted) and math.min(1.5, self.kit.cd.q) or self.kit.cd[key]
+  local routed = self:canRoute() and self.kit.routes[key]
   self.routeNext = nil
   self:startStep(sk.step)
+  if routed then
+    -- le clic suivant part sur la suite propre à cette touche au lieu de revenir au premier coup
+    self.routeNext = routed
+    if self.env.ui then self.env.ui.combo(self.hits, self.kit.routeNames[key]) end
+  end
+end
+
+-- glissade autour de la cible pendant l'armement (suite « contournement ») : la distance tend vers la portée du coup
+function H:orbit(target, deg, reach)
+  local c = flat(target.pos)
+  local rel = flat(self.pos) - c
+  local r0 = rel.Magnitude
+  if r0 < 0.5 then return end
+  local a0 = math.atan2(rel.X, rel.Z)
+  local a1 = a0 + math.rad(deg)
+  self.rig:ghost(self.kit.col.main, 0.22, 0.55)
+  Fx.dust(self:ground(), 3, 1.6, -self:forward(), 0.4)
+  Util.over(0.16, function(a)
+    local u = Util.outCubic(a)
+    local ang = a0 + (a1 - a0) * u
+    local r = r0 + (reach - r0) * u
+    self.pos = V3(c.X + math.sin(ang) * r, self.pos.Y, c.Z + math.cos(ang) * r)
+    self.yaw = yawOf(c - flat(self.pos))
+  end)
 end
 
 function H:startStep(n)
@@ -342,7 +373,8 @@ function H:startStep(n)
   local target, dist = self:aim(cfg.range or 12)
   self.blinkTarget = target
   self.reach = cfg.reach
-  if cfg.special then self.moveK = 1 else self:gapClose(clip, dist, cfg.maxGap or 4) end
+  if cfg.special or cfg.orbit then self.moveK = 1 else self:gapClose(clip, dist, cfg.maxGap or 4) end
+  if cfg.orbit and target then self:orbit(target, cfg.orbit, cfg.reach) end
   if cfg.cd and self.env.ui then self.env.ui.combo(self.hits, cfg.name) end
   self:play(cfg.clip, function(name, mt) self:onMarker(name, n, mt) end, function()
     if self.blinking then self.blinking = false self.rig:setAlpha(0) end
@@ -582,7 +614,9 @@ function H:update(dt, t, mv)
     if v > 0 then self.cd[k] = math.max(0, v - dt) end
     if ui then ui.cooldown(k, (self.planted and k == "q") and 0 or (self.cd[k] / kit.cd[k])) end
   end
-  if ui and ui.hint then ui.hint(self.planted and (kit.id == "dague") and "Q : pas de l'ombre vers la dague" or nil) end
+  if ui and ui.hint then
+    ui.hint(self:canRoute() and kit.hint or ((self.planted and kit.id == "dague") and "Q : pas de l'ombre vers la dague" or nil))
+  end
   -- dague plantée : elle pulse, puis disparaît
   local pl = self.planted
   if pl then

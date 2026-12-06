@@ -26,6 +26,16 @@ Même registre que l'étape 4 : coups de base sobres et répétables ; ce qui ch
 Durées (après phrasé) : coups de base épée 0,33 / 0,33 / 0,51 / 1,00 s ; dagues 0,25 / 0,25 / 0,39 / 0,84 s. Écarts mesurés entre touches
 (clics rapprochés) : épée 0,27 · 0,37 · 0,70 ; dagues 0,27 · 0,35 · 0,45 · 0,27 ; Volée épée 0,27 · 0,67 ; Rafale dagues 0,25 · 0,25 · 0,72.
 
+### Suites après le finisseur (ajout demandé : « après combo ×4, E continue le combo »)
+Comme à l'étape 4 : juste après le 4e coup, E et F ouvrent chacun une suite de 3 coups (Q et Espace avaient déjà la leur).
+- E = coups appuyés. Épée : coup de garde (court, collé) · taille lourde (armée loin) · lame montante (part de très bas, soulève la cible).
+  Dagues : planté (de haut en bas) · planté gauche · croix montante (soulève la cible).
+- F = contournement. Le héros glisse autour de la cible pendant l'armement (`orbit` en degrés dans `Kits.luau`), puis coupe : glissade · contre-pas
+  (revers haut) · estoc de flanc (épée) ; glissade · contre-glissade · double estoc (dagues).
+- Mécanisme : `canRoute()` (4e coup + fenêtre), `routes = { e = 12, f = 15 }` par arme, `routeNext` consommé par le clic suivant.
+- Bug trouvé au passage : après une esquive de 10 studs, la riposte ne voyait plus la cible (portée de visée 12) et partait dans le vide ;
+  la visée des ripostes passe à 18 et le rapprochement à 8 studs.
+
 ## 3. Méthodes qui ont servi (nouvelles par rapport à l'étape 4)
 
 1. **La lame se dirige, elle ne s'oriente pas à la main.** Une pose donne `RF = {x, y, z, coude}` (où va la main) et

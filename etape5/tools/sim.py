@@ -85,6 +85,16 @@ def kit_scenario(key, name, chain_len):
     mark(name + " : F")
     place(-2, -14); step(300)
     tap("F"); wait_free(); step(60)
+    for rk in ("E", "F"):
+        mark(name + " : 4 clics, puis " + rk + " (suite), puis 3 clics")
+        place(); step(300)
+        for i in range(4):
+            click(); step(14)
+        wait_window()
+        tap(rk); wait_window(300)
+        for i in range(3):
+            click(); step(14)
+        step(160)
     mark(name + " : esquive puis riposte")
     place(); step(300)
     mock.key("A", True); tap("Space"); mock.key("A", False); wait_window(); click(); wait_free(); step(60)
