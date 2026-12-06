@@ -883,6 +883,105 @@ D.clips.Dodge = {
   },
 }
 
+------------------------------------------------------------------ SUITE DU COMBO (après Q, la relance)
+-- Logique de la suite : on repart LARGE (deux grands crochets balancés) et on RESSERRE à chaque coup
+-- (direct court, rafale collée) jusqu'au crochet plaqueur qui écrase la cible au sol. Durées 0,62 -> 0,55 -> 0,42 -> 0,40,
+-- arcs de 3 studs -> 0 : le rythme accélère, puis tout se relâche sur le finisseur long (0,95 s).
+
+-- Q · RELANCE : les jointures se frappent devant la poitrine (« on remet ça »), étincelle d'or.
+D.clips.Relance = {
+  length = 0.42, fist = 0,
+  markers = { { 0.17, "Clink" }, { 0.22, "ComboWindow" } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.10, "smooth", with(hips(0, { 20, -8 }, { -10, 8 }), { RF = { 1.25, 1.9, -1.0, 60 }, LF = { -1.25, 1.9, -1.0, 60 }, Waist = { 6, 0, 0 }, Neck = { -4, 0, 0 } }) },
+    { 0.17, "snap", { RF = { 0.25, 1.95, -1.35, 80 }, LF = { -0.25, 1.95, -1.35, 80 }, Waist = { -10, 0, 0 }, Neck = { 6, 0, 0 }, RootPos = { 0, -0.2, 0 } } },
+    { 0.26, "out", { RF = { 0.42, 1.9, -1.3, 80 }, LF = { -0.42, 1.9, -1.3, 80 } } },
+    { 0.42, "smooth", "GUARD" },
+  },
+}
+
+-- 5. GRAND CROCHET DROIT : balancé de très loin derrière (le plus ample de la suite).
+D.clips.K1 = {
+  length = 0.62, fist = 1,
+  markers = { { 0.15, "TrailOn" }, { 0.24, "Hit" }, { 0.32, "TrailOff" }, { 0.34, "ComboWindow" } },
+  move = { { 0.08, 0.25, 1.6 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.14, "smooth", with(hips(-40, { 36, -8 }, { -10, 8 }), { RF = { 2.4, 1.7, 0.6, 80 }, LF = { -0.6, 1.9, -1.3, 15 }, Waist = { -8, -30, 0 }, Neck = { 0, 60, 0 },
+      LeftKnee = { -40, 0, 0 }, RightKnee = { -40, 0, 0 }, RootPos = { 0, -0.3, 0 } }) },
+    { 0.20, "flat", with(hips(-10, { 42, -8 }, { -20, 8 }), { RF = { 1.95, 1.75, -1.9, 85 }, Waist = { -14, -6, 0 }, Neck = { 0, 20, 0 } }) },
+    { 0.25, "snap", with(hips(26, { 48, -8 }, { -30, 8 }), { RF = { 0.3, 1.7, -2.4, 90 }, Waist = { -18, 26, 6 }, Neck = { 0, -40, 0 },
+      LeftKnee = { -60, 0, 0 }, LeftAnkle = { 16, 0, 0 }, RightKnee = { -20, 0, 0 }, RightAnkle = { 50, 0, 0 }, RootPos = { 0, -0.45, -0.2 } }) },
+    { 0.33, "out", with(hips(40, { 48, -8 }, { -30, 8 }), { RF = { -1.0, 1.6, -1.9, 90 }, Waist = { -18, 40, 8 }, Neck = { 0, -50, 0 } }) },
+    { 0.62, "smooth", "GUARD" },
+  },
+}
+
+-- 6. REVERS GAUCHE : même geste en miroir, un peu moins large, un peu plus vite.
+D.clips.K2 = {
+  length = 0.55, fist = -1,
+  markers = { { 0.13, "TrailOn" }, { 0.2, "Hit" }, { 0.27, "TrailOff" }, { 0.29, "ComboWindow" } },
+  move = { { 0.06, 0.21, 1.3 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.12, "smooth", with(hips(30, { 26, -8 }, { -24, 8 }), { LF = { -2.1, 1.7, 0.2, 80 }, RF = { 0.7, 1.85, -1.0, 25 }, Waist = { -8, 24, 0 }, Neck = { 0, -50, 0 },
+      RootPos = { 0, -0.25, 0 } }) },
+    { 0.17, "flat", with(hips(8, { 38, -8 }, { -24, 8 }), { LF = { -1.75, 1.7, -1.8, 85 }, Waist = { -12, 6, 0 }, Neck = { 0, -14, 0 } }) },
+    { 0.21, "snap", with(hips(-24, { 50, -8 }, { -28, 8 }), { LF = { -0.3, 1.7, -2.4, 90 }, Waist = { -18, -24, -6 }, Neck = { 0, 38, 0 },
+      LeftKnee = { -64, 0, 0 }, LeftAnkle = { 18, 0, 0 }, RightKnee = { -18, 0, 0 }, RightAnkle = { 46, 0, 0 }, RootPos = { 0, -0.4, -0.2 } }) },
+    { 0.28, "out", with(hips(-36, { 50, -8 }, { -28, 8 }), { LF = { 0.8, 1.6, -1.9, 90 }, Waist = { -18, -34, -8 }, Neck = { 0, 46, 0 } }) },
+    { 0.55, "smooth", "GUARD" },
+  },
+}
+
+-- 7. DIRECT COURT : plus de balancier, le poing part de la garde et revient aussitôt.
+D.clips.K3 = {
+  length = 0.42, fist = 1,
+  markers = { { 0.07, "TrailOn" }, { 0.12, "Hit" }, { 0.15, "TrailOff" }, { 0.16, "ComboWindow" } },
+  move = { { 0.04, 0.13, 0.8 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.06, "smooth", with(hips(-16, { 28, -6 }, { -16, 8 }), { RF = { 0.9, 1.7, -0.8, 20 } }) },
+    { 0.12, "snap", with(hips(20, { 36, -6 }, { -26, 6 }), { RF = { 0.2, 1.8, -3.3, 0 }, LF = { -0.7, 1.85, -1.0, 20 }, Waist = { -12, 16, 0 }, Neck = { 0, -30, 0 },
+      RightAnkle = { 44, 0, 0 }, RootPos = { 0, -0.2, -0.2 } }) },
+    { 0.18, "out", { RF = { 0.22, 1.8, -3.1, 0 } } },
+    { 0.42, "smooth", "GUARD" },
+  },
+}
+
+-- 8. RAFALE : gauche-droite collés, presque sans élan (le plus compact) ; deux touches.
+D.clips.K4 = {
+  length = 0.4, fist = 0,
+  markers = { { 0.01, "TrailOn" }, { 0.05, "Hit" }, { 0.15, "Hit" }, { 0.17, "TrailOff" }, { 0.18, "ComboWindow" } },
+  move = { { 0.0, 0.15, 0.6 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.05, "snap", with(hips(-24, { 30, -6 }, { -16, 8 }), { LF = { -0.3, 1.85, -3.2, 5 }, Waist = { -8, -14, 0 }, Neck = { 0, 34, 0 } }) },
+    { 0.10, "smooth", { LF = { -0.6, 1.85, -1.3, 15 }, RF = { 0.8, 1.75, -1.0, 25 } } },
+    { 0.15, "snap", with(hips(18, { 34, -6 }, { -22, 6 }), { RF = { 0.15, 1.85, -3.2, 0 }, LF = { -0.7, 1.85, -1.0, 20 }, Waist = { -10, 16, 0 }, Neck = { 0, -30, 0 } }) },
+    { 0.21, "out", { RF = { 0.2, 1.83, -3.0, 0 } } },
+    { 0.40, "smooth", "GUARD" },
+  },
+}
+
+-- 9. CROCHET PLAQUEUR : longue armée au-dessus de la tête, puis le poing descend en diagonale et écrase la cible au sol.
+D.clips.K5 = {
+  length = 0.95, fist = 1,
+  markers = { { 0.23, "TrailOn" }, { 0.36, "Hit" }, { 0.43, "Slam" }, { 0.44, "TrailOff" } },
+  move = { { 0.1, 0.36, 2.2 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.22, "smooth", with(hips(-34, { 20, -8 }, { -10, 8 }), { RF = { 1.4, 3.5, 0.5, 150 }, LF = { -0.8, 1.9, -1.4, 15 }, Waist = { 14, -28, 0 }, Neck = { -6, 50, 0 },
+      RightAnkle = { 30, 0, 0 }, RootPos = { 0, 0.1, 0.2 } }) },
+    { 0.32, "flat", with(hips(-4, { 34, -8 }, { -18, 8 }), { RF = { 1.0, 3.2, -1.8, 120 }, Waist = { -6, -4, 0 }, Neck = { 0, 10, 0 } }) },
+    { 0.37, "snap", with(hips(22, { 60, -10 }, { -34, 10 }), { RF = { 0.35, 1.4, -2.6, 90 }, LF = { -1.0, 1.5, -0.6, 30 }, Waist = { -34, 22, 8 }, Neck = { 20, -30, 0 },
+      LeftKnee = { -88, 0, 0 }, LeftAnkle = { 30, 0, 0 }, RightKnee = { -30, 0, 0 }, RightAnkle = { 56, 0, 0 }, RootPos = { 0, -0.8, -0.3 } }) },
+    { 0.45, "out", { RF = { 0.3, 0.7, -2.4, 90 }, Waist = { -40, 26, 8 }, RootPos = { 0, -0.95, -0.3 } } },
+    { 0.95, "smooth", "GUARD" },
+  },
+}
+
 return D
 ]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX3"><Properties><string name="Name">Anim</string><ProtectedString name="Source"><![CDATA[-- Anim : moteur de poses (clips d'AnimData + locomotion procédurale + mélanges).
 -- Une pose = { Joint = {rx,ry,rz}, RF/LF = {x,y,z,coude} (poings), RootPos = {x,y,z}, Lift = n, Snap = 0..1 }.
@@ -1857,7 +1956,7 @@ local C = Color3.fromRGB
 
 local UI = {}
 UI.cb = { action = nil }
-local gui, flashFrame, comboLabel, statsLabel, castFrame, castFill, castLabel
+local gui, flashFrame, comboLabel, comboName, statsLabel, castFrame, castFill, castLabel
 local slots = {}
 local comboT = 0
 local SLATE, SLATE2, GOLD, CREAM, DIM = C(28, 26, 32), C(44, 40, 48), C(214, 170, 82), C(244, 232, 206), C(150, 140, 130)
@@ -1886,13 +1985,13 @@ function UI.build()
   if old then old:Destroy() end
   gui = N("ScreenGui", { Name = "CogneurUI", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 10 }, pg)
 
-  local help = panel(gui, { Size = UDim2.fromOffset(440, 92), Position = UDim2.fromOffset(18, 16) })
+  local help = panel(gui, { Size = UDim2.fromOffset(500, 92), Position = UDim2.fromOffset(18, 16) })
   label(help, { Size = UDim2.new(1, -24, 0, 26), Position = UDim2.fromOffset(12, 6), Text = "ÉTAPE 4 · LE COGNEUR — coups de base", TextSize = 17, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Left })
   label(help, { Size = UDim2.new(1, -24, 0, 56), Position = UDim2.fromOffset(12, 32), TextSize = 13, Font = Enum.Font.GothamMedium, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = DIM,
-    Text = "WASD / ZQSD / flèches : bouger · Clic droit + souris : caméra · Molette : zoom\nClic : poings ×4 · E (maintenir) : coup chargé · F : fracas · Espace : esquive" })
+    Text = "WASD / ZQSD / flèches : bouger · Clic droit + souris : caméra · Molette : zoom\nClic : poings ×4 · Q juste après l'uppercut : relance (+5 coups) · E (maintenir) : chargé · F : fracas · Espace : esquive" })
 
   -- barre de raccourcis : 4 cases carrées, touche en haut à gauche, voile de recharge qui descend
-  local actions = { { "attack", "CLIC", "Poings", "✊" }, { "charge", "E", "Chargé", "◉" }, { "clap", "F", "Fracas", "✕" }, { "dodge", "ESP", "Esquive", "»" } }
+  local actions = { { "attack", "CLIC", "Poings", "✊" }, { "relance", "Q", "Relance", "⟳" }, { "charge", "E", "Chargé", "◉" }, { "clap", "F", "Fracas", "✕" }, { "dodge", "ESP", "Esquive", "»" } }
   local W = 78
   local bar = N("Frame", { Size = UDim2.fromOffset(#actions * (W + 10) - 10, W + 22), Position = UDim2.new(0.5, -(#actions * (W + 10) - 10) / 2, 1, -(W + 40)), BackgroundTransparency = 1 }, gui)
   for i, a in ipairs(actions) do
@@ -1913,6 +2012,7 @@ function UI.build()
   N("UIGradient", { Color = Util.csq({ { 0, C(200, 130, 40) }, { 1, C(255, 232, 160) } }) }, castFill)
   castLabel = label(castFrame, { Size = UDim2.fromScale(1, 1), Text = "", TextSize = 12, TextColor3 = C(30, 24, 20), ZIndex = 3 })
 
+  comboName = label(gui, { Size = UDim2.fromOffset(260, 22), Position = UDim2.new(0.5, 160, 0.42, 38), Text = "", TextSize = 16, TextColor3 = GOLD, TextStrokeColor3 = C(20, 16, 14), TextStrokeTransparency = 0.4, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left })
   comboLabel = label(gui, { Size = UDim2.fromOffset(240, 40), Position = UDim2.new(0.5, 160, 0.42, 0), Text = "", TextSize = 28, TextColor3 = CREAM, TextStrokeColor3 = C(20, 16, 14), TextStrokeTransparency = 0.3, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left })
   flashFrame = N("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = C(255, 255, 255), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 50 }, gui)
   statsLabel = label(gui, { Size = UDim2.fromOffset(300, 20), Position = UDim2.new(1, -316, 0, 12), Text = "", TextSize = 13, TextXAlignment = Enum.TextXAlignment.Right, Font = Enum.Font.GothamMedium, TextColor3 = DIM })
@@ -1941,17 +2041,21 @@ function UI.cast(name, k)
   castLabel.Text = (k or 0) >= 1 and (name .. " — PLEINE PUISSANCE") or name
 end
 
-function UI.combo(n)
+function UI.combo(n, name)
   comboT = 1.6
   comboLabel.Text = tostring(n) .. (n > 1 and " coups" or " coup")
   comboLabel.TextTransparency = 0
+  if name then comboName.Text = name comboName.TextTransparency = 0 end
   comboLabel.TextSize = 22
   Util.tween(comboLabel, 0.1, { TextSize = 28 }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 end
 function UI.comboTick(dt)
   if comboT > 0 then
     comboT = comboT - dt
-    if comboT <= 0.4 then comboLabel.TextTransparency = 1 - math.max(0, comboT) / 0.4 end
+    if comboT <= 0.4 then
+      comboLabel.TextTransparency = 1 - math.max(0, comboT) / 0.4
+      comboName.TextTransparency = comboLabel.TextTransparency
+    end
   end
 end
 
@@ -2038,6 +2142,13 @@ function Dummy:hit(dir, o)
     self.spinRate = o.spin or 0
   end
   self.stag = 0
+  if o.floor then
+    -- plaqué au sol : chute immédiate sur le dos, rebond, reste à terre, se relève
+    self.down = 0
+    self.h, self.vy, self.spinRate = 0, 0, 0
+    self.vel = flatDir.Unit * 3
+    self.pos = self.pos + flatDir.Unit * 1.6
+  end
   self.kind = o.kind or "head"
   self.side = o.side or (Util.chance(0.5) and 1 or -1)
   self.k = math.clamp(0.55 + (o.force or 8) / 40, 0.55, 1.2)
@@ -2064,13 +2175,37 @@ function Dummy:pull(to, dur)
   end, function() self.pulling = false end)
 end
 
-function Dummy:chest() return self.pos + V3(0, 4.1 + self.h, 0) end
+function Dummy:chest() return self.pos + V3(0, (self.down and 0.8 or 4.1) + self.h, 0) end
 function Dummy:head() return self.pos + V3(0, 5.6 + self.h, 0) end
 function Dummy:isAirborne() return self.h > 0.05 or self.vy > 0 end
+
+-- au sol : 0-0,1 s chute (couché sur le dos), rebond jusqu'à 0,28 s, à terre jusqu'à 1,5 s, relevé en 0,5 s
+local DOWN_T, UP_T = 1.5, 0.5
+local function downCurve(t)
+  if t < 0.1 then local u = Util.outQuad(t / 0.1) return 90 * u, -2.35 * u end
+  if t < 0.28 then local u = math.sin(math.pi * (t - 0.1) / 0.18) return 90 - 12 * u, -2.35 + 0.5 * u end
+  if t < DOWN_T then return 90, -2.35 end
+  local u = Util.smooth((t - DOWN_T) / UP_T)
+  return 90 * (1 - u), -2.35 * (1 - u)
+end
 
 function Dummy:applyVisual(dt)
   local pose
   local air = self:isAirborne()
+  if self.down then
+    local rx, lift = downCurve(self.down)
+    local u = math.clamp((self.down - DOWN_T) / UP_T, 0, 1)
+    pose = { Root = { rx, 0, 0 }, Waist = { 0, 0, 0 }, Neck = { -20 * (1 - u), 0, 0 },
+      LeftShoulder = { 30 + 90 * (1 - u), 0, -40 * (1 - u) }, RightShoulder = { 30 + 90 * (1 - u), 0, 40 * (1 - u) },
+      -- genoux relevés : les jambes ne s'étalent pas sous les pieds du Cogneur
+      LeftHip = { 70 * (1 - u), 0, -10 * (1 - u) }, RightHip = { 60 * (1 - u), 0, 10 * (1 - u) },
+      LeftKnee = { -110 * (1 - u), 0, 0 }, RightKnee = { -95 * (1 - u), 0, 0 }, Lift = 0 }
+    self.rig.snap = u >= 1
+    self.rig.lift = lift
+    self.rig:setGround(self.pos, self.yaw)
+    self.rig:applyPose(pose)
+    return
+  end
   if self.stag < 1.2 or air then
     pose = Anim.staggerPose(self.stag, self.k, self.side, air and "lift" or self.kind)
   else
@@ -2105,6 +2240,10 @@ function Dummy:update(dt, t, heroPos, Fx)
     return
   end
   self.stag = self.stag + dt
+  if self.down then
+    self.down = self.down + dt
+    if self.down >= DOWN_T + UP_T then self.down = nil self.stag = 1.2 end
+  end
   local air = self:isAirborne()
   if air then
     self.vy = self.vy - 95 * dt
@@ -2134,7 +2273,7 @@ function Dummy:update(dt, t, heroPos, Fx)
     local to = self.home - self.pos
     if to.Magnitude > 0.4 then self.pos = self.pos + to.Unit * math.min(to.Magnitude, 8 * dt) end
   end
-  if heroPos and not air then
+  if heroPos and not air and not self.down then
     local d = heroPos - self.pos
     local want = math.atan2(-d.X, -d.Z)
     local diff = ((want - self.yaw + math.pi) % (math.pi * 2)) - math.pi
@@ -2161,7 +2300,8 @@ local H = {}
 H.__index = H
 
 local SPEED, ARENA = 22, 62
-local CD = { charge = 3, clap = 5, dodge = 0.8 }
+local CD = { charge = 3, clap = 5, dodge = 0.8, relance = 1 }
+local RELANCE_CD = 6
 local REACH = 4.6 -- distance racine -> centre de la cible au contact (bras tendu) ; chaque coup peut la changer
 
 -- une ligne par coup du combo : chaque coup est un peu plus lourd et réagit différemment
@@ -2170,7 +2310,15 @@ local STEP = {
   { clip = "J2", reach = 4.6, dmg = 58, force = 10, launch = 0, hs = 0.06, kind = "head", star = 2.1, ring = 1.8, lines = 4, shake = 0.2, crit = false },
   { clip = "J3", reach = 3.4, dmg = 74, force = 12, launch = 0, hs = 0.075, kind = "side", star = 2.4, ring = 2.4, lines = 0, shake = 0.3, crit = false },
   { clip = "J4", reach = 3.4, dmg = 120, force = 6, launch = 22, hs = 0.1, kind = "lift", star = 3.0, ring = 3.2, lines = 5, shake = 0.55, crit = true, up = true },
+  -- suite (après Q) : ample -> compact -> plaqué au sol. Peu de recul (force basse) pour garder la cible à portée.
+  { clip = "K1", reach = 3.5, dmg = 90, force = 4, launch = 0, hs = 0.07, kind = "side", star = 2.6, ring = 2.6, lines = 0, shake = 0.3, crit = false, name = "Grand crochet" },
+  { clip = "K2", reach = 3.5, dmg = 90, force = 4, launch = 0, hs = 0.065, kind = "side", star = 2.5, ring = 2.4, lines = 0, shake = 0.28, crit = false, name = "Revers" },
+  { clip = "K3", reach = 4.3, dmg = 70, force = 3, launch = 0, hs = 0.05, kind = "head", star = 2.0, ring = 0, lines = 3, shake = 0.18, crit = false, name = "Direct court" },
+  { clip = "K4", reach = 4.3, dmg = 50, force = 2, launch = 0, hs = 0.04, kind = "head", star = 1.7, ring = 0, lines = 2, shake = 0.14, crit = false, name = "Rafale" },
+  { clip = "K5", reach = 3.6, dmg = 260, force = 3, launch = 0, hs = 0.14, kind = "gut", star = 3.4, ring = 0, lines = 0, shake = 0.5, crit = true, floor = true, name = "Crochet plaqueur" },
 }
+local NAMES = { "Jab", "Direct", "Crochet plongeant", "Uppercut" }
+for i, st in ipairs(STEP) do st.name = st.name or NAMES[i] end
 
 local function flat(v) return V3(v.X, 0, v.Z) end
 local function yawOf(d) return math.atan2(-d.X, -d.Z) end
@@ -2198,7 +2346,9 @@ function H.new(env)
   self.window, self.buffer = false, false
   self.moveD, self.moveK = 0, 1
   self.phase, self.moveBlend = 0, 0
-  self.cd = { charge = 0, clap = 0, dodge = 0 }
+  self.cd = { charge = 0, clap = 0, dodge = 0, relance = 0 }
+  self.relanceCd = 0
+  self.ext = false
   self.charge, self.gatherT = 0, 0
   self.t = 0
   self.rig:setGround(self.pos, self.yaw)
@@ -2321,7 +2471,7 @@ function H:strike(d, cfg, fistPos, side, power)
   local dmg = math.floor(cfg.dmg * power * Util.rand(0.92, 1.08) * (crit and 1.5 or 1))
   -- hook : la cible tourne dans le sens du poing ; sinon le côté du poing
   local turn = (cfg.kind == "side") and -side or side
-  d:hit(dir, { force = cfg.force * power, launch = cfg.launch, kind = cfg.kind, side = turn, dmg = dmg, spin = cfg.up and -220 or 0 })
+  d:hit(dir, { force = cfg.force * power, launch = cfg.launch, kind = cfg.kind, side = turn, dmg = dmg, spin = cfg.up and -220 or 0, floor = cfg.floor })
   -- 1) arrêt sur image : héros et cible figés ensemble (le coup « rentre »)
   d.freeze = cfg.hs
   self.player:hitstop(cfg.hs)
@@ -2346,7 +2496,8 @@ end
 
 function H:bumpCombo(n)
   self.hits = self.hits + n
-  if self.env.ui then self.env.ui.combo(self.hits) end
+  local st = STEP[self.combo]
+  if self.env.ui then self.env.ui.combo(self.hits, self.state == "attack" and st and st.name or nil) end
 end
 
 ------------------------------------------------------------------ racine
@@ -2384,14 +2535,65 @@ function H:play(name, onMarker, onDone, fadeIn)
   return clip
 end
 
------------------------------------------------------------------- combo ×4
+------------------------------------------------------------------ combo ×4, prolongé ×5 par la relance (Q)
+-- 1-4 : combo de base. Après l'uppercut (4), Q relance : le clic suivant part sur 5-9 au lieu de revenir au jab.
+function H:nextStep()
+  local c = self.combo
+  if c == 4 and self.ext then return 5 end
+  if c == 4 or c >= #STEP then return 1 end
+  return c + 1
+end
+
 function H:attack()
-  if self.state == "free" then
-    if self.expire <= 0 then self.combo = 0 end
-    self:startStep(self.combo % 4 + 1)
-  elseif self.state == "attack" then
-    if self.window then self:startStep(self.combo % 4 + 1) else self.buffer = true end
+  if self.state == "free" or self.state == "relance" and self.window then
+    if self.state == "free" and self.expire <= 0 then self.combo = 0 self.ext = false end
+    self:startStep(self:nextStep())
+  elseif self.state == "attack" or self.state == "relance" then
+    if self.window then self:startStep(self:nextStep()) else self.buffer = true end
   end
+end
+
+-- la relance n'est possible que juste après l'uppercut (fenêtre de la fin de J4 + 0,7 s), et toutes les 6 s
+function H:canRelance()
+  if self.relanceCd > 0 or self.combo ~= 4 or self.ext then return false end
+  return (self.state == "attack" and self.window) or (self.state == "free" and self.expire > 0)
+end
+
+function H:relance()
+  if not self:canRelance() then return false end
+  self.state = "relance"
+  self.ext = true
+  self.relanceCd = RELANCE_CD
+  self.window, self.buffer = false, false
+  self.expire = 0
+  self:endSweep()
+  self:aim(12)
+  self.curClip = nil
+  self.player:play("Relance", { fadeIn = 0.05,
+    onMarker = function(name)
+      if name == "Clink" then
+        local p = (self.rig:fistWorld(1) + self.rig:fistWorld(-1)) / 2
+        Fx.star(p, 1.6, K.gold, 0.1)
+        Fx.sparks(p, V3(0, 1, 0), 8, 12)
+        Fx.ring(p, self:forward(), 0.2, 1.8, 0.14, 0.18)
+        self.rig:setKnuckles(0.55)
+        if self.env.ui then self.env.ui.combo(self.hits, "Relance !") end
+        if self.env.cam then self.env.cam.shake(0.1, 0.08) end
+      elseif name == "ComboWindow" then
+        self.window = true
+        if self.buffer then
+          self.buffer = false
+          self:startStep(5)
+        end
+      end
+    end,
+    onDone = function()
+      if self.state == "relance" then
+        self.state = "free"
+        self.expire = 1.0
+      end
+    end })
+  return true
 end
 
 function H:startStep(n)
@@ -2403,6 +2605,7 @@ function H:startStep(n)
   self.expire = 0
   self:endSweep()
   if n == 1 then self.hits = 0 end
+  if n < 5 then self.ext = (n == 4) and self.ext or false self.rig:setKnuckles(0) end
   local _, dist = self:aim(12)
   self.reach = cfg.reach
   self:gapClose(clip, dist, 4)
@@ -2410,6 +2613,7 @@ function H:startStep(n)
     if self.state == "attack" and self.combo == n then
       self.state = "free"
       self.expire = 0.7
+      if n == #STEP then self.ext = false self.rig:setKnuckles(0) end
     end
   end, n == 1 and 0.05 or 0.07)
 end
@@ -2418,7 +2622,9 @@ function H:onMarker(name, n, mt)
   local cfg = STEP[n]
   local clip = Anim.Data.clips[cfg.clip]
   if name == "TrailOn" then
-    self:startSweep(clip, mt, { width = (n == 4) and 1.0 or 0.75, life = (n >= 3) and 0.26 or 0.18, filaments = (n >= 3) and 3 or 2 })
+    -- largeur de ruban : la suite se resserre (1,1 -> 0,6) puis s'élargit sur le plaqueur
+    local W = ({ 0.75, 0.75, 0.75, 1.0, 1.1, 1.0, 0.7, 0.6, 1.3 })[n]
+    self:startSweep(clip, mt, { width = W, life = (n >= 3) and 0.26 or 0.18, filaments = (n >= 3) and 3 or 2, color = (n >= 5) and K.gold2 or nil })
   elseif name == "TrailOff" then
     self:emitSweep(true)
   elseif name == "Hit" then
@@ -2435,13 +2641,25 @@ function H:onMarker(name, n, mt)
       -- coup dans le vide : juste un souffle (on voit quand même la portée)
       Fx.speedLines(self.rig:fistWorld(clip.fist or 1), self:forward(), 2, 2.2, 0.4, 0.12, K.white)
     end
+  elseif name == "Slam" then
+    -- le crochet plaqueur touche le sol : cratère sobre (fissures, poussière en anneau, éclats), une seule fois
+    local g = self:ground() + self:forward() * (self.reach or 3.6)
+    Fx.cracks(g, 6, 8, 2.4)
+    Fx.ring(g + V3(0, 0.15, 0), V3(0, 1, 0), 1, 7, 0.32, 0.45, K.dust)
+    Fx.ring(g + V3(0, 0.2, 0), V3(0, 1, 0), 0.5, 3.6, 0.18, 0.3, K.gold2)
+    Fx.dust(g, 12, 4, V3(0, 0, 0), 0.9)
+    Fx.debris(g + V3(0, 0.4, 0), 10, 1)
+    if self.env.cam then self.env.cam.shake(0.9, 0.3) self.env.cam.punchFov(-10, 0.4) end
+    if self.env.ui then self.env.ui.flash(Color3.fromRGB(255, 244, 220), 0.18, 0.18) end
+    if self.env.world then self.env.world.bloomPulse(1.4, 0.4) end
+    self.rig:setKnuckles(0)
   elseif name == "Land" then
     Fx.dust(self:ground(), 3, 2, V3(0, 0, 0), 0.5)
   elseif name == "ComboWindow" then
     self.window = true
     if self.buffer then
       self.buffer = false
-      self:startStep(n % 4 + 1)
+      self:startStep(self:nextStep())
     end
   end
 end
@@ -2557,13 +2775,19 @@ end
 ------------------------------------------------------------------ boucle
 function H:update(dt, t, mv)
   self.t = t
+  if self.relanceCd > 0 then self.relanceCd = math.max(0, self.relanceCd - dt) end
+  -- la case Q n'est « allumée » que pendant la fenêtre après l'uppercut
+  self.cd.relance = self:canRelance() and 0 or 1
   for k, v in pairs(self.cd) do
-    if v > 0 then self.cd[k] = math.max(0, v - dt) end
+    if v > 0 and k ~= "relance" then self.cd[k] = math.max(0, v - dt) end
     if self.env.ui then self.env.ui.cooldown(k, self.cd[k] / CD[k]) end
   end
   if self.expire > 0 then
     self.expire = self.expire - dt
-    if self.expire <= 0 then self.combo = 0 end
+    if self.expire <= 0 then
+      self.combo = 0
+      if self.ext then self.ext = false self.rig:setKnuckles(0) end
+    end
   end
   local moving = mv.Magnitude > 0.1
   if self.state == "free" then
@@ -2631,6 +2855,10 @@ Ouvrir dist/etape4_cogneur.rbxlx dans Roblox Studio, puis Play.
 Touches
   WASD / ZQSD / flèches : bouger       Clic droit + souris : tourner la caméra     Molette : zoom
   Clic                  : poings ×4 (jab, direct, crochet plongeant, uppercut) — recliquer pendant le coup enchaîne
+  Q (ou R)              : RELANCE, juste après l'uppercut (la case Q s'allume ~1 s ; recharge 6 s).
+                          Le combo continue sur 5 coups : grand crochet, revers (amples), direct court, rafale (compacts),
+                          crochet plaqueur qui écrase le mannequin au sol. En ZQSD, Q sert aussi à aller à gauche : il ne
+                          déclenche la relance que pendant sa fenêtre.
   E (maintenir)         : coup chargé (barre d'incantation ; pleine puissance à 1,1 s, relâché tout seul à 1,4 s)
   F                     : fracas (se placer entre les deux mannequins de gauche et de droite)
   Espace                : esquive (dans la direction de déplacement, sinon pas en arrière)
@@ -2659,7 +2887,9 @@ Players.PlayerAdded:Connect(function(p)
   p.CharacterAdded:Connect(function(c) task.defer(function() c:Destroy() end) end)
 end)
 ]]></ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="RBX20"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX18"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX17"><Properties><string name="Name">Main</string><ProtectedString name="Source"><![CDATA[-- Main (LocalScript) : la cour d'entraînement de l'étape 4. Le Cogneur, quatre mannequins, interface de MMO.
--- Touches : WASD / ZQSD / flèches · clic = poings ×4 · E maintenu = coup chargé · F = fracas · Espace = esquive
+-- Touches : WASD / ZQSD / flèches · clic = poings ×4 · Q (ou R) juste après l'uppercut = relance, le combo continue sur 5 coups
+--           · E maintenu = coup chargé · F = fracas · Espace = esquive
+-- Q sert aussi à aller à gauche en ZQSD : il ne déclenche la relance QUE pendant sa fenêtre (case Q allumée).
 local RS = game:GetService("ReplicatedStorage")
 local UIS = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
@@ -2709,6 +2939,7 @@ end
 UI.cb.action = function(name)
   if name == "attack" then hero:attack()
   elseif name == "charge" then hero:chargeStart() Util.later(0.6, function() hero:chargeRelease() end)
+  elseif name == "relance" then hero:relance()
   elseif name == "clap" then hero:clap()
   elseif name == "dodge" then hero:dodge(moveVector()) end
 end
@@ -2727,6 +2958,7 @@ UIS.InputBegan:Connect(function(input, processed)
     local kc = input.KeyCode
     if kc == Enum.KeyCode.E then hero:chargeStart()
     elseif kc == Enum.KeyCode.F then hero:clap()
+    elseif kc == Enum.KeyCode.Q or kc == Enum.KeyCode.R then hero:relance()
     elseif kc == Enum.KeyCode.Space then hero:dodge(moveVector()) end
   end
 end)

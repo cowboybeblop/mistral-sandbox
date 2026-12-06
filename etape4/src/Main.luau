@@ -1,5 +1,7 @@
 -- Main (LocalScript) : la cour d'entraînement de l'étape 4. Le Cogneur, quatre mannequins, interface de MMO.
--- Touches : WASD / ZQSD / flèches · clic = poings ×4 · E maintenu = coup chargé · F = fracas · Espace = esquive
+-- Touches : WASD / ZQSD / flèches · clic = poings ×4 · Q (ou R) juste après l'uppercut = relance, le combo continue sur 5 coups
+--           · E maintenu = coup chargé · F = fracas · Espace = esquive
+-- Q sert aussi à aller à gauche en ZQSD : il ne déclenche la relance QUE pendant sa fenêtre (case Q allumée).
 local RS = game:GetService("ReplicatedStorage")
 local UIS = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
@@ -49,6 +51,7 @@ end
 UI.cb.action = function(name)
   if name == "attack" then hero:attack()
   elseif name == "charge" then hero:chargeStart() Util.later(0.6, function() hero:chargeRelease() end)
+  elseif name == "relance" then hero:relance()
   elseif name == "clap" then hero:clap()
   elseif name == "dodge" then hero:dodge(moveVector()) end
 end
@@ -67,6 +70,7 @@ UIS.InputBegan:Connect(function(input, processed)
     local kc = input.KeyCode
     if kc == Enum.KeyCode.E then hero:chargeStart()
     elseif kc == Enum.KeyCode.F then hero:clap()
+    elseif kc == Enum.KeyCode.Q or kc == Enum.KeyCode.R then hero:relance()
     elseif kc == Enum.KeyCode.Space then hero:dodge(moveVector()) end
   end
 end)

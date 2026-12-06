@@ -155,4 +155,103 @@ D.clips.Dodge = {
   },
 }
 
+------------------------------------------------------------------ SUITE DU COMBO (après Q, la relance)
+-- Logique de la suite : on repart LARGE (deux grands crochets balancés) et on RESSERRE à chaque coup
+-- (direct court, rafale collée) jusqu'au crochet plaqueur qui écrase la cible au sol. Durées 0,62 -> 0,55 -> 0,42 -> 0,40,
+-- arcs de 3 studs -> 0 : le rythme accélère, puis tout se relâche sur le finisseur long (0,95 s).
+
+-- Q · RELANCE : les jointures se frappent devant la poitrine (« on remet ça »), étincelle d'or.
+D.clips.Relance = {
+  length = 0.42, fist = 0,
+  markers = { { 0.17, "Clink" }, { 0.22, "ComboWindow" } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.10, "smooth", with(hips(0, { 20, -8 }, { -10, 8 }), { RF = { 1.25, 1.9, -1.0, 60 }, LF = { -1.25, 1.9, -1.0, 60 }, Waist = { 6, 0, 0 }, Neck = { -4, 0, 0 } }) },
+    { 0.17, "snap", { RF = { 0.25, 1.95, -1.35, 80 }, LF = { -0.25, 1.95, -1.35, 80 }, Waist = { -10, 0, 0 }, Neck = { 6, 0, 0 }, RootPos = { 0, -0.2, 0 } } },
+    { 0.26, "out", { RF = { 0.42, 1.9, -1.3, 80 }, LF = { -0.42, 1.9, -1.3, 80 } } },
+    { 0.42, "smooth", "GUARD" },
+  },
+}
+
+-- 5. GRAND CROCHET DROIT : balancé de très loin derrière (le plus ample de la suite).
+D.clips.K1 = {
+  length = 0.62, fist = 1,
+  markers = { { 0.15, "TrailOn" }, { 0.24, "Hit" }, { 0.32, "TrailOff" }, { 0.34, "ComboWindow" } },
+  move = { { 0.08, 0.25, 1.6 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.14, "smooth", with(hips(-40, { 36, -8 }, { -10, 8 }), { RF = { 2.4, 1.7, 0.6, 80 }, LF = { -0.6, 1.9, -1.3, 15 }, Waist = { -8, -30, 0 }, Neck = { 0, 60, 0 },
+      LeftKnee = { -40, 0, 0 }, RightKnee = { -40, 0, 0 }, RootPos = { 0, -0.3, 0 } }) },
+    { 0.20, "flat", with(hips(-10, { 42, -8 }, { -20, 8 }), { RF = { 1.95, 1.75, -1.9, 85 }, Waist = { -14, -6, 0 }, Neck = { 0, 20, 0 } }) },
+    { 0.25, "snap", with(hips(26, { 48, -8 }, { -30, 8 }), { RF = { 0.3, 1.7, -2.4, 90 }, Waist = { -18, 26, 6 }, Neck = { 0, -40, 0 },
+      LeftKnee = { -60, 0, 0 }, LeftAnkle = { 16, 0, 0 }, RightKnee = { -20, 0, 0 }, RightAnkle = { 50, 0, 0 }, RootPos = { 0, -0.45, -0.2 } }) },
+    { 0.33, "out", with(hips(40, { 48, -8 }, { -30, 8 }), { RF = { -1.0, 1.6, -1.9, 90 }, Waist = { -18, 40, 8 }, Neck = { 0, -50, 0 } }) },
+    { 0.62, "smooth", "GUARD" },
+  },
+}
+
+-- 6. REVERS GAUCHE : même geste en miroir, un peu moins large, un peu plus vite.
+D.clips.K2 = {
+  length = 0.55, fist = -1,
+  markers = { { 0.13, "TrailOn" }, { 0.2, "Hit" }, { 0.27, "TrailOff" }, { 0.29, "ComboWindow" } },
+  move = { { 0.06, 0.21, 1.3 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.12, "smooth", with(hips(30, { 26, -8 }, { -24, 8 }), { LF = { -2.1, 1.7, 0.2, 80 }, RF = { 0.7, 1.85, -1.0, 25 }, Waist = { -8, 24, 0 }, Neck = { 0, -50, 0 },
+      RootPos = { 0, -0.25, 0 } }) },
+    { 0.17, "flat", with(hips(8, { 38, -8 }, { -24, 8 }), { LF = { -1.75, 1.7, -1.8, 85 }, Waist = { -12, 6, 0 }, Neck = { 0, -14, 0 } }) },
+    { 0.21, "snap", with(hips(-24, { 50, -8 }, { -28, 8 }), { LF = { -0.3, 1.7, -2.4, 90 }, Waist = { -18, -24, -6 }, Neck = { 0, 38, 0 },
+      LeftKnee = { -64, 0, 0 }, LeftAnkle = { 18, 0, 0 }, RightKnee = { -18, 0, 0 }, RightAnkle = { 46, 0, 0 }, RootPos = { 0, -0.4, -0.2 } }) },
+    { 0.28, "out", with(hips(-36, { 50, -8 }, { -28, 8 }), { LF = { 0.8, 1.6, -1.9, 90 }, Waist = { -18, -34, -8 }, Neck = { 0, 46, 0 } }) },
+    { 0.55, "smooth", "GUARD" },
+  },
+}
+
+-- 7. DIRECT COURT : plus de balancier, le poing part de la garde et revient aussitôt.
+D.clips.K3 = {
+  length = 0.42, fist = 1,
+  markers = { { 0.07, "TrailOn" }, { 0.12, "Hit" }, { 0.15, "TrailOff" }, { 0.16, "ComboWindow" } },
+  move = { { 0.04, 0.13, 0.8 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.06, "smooth", with(hips(-16, { 28, -6 }, { -16, 8 }), { RF = { 0.9, 1.7, -0.8, 20 } }) },
+    { 0.12, "snap", with(hips(20, { 36, -6 }, { -26, 6 }), { RF = { 0.2, 1.8, -3.3, 0 }, LF = { -0.7, 1.85, -1.0, 20 }, Waist = { -12, 16, 0 }, Neck = { 0, -30, 0 },
+      RightAnkle = { 44, 0, 0 }, RootPos = { 0, -0.2, -0.2 } }) },
+    { 0.18, "out", { RF = { 0.22, 1.8, -3.1, 0 } } },
+    { 0.42, "smooth", "GUARD" },
+  },
+}
+
+-- 8. RAFALE : gauche-droite collés, presque sans élan (le plus compact) ; deux touches.
+D.clips.K4 = {
+  length = 0.4, fist = 0,
+  markers = { { 0.01, "TrailOn" }, { 0.05, "Hit" }, { 0.15, "Hit" }, { 0.17, "TrailOff" }, { 0.18, "ComboWindow" } },
+  move = { { 0.0, 0.15, 0.6 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.05, "snap", with(hips(-24, { 30, -6 }, { -16, 8 }), { LF = { -0.3, 1.85, -3.2, 5 }, Waist = { -8, -14, 0 }, Neck = { 0, 34, 0 } }) },
+    { 0.10, "smooth", { LF = { -0.6, 1.85, -1.3, 15 }, RF = { 0.8, 1.75, -1.0, 25 } } },
+    { 0.15, "snap", with(hips(18, { 34, -6 }, { -22, 6 }), { RF = { 0.15, 1.85, -3.2, 0 }, LF = { -0.7, 1.85, -1.0, 20 }, Waist = { -10, 16, 0 }, Neck = { 0, -30, 0 } }) },
+    { 0.21, "out", { RF = { 0.2, 1.83, -3.0, 0 } } },
+    { 0.40, "smooth", "GUARD" },
+  },
+}
+
+-- 9. CROCHET PLAQUEUR : longue armée au-dessus de la tête, puis le poing descend en diagonale et écrase la cible au sol.
+D.clips.K5 = {
+  length = 0.95, fist = 1,
+  markers = { { 0.23, "TrailOn" }, { 0.36, "Hit" }, { 0.43, "Slam" }, { 0.44, "TrailOff" } },
+  move = { { 0.1, 0.36, 2.2 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.22, "smooth", with(hips(-34, { 20, -8 }, { -10, 8 }), { RF = { 1.4, 3.5, 0.5, 150 }, LF = { -0.8, 1.9, -1.4, 15 }, Waist = { 14, -28, 0 }, Neck = { -6, 50, 0 },
+      RightAnkle = { 30, 0, 0 }, RootPos = { 0, 0.1, 0.2 } }) },
+    { 0.32, "flat", with(hips(-4, { 34, -8 }, { -18, 8 }), { RF = { 1.0, 3.2, -1.8, 120 }, Waist = { -6, -4, 0 }, Neck = { 0, 10, 0 } }) },
+    { 0.37, "snap", with(hips(22, { 60, -10 }, { -34, 10 }), { RF = { 0.35, 1.4, -2.6, 90 }, LF = { -1.0, 1.5, -0.6, 30 }, Waist = { -34, 22, 8 }, Neck = { 20, -30, 0 },
+      LeftKnee = { -88, 0, 0 }, LeftAnkle = { 30, 0, 0 }, RightKnee = { -30, 0, 0 }, RightAnkle = { 56, 0, 0 }, RootPos = { 0, -0.8, -0.3 } }) },
+    { 0.45, "out", { RF = { 0.3, 0.7, -2.4, 90 }, Waist = { -40, 26, 8 }, RootPos = { 0, -0.95, -0.3 } } },
+    { 0.95, "smooth", "GUARD" },
+  },
+}
+
 return D

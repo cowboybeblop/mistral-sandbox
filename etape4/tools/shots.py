@@ -56,4 +56,26 @@ step(30)
 tap("F"); step(14); shot("07_fracas_ouvert"); step(5); shot("07b_fracas"); step(3); shot("08_fracas_contact")
 step(60)
 mock.key("D", True); tap("Space"); step(8); shot("09_esquive"); mock.key("D", False)
+step(200)
+lua.execute("_G.Cogneur.pos = Vector3.new(0, 0, 10) _G.Cogneur.yaw = 0")
+step(200)
+st = lua.eval("function() local h = _G.Cogneur return h.combo, h:canRelance(), h.player.name, h.player.t end")
+for i in range(4):
+    click(); step(16)
+for i in range(120):
+    if st()[1]: break
+    step(1)
+tap("Q"); step(9); shot("10_relance")
+def until(clipname, t):
+    for i in range(200):
+        c, ok, nm, tt = st()
+        if nm == clipname and tt >= t: return
+        step(1)
+click()
+until("K1", 0.26); shot("11_K1_grand_crochet")
+click(); until("K2", 0.22); shot("12_K2_revers")
+click(); until("K3", 0.13); shot("13_K3_direct_court")
+click(); until("K4", 0.16); shot("14_K4_rafale")
+click(); until("K5", 0.22); shot("15_K5_armee"); until("K5", 0.38); shot("16_K5_contact"); until("K5", 0.46); shot("17_K5_sol")
+step(40); shot("18_a_terre"); step(70); shot("19_releve")
 report(mock)

@@ -60,6 +60,21 @@ tap("F"); step(60)
 for i in range(12):
     click(); step(10)
 mock.mouse("MouseButton2", True); mock.wheel(2); mock.mouse("MouseButton2", False)
+step(120)
+# combo prolongé : 4 clics, Q pendant la fenêtre, puis 5 clics (rapprochement vers le mannequin de devant)
+lua.execute("_G.Cogneur.pos = Vector3.new(0, 0, 10) _G.Cogneur.yaw = 0")
+step(240)
+st = lua.eval("function() local h = _G.Cogneur return h.combo, h:canRelance() end")
+for i in range(4):
+    click(); step(16)
+for i in range(120):
+    c, ok = st()
+    if ok: break
+    step(1)
+print("fenêtre de relance ouverte :", ok, "combo", c)
+tap("Q"); step(8)
+for i in range(6):
+    click(); step(18)
 step(60 * 8)
 per = lua.eval("function() local t = {} for i, d in ipairs(_G.Cogneur.env.dummies) do t[i] = d.hits end return t end")()
 print("coups reçus par mannequin", list(per.values()))

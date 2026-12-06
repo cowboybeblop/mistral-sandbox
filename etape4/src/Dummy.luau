@@ -56,6 +56,13 @@ function Dummy:hit(dir, o)
     self.spinRate = o.spin or 0
   end
   self.stag = 0
+  if o.floor then
+    -- plaqué au sol : chute immédiate sur le dos, rebond, reste à terre, se relève
+    self.down = 0
+    self.h, self.vy, self.spinRate = 0, 0, 0
+    self.vel = flatDir.Unit * 3
+    self.pos = self.pos + flatDir.Unit * 1.6
+  end
   self.kind = o.kind or "head"
   self.side = o.side or (Util.chance(0.5) and 1 or -1)
   self.k = math.clamp(0.55 + (o.force or 8) / 40, 0.55, 1.2)
@@ -82,13 +89,37 @@ function Dummy:pull(to, dur)
   end, function() self.pulling = false end)
 end
 
-function Dummy:chest() return self.pos + V3(0, 4.1 + self.h, 0) end
+function Dummy:chest() return self.pos + V3(0, (self.down and 0.8 or 4.1) + self.h, 0) end
 function Dummy:head() return self.pos + V3(0, 5.6 + self.h, 0) end
 function Dummy:isAirborne() return self.h > 0.05 or self.vy > 0 end
+
+-- au sol : 0-0,1 s chute (couché sur le dos), rebond jusqu'à 0,28 s, à terre jusqu'à 1,5 s, relevé en 0,5 s
+local DOWN_T, UP_T = 1.5, 0.5
+local function downCurve(t)
+  if t < 0.1 then local u = Util.outQuad(t / 0.1) return 90 * u, -2.35 * u end
+  if t < 0.28 then local u = math.sin(math.pi * (t - 0.1) / 0.18) return 90 - 12 * u, -2.35 + 0.5 * u end
+  if t < DOWN_T then return 90, -2.35 end
+  local u = Util.smooth((t - DOWN_T) / UP_T)
+  return 90 * (1 - u), -2.35 * (1 - u)
+end
 
 function Dummy:applyVisual(dt)
   local pose
   local air = self:isAirborne()
+  if self.down then
+    local rx, lift = downCurve(self.down)
+    local u = math.clamp((self.down - DOWN_T) / UP_T, 0, 1)
+    pose = { Root = { rx, 0, 0 }, Waist = { 0, 0, 0 }, Neck = { -20 * (1 - u), 0, 0 },
+      LeftShoulder = { 30 + 90 * (1 - u), 0, -40 * (1 - u) }, RightShoulder = { 30 + 90 * (1 - u), 0, 40 * (1 - u) },
+      -- genoux relevés : les jambes ne s'étalent pas sous les pieds du Cogneur
+      LeftHip = { 70 * (1 - u), 0, -10 * (1 - u) }, RightHip = { 60 * (1 - u), 0, 10 * (1 - u) },
+      LeftKnee = { -110 * (1 - u), 0, 0 }, RightKnee = { -95 * (1 - u), 0, 0 }, Lift = 0 }
+    self.rig.snap = u >= 1
+    self.rig.lift = lift
+    self.rig:setGround(self.pos, self.yaw)
+    self.rig:applyPose(pose)
+    return
+  end
   if self.stag < 1.2 or air then
     pose = Anim.staggerPose(self.stag, self.k, self.side, air and "lift" or self.kind)
   else
@@ -123,6 +154,10 @@ function Dummy:update(dt, t, heroPos, Fx)
     return
   end
   self.stag = self.stag + dt
+  if self.down then
+    self.down = self.down + dt
+    if self.down >= DOWN_T + UP_T then self.down = nil self.stag = 1.2 end
+  end
   local air = self:isAirborne()
   if air then
     self.vy = self.vy - 95 * dt
@@ -152,7 +187,7 @@ function Dummy:update(dt, t, heroPos, Fx)
     local to = self.home - self.pos
     if to.Magnitude > 0.4 then self.pos = self.pos + to.Unit * math.min(to.Magnitude, 8 * dt) end
   end
-  if heroPos and not air then
+  if heroPos and not air and not self.down then
     local d = heroPos - self.pos
     local want = math.atan2(-d.X, -d.Z)
     local diff = ((want - self.yaw + math.pi) % (math.pi * 2)) - math.pi

@@ -32,9 +32,28 @@ esquive.
 | Clic 2 | Direct droit | 0,50 s | la hanche tourne et le talon se lève ; poing en ligne droite ; 4 lignes de vitesse |
 | Clic 3 | Crochet plongeant | 0,62 s | fente basse (inspiré de Knuckle Down) ; arc horizontal ; le mannequin se tord dans le sens du poing |
 | Clic 4 | Uppercut | 0,85 s | plongée puis extension complète ; petit décollage ; envol du mannequin ; anneau de poussière au sol |
+| Q après l'uppercut | Relance | 0,42 s | les jointures se frappent devant la poitrine, étincelle d'or ; la case Q ne s'allume que pendant la fenêtre |
+| Clic 5 et 6 | Grand crochet, revers | 0,62 s, 0,55 s | les coups les plus amples : balancés de loin derrière, arcs de 3 studs, rubans larges |
+| Clic 7 et 8 | Direct court, rafale | 0,42 s, 0,40 s | de plus en plus compacts : plus de balancier ; la rafale touche deux fois en 0,1 s |
+| Clic 9 | Crochet plaqueur | 0,95 s | longue armée au-dessus de la tête, descente en diagonale ; le mannequin est écrasé sur le dos (fissures, poussière en anneau, éclats), reste à terre 1,5 s, se relève |
 | E maintenu | Coup chargé | 0,3 s + charge + 0,8 s | armé loin derrière ; barre d'incantation ; jointures qui chauffent ; cône de lignes ; fissures à pleine charge |
 | F | Fracas | 0,85 s | bras grands ouverts ; attire gauche et droite ; poings qui se rejoignent ; étoile au centre |
 | Espace | Esquive | 0,42 s | pas glissé bas de 9 studs ; deux silhouettes rémanentes ; poussière |
+
+### Suite du combo (ajoutée après ton retour : « le combo de base est un peu court »)
+- **Q relance le combo** après l'uppercut, comme le reset d'auto de Knuckle Down. Le clic suivant part sur la suite
+  au lieu de revenir au jab.
+- **La suite est un rythme qui se resserre**. Entre les touches, il s'écoule 0,40 s, puis 0,28 s, puis 0,15 s
+  (la rafale), puis 0,45 s : on relâche sur le finisseur.
+  - Les arcs rétrécissent : grand crochet, revers, puis plus aucun balancier.
+  - La largeur des rubans suit : 1,1, puis 1,0, puis 0,7, puis 0,6, et 1,3 pour le plaqueur.
+- **Le crochet plaqueur** remplace l'envol par un **état « à terre »** du mannequin :
+  - chute sur le dos en 0,1 s, avec un petit rebond ;
+  - 1,5 s au sol, genoux relevés pour ne pas s'étaler sous les pieds du Cogneur ;
+  - relevé en 0,5 s.
+
+  C'est la touche « R » : l'impact au sol reste sobre, sans gerbe de lumière.
+- Simulateur : la suite complète touche, soit 4 coups, la relance, puis 5 coups avec 2 touches pour la rafale.
 
 ## 3. Choix de méthode (nouveautés par rapport à l'étape 3)
 1. **Les poings sont posés par IK, pas par angles.**
@@ -101,3 +120,6 @@ esquive.
 - [ ] L'arrêt sur image est perceptible sans être collant.
 - [ ] La queue de crinière et les pans du manteau suivent sans rester raides.
 - [ ] Le Fracas entre les deux mannequins : les deux sont attirés puis frappés.
+- [ ] Clic ×4, puis Q quand la case s'allume, puis clic ×5 : on sent l'accélération, puis le plaqueur ; le mannequin
+      reste à terre et se relève proprement.
+- [ ] En AZERTY : Q-gauche ne déclenche pas la relance par erreur pendant les déplacements. Sinon, utiliser R.

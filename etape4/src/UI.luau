@@ -6,7 +6,7 @@ local C = Color3.fromRGB
 
 local UI = {}
 UI.cb = { action = nil }
-local gui, flashFrame, comboLabel, statsLabel, castFrame, castFill, castLabel
+local gui, flashFrame, comboLabel, comboName, statsLabel, castFrame, castFill, castLabel
 local slots = {}
 local comboT = 0
 local SLATE, SLATE2, GOLD, CREAM, DIM = C(28, 26, 32), C(44, 40, 48), C(214, 170, 82), C(244, 232, 206), C(150, 140, 130)
@@ -35,13 +35,13 @@ function UI.build()
   if old then old:Destroy() end
   gui = N("ScreenGui", { Name = "CogneurUI", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 10 }, pg)
 
-  local help = panel(gui, { Size = UDim2.fromOffset(440, 92), Position = UDim2.fromOffset(18, 16) })
+  local help = panel(gui, { Size = UDim2.fromOffset(500, 92), Position = UDim2.fromOffset(18, 16) })
   label(help, { Size = UDim2.new(1, -24, 0, 26), Position = UDim2.fromOffset(12, 6), Text = "ÉTAPE 4 · LE COGNEUR — coups de base", TextSize = 17, TextColor3 = GOLD, TextXAlignment = Enum.TextXAlignment.Left })
   label(help, { Size = UDim2.new(1, -24, 0, 56), Position = UDim2.fromOffset(12, 32), TextSize = 13, Font = Enum.Font.GothamMedium, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = DIM,
-    Text = "WASD / ZQSD / flèches : bouger · Clic droit + souris : caméra · Molette : zoom\nClic : poings ×4 · E (maintenir) : coup chargé · F : fracas · Espace : esquive" })
+    Text = "WASD / ZQSD / flèches : bouger · Clic droit + souris : caméra · Molette : zoom\nClic : poings ×4 · Q juste après l'uppercut : relance (+5 coups) · E (maintenir) : chargé · F : fracas · Espace : esquive" })
 
   -- barre de raccourcis : 4 cases carrées, touche en haut à gauche, voile de recharge qui descend
-  local actions = { { "attack", "CLIC", "Poings", "✊" }, { "charge", "E", "Chargé", "◉" }, { "clap", "F", "Fracas", "✕" }, { "dodge", "ESP", "Esquive", "»" } }
+  local actions = { { "attack", "CLIC", "Poings", "✊" }, { "relance", "Q", "Relance", "⟳" }, { "charge", "E", "Chargé", "◉" }, { "clap", "F", "Fracas", "✕" }, { "dodge", "ESP", "Esquive", "»" } }
   local W = 78
   local bar = N("Frame", { Size = UDim2.fromOffset(#actions * (W + 10) - 10, W + 22), Position = UDim2.new(0.5, -(#actions * (W + 10) - 10) / 2, 1, -(W + 40)), BackgroundTransparency = 1 }, gui)
   for i, a in ipairs(actions) do
@@ -62,6 +62,7 @@ function UI.build()
   N("UIGradient", { Color = Util.csq({ { 0, C(200, 130, 40) }, { 1, C(255, 232, 160) } }) }, castFill)
   castLabel = label(castFrame, { Size = UDim2.fromScale(1, 1), Text = "", TextSize = 12, TextColor3 = C(30, 24, 20), ZIndex = 3 })
 
+  comboName = label(gui, { Size = UDim2.fromOffset(260, 22), Position = UDim2.new(0.5, 160, 0.42, 38), Text = "", TextSize = 16, TextColor3 = GOLD, TextStrokeColor3 = C(20, 16, 14), TextStrokeTransparency = 0.4, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left })
   comboLabel = label(gui, { Size = UDim2.fromOffset(240, 40), Position = UDim2.new(0.5, 160, 0.42, 0), Text = "", TextSize = 28, TextColor3 = CREAM, TextStrokeColor3 = C(20, 16, 14), TextStrokeTransparency = 0.3, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left })
   flashFrame = N("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = C(255, 255, 255), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 50 }, gui)
   statsLabel = label(gui, { Size = UDim2.fromOffset(300, 20), Position = UDim2.new(1, -316, 0, 12), Text = "", TextSize = 13, TextXAlignment = Enum.TextXAlignment.Right, Font = Enum.Font.GothamMedium, TextColor3 = DIM })
@@ -90,17 +91,21 @@ function UI.cast(name, k)
   castLabel.Text = (k or 0) >= 1 and (name .. " — PLEINE PUISSANCE") or name
 end
 
-function UI.combo(n)
+function UI.combo(n, name)
   comboT = 1.6
   comboLabel.Text = tostring(n) .. (n > 1 and " coups" or " coup")
   comboLabel.TextTransparency = 0
+  if name then comboName.Text = name comboName.TextTransparency = 0 end
   comboLabel.TextSize = 22
   Util.tween(comboLabel, 0.1, { TextSize = 28 }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 end
 function UI.comboTick(dt)
   if comboT > 0 then
     comboT = comboT - dt
-    if comboT <= 0.4 then comboLabel.TextTransparency = 1 - math.max(0, comboT) / 0.4 end
+    if comboT <= 0.4 then
+      comboLabel.TextTransparency = 1 - math.max(0, comboT) / 0.4
+      comboName.TextTransparency = comboLabel.TextTransparency
+    end
   end
 end
 
