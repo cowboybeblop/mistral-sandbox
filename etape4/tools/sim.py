@@ -64,7 +64,7 @@ step(120)
 # combo prolongé : 4 clics, Q pendant la fenêtre, puis 5 clics (rapprochement vers le mannequin de devant)
 lua.execute("_G.Cogneur.pos = Vector3.new(0, 0, 10) _G.Cogneur.yaw = 0")
 step(240)
-st = lua.eval("function() local h = _G.Cogneur return h.combo, h:canRelance() end")
+st = lua.eval("function() local h = _G.Cogneur return h.combo, h:canRoute() end")
 for i in range(4):
     click(); step(16)
 for i in range(120):
@@ -75,6 +75,22 @@ print("fenêtre de relance ouverte :", ok, "combo", c)
 tap("Q"); step(8)
 for i in range(6):
     click(); step(18)
+def route(key):
+    lua.execute("_G.Cogneur.pos = Vector3.new(0, 0, 10) _G.Cogneur.yaw = 0")
+    step(300)
+    for i in range(4):
+        click(); step(16)
+    for i in range(120):
+        if st()[1]: break
+        step(1)
+    tap(key); step(6)
+    for i in range(4):
+        click(); step(20)
+    step(60)
+lua.execute("_G.LOG[#_G.LOG + 1] = '--- route E'")
+route("E")
+lua.execute("_G.LOG[#_G.LOG + 1] = '--- route F'")
+route("F")
 step(60 * 8)
 per = lua.eval("function() local t = {} for i, d in ipairs(_G.Cogneur.env.dummies) do t[i] = d.hits end return t end")()
 print("coups reçus par mannequin", list(per.values()))

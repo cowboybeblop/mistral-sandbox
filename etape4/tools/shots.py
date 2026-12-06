@@ -78,4 +78,19 @@ click(); until("K3", 0.13); shot("13_K3_direct_court")
 click(); until("K4", 0.16); shot("14_K4_rafale")
 click(); until("K5", 0.22); shot("15_K5_armee"); until("K5", 0.38); shot("16_K5_contact"); until("K5", 0.46); shot("17_K5_sol")
 step(40); shot("18_a_terre"); step(70); shot("19_releve")
+def route_shots(key, prefix, frames):
+    lua.execute("_G.Cogneur.pos = Vector3.new(0, 0, 10) _G.Cogneur.yaw = 0")
+    step(300)
+    for i in range(4):
+        click(); step(16)
+    for i in range(120):
+        if lua.eval("function() return _G.Cogneur:canRoute() end")(): break
+        step(1)
+    tap(key)
+    for clipname, t, name in frames:
+        if clipname not in ("ChargeRelease", "Clap"): click()
+        until(clipname, t); shot(prefix + name)
+route_shots("E", "2", [("ChargeRelease", 0.11, "0_eclat_express"), ("E1", 0.16, "1_coude"), ("E2", 0.21, "2_genou"), ("E3", 0.26, "3_belier")])
+step(30); shot("23b_belier_recul")
+route_shots("F", "3", [("Clap", 0.34, "0_etau_fracas"), ("F1", 0.16, "1_foie"), ("F2", 0.15, "2_uppercut_court"), ("F3", 0.31, "3_coup_de_tete")])
 report(mock)

@@ -6,7 +6,7 @@ local C = Color3.fromRGB
 
 local UI = {}
 UI.cb = { action = nil }
-local gui, flashFrame, comboLabel, comboName, statsLabel, castFrame, castFill, castLabel
+local gui, flashFrame, comboLabel, comboName, hintLabel, statsLabel, castFrame, castFill, castLabel
 local slots = {}
 local comboT = 0
 local SLATE, SLATE2, GOLD, CREAM, DIM = C(28, 26, 32), C(44, 40, 48), C(214, 170, 82), C(244, 232, 206), C(150, 140, 130)
@@ -63,6 +63,7 @@ function UI.build()
   castLabel = label(castFrame, { Size = UDim2.fromScale(1, 1), Text = "", TextSize = 12, TextColor3 = C(30, 24, 20), ZIndex = 3 })
 
   comboName = label(gui, { Size = UDim2.fromOffset(260, 22), Position = UDim2.new(0.5, 160, 0.42, 38), Text = "", TextSize = 16, TextColor3 = GOLD, TextStrokeColor3 = C(20, 16, 14), TextStrokeTransparency = 0.4, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left })
+  hintLabel = label(gui, { Size = UDim2.fromOffset(420, 22), Position = UDim2.new(0.5, -210, 1, -150), Text = "", TextSize = 15, TextColor3 = GOLD, TextStrokeColor3 = C(20, 16, 14), TextStrokeTransparency = 0.3, Visible = false })
   comboLabel = label(gui, { Size = UDim2.fromOffset(240, 40), Position = UDim2.new(0.5, 160, 0.42, 0), Text = "", TextSize = 28, TextColor3 = CREAM, TextStrokeColor3 = C(20, 16, 14), TextStrokeTransparency = 0.3, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left })
   flashFrame = N("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = C(255, 255, 255), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 50 }, gui)
   statsLabel = label(gui, { Size = UDim2.fromOffset(300, 20), Position = UDim2.new(1, -316, 0, 12), Text = "", TextSize = 13, TextXAlignment = Enum.TextXAlignment.Right, Font = Enum.Font.GothamMedium, TextColor3 = DIM })
@@ -82,6 +83,12 @@ function UI.cooldown(name, frac)
     Util.tween(s.button, 0.3, { BackgroundColor3 = SLATE })
   end
   s.ready = ready
+end
+
+-- rappel des enchaînements possibles (visible seulement pendant la fenêtre après l'uppercut)
+function UI.hint(text)
+  hintLabel.Visible = text ~= nil
+  if text then hintLabel.Text = text end
 end
 
 function UI.cast(name, k)

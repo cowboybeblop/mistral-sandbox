@@ -9,6 +9,10 @@ Touches
                           Le combo continue sur 5 coups : grand crochet, revers (amples), direct court, rafale (compacts),
                           crochet plaqueur qui écrase le mannequin au sol. En ZQSD, Q sert aussi à aller à gauche : il ne
                           déclenche la relance que pendant sa fenêtre.
+  ENCHAÎNEMENTS — juste après l'uppercut (4e clic), un rappel s'affiche « Q : relance · E : éclat · F : étau » :
+    4 clics · Q · clic ×5   relance        grand crochet, revers, direct court, rafale, crochet plaqueur (au sol)
+    4 clics · E · clic ×3   éclat          chargé express (sans maintenir), coude, genou, bélier (repousse loin)
+    4 clics · F · clic ×3   étau           fracas (attire la cible), crochet au foie, uppercut court, coup de tête
   E (maintenir)         : coup chargé (barre d'incantation ; pleine puissance à 1,1 s, relâché tout seul à 1,4 s)
   F                     : fracas (se placer entre les deux mannequins de gauche et de droite)
   Espace                : esquive (dans la direction de déplacement, sinon pas en arrière)

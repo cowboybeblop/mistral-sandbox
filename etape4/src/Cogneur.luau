@@ -32,8 +32,18 @@ local STEP = {
   { clip = "K4", reach = 4.3, dmg = 50, force = 2, launch = 0, hs = 0.04, kind = "head", star = 1.7, ring = 0, lines = 2, shake = 0.14, crit = false, name = "Rafale" },
   { clip = "K5", reach = 3.6, dmg = 260, force = 3, launch = 0, hs = 0.14, kind = "gut", star = 3.4, ring = 0, lines = 0, shake = 0.5, crit = true, floor = true, name = "Crochet plaqueur" },
 }
+-- enchaînements ouverts après l'uppercut : E (express) puis clic -> 10-12, F (fracas) puis clic -> 13-15
+STEP[10] = { clip = "E1", reach = 3.3, dmg = 70, force = 5, launch = 0, hs = 0.06, kind = "side", star = 2.0, ring = 0, lines = 0, shake = 0.2, name = "Coude", elbow = true }
+STEP[11] = { clip = "E2", reach = 3.2, dmg = 80, force = 3, launch = 0, hs = 0.08, kind = "gut", star = 2.4, ring = 2.0, lines = 0, shake = 0.3, name = "Genou", knee = true }
+STEP[12] = { clip = "E3", reach = 4.4, dmg = 180, force = 32, launch = 0, hs = 0.12, kind = "gut", star = 3.0, ring = 3.0, lines = 6, shake = 0.6, crit = true, name = "Bélier" }
+STEP[13] = { clip = "F1", reach = 3.4, dmg = 70, force = 2, launch = 0, hs = 0.07, kind = "gut", star = 2.0, ring = 0, lines = 0, shake = 0.2, name = "Au foie" }
+STEP[14] = { clip = "F2", reach = 3.4, dmg = 80, force = 2, launch = 9, hs = 0.07, kind = "lift", up = true, star = 2.4, ring = 2.0, lines = 3, shake = 0.3, name = "Uppercut court" }
+STEP[15] = { clip = "F3", reach = 3.2, dmg = 200, force = 22, launch = 0, hs = 0.14, kind = "head", star = 3.2, ring = 2.6, lines = 0, shake = 0.6, crit = true, name = "Coup de tête", head = true }
+-- coup suivant dans chaque chaîne (nil = fin de chaîne, on repart au jab)
+local NXT = { 2, 3, 4, nil, 6, 7, 8, 9, nil, 11, 12, nil, 14, 15, nil }
 local NAMES = { "Jab", "Direct", "Crochet plongeant", "Uppercut" }
-for i, st in ipairs(STEP) do st.name = st.name or NAMES[i] end
+for i, st in pairs(STEP) do st.name = st.name or NAMES[i] st.nxt = NXT[i] end
+local WIDTH = { 0.75, 0.75, 0.75, 1.0, 1.1, 1.0, 0.7, 0.6, 1.3, 0.7, 0.7, 1.2, 0.8, 0.8, 0.8 }
 
 local function flat(v) return V3(v.X, 0, v.Z) end
 local function yawOf(d) return math.atan2(-d.X, -d.Z) end
@@ -253,25 +263,41 @@ end
 ------------------------------------------------------------------ combo ×4, prolongé ×5 par la relance (Q)
 -- 1-4 : combo de base. Après l'uppercut (4), Q relance : le clic suivant part sur 5-9 au lieu de revenir au jab.
 function H:nextStep()
+  if self.routeNext then
+    local r = self.routeNext
+    self.routeNext = nil
+    return r
+  end
   local c = self.combo
   if c == 4 and self.ext then return 5 end
-  if c == 4 or c >= #STEP then return 1 end
-  return c + 1
+  local st = STEP[c]
+  return st and st.nxt or 1
 end
 
 function H:attack()
-  if self.state == "free" or self.state == "relance" and self.window then
-    if self.state == "free" and self.expire <= 0 then self.combo = 0 self.ext = false end
+  local opener = (self.state == "release" or self.state == "clap") and self.routeNext
+  if self.state == "free" or (self.state == "relance" or opener) and self.window then
+    if self.state == "free" and self.expire <= 0 then self.combo = 0 self.ext = false self.routeNext = nil end
     self:startStep(self:nextStep())
-  elseif self.state == "attack" or self.state == "relance" then
+  elseif self.state == "attack" or self.state == "relance" or opener then
     if self.window then self:startStep(self:nextStep()) else self.buffer = true end
   end
 end
 
--- la relance n'est possible que juste après l'uppercut (fenêtre de la fin de J4 + 0,7 s), et toutes les 6 s
-function H:canRelance()
-  if self.relanceCd > 0 or self.combo ~= 4 or self.ext then return false end
+-- fenêtre d'enchaînement : juste après l'uppercut (fin de J4 + 0,7 s). Q, E ou F y ouvrent chacun une suite différente.
+function H:canRoute()
+  if self.combo ~= 4 or self.ext or self.routeNext then return false end
   return (self.state == "attack" and self.window) or (self.state == "free" and self.expire > 0)
+end
+function H:canRelance() return self.relanceCd <= 0 and self:canRoute() end
+
+-- après le coup d'ouverture (chargé express ou fracas) : fenêtre de clic, puis la chaîne part
+function H:routeWindow()
+  self.window = true
+  if self.buffer and self.routeNext then
+    self.buffer = false
+    self:startStep(self:nextStep())
+  end
 end
 
 function H:relance()
@@ -321,6 +347,7 @@ function H:startStep(n)
   self:endSweep()
   if n == 1 then self.hits = 0 end
   if n < 5 then self.ext = (n == 4) and self.ext or false self.rig:setKnuckles(0) end
+  if n >= 10 then self.rig:setKnuckles(0.35) end
   local _, dist = self:aim(12)
   self.reach = cfg.reach
   self:gapClose(clip, dist, 4)
@@ -328,7 +355,7 @@ function H:startStep(n)
     if self.state == "attack" and self.combo == n then
       self.state = "free"
       self.expire = 0.7
-      if n == #STEP then self.ext = false self.rig:setKnuckles(0) end
+      if not cfg.nxt and n ~= 4 then self.ext = false self.rig:setKnuckles(0) end
     end
   end, n == 1 and 0.05 or 0.07)
 end
@@ -338,15 +365,24 @@ function H:onMarker(name, n, mt)
   local clip = Anim.Data.clips[cfg.clip]
   if name == "TrailOn" then
     -- largeur de ruban : la suite se resserre (1,1 -> 0,6) puis s'élargit sur le plaqueur
-    local W = ({ 0.75, 0.75, 0.75, 1.0, 1.1, 1.0, 0.7, 0.6, 1.3 })[n]
-    self:startSweep(clip, mt, { width = W, life = (n >= 3) and 0.26 or 0.18, filaments = (n >= 3) and 3 or 2, color = (n >= 5) and K.gold2 or nil })
+    self:startSweep(clip, mt, { width = WIDTH[n], life = (n >= 3) and 0.26 or 0.18, filaments = (n >= 3) and 3 or 2, color = (n >= 5) and K.gold2 or nil })
   elseif name == "TrailOff" then
     self:emitSweep(true)
   elseif name == "Hit" then
     self:emitSweep()
-    local list = self:sweepTargets(2.8)
+    local list = clip.noTrail and self:coneTargets(cfg) or self:sweepTargets(2.8)
     for _, h in ipairs(list) do self:strike(h[1], cfg, h[2], h[3]) end
     if #list > 0 then self:bumpCombo(#list) end
+    if n == 12 then
+      -- bélier : la cible part loin en glissant ; double souffle et poussière derrière le Cogneur
+      local fwd = self:forward()
+      Fx.speedLines(self.rig:fistWorld(1), fwd, 3, 6, 0.6, 0.18)
+      Fx.speedLines(self.rig:fistWorld(-1), fwd, 3, 6, 0.6, 0.18)
+      Fx.dust(self:ground() - fwd * 1.5, 6, 2.5, -fwd, 0.7)
+      if #list > 0 and self.env.cam then self.env.cam.punchFov(-7, 0.35) end
+    elseif n == 15 and #list > 0 then
+      if self.env.cam then self.env.cam.punchFov(-6, 0.3) end
+    end
     if n == 4 then
       -- finisseur : le pied d'appui écrase le sol (poussière en anneau), rien de plus
       Fx.dust(self:ground() + self:forward() * 1.2, 6, 3, V3(0, 0, 0), 0.7)
@@ -379,8 +415,35 @@ function H:onMarker(name, n, mt)
   end
 end
 
+-- cibles des coups sans traînée (genou, coup de tête) : cône étroit devant, contact au genou ou au front
+function H:coneTargets(cfg)
+  local out = {}
+  local fwd = self:forward()
+  local p
+  if cfg.head then p = self.rig.parts.Head.Position
+  elseif cfg.elbow then p = (self.rig.parts.RightLowerArm.CFrame * CFrame.new(0, 0.6, 0)).Position
+  else p = (self.rig.parts.RightUpperLeg.CFrame * CFrame.new(0, -0.65, -0.4)).Position end
+  for _, d in ipairs(self.env.dummies) do
+    local to = flat(d.pos - self.pos)
+    if to.Magnitude < (cfg.reach or 3.4) + 1.4 and to.Magnitude > 0.1 and to.Unit:Dot(fwd) > 0.55 then
+      out[#out + 1] = { d, p, 1 }
+    end
+  end
+  return out
+end
+
 ------------------------------------------------------------------ coup chargé (E maintenu)
 function H:chargeStart()
+  -- juste après l'uppercut : E part tout de suite (chargé express, ~60 %) et ouvre l'enchaînement « Éclat »
+  if self:canRoute() and self.cd.charge <= 0 then
+    self:endSweep()
+    self.state = "charge"
+    self.charge = 0.66
+    self.routeNext = 10
+    self:chargeRelease()
+    if self.env.ui then self.env.ui.combo(self.hits, "Éclat !") end
+    return
+  end
   if self.state ~= "free" or self.cd.charge > 0 then return end
   self.state = "charge"
   self.charge = 0
@@ -394,6 +457,7 @@ function H:chargeRelease()
   if self.state ~= "charge" then return end
   local k = math.clamp(self.charge / 1.1, 0, 1)
   self.state = "release"
+  self.window, self.buffer = false, false
   self.cd.charge = CD.charge
   local _, dist = self:aim(16)
   local clip = Anim.Data.clips.ChargeRelease
@@ -401,6 +465,8 @@ function H:chargeRelease()
   self:gapClose(clip, dist, 3 + 4 * k)
   local power = 1 + 1.2 * k
   local cfg = { dmg = 160 + 260 * k, force = 16 + 14 * k, launch = 0, hs = 0.08 + 0.07 * k, kind = "gut", star = 2.6, ring = 3.0, lines = math.floor(4 + 6 * k), shake = 0.35, crit = k >= 0.99 }
+  -- en ouverture d'enchaînement, le chargé express ne repousse presque pas : la cible doit rester à portée du coude
+  if self.routeNext then cfg.force = 5 cfg.hs = 0.09 end
   if self.env.ui then self.env.ui.cast(nil) end
   self:play("ChargeRelease", function(name, mt)
     if name == "TrailOn" then
@@ -421,13 +487,20 @@ function H:chargeRelease()
         Fx.cracks(self:ground() + fwd * 0.5, 3.5, 5, 1.6)
         if self.env.cam then self.env.cam.punchFov(-8, 0.35) end
       end
+    elseif name == "ComboWindow" then
+      self:routeWindow()
     end
-  end, function() if self.state == "release" then self.state = "free" end end, 0.03)
+  end, function() if self.state == "release" then self.state = "free" self.expire = self.routeNext and 0.9 or 0 end end, 0.03)
 end
 
 ------------------------------------------------------------------ fracas (F) : attire gauche et droite, poings qui se rejoignent
 function H:clap()
-  if self.state ~= "free" or self.cd.clap > 0 then return end
+  local route = self:canRoute()
+  if (self.state ~= "free" and not route) or self.cd.clap > 0 then return end
+  -- juste après l'uppercut : le fracas ouvre l'enchaînement « Étau » (la cible attirée reste collée)
+  self.routeNext = route and 13 or nil
+  if route and self.env.ui then self.env.ui.combo(self.hits, "Étau !") end
+  self.window, self.buffer = false, false
   self.state = "clap"
   self.cd.clap = CD.clap
   self:endSweep()
@@ -462,8 +535,10 @@ function H:clap()
       Fx.ring(meet, self:forward(), 0.3, 3.0, 0.18, 0.3)
       Fx.sparks(meet, V3(0, 1, 0), 10, 16)
       if self.env.cam then self.env.cam.shake(0.3, 0.12) end
+    elseif name == "ComboWindow" then
+      self:routeWindow()
     end
-  end, function() if self.state == "clap" then self.state = "free" end end, 0.06)
+  end, function() if self.state == "clap" then self.state = "free" self.expire = self.routeNext and 0.9 or 0 end end, 0.06)
 end
 
 ------------------------------------------------------------------ esquive (Espace)
@@ -493,6 +568,9 @@ function H:update(dt, t, mv)
   if self.relanceCd > 0 then self.relanceCd = math.max(0, self.relanceCd - dt) end
   -- la case Q n'est « allumée » que pendant la fenêtre après l'uppercut
   self.cd.relance = self:canRelance() and 0 or 1
+  if self.env.ui and self.env.ui.hint then
+    self.env.ui.hint(self:canRoute() and "Q : relance   ·   E : éclat   ·   F : étau" or nil)
+  end
   for k, v in pairs(self.cd) do
     if v > 0 and k ~= "relance" then self.cd[k] = math.max(0, v - dt) end
     if self.env.ui then self.env.ui.cooldown(k, self.cd[k] / CD[k]) end
@@ -501,6 +579,7 @@ function H:update(dt, t, mv)
     self.expire = self.expire - dt
     if self.expire <= 0 then
       self.combo = 0
+      self.routeNext = nil
       if self.ext then self.ext = false self.rig:setKnuckles(0) end
     end
   end

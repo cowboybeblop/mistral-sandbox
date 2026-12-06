@@ -113,7 +113,7 @@ D.clips.Charge = {
 }
 D.clips.ChargeRelease = {
   length = 0.8, fist = 1,
-  markers = { { 0.02, "TrailOn" }, { 0.09, "Hit" }, { 0.13, "TrailOff" } },
+  markers = { { 0.02, "TrailOn" }, { 0.09, "Hit" }, { 0.13, "TrailOff" }, { 0.3, "ComboWindow" } },
   move = { { 0.0, 0.12, 3.0 } },
   keys = {
     { 0.00, "hold", CHARGED },
@@ -127,7 +127,7 @@ D.clips.ChargeRelease = {
 -- FRACAS (F) : bras grands ouverts (on attire ce qui est à gauche et à droite), puis les deux poings se rejoignent devant.
 D.clips.Clap = {
   length = 0.85, fist = 0,
-  markers = { { 0.2, "TrailOn" }, { 0.22, "Pull" }, { 0.32, "Hit" }, { 0.35, "TrailOff" } },
+  markers = { { 0.2, "TrailOn" }, { 0.22, "Pull" }, { 0.32, "Hit" }, { 0.35, "TrailOff" }, { 0.42, "ComboWindow" } },
   move = { { 0.24, 0.34, 1.0 } },
   keys = {
     { 0.00, "hold", {} },
@@ -251,6 +251,96 @@ D.clips.K5 = {
       LeftKnee = { -88, 0, 0 }, LeftAnkle = { 30, 0, 0 }, RightKnee = { -30, 0, 0 }, RightAnkle = { 56, 0, 0 }, RootPos = { 0, -0.8, -0.3 } }) },
     { 0.45, "out", { RF = { 0.3, 0.7, -2.4, 90 }, Waist = { -40, 26, 8 }, RootPos = { 0, -0.95, -0.3 } } },
     { 0.95, "smooth", "GUARD" },
+  },
+}
+
+------------------------------------------------------------------ ENCHAÎNEMENTS (après l'uppercut : E ou F, puis clic)
+-- Route « Éclat » (4 clics · E · clic) : coude, genou, bélier (double direct qui repousse loin).
+-- coude : c'est le coude qui frappe (pas de traînée de jointures, contact au coude)
+D.clips.E1 = {
+  length = 0.42, fist = 1, noTrail = true,
+  markers = { { 0.15, "Hit" }, { 0.21, "ComboWindow" } },
+  move = { { 0.06, 0.16, 0.8 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.08, "smooth", with(hips(-20, { 30, -8 }, { -14, 8 }), { RF = { 1.4, 1.9, 0.0, 90 }, Waist = { -6, -16, 0 }, Neck = { 0, 34, 0 } }) },
+    { 0.16, "snap", with(hips(30, { 40, -8 }, { -24, 8 }), { RF = { -0.6, 1.95, -1.4, 95 }, LF = { -0.8, 1.8, -0.8, 25 }, Waist = { -14, 30, 0 }, Neck = { 0, -40, 0 },
+      RightAnkle = { 44, 0, 0 }, RootPos = { 0, -0.2, -0.2 } }) },
+    { 0.24, "out", { RF = { -0.6, 1.9, -0.8, 95 } } },
+    { 0.42, "smooth", "GUARD" },
+  },
+}
+-- genou : les deux mains tirent la cible vers le bas, le genou droit monte (pas de traînée : c'est le genou qui frappe)
+D.clips.E2 = {
+  length = 0.5, fist = 1, noTrail = true,
+  markers = { { 0.19, "Hit" }, { 0.26, "ComboWindow" }, { 0.36, "Land" } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.10, "smooth", with(hips(0, { 20, -6 }, { -20, 6 }), { RF = { 0.5, 2.0, -2.3, 20 }, LF = { -0.5, 2.0, -2.3, 20 }, Waist = { -4, 0, 0 }, Neck = { 0, 0, 0 } }) },
+    { 0.20, "snap", { RF = { 0.4, 1.4, -2.0, 10 }, LF = { -0.4, 1.4, -2.0, 10 }, Waist = { -16, 0, 0 }, Neck = { 10, 0, 0 },
+      RightHip = { 105, 0, 4 }, RightKnee = { -125, 0, 0 }, RightAnkle = { 30, 0, 0 }, LeftHip = { -6, 0, -6 }, LeftKnee = { -14, 0, 0 }, Lift = 0.25, Snap = 0 } },
+    { 0.30, "out", { RightHip = { 80, 0, 4 }, RightKnee = { -110, 0, 0 }, Lift = 0.15 } },
+    { 0.50, "smooth", "GUARD" },
+  },
+}
+-- bélier : les deux poings ramenés à la poitrine, puis double direct de tout le corps
+D.clips.E3 = {
+  length = 0.8, fist = 0,
+  markers = { { 0.17, "TrailOn" }, { 0.24, "Hit" }, { 0.28, "TrailOff" } },
+  move = { { 0.1, 0.26, 2.4 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.16, "smooth", with(hips(0, { 36, -8 }, { -10, 8 }), { RF = { 0.9, 1.7, -0.3, 40 }, LF = { -0.9, 1.7, -0.3, 40 }, Waist = { -4, 0, 0 }, Neck = { 6, 0, 0 },
+      LeftKnee = { -60, 0, 0 }, RightKnee = { -56, 0, 0 }, RootPos = { 0, -0.5, 0.2 } }) },
+    { 0.24, "snap", with(hips(0, { 56, -8 }, { -40, 8 }), { RF = { 0.35, 1.8, -3.4, 0 }, LF = { -0.35, 1.8, -3.4, 0 }, Waist = { -20, 0, 0 }, Neck = { 8, 0, 0 },
+      LeftKnee = { -70, 0, 0 }, LeftAnkle = { 20, 0, 0 }, RightKnee = { -10, 0, 0 }, RightAnkle = { 56, 0, 0 }, RootPos = { 0, -0.5, -0.4 } }) },
+    { 0.34, "out", { RF = { 0.35, 1.78, -3.2, 0 }, LF = { -0.35, 1.78, -3.2, 0 } } },
+    { 0.80, "smooth", "GUARD" },
+  },
+}
+
+-- Route « Étau » (4 clics · F · clic) : la cible attirée reste collée : foie, uppercut court, coup de tête.
+D.clips.F1 = {
+  length = 0.45, fist = -1,
+  markers = { { 0.08, "TrailOn" }, { 0.15, "Hit" }, { 0.2, "TrailOff" }, { 0.21, "ComboWindow" } },
+  move = { { 0.04, 0.15, 0.6 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.08, "smooth", with(hips(-30, { 40, -8 }, { -10, 8 }), { LF = { -1.8, 1.1, -0.5, 80 }, Waist = { -16, -20, -4 }, Neck = { 10, 40, 0 },
+      LeftKnee = { -60, 0, 0 }, RightKnee = { -54, 0, 0 }, RootPos = { 0, -0.5, 0 } }) },
+    { 0.15, "snap", with(hips(0, { 50, -8 }, { -24, 8 }), { LF = { -0.4, 1.05, -2.0, 85 }, RF = { 0.8, 1.8, -0.9, 25 }, Waist = { -26, 4, -10 }, Neck = { 16, 0, 0 },
+      LeftKnee = { -70, 0, 0 }, RightKnee = { -40, 0, 0 }, RootPos = { 0, -0.6, -0.2 } }) },
+    { 0.22, "out", { LF = { -0.1, 1.05, -1.8, 85 } } },
+    { 0.45, "smooth", "GUARD" },
+  },
+}
+D.clips.F2 = {
+  length = 0.45, fist = 1,
+  markers = { { 0.07, "TrailOn" }, { 0.14, "Hit" }, { 0.19, "TrailOff" }, { 0.21, "ComboWindow" } },
+  move = { { 0.03, 0.14, 0.5 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.07, "smooth", with(hips(-14, { 34, -8 }, { 0, 8 }), { RF = { 0.7, 1.0, -1.0, 0 }, Waist = { -18, -8, 0 }, Neck = { 12, 20, 0 }, LeftKnee = { -56, 0, 0 }, RightKnee = { -60, 0, 0 },
+      RootPos = { 0, -0.5, 0 } }) },
+    { 0.14, "snap", with(hips(18, { 24, -6 }, { -20, 6 }), { RF = { 0.3, 2.9, -1.9, -10 }, LF = { -0.8, 1.7, -0.8, 25 }, Waist = { 8, 14, 0 }, Neck = { -10, -20, 0 },
+      LeftKnee = { -26, 0, 0 }, RightKnee = { -14, 0, 0 }, RightAnkle = { 46, 0, 0 }, Lift = 0.3, RootPos = { 0, 0, -0.2 } }) },
+    { 0.22, "out", { RF = { 0.32, 3.0, -1.8, -10 }, Lift = 0.2 } },
+    { 0.45, "smooth", "GUARD" },
+  },
+}
+-- coup de tête : les mains saisissent les épaules, le buste se cambre, puis le front part en avant
+D.clips.F3 = {
+  length = 0.75, fist = 1, noTrail = true, headHit = true,
+  markers = { { 0.30, "Hit" } },
+  move = { { 0.22, 0.31, 0.8 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.12, "smooth", with(hips(0, { 26, -8 }, { -16, 8 }), { RF = { 0.85, 2.2, -2.4, 30 }, LF = { -0.85, 2.2, -2.4, 30 }, Waist = { 6, 0, 0 }, Neck = { 0, 0, 0 } }) },
+    { 0.24, "smooth", { Waist = { 18, 0, 0 }, Neck = { -22, 0, 0 }, RootPos = { 0, 0, 0.2 } } },
+    { 0.30, "snap", with(hips(0, { 44, -8 }, { -30, 8 }), { Waist = { -36, 0, 0 }, Neck = { 22, 0, 0 }, RF = { 0.7, 1.9, -2.3, 30 }, LF = { -0.7, 1.9, -2.3, 30 },
+      LeftKnee = { -46, 0, 0 }, RightAnkle = { 50, 0, 0 }, RootPos = { 0, -0.3, -0.4 } }) },
+    { 0.40, "out", { Waist = { -30, 0, 0 }, RF = { 1.0, 1.7, -1.6, 30 }, LF = { -1.0, 1.7, -1.6, 30 } } },
+    { 0.75, "smooth", "GUARD" },
   },
 }
 

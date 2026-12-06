@@ -55,6 +55,27 @@ esquive.
   C'est la touche « R » : l'impact au sol reste sobre, sans gerbe de lumière.
 - Simulateur : la suite complète touche, soit 4 coups, la relance, puis 5 coups avec 2 touches pour la rafale.
 
+### Enchaînements (ajoutés à ta demande : « 4 clics puis E puis clic », « idem avec le sort pour rapprocher »)
+Juste après l'uppercut s'ouvre une **fenêtre d'enchaînement** d'environ 1 s, avec un rappel à l'écran.
+Trois touches y donnent trois suites différentes :
+
+| Entrée | Ouverture | Suite (clics) | Fin |
+|---|---|---|---|
+| 4 clics · **Q** · clic ×5 | relance (jointures frappées) | grand crochet, revers, direct court, rafale | crochet plaqueur : à terre |
+| 4 clics · **E** · clic ×3 | chargé express, sans maintenir (~60 %, presque pas de recul) | coude (le coude frappe), genou (les mains tirent la cible vers le bas) | **bélier** : double direct, la cible glisse loin |
+| 4 clics · **F** · clic ×3 | fracas (le « sort qui rapproche » : la cible est collée) | crochet au foie, uppercut court (petit décollage) | **coup de tête** : la tête de la cible part en arrière |
+
+- Chaque suite a sa propre fin et sa propre réaction de cible : **au sol** (Q), **repoussée** (E), **sonnée sur
+  place** (F). Les enchaînements se distinguent donc même sans regarder l'animation.
+- Hors de la fenêtre, E et F gardent leur comportement normal : coup chargé à maintenir, fracas seul.
+- Le genou, le coude et le coup de tête n'ont **pas de traînée de jointures**. Ce ne sont pas les poings qui
+  frappent : la touche est un cône étroit devant, avec le contact au genou, au coude ou au front.
+- Mes tests ont trouvé deux défauts, corrigés :
+  - le chargé express repoussait la cible hors de portée du coude ; son recul est maintenant réduit quand il ouvre
+    l'enchaînement ;
+  - le coude ramenait le poing contre la poitrine, donc la traînée des jointures ne touchait jamais.
+- Simulateur : les trois suites touchent en entier, soit 4 + 1 + 3 et 4 + 1 + 5 coups.
+
 ## 3. Choix de méthode (nouveautés par rapport à l'étape 3)
 1. **Les poings sont posés par IK, pas par angles.**
    - Une pose dit où va le poing, dans le repère de la racine (`RF = {x, y, z, coude}`). L'IK à deux segments place
@@ -122,4 +143,6 @@ esquive.
 - [ ] Le Fracas entre les deux mannequins : les deux sont attirés puis frappés.
 - [ ] Clic ×4, puis Q quand la case s'allume, puis clic ×5 : on sent l'accélération, puis le plaqueur ; le mannequin
       reste à terre et se relève proprement.
+- [ ] 4 clics puis E (simple pression) puis 3 clics, et 4 clics puis F puis 3 clics : les deux suites partent et
+      finissent bien (le bélier repousse, le coup de tête sonne).
 - [ ] En AZERTY : Q-gauche ne déclenche pas la relance par erreur pendant les déplacements. Sinon, utiliser R.
