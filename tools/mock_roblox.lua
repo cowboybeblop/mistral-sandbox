@@ -482,7 +482,7 @@ local PROP_DEFAULT = {
   ["Atmosphere.Density"] = 0.395, ["TextLabel.TextTransparency"] = 0, ["TextLabel.TextSize"] = 14, ["TextLabel.Text"] = "",
   ["SurfaceGui.Brightness"] = 1, ["BillboardGui.Brightness"] = 1, ["UIStroke.Thickness"] = 1, ["UIStroke.Transparency"] = 0,
   ["Frame.BackgroundTransparency"] = 0, ["GuiObject.BackgroundTransparency"] = 0, ["GuiObject.Rotation"] = 0, ["GuiObject.AnchorPoint"] = V2.zero,
-  ["Model.PrimaryPart"] = nil, ["Humanoid.WalkSpeed"] = 16, ["Camera.ViewportSize"] = V2.new(1280, 720), ["Workspace.Gravity"] = 196.2,
+  ["Part.Shape"] = Enum.PartType.Block, ["BasePart.Material"] = Enum.Material.Plastic, ["Model.PrimaryPart"] = nil, ["Humanoid.WalkSpeed"] = 16, ["Camera.ViewportSize"] = V2.new(1280, 720), ["Workspace.Gravity"] = 196.2,
 }
 
 local function defaultFor(class, prop, spec)

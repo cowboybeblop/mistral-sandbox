@@ -1,0 +1,297 @@
+-- Anim : moteur de poses (clips d'AnimData + locomotion procédurale + mélanges).
+-- Une pose = { Joint = {rx,ry,rz}, RA = {6 angles}, LA = {5 valeurs}, RootPos = {x,y,z}, Lift = n, Snap = 0..1 }.
+-- Dans un clip, les valeurs sont interpolées telles quelles (0 -> -720 fait deux tours) ;
+-- entre deux poses différentes (fondu, locomotion), les angles prennent le chemin le plus court.
+-- Les poses sont IMMUABLES une fois créées.
+local Util = require(script.Parent.Util)
+local Data = require(script.Parent.AnimData)
+
+local Anim = {}
+Anim.Data = Data
+
+local SCALARS = { Lift = 0, Snap = 1 }
+
+local function copyPose(p)
+  local n = {}
+  for k, v in pairs(p) do
+    if type(v) == "table" then
+      local t = {}
+      for i = 1, #v do t[i] = v[i] end
+      n[k] = t
+    else n[k] = v end
+  end
+  return n
+end
+Anim.copyPose = copyPose
+
+local function wrap(a) return ((a + 180) % 360) - 180 end
+
+function Anim.with(base, over)
+  local n = copyPose(base)
+  for k, v in pairs(over) do
+    if type(v) == "table" then
+      local t = {}
+      for i = 1, #v do t[i] = v[i] end
+      n[k] = t
+    else n[k] = v end
+  end
+  return n
+end
+
+local EASE = {
+  snap = function(u) return 1 - (1 - u) ^ 3 end,
+  smooth = function(u) return u * u * (3 - 2 * u) end,
+  launch = function(u) return u * u end,
+  flat = function(u) return u end,
+  back = function(u) local c1 = 1.70158 local c3 = c1 + 1 return 1 + c3 * (u - 1) ^ 3 + c1 * (u - 1) ^ 2 end,
+  hold = function(u) if u >= 1 then return 1 end return 0 end,
+  out = function(u) return 1 - (1 - u) * (1 - u) end,
+}
+Anim.EASE = EASE
+
+local function overlay(prev, over)
+  if over == "GUARD" then
+    local n = copyPose(Data.GUARD)
+    n.Lift = 0
+    n.Snap = 1
+    return n
+  end
+  return Anim.with(prev, over)
+end
+
+function Anim.resolve(clip)
+  if clip._res then return clip._res end
+  local res = {}
+  local prev = copyPose(Data.GUARD)
+  prev.Lift = 0
+  prev.Snap = 1
+  for i, k in ipairs(clip.keys) do
+    local pose = overlay(prev, k[3])
+    res[i] = { t = k[1], ease = k[2], pose = pose }
+    prev = pose
+  end
+  clip._res = res
+  return res
+end
+
+local function lerpArr(a, b, w, short, key)
+  if not a then return b end
+  if not b then return a end
+  local n = {}
+  local len = math.max(#a, #b)
+  for i = 1, len do
+    local x, y = a[i] or 0, b[i] or 0
+    if short and key ~= "RootPos" and not (key == "LA" and i == 5) then
+      n[i] = x + wrap(y - x) * w
+    else
+      n[i] = x + (y - x) * w
+    end
+  end
+  return n
+end
+
+local function mix(a, b, w, short)
+  if w <= 0 then return a end
+  if w >= 1 then return b end
+  local n = {}
+  for k, v in pairs(a) do
+    if type(v) == "table" then n[k] = lerpArr(v, b[k], w, short, k)
+    else
+      local y = b[k]
+      if y == nil then y = SCALARS[k] or v end
+      n[k] = v + (y - v) * w
+    end
+  end
+  for k, v in pairs(b) do
+    if n[k] == nil then
+      if type(v) == "table" then n[k] = v
+      else
+        local x = SCALARS[k] or v
+        n[k] = x + (v - x) * w
+      end
+    end
+  end
+  return n
+end
+
+-- mélange entre deux poses : chemin le plus court
+function Anim.blend(a, b, w) return mix(a, b, w, true) end
+
+function Anim.sample(clip, t)
+  local res = Anim.resolve(clip)
+  if t <= res[1].t then return res[1].pose end
+  for i = 2, #res do
+    if t <= res[i].t then
+      local a, b = res[i - 1], res[i]
+      local u = (t - a.t) / math.max(b.t - a.t, 1e-6)
+      local f = EASE[b.ease] or EASE.smooth
+      return mix(a.pose, b.pose, f(u), false)
+    end
+  end
+  return res[#res].pose
+end
+
+function Anim.moveAt(clip, t)
+  local d = 0
+  for _, m in ipairs(clip.move or {}) do
+    local u = math.clamp((t - m[1]) / math.max(m[2] - m[1], 1e-6), 0, 1)
+    d = d + m[3] * (1 - (1 - u) ^ 2)
+  end
+  return d
+end
+
+function Anim.marker(clip, name)
+  for _, m in ipairs(clip.markers) do if m[2] == name then return m[1] end end
+  return nil
+end
+
+------------------------------------------------------------------ locomotion du sabreur
+function Anim.idlePose(t)
+  local b = math.sin(t * 2.2)
+  return Anim.with(Data.GUARD, {
+    Waist = { -14 + b * 1.5, -28, 0 }, Neck = { 6 - b, 26, 0 },
+    RA = { -110, -62 + b * 2, -125, -40 + b * 2, -132, -10 + b * 1.5 },
+    LA = { 30, -40 + b * 3, 46, -10 + b * 3, 0 },
+    LeftKnee = { -50 - b * 2, 0, 0 }, RightKnee = { -42 - b * 2, 0, 0 },
+    RootPos = { 0, -0.03 * b, 0 }, Lift = 0, Snap = 1,
+  })
+end
+
+-- course : lame traînée derrière, buste penché
+function Anim.runPose(phase, s)
+  local sn, cs = math.sin(phase), math.cos(phase)
+  local hipR, hipL = 58 * sn, -58 * sn
+  local kneeR = -(20 + 75 * math.max(0, cs))
+  local kneeL = -(20 + 75 * math.max(0, -cs))
+  return {
+    Root = { 0, 0, 0 },
+    Waist = { -26 * s, 10 * sn, 0 }, Neck = { 16 * s, -10 * sn, 0 },
+    RightHip = { hipR, 0, 3 }, LeftHip = { hipL, 0, -3 },
+    RightKnee = { kneeR, 0, 0 }, LeftKnee = { kneeL, 0, 0 },
+    RightAnkle = { -(hipR + kneeR) * 0.5, 0, 0 }, LeftAnkle = { -(hipL + kneeL) * 0.5, 0, 0 },
+    RA = { -150, -40 + 6 * sn, -165, -22 + 6 * sn, -178, 4 },
+    LA = { 40 * sn, -30, 50 * sn + 20, 10, 0 },
+    RootPos = { 0, 0, 0 }, Lift = 0.14 * math.abs(cs), Snap = 1,
+  }
+end
+
+function Anim.airPose(vy)
+  local up = math.clamp(vy / 40, -1, 1)
+  return {
+    Root = { 0, 0, 0 }, Waist = { -14, -12, 0 }, Neck = { 10, 10, 0 },
+    LeftHip = { 50 + 20 * up, 0, -8 }, RightHip = { 18 - 12 * up, 0, 8 },
+    LeftKnee = { -86 - 20 * up, 0, 0 }, RightKnee = { -64 - 20 * up, 0, 0 },
+    LeftAnkle = { 20, 0, 0 }, RightAnkle = { 10, 0, 0 },
+    RA = { -110, 10 * up, -130, 20, -160, 30 }, LA = { 60, 10 + 30 * up, 80, 30, 0 },
+    Lift = 0, Snap = 0,
+  }
+end
+
+-- mannequin touché (bras en Euler : pas de sabre)
+function Anim.staggerPose(t, k, side)
+  local u = math.clamp(t / 0.5, 0, 1)
+  local a = (1 - u) * k
+  return {
+    Root = { 0, 0, 0 },
+    Waist = { 22 * a, 18 * a * side, 10 * a * side }, Neck = { 28 * a, -14 * a * side, 0 },
+    LeftShoulder = { 40 + 80 * a, 0, -30 - 30 * a }, RightShoulder = { 40 + 80 * a, 0, 30 + 30 * a },
+    LeftElbow = { 30 + 50 * a, 0, 0 }, RightElbow = { 30 + 50 * a, 0, 0 },
+    LeftHip = { 14 * a, 0, -4 }, RightHip = { -10 * a, 0, 4 },
+    LeftKnee = { -22 * a, 0, 0 }, RightKnee = { -14 * a, 0, 0 },
+    Lift = 0,
+  }
+end
+
+------------------------------------------------------------------ lecteur
+local Player = {}
+Player.__index = Player
+
+function Anim.newPlayer(rig)
+  local self = setmetatable({}, Player)
+  self.rig = rig
+  self.clip = nil
+  self.t = 0
+  self.speed = 1
+  self.since = 0
+  self.freeze = 0
+  self.last = Anim.idlePose(0)
+  return self
+end
+
+function Player:play(name, opts)
+  opts = opts or {}
+  local clip = Data.clips[name]
+  if not clip then error("clip inconnu : " .. tostring(name)) end
+  self.clip = clip
+  self.name = name
+  self.t = opts.start or 0
+  self.since = 0
+  self.speed = opts.speed or 1
+  self.onMarker = opts.onMarker
+  self.onDone = opts.onDone
+  self.fadeIn = opts.fadeIn or 0.06
+  self.fadeOut = opts.fadeOut or 0.18
+  self.from = self.last
+  self.fired = {}
+  for i, m in ipairs(clip.markers) do if m[1] < self.t then self.fired[i] = true end end
+  self.stopT = nil
+  Anim.resolve(clip)
+end
+
+function Player:stop(fadeOut)
+  if self.clip then
+    self.stopT = 0
+    self.fadeOut = fadeOut or self.fadeOut
+  end
+end
+function Player:isPlaying() return self.clip ~= nil end
+function Player:hitstop(d) if d > self.freeze then self.freeze = d end end
+function Player:progress() return self.t end
+
+function Player:update(dt, loco)
+  local out = loco
+  local step = dt
+  if self.freeze > 0 then
+    self.freeze = self.freeze - dt
+    step = 0
+  end
+  if self.clip then
+    local clip = self.clip
+    self.since = self.since + dt
+    self.t = self.t + step * self.speed
+    for i, m in ipairs(clip.markers) do
+      if not self.fired[i] and self.t >= m[1] then
+        self.fired[i] = true
+        if self.onMarker then Util.safe(self.onMarker, m[2], m[1]) end
+        if self.clip ~= clip then break end
+      end
+    end
+    if self.clip == clip then
+      local pose = Anim.sample(clip, math.min(self.t, clip.length))
+      local inW = math.clamp(self.since / math.max(self.fadeIn, 1e-4), 0, 1)
+      if inW < 1 then pose = Anim.blend(self.from, pose, Util.smooth(inW)) end
+      local outW = 1
+      if self.stopT ~= nil then
+        self.stopT = self.stopT + dt
+        outW = 1 - math.clamp(self.stopT / math.max(self.fadeOut, 1e-4), 0, 1)
+      elseif not clip.hold then
+        outW = math.clamp((clip.length - self.t) / math.max(self.fadeOut, 1e-4), 0, 1)
+      end
+      if outW < 1 then pose = Anim.blend(loco, pose, Util.smooth(outW)) end
+      out = pose
+      local finished = (self.stopT ~= nil and outW <= 0) or ((not clip.hold) and self.t >= clip.length)
+      if finished then
+        self.clip = nil
+        local cb = self.onDone
+        self.onDone = nil
+        if cb then Util.safe(cb) end
+      end
+    else
+      out = self.last
+    end
+  end
+  self.last = out
+  return out
+end
+
+return Anim

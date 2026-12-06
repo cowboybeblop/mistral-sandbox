@@ -1,0 +1,21 @@
+ÉTAPE 3 · LE CALLIGRAPHE — atelier de sabre à l'encre (inspiré du skin « Calligraphe », pas une copie)
+Ouvrir dans Studio puis Play. Tout est procédural : aucun mesh, aucune image importée.
+
+TOUCHES
+  WASD / ZQSD / flèches : bouger · Espace : saut · clic droit + souris : caméra · molette : zoom
+  Clic : sabre ×5 (Fauchée, Revers, Tourbillon céleste, Percée du dragon, Chute céleste)
+  E : Frappe Alpha (téléportations autour de la cible, silhouette d'encre, chute finale)
+  F : Trait unique (iaido : 30 studs en 0,12 s, le monde se fige, rengainage = tout explose)
+  R : Éveil (3 phases : recueillement, 永 peint dans le ciel, embrasement + dragon d'encre) puis 25 s éveillé
+  G : Ensō (bond, cercle peint dans le ciel, plongée, l'ensō se referme au sol)
+
+MODULES (ReplicatedStorage.Calligraphe)
+  Rig : personnage + sabre + IK des bras (RA/LA = directions bras, avant-bras, lame) + chaînes (natte, pans, glands)
+  AnimData : toutes les poses et clips (données pures, marqueurs TrailOn/Hit/TrailOff/ComboWindow...)
+  Anim : moteur (échantillonnage, fondus au plus court chemin, lecteur à marqueurs, hit-stop)
+  Ink : traits de pinceau (Beams face caméra), taches, gouttes, sceaux, 永, ensō, dragon
+  Calligraphe : machine à états du sabreur ; le pinceau SUIT LA LAME (échantillonnage du clip au TrailOn)
+  World, UI, Cam, Dummy, Util
+
+RÉGLAGES EN DIRECT (barre de commande, en Play) : _G.Calligraphe est le personnage.
+  ex. _G.Calligraphe:setAwakened(true)

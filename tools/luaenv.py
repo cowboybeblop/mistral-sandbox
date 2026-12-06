@@ -14,13 +14,13 @@ def new_env():
     return lua, mock
 
 
-def load_modules(lua, mock, names, parent_path="ReplicatedStorage.ComboKit", extra=None):
+def load_modules(lua, mock, names, parent_path="ReplicatedStorage.ComboKit", extra=None, src=None):
     """Crée ReplicatedStorage.ComboKit.<name> (ModuleScript) pour chaque fichier src/<name>.luau"""
     folder = mock.newInstance("Folder", "ComboKit", mock.get("ReplicatedStorage"), None)
     mods = {}
     for n in names:
-        src = open(os.path.join(ROOT, "src", n + ".luau"), encoding="utf-8").read()
-        mods[n] = mock.newInstance("ModuleScript", n, folder, src)
+        code = open(os.path.join(src or os.path.join(ROOT, "src"), n + ".luau"), encoding="utf-8").read()
+        mods[n] = mock.newInstance("ModuleScript", n, folder, code)
     return folder, mods
 
 

@@ -1,0 +1,3324 @@
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Meta name="ExplicitAutoJoints">true</Meta><Item class="Workspace" referent="RBX11"><Properties><string name="Name">Workspace</string></Properties></Item><Item class="Lighting" referent="RBX12"><Properties><string name="Name">Lighting</string><token name="Technology">4</token><float name="ClockTime">17.6</float></Properties></Item><Item class="ReplicatedStorage" referent="RBX14"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX13"><Properties><string name="Name">Calligraphe</string></Properties><Item class="ModuleScript" referent="RBX0"><Properties><string name="Name">Util</string><ProtectedString name="Source"><![CDATA[-- Util : boîte à outils commune (création d'instances, courbes, tweens, boucle d'effets).
+-- Sous-ensemble Lua/Luau commun (testé par tools/mock_roblox.lua) : pas de += ni de continue.
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Debris = game:GetService("Debris")
+
+local Util = {}
+Util.failures = {}   -- propriétés refusées (consignées, jamais fatales)
+Util.errors = {}     -- erreurs d'effets rattrapées
+
+local rng = Random.new(20261205)
+
+------------------------------------------------------------------ maths
+function Util.rand(a, b) return rng:NextNumber(a, b) end
+function Util.randInt(a, b) return rng:NextInteger(a, b) end
+function Util.pick(t) return t[rng:NextInteger(1, #t)] end
+function Util.chance(p) return rng:NextNumber(0, 1) < p end
+function Util.clamp01(x) return math.clamp(x, 0, 1) end
+function Util.lerp(a, b, t) return a + (b - a) * t end
+function Util.rad(d) return d * math.pi / 180 end
+function Util.deg(r) return r * 180 / math.pi end
+function Util.smooth(x) x = math.clamp(x, 0, 1) return x * x * (3 - 2 * x) end
+function Util.outQuad(x) return 1 - (1 - x) * (1 - x) end
+function Util.outCubic(x) return 1 - (1 - x) ^ 3 end
+function Util.outQuart(x) return 1 - (1 - x) ^ 4 end
+function Util.outExpo(x) if x >= 1 then return 1 end return 1 - 2 ^ (-10 * x) end
+function Util.inQuad(x) return x * x end
+function Util.inCubic(x) return x * x * x end
+function Util.inOutSine(x) return -(math.cos(math.pi * x) - 1) / 2 end
+function Util.outBack(x) local c1 = 1.70158 local c3 = c1 + 1 return 1 + c3 * (x - 1) ^ 3 + c1 * (x - 1) ^ 2 end
+-- fondu d'une transparence de base selon l'intensité s (référence SIX : F(base,s) = 1-(1-base)*s)
+function Util.fade(base, s) return 1 - (1 - base) * s end
+function Util.lerpColor(a, b, t) return a:Lerp(b, t) end
+
+-- NumberSequence depuis {{t,v},...} ; ColorSequence depuis {{t,Color3},...}
+function Util.nsq(points)
+  local kp = {}
+  for i, p in ipairs(points) do kp[i] = NumberSequenceKeypoint.new(p[1], p[2]) end
+  return NumberSequence.new(kp)
+end
+function Util.csq(points)
+  local kp = {}
+  for i, p in ipairs(points) do kp[i] = ColorSequenceKeypoint.new(p[1], p[2]) end
+  return ColorSequence.new(kp)
+end
+function Util.csq2(a, b) return ColorSequence.new(a, b) end
+
+------------------------------------------------------------------ création
+-- N(classe, propriétés, parent) : un refus de propriété est consigné, pas fatal
+function Util.N(class, props, parent)
+  local inst = Instance.new(class)
+  if props then
+    for k, v in pairs(props) do
+      local ok, err = pcall(function() inst[k] = v end)
+      if not ok then
+        Util.failures[#Util.failures + 1] = class .. "." .. tostring(k) .. " : " .. tostring(err)
+      end
+    end
+  end
+  if parent then inst.Parent = parent end
+  return inst
+end
+local N = Util.N
+
+function Util.fxRoot()
+  local r = workspace:FindFirstChild("FX")
+  if not r then r = N("Folder", { Name = "FX" }, workspace) end
+  return r
+end
+
+-- Part d'effet : ancrée, sans collision, sans requête, sans ombre
+function Util.part(props, parent)
+  local p = Instance.new("Part")
+  p.Anchored = true
+  p.CanCollide = false
+  p.CanQuery = false
+  p.CanTouch = false
+  p.CastShadow = false
+  p.Material = Enum.Material.Neon
+  p.Size = Vector3.new(1, 1, 1)
+  if props then
+    for k, v in pairs(props) do
+      local ok, err = pcall(function() p[k] = v end)
+      if not ok then Util.failures[#Util.failures + 1] = "Part." .. tostring(k) .. " : " .. tostring(err) end
+    end
+  end
+  p.Parent = parent or Util.fxRoot()
+  return p
+end
+
+function Util.ball(cf, size, color, transp, parent)
+  return Util.part({ Shape = Enum.PartType.Ball, Size = Vector3.new(size, size, size), CFrame = cf, Color = color, Transparency = transp or 0 }, parent)
+end
+
+-- porte-émetteur invisible (les formes Sphere/Cylinder veulent une BasePart)
+function Util.host(cf, size, parent)
+  return Util.part({ Transparency = 1, Size = Vector3.new(size or 0.2, size or 0.2, size or 0.2), CFrame = cf, Material = Enum.Material.SmoothPlastic }, parent)
+end
+
+-- textures intégrées à Studio (bouche-trous, voir auras.md §11)
+Util.TEX = {
+  spark = "rbxasset://textures/particles/sparkles_main.dds",
+  smoke = "rbxasset://textures/particles/smoke_main.dds",
+  fire = "rbxasset://textures/particles/fire_main.dds",
+  glow = "rbxasset://textures/particles/explosion01_core_main.dds",
+  ring = "rbxasset://textures/particles/explosion01_shockwave_main.dds",
+  implode = "rbxasset://textures/particles/explosion01_implosion_main.dds",
+  vortex = "rbxasset://textures/particles/forcefield_vortex_main.dds",
+  square = "rbxasset://textures/particles/SquareParticle.png",
+}
+
+-- ParticleEmitter avec des valeurs de départ raisonnables (flux continu)
+function Util.emitter(parent, props)
+  local e = Instance.new("ParticleEmitter")
+  e.Texture = Util.TEX.spark
+  e.LightEmission = 1
+  e.LightInfluence = 0
+  e.Rate = 10
+  e.Lifetime = NumberRange.new(0.6, 1.0)
+  e.Speed = NumberRange.new(2, 4)
+  e.SpreadAngle = Vector2.new(30, 30)
+  e.Size = Util.nsq({ { 0, 0.3 }, { 0.3, 0.6 }, { 1, 0 } })
+  e.Transparency = Util.nsq({ { 0, 1 }, { 0.15, 0.1 }, { 0.7, 0.4 }, { 1, 1 } })
+  if props then
+    for k, v in pairs(props) do
+      local ok, err = pcall(function() e[k] = v end)
+      if not ok then Util.failures[#Util.failures + 1] = "ParticleEmitter." .. tostring(k) .. " : " .. tostring(err) end
+    end
+  end
+  e.Parent = parent
+  return e
+end
+
+function Util.attachment(parent, pos)
+  local a = Instance.new("Attachment")
+  if pos then a.Position = pos end
+  a.Parent = parent
+  return a
+end
+
+function Util.light(parent, color, brightness, range)
+  return N("PointLight", { Color = color, Brightness = brightness, Range = range, Shadows = false }, parent)
+end
+
+function Util.tween(inst, time, props, style, dir)
+  local tw = TweenService:Create(inst, TweenInfo.new(time, style or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out), props)
+  tw:Play()
+  return tw
+end
+
+function Util.debris(inst, t) Debris:AddItem(inst, t) return inst end
+function Util.destroy(inst) if inst and inst.Parent then inst:Destroy() end end
+function Util.later(t, fn) return task.delay(t, function() Util.safe(fn) end) end
+
+-- exécute fn en rattrapant les erreurs : un effet qui plante ne tue jamais le jeu
+function Util.safe(fn, ...)
+  local ok, err = pcall(fn, ...)
+  if not ok then
+    Util.errors[#Util.errors + 1] = tostring(err)
+    warn("[ComboKit] " .. tostring(err))
+  end
+  return ok
+end
+
+------------------------------------------------------------------ boucle d'effets
+local updaters = {}
+local connected = false
+local function ensureLoop()
+  if connected then return end
+  connected = true
+  RunService.RenderStepped:Connect(function(dt)
+    local now = os.clock()
+    for i = #updaters, 1, -1 do
+      local u = updaters[i]
+      if u then
+        local ok, res = pcall(u.fn, dt, now)
+        if not ok then
+          Util.errors[#Util.errors + 1] = tostring(res)
+          warn("[ComboKit] updater: " .. tostring(res))
+          table.remove(updaters, i)
+        elseif res == true then
+          table.remove(updaters, i)
+        end
+      end
+    end
+  end)
+end
+-- every(fn) : fn(dt, now) est appelée à chaque image ; renvoyer true la retire
+function Util.every(fn)
+  ensureLoop()
+  local u = { fn = fn }
+  updaters[#updaters + 1] = u
+  return u
+end
+function Util.stop(u)
+  for i = #updaters, 1, -1 do if updaters[i] == u then table.remove(updaters, i) end end
+end
+-- over(durée, fn(alpha), fin) : alpha 0 -> 1 ; fn(1) est toujours appelée une fois
+function Util.over(duration, fn, onDone, delay)
+  local t = -(delay or 0)
+  return Util.every(function(dt)
+    t = t + dt
+    if t < 0 then return false end
+    local a = math.clamp(t / duration, 0, 1)
+    fn(a)
+    if a >= 1 then
+      if onDone then onDone() end
+      return true
+    end
+    return false
+  end)
+end
+function Util.updaterCount() return #updaters end
+
+------------------------------------------------------------------ anneaux et sceaux (SurfaceGui)
+-- anneau plat : une Part invisible + SurfaceGui (Frame arrondi + UIStroke). Taille animée par Size.
+function Util.ringGui(part, color, thickness, face, canvas)
+  local sg = N("SurfaceGui", {
+    Face = face or Enum.NormalId.Top, SizingMode = Enum.SurfaceGuiSizingMode.FixedSize,
+    CanvasSize = Vector2.new(canvas or 512, canvas or 512), LightInfluence = 0, Brightness = 4, AlwaysOnTop = false,
+  }, part)
+  local f = N("Frame", { Size = UDim2.fromScale(0.94, 0.94), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1 }, sg)
+  N("UICorner", { CornerRadius = UDim.new(0.5, 0) }, f)
+  local st = N("UIStroke", { Color = color, Thickness = thickness, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Transparency = 0 }, f)
+  return sg, f, st
+end
+
+-- onde de choc au sol : diamètre d0 -> d1, épaisseur t0 -> t1 px, fondu
+function Util.shockRing(cf, d0, d1, dur, color, t0, t1, delay, tilt)
+  local part = Util.part({ Transparency = 1, Material = Enum.Material.SmoothPlastic, Size = Vector3.new(d0, 0.1, d0), CFrame = cf * (tilt or CFrame.new()) })
+  local sg, f, st = Util.ringGui(part, color, t0 or 24, nil, 512)
+  Util.over(dur, function(a)
+    local e = Util.outCubic(a)
+    local d = Util.lerp(d0, d1, e)
+    part.Size = Vector3.new(d, 0.1, d)
+    st.Thickness = math.max(0.5, Util.lerp(t0 or 24, t1 or 2, a))
+    st.Transparency = a * a
+  end, function() part:Destroy() end, delay)
+  return part
+end
+
+-- boule lumineuse qui rétrécit ou grossit (flash)
+function Util.flash(cf, s0, s1, dur, color, delay)
+  local b = Util.ball(cf, s0, color, 0)
+  Util.over(dur, function(a)
+    local s = Util.lerp(s0, s1, Util.outCubic(a))
+    b.Size = Vector3.new(s, s, s)
+    b.Transparency = Util.inQuad(a)
+  end, function() b:Destroy() end, delay)
+  return b
+end
+
+-- segment fin entre deux points (boîte néon orientée)
+function Util.segment(a, b, thick, color, transp, parent)
+  local d = b - a
+  local len = d.Magnitude
+  if len < 0.01 then return nil end
+  return Util.part({ Size = Vector3.new(thick, thick, len), CFrame = CFrame.lookAt(a + d / 2, b), Color = color, Transparency = transp or 0 }, parent)
+end
+
+-- éclair : ligne brisée de segments néon, s'efface en `life` secondes
+function Util.bolt(p0, p1, segs, jitter, thick, color, life, parent)
+  local folder = N("Folder", { Name = "Bolt" }, parent or Util.fxRoot())
+  local pts = { p0 }
+  local d = p1 - p0
+  for i = 1, segs - 1 do
+    local base = p0 + d * (i / segs)
+    pts[#pts + 1] = base + Vector3.new(Util.rand(-jitter, jitter), Util.rand(-jitter, jitter), Util.rand(-jitter, jitter))
+  end
+  pts[#pts + 1] = p1
+  local made = {}
+  for i = 1, #pts - 1 do
+    local s = Util.segment(pts[i], pts[i + 1], thick, color, 0, folder)
+    if s then made[#made + 1] = s end
+  end
+  Util.over(life, function(a)
+    for _, s in ipairs(made) do s.Transparency = a * a end
+  end, function() folder:Destroy() end)
+  return folder
+end
+
+return Util
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX1"><Properties><string name="Name">Rig</string><ProtectedString name="Source"><![CDATA[-- Rig : personnage R15 « bloc » construit par script, FK maison + IK des bras pour le sabre.
+-- Les pièces sont ancrées, sans soudure : tout est posé par CFrame (workspace:BulkMoveTo).
+-- Formule Roblox : Part1 = Part0 * C0 * Transform * C1^-1.
+--
+-- Bras pilotés par direction (repère du haut du torse : X droite, Y haut, -Z avant) :
+--   RA = { az, el, faz, fel, baz, bel } : bras, avant-bras, LAME (az 0 = avant, +90 = gauche, el +90 = haut)
+--   LA = { az, el, faz, fel, g }        : bras gauche libre ; g (0..1) = main gauche posée sur la poignée
+-- Les angles se lisent comme une boussole : interpoler az de -150 à +80 fait balayer la lame devant le corps.
+local Util = require(script.Parent.Util)
+local N = Util.N
+local V3 = Vector3.new
+local C = Color3.fromRGB
+
+local Rig = {}
+Rig.__index = Rig
+
+Rig.PARTS = {
+  { "HumanoidRootPart", V3(2, 2, 1), "hidden" },
+  { "LowerTorso", V3(2, 0.4, 1), "pants" },
+  { "UpperTorso", V3(2, 1.6, 1), "coat" },
+  { "Head", V3(1.2, 1.2, 1.2), "skin" },
+  { "RightUpperArm", V3(1, 1.2, 1), "coat" },
+  { "RightLowerArm", V3(1, 1.1, 1), "coat" },
+  { "RightHand", V3(1, 0.4, 1), "glove" },
+  { "LeftUpperArm", V3(1, 1.2, 1), "coat" },
+  { "LeftLowerArm", V3(1, 1.1, 1), "coat" },
+  { "LeftHand", V3(1, 0.4, 1), "glove" },
+  { "RightUpperLeg", V3(1, 1.2, 1), "pants" },
+  { "RightLowerLeg", V3(1, 1.1, 1), "pants" },
+  { "RightFoot", V3(1, 0.3, 1.3), "boots" },
+  { "LeftUpperLeg", V3(1, 1.2, 1), "pants" },
+  { "LeftLowerLeg", V3(1, 1.1, 1), "pants" },
+  { "LeftFoot", V3(1, 0.3, 1.3), "boots" },
+}
+
+Rig.JOINTS = {
+  { "Root", "HumanoidRootPart", "LowerTorso", V3(0, -0.2, 0), V3(0, 0, 0) },
+  { "Waist", "LowerTorso", "UpperTorso", V3(0, 0.2, 0), V3(0, -0.8, 0) },
+  { "Neck", "UpperTorso", "Head", V3(0, 0.8, 0), V3(0, -0.6, 0) },
+  { "RightShoulder", "UpperTorso", "RightUpperArm", V3(1.5, 0.65, 0), V3(0, 0.45, 0) },
+  { "RightElbow", "RightUpperArm", "RightLowerArm", V3(0, -0.55, 0), V3(0, 0.55, 0) },
+  { "RightWrist", "RightLowerArm", "RightHand", V3(0, -0.55, 0), V3(0, 0.2, 0) },
+  { "LeftShoulder", "UpperTorso", "LeftUpperArm", V3(-1.5, 0.65, 0), V3(0, 0.45, 0) },
+  { "LeftElbow", "LeftUpperArm", "LeftLowerArm", V3(0, -0.55, 0), V3(0, 0.55, 0) },
+  { "LeftWrist", "LeftLowerArm", "LeftHand", V3(0, -0.55, 0), V3(0, 0.2, 0) },
+  { "RightHip", "LowerTorso", "RightUpperLeg", V3(0.5, -0.2, 0), V3(0, 0.6, 0) },
+  { "RightKnee", "RightUpperLeg", "RightLowerLeg", V3(0, -0.6, 0), V3(0, 0.55, 0) },
+  { "RightAnkle", "RightLowerLeg", "RightFoot", V3(0, -0.55, 0), V3(0, 0.15, 0.15) },
+  { "LeftHip", "LowerTorso", "LeftUpperLeg", V3(-0.5, -0.2, 0), V3(0, 0.6, 0) },
+  { "LeftKnee", "LeftUpperLeg", "LeftLowerLeg", V3(0, -0.6, 0), V3(0, 0.55, 0) },
+  { "LeftAnkle", "LeftLowerLeg", "LeftFoot", V3(0, -0.55, 0), V3(0, 0.15, 0.15) },
+}
+
+-- palette du Calligraphe : encre, marine, or, braise (le néon est plus profond que la palette)
+Rig.COL = {
+  ink = C(16, 14, 22), navy = C(28, 30, 48), navy2 = C(40, 42, 66), gold = C(206, 152, 58), gold2 = C(240, 196, 100),
+  ember = C(255, 104, 16), emberHot = C(255, 170, 60), steel = C(46, 44, 54), sash = C(226, 104, 26), mask = C(70, 68, 80),
+}
+local K = Rig.COL
+
+local STYLES = {
+  calli = { skin = C(44, 40, 50), coat = K.navy, pants = C(22, 22, 32), boots = K.ink, glove = K.ink, hidden = C(255, 255, 255) },
+  dummy = { skin = C(176, 150, 104), coat = C(150, 124, 82), pants = C(130, 106, 70), boots = C(96, 78, 54), glove = C(160, 134, 90), hidden = C(255, 255, 255) },
+}
+
+------------------------------------------------------------------ sabre (repère du sabre : -Z = lame, -Y = tranchant)
+Rig.SWORD_GRIP = CFrame.new(0, -0.05, 0)
+local BLADE = {}
+local BLADE_PTS = {}
+do
+  local cf = CFrame.new(0, 0, -0.55)
+  BLADE_PTS[1] = cf.Position
+  for k = 0, 4 do
+    BLADE[#BLADE + 1] = { cf = cf * CFrame.new(0, 0, -0.675), h = 0.58 - k * 0.05 }
+    cf = cf * CFrame.new(0, 0, -1.35) * CFrame.Angles(math.rad(3.5), 0, 0)
+    BLADE_PTS[#BLADE_PTS + 1] = cf.Position
+  end
+  Rig.TIP_CF = cf
+  BLADE_PTS[#BLADE_PTS + 1] = (cf * CFrame.new(0, -0.12, -1.0)).Position
+end
+local bladeLen = {}
+local totalLen = 0
+for i = 2, #BLADE_PTS do
+  bladeLen[i] = (BLADE_PTS[i] - BLADE_PTS[i - 1]).Magnitude
+  totalLen = totalLen + bladeLen[i]
+end
+Rig.BLADE_LEN = totalLen
+-- point de la lame à la fraction f (0 = garde, 1 = pointe), dans le repère du sabre
+function Rig.bladeLocal(f)
+  local d = math.clamp(f, 0, 1.2) * totalLen
+  for i = 2, #BLADE_PTS do
+    if d <= bladeLen[i] or i == #BLADE_PTS then
+      local u = d / bladeLen[i]
+      return BLADE_PTS[i - 1]:Lerp(BLADE_PTS[i], u)
+    end
+    d = d - bladeLen[i]
+  end
+  return BLADE_PTS[#BLADE_PTS]
+end
+
+------------------------------------------------------------------ accessoires et chaînes
+local function accessories(kind)
+  local L, chains = {}, {}
+  local SP, NE = Enum.Material.SmoothPlastic, Enum.Material.Neon
+  local function add(name, parent, size, off, color, mat, flags)
+    local a = { name = name, parent = parent, size = size, off = off, color = color, mat = mat or SP }
+    if flags then for k, v in pairs(flags) do a[k] = v end end
+    L[#L + 1] = a
+    return a
+  end
+  local function chain(name, parent, off, rest, n, len, w, th, colors, opts)
+    local c = { name = name, parent = parent, off = off, rest = rest.Unit, n = n, len = len, w = w, th = th, colors = colors,
+      stiff = 0.16, damp = 0.1, grav = 40, axis = "x" }
+    if opts then for k, v in pairs(opts) do c[k] = v end end
+    chains[#chains + 1] = c
+  end
+  if kind == "dummy" then
+    add("Paille", "UpperTorso", V3(2.2, 1.7, 1.2), CFrame.new(0, 0, 0), C(196, 168, 112), Enum.Material.Fabric, {})
+    add("Corde", "UpperTorso", V3(2.26, 0.22, 1.26), CFrame.new(0, -0.3, 0), C(120, 84, 52), nil, {})
+    add("Cible", "UpperTorso", V3(1.0, 1.0, 0.1), CFrame.new(0, 0.15, -0.62) * CFrame.Angles(0, 0, math.pi / 4), C(196, 32, 36), nil, {})
+    add("CibleCentre", "UpperTorso", V3(0.42, 0.42, 0.12), CFrame.new(0, 0.15, -0.64) * CFrame.Angles(0, 0, math.pi / 4), C(245, 235, 210), nil, {})
+    add("Chapeau", "Head", V3(2.6, 0.2, 2.6), CFrame.new(0, 0.62, 0), C(150, 120, 74), Enum.Material.Fabric, {})
+    add("Calotte", "Head", V3(1.1, 0.5, 1.1), CFrame.new(0, 0.9, 0), C(150, 120, 74), Enum.Material.Fabric, {})
+    return L, chains
+  end
+  ---------------------------------------------------------------- Calligraphe
+  -- tête : casque, visière de braise, masque, cornes, crête
+  add("Casque", "Head", V3(1.36, 0.64, 1.36), CFrame.new(0, 0.36, 0.02), K.navy)
+  add("CasqueBord", "Head", V3(1.42, 0.12, 1.42), CFrame.new(0, 0.06, 0.02), K.gold, nil, { trim = true })
+  add("Crete", "Head", V3(0.18, 0.24, 1.3), CFrame.new(0, 0.72, 0), K.gold, nil, { trim = true })
+  add("Visiere", "Head", V3(1.04, 0.16, 0.08), CFrame.new(0, -0.02, -0.63), K.ember, NE, { glow = true, eye = true })
+  add("Masque", "Head", V3(1.02, 0.46, 0.1), CFrame.new(0, -0.34, -0.62), K.mask)
+  add("MasqueFente", "Head", V3(0.06, 0.3, 0.04), CFrame.new(0, -0.32, -0.68), K.gold, nil, { trim = true })
+  for _, s in ipairs({ 1, -1 }) do
+    local cf = CFrame.new(0.5 * s, 0.5, -0.05)
+    local dirs = { V3(0.9 * s, 0.9, 0.45), V3(0.45 * s, 1.0, 0.8), V3(0.1 * s, 0.7, 1.0) }
+    local cols = { K.navy, K.gold, K.ember }
+    local p = cf.Position
+    for k = 1, 3 do
+      local d = dirs[k].Unit
+      local len = 0.75 - k * 0.1
+      local th = 0.32 - k * 0.07
+      local center = p + d * (len / 2)
+      local right = d:Cross(V3(0, 0, 1))
+      if right.Magnitude < 0.01 then right = V3(1, 0, 0) end
+      add("Corne" .. (s > 0 and "D" or "G") .. k, "Head", V3(th, len + 0.12, th), CFrame.fromMatrix(center, right.Unit, d), cols[k], k == 3 and NE or SP, { glow = (k == 3), trim = (k == 2) })
+      p = p + d * len
+    end
+  end
+  add("Attache", "Head", V3(0.42, 0.28, 0.42), CFrame.new(0, 0.64, 0.5), K.gold, nil, { trim = true })
+  chain("Natte", "Head", CFrame.new(0, 0.64, 0.56), V3(0, -0.55, 1), 5, 0.55, 0.34, 0.3, { K.ink, K.ink, K.ink, K.ink, K.ember }, { stiff = 0.12, grav = 34 })
+  -- torse : plastron, col, épaulières, harnais du dos (cadre de calligraphe), ceinture
+  add("Plastron", "UpperTorso", V3(1.6, 1.2, 0.1), CFrame.new(0, 0.05, -0.55), K.ink)
+  add("TraitD", "UpperTorso", V3(0.12, 1.34, 0.06), CFrame.new(0.32, 0.05, -0.61) * CFrame.Angles(0, 0, math.rad(22)), K.gold, nil, { trim = true })
+  add("TraitG", "UpperTorso", V3(0.12, 1.34, 0.06), CFrame.new(-0.32, 0.05, -0.61) * CFrame.Angles(0, 0, math.rad(-22)), K.gold, nil, { trim = true })
+  add("Col", "UpperTorso", V3(1.3, 0.26, 1.12), CFrame.new(0, 0.84, 0), K.gold, nil, { trim = true })
+  for _, s in ipairs({ 1, -1 }) do
+    local arm = s > 0 and "RightUpperArm" or "LeftUpperArm"
+    local tag = s > 0 and "D" or "G"
+    add("Epauliere" .. tag, arm, V3(1.5, 0.3, 1.4), CFrame.new(0.12 * s, 0.56, 0) * CFrame.Angles(0, 0, -0.32 * s), K.ink)
+    add("EpauliereOr" .. tag, arm, V3(1.56, 0.08, 1.46), CFrame.new(0.14 * s, 0.73, 0) * CFrame.Angles(0, 0, -0.32 * s), K.gold, nil, { trim = true })
+    add("Epauliere2" .. tag, arm, V3(1.3, 0.26, 1.24), CFrame.new(0.2 * s, 0.3, 0) * CFrame.Angles(0, 0, -0.42 * s), K.navy2)
+    local fore = s > 0 and "RightLowerArm" or "LeftLowerArm"
+    add("Manchette" .. tag, fore, V3(1.36, 0.5, 1.36), CFrame.new(0, -0.3, 0), K.navy2)
+    add("ManchetteOr" .. tag, fore, V3(1.42, 0.1, 1.42), CFrame.new(0, -0.56, 0), K.gold, nil, { trim = true })
+    local shin = s > 0 and "RightLowerLeg" or "LeftLowerLeg"
+    add("Genouillere" .. tag, shin, V3(1.08, 0.42, 0.2), CFrame.new(0, 0.42, -0.55), K.gold, nil, { trim = true })
+    local foot = s > 0 and "RightFoot" or "LeftFoot"
+    add("Semelle" .. tag, foot, V3(1.04, 0.08, 1.36), CFrame.new(0, -0.14, 0), K.ember, NE, { glow = true })
+  end
+  -- cadre de calligraphe dans le dos : entretoises collées au dos, montants, traverses, panneau, sceau
+  for _, x in ipairs({ -0.6, 0.6 }) do add("Entretoise", "UpperTorso", V3(0.2, 0.2, 0.62), CFrame.new(x, 0.3, 0.76), K.gold) end
+  for _, x in ipairs({ -1.0, 1.0 }) do add("Montant", "UpperTorso", V3(0.2, 3.4, 0.2), CFrame.new(x, 0.7, 1.06), K.ink) end
+  for _, y in ipairs({ -0.9, 0.5, 2.3 }) do add("Traverse", "UpperTorso", V3(2.2, 0.2, 0.2), CFrame.new(0, y, 1.06), K.gold, nil, { trim = true }) end
+  add("Rouleau", "UpperTorso", V3(1.8, 3.1, 0.08), CFrame.new(0, 0.7, 1.12), K.ink)
+  add("SceauDos", "UpperTorso", V3(0.62, 0.62, 0.06), CFrame.new(0, 1.0, 1.18) * CFrame.Angles(0, 0, math.pi / 4), K.ember, NE, { glow = true })
+  for _, x in ipairs({ -1.0, 1.0 }) do
+    local b = add("Pommeau", "UpperTorso", V3(0.4, 0.4, 0.4), CFrame.new(x, 2.5, 1.06), K.gold, nil, { trim = true })
+    b.shape = Enum.PartType.Ball
+    chain("Gland", "UpperTorso", CFrame.new(x, 2.3, 1.2), V3(0, -1, 0.2), 3, 0.42, 0.16, 0.16, { K.ember, K.ember, K.ember })
+  end
+  -- ceinture d'écharpe et pans de robe
+  add("Echarpe", "LowerTorso", V3(2.12, 0.36, 1.12), CFrame.new(0, 0.02, 0), K.sash)
+  add("Noeud", "LowerTorso", V3(0.46, 0.46, 0.3), CFrame.new(-0.55, 0, -0.62), K.sash)
+  chain("Ruban", "LowerTorso", CFrame.new(-0.55, -0.16, -0.66), V3(-0.1, -1, -0.2), 3, 0.5, 0.24, 0.06, { K.sash, K.sash, K.ember })
+  chain("PanAvant", "LowerTorso", CFrame.new(0, -0.18, -0.46), V3(0, -1, -0.12), 3, 0.75, 1.5, 0.1, { K.navy2, K.navy2, K.gold }, { stiff = 0.22 })
+  chain("PanArriere", "LowerTorso", CFrame.new(0, -0.18, 0.46), V3(0, -1, 0.18), 4, 0.8, 1.9, 0.1, { K.navy, K.navy, K.navy, K.gold }, { stiff = 0.18 })
+  chain("PanD", "LowerTorso", CFrame.new(1.02, -0.18, 0), V3(0.2, -1, 0), 3, 0.7, 0.9, 0.1, { K.navy, K.navy, K.gold }, { axis = "z", stiff = 0.2 })
+  chain("PanG", "LowerTorso", CFrame.new(-1.02, -0.18, 0), V3(-0.2, -1, 0), 3, 0.7, 0.9, 0.1, { K.navy, K.navy, K.gold }, { axis = "z", stiff = 0.2 })
+  -- sabre : nodachi courbe, tranchant de braise, dos doré (pièces dans le repère de la main droite)
+  local G = Rig.SWORD_GRIP
+  add("Poignee", "RightHand", V3(0.3, 0.3, 2.3), G * CFrame.new(0, 0, 0.75), K.ink, nil, { sword = true })
+  for _, z in ipairs({ 0.15, 0.75, 1.35 }) do add("Bague", "RightHand", V3(0.34, 0.34, 0.1), G * CFrame.new(0, 0, z), K.gold, nil, { sword = true, trim = true }) end
+  add("PommeauSabre", "RightHand", V3(0.44, 0.44, 0.3), G * CFrame.new(0, 0, 1.95), K.gold, nil, { sword = true })
+  add("PommeauBraise", "RightHand", V3(0.3, 0.3, 0.1), G * CFrame.new(0, 0, 2.13), K.ember, NE, { sword = true, glow = true })
+  local garde = add("Garde", "RightHand", V3(0.2, 1.2, 1.2), G * CFrame.new(0, 0, -0.45) * CFrame.Angles(0, math.pi / 2, 0), K.gold, nil, { sword = true, trim = true })
+  garde.shape = Enum.PartType.Cylinder
+  for i, b in ipairs(BLADE) do
+    add("Lame" .. i, "RightHand", V3(0.14, b.h, 1.42), G * b.cf, K.steel, nil, { sword = true, ghost = true, blade = i })
+    add("Tranchant" .. i, "RightHand", V3(0.08, 0.12, 1.42), G * b.cf * CFrame.new(0, -b.h / 2 - 0.04, 0), K.ember, NE, { sword = true, glow = true, ghost = true, edge = true })
+    add("Dos" .. i, "RightHand", V3(0.17, 0.07, 1.42), G * b.cf * CFrame.new(0, b.h / 2 + 0.02, 0), K.gold, nil, { sword = true, trim = true })
+  end
+  add("Pointe", "RightHand", V3(0.14, BLADE[#BLADE].h, 1.0), G * Rig.TIP_CF * CFrame.new(0, 0, -0.5), K.steel, nil, { sword = true, ghost = true, class = "WedgePart" })
+  add("PointeBraise", "RightHand", V3(0.08, 0.12, 0.9), G * Rig.TIP_CF * CFrame.new(0, -BLADE[#BLADE].h / 2 - 0.04, -0.45), K.ember, NE, { sword = true, glow = true, edge = true })
+  chain("GlandSabre", "RightHand", G * CFrame.new(0, 0, 2.2), V3(0, -1, 0.3), 3, 0.38, 0.14, 0.14, { K.ember, K.ember, K.gold }, { stiff = 0.1 })
+  return L, chains
+end
+
+------------------------------------------------------------------ construction
+function Rig.build(opts)
+  local self = setmetatable({}, Rig)
+  local kind = opts.kind or "calli"
+  local style = STYLES[kind] or STYLES.calli
+  self.kind = kind
+  self.name = opts.name or "Rig"
+  self.cf = CFrame.new()
+  self.base = CFrame.new()
+  self.lift = 0
+  self.snap = true
+  self.model = N("Model", { Name = self.name }, opts.parent or workspace)
+  self.parts, self.partList = {}, {}
+  for _, def in ipairs(Rig.PARTS) do
+    local key = def[3]
+    local p = N("Part", {
+      Name = def[1], Size = def[2], Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = (key ~= "hidden"),
+      Material = Enum.Material.SmoothPlastic, Color = style[key] or Color3.new(0.5, 0.5, 0.5), Transparency = (key == "hidden") and 1 or 0,
+    }, self.model)
+    self.parts[def[1]] = p
+    self.partList[#self.partList + 1] = p
+  end
+  self.model.PrimaryPart = self.parts.HumanoidRootPart
+  local accs, chains = accessories(kind)
+  self.acc = {}
+  for _, a in ipairs(accs) do
+    local props = { Name = a.name, Size = a.size, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = not a.glow, Material = a.mat, Color = a.color }
+    if a.shape then props.Shape = a.shape end
+    a.part = N(a.class or "Part", props, self.model)
+    self.acc[#self.acc + 1] = a
+    self.partList[#self.partList + 1] = a.part
+  end
+  self.chains = {}
+  for _, c in ipairs(chains) do
+    c.links, c.x, c.px = {}, {}, {}
+    for i = 1, c.n do
+      local w = c.w * (1 - 0.12 * (i - 1) / c.n)
+      local col = c.colors[i] or c.colors[#c.colors]
+      c.links[i] = N("Part", { Name = c.name .. i, Size = V3(w, c.len * 1.08, c.th), Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false,
+        Material = (col == K.ember) and Enum.Material.Neon or Enum.Material.SmoothPlastic, Color = col, CastShadow = false }, self.model)
+      self.partList[#self.partList + 1] = c.links[i]
+    end
+    self.chains[#self.chains + 1] = c
+  end
+  self.joints = {}
+  for i, j in ipairs(Rig.JOINTS) do
+    self.joints[i] = { name = j[1], parent = j[2], child = j[3], c0 = CFrame.new(j[4]), c1inv = CFrame.new(-j[5]) }
+  end
+  self.sleeping = false
+  self.awakened = false
+  self:applyPose({}, true)
+  self:resetChains()
+  return self
+end
+
+------------------------------------------------------------------ IK des bras
+local function dirOf(az, el)
+  local a, e = math.rad(az), math.rad(el)
+  return V3(-math.sin(a) * math.cos(e), math.sin(e), -math.cos(a) * math.cos(e))
+end
+Rig.dirOf = dirOf
+
+-- rotation qui envoie (0,-1,0) sur a ; le coude plie vers f (axe -Z local)
+local function armFrame(a, f)
+  local fp = f - a * f:Dot(a)
+  if fp.Magnitude < 1e-3 then
+    local alt = (math.abs(a.Y) < 0.9) and V3(0, 1, 0) or V3(0, 0, -1)
+    fp = alt - a * alt:Dot(a)
+  end
+  fp = fp.Unit
+  local Y = -a
+  local Z = -fp
+  return CFrame.fromMatrix(V3(0, 0, 0), Y:Cross(Z), Y, Z)
+end
+
+local function minimalRot(u, v)
+  local d = math.clamp(u:Dot(v), -1, 1)
+  local axis = u:Cross(v)
+  if axis.Magnitude < 1e-5 then
+    if d > 0 then return CFrame.new() end
+    return CFrame.Angles(math.pi, 0, 0)
+  end
+  return CFrame.fromAxisAngle(axis.Unit, math.acos(d))
+end
+
+local L1, L2 = 1.0, 1.3
+local SHOULDER_L = V3(-1.5, 0.65, 0)
+
+-- bras droit : renvoie les Transform épaule, coude, poignet
+local function solveRight(RA)
+  local a = dirOf(RA[1], RA[2])
+  local f = dirOf(RA[3], RA[4])
+  local b = dirOf(RA[5], RA[6])
+  local rs = armFrame(a, f)
+  local bend = math.acos(math.clamp(a:Dot(f), -1, 1))
+  local re = CFrame.Angles(bend, 0, 0)
+  local rf = rs * re
+  local bl = rf:VectorToObjectSpace(b)
+  local rw = minimalRot(V3(0, 0, -1), bl)
+  return rs, re, rw
+end
+
+-- bras gauche : IK à deux segments vers un point du repère du torse (pôle du coude : bas, extérieur)
+local function solveReach(target, pole)
+  local S = SHOULDER_L
+  local d = target - S
+  local D = math.clamp(d.Magnitude, 0.35, L1 + L2 - 0.02)
+  local u = d.Unit
+  local cosA = math.clamp((L1 * L1 + D * D - L2 * L2) / (2 * L1 * D), -1, 1)
+  local sinA = math.sqrt(1 - cosA * cosA)
+  local g = pole - u * pole:Dot(u)
+  if g.Magnitude < 1e-3 then g = V3(0, -1, 0) - u * (-u.Y) end
+  g = g.Unit
+  local a = u * cosA + g * sinA
+  local E = S + a * L1
+  local P = S + u * D
+  local df = (P - E).Unit
+  local rs = armFrame(a, df)
+  local bend = math.acos(math.clamp(a:Dot(df), -1, 1))
+  return rs, CFrame.Angles(bend, 0, 0)
+end
+
+local function eul(t)
+  if not t then return nil end
+  return CFrame.Angles(math.rad(t[1] or 0), math.rad(t[2] or 0), math.rad(t[3] or 0))
+end
+
+-- calcule les CFrames de toutes les pièces dans le repère du personnage (avant plantage au sol)
+function Rig:solve(pose)
+  local world = {}
+  local rp = pose.RootPos
+  local rootLocal = CFrame.new(0, 3, 0)
+  if rp then rootLocal = rootLocal * CFrame.new(rp[1] or 0, rp[2] or 0, rp[3] or 0) end
+  world.HumanoidRootPart = rootLocal
+  local rs, re, rw
+  if pose.RA then rs, re, rw = solveRight(pose.RA) end
+  local ls, le
+  for _, j in ipairs(self.joints) do
+    local t
+    local n = j.name
+    if pose.RA and n == "RightShoulder" then t = rs
+    elseif pose.RA and n == "RightElbow" then t = re
+    elseif pose.RA and n == "RightWrist" then t = rw
+    elseif pose.LA and n == "LeftShoulder" then
+      local LA = pose.LA
+      local g = LA[5] or 0
+      local a = dirOf(LA[1], LA[2])
+      local f = dirOf(LA[3], LA[4])
+      if g > 0.001 and world.RightHand then
+        local free = SHOULDER_L + a * L1 + f * L2
+        local gripW = (world.RightHand * Rig.SWORD_GRIP * CFrame.new(0, 0, 0.95)).Position
+        local grip = world.UpperTorso:PointToObjectSpace(gripW)
+        ls, le = solveReach(free:Lerp(grip, g), V3(-0.6, -1, 0.4))
+      else
+        ls = armFrame(a, f)
+        le = CFrame.Angles(math.acos(math.clamp(a:Dot(f), -1, 1)), 0, 0)
+      end
+      t = ls
+    elseif pose.LA and n == "LeftElbow" then t = le
+    else t = eul(pose[n]) end
+    local cf = world[j.parent] * j.c0
+    if t then cf = cf * t end
+    world[j.child] = cf * j.c1inv
+  end
+  local shift = 0
+  if self.snap then
+    local lowest = 1e9
+    for _, fn in ipairs({ "RightFoot", "LeftFoot" }) do
+      local c = world[fn]
+      local ext = math.abs(c.RightVector.Y) * 0.5 + math.abs(c.UpVector.Y) * 0.15 + math.abs(c.LookVector.Y) * 0.65
+      local low = c.Y - ext
+      if low < lowest then lowest = low end
+    end
+    shift = -lowest * (pose.Snap or 1)
+  end
+  return world, shift
+end
+
+local moveList, moveCF = {}, {}
+function Rig:applyPose(pose, force)
+  if self.sleeping and not force then return end
+  local world, shift = self:solve(pose)
+  local base = self.cf * CFrame.new(0, shift + self.lift + (pose.Lift or 0), 0)
+  self.base = base
+  self.world = world
+  self.shift = shift
+  local n = 0
+  for _, def in ipairs(Rig.PARTS) do
+    n = n + 1
+    moveList[n] = self.parts[def[1]]
+    moveCF[n] = base * world[def[1]]
+  end
+  for _, a in ipairs(self.acc) do
+    n = n + 1
+    moveList[n] = a.part
+    moveCF[n] = base * world[a.parent] * a.off
+  end
+  for i = #moveList, n + 1, -1 do moveList[i] = nil moveCF[i] = nil end
+  local ok = pcall(function() workspace:BulkMoveTo(moveList, moveCF, Enum.BulkMoveMode.FireCFrameChanged) end)
+  if not ok then for i = 1, n do moveList[i].CFrame = moveCF[i] end end
+end
+
+-- point de lame (fraction f) dans le repère du personnage pour une pose donnée (sans rien bouger)
+function Rig:bladeFor(world, shift, liftExtra, f)
+  local off = CFrame.new(0, shift + liftExtra, 0) * world.RightHand * Rig.SWORD_GRIP
+  return (off * CFrame.new(Rig.bladeLocal(f))).Position
+end
+function Rig:bladeWorld(f)
+  if not self.world then return self.cf.Position end
+  return (self.base * self.world.RightHand * Rig.SWORD_GRIP * CFrame.new(Rig.bladeLocal(f))).Position
+end
+
+------------------------------------------------------------------ chaînes (natte, pans de robe, glands)
+function Rig:anchorCF(c)
+  return self.base * self.world[c.parent] * c.off
+end
+function Rig:resetChains()
+  if not self.world then return end
+  for _, c in ipairs(self.chains) do
+    local a = self:anchorCF(c)
+    local d = a:VectorToWorldSpace(c.rest)
+    for i = 1, c.n do
+      c.x[i] = a.Position + d * (c.len * i)
+      c.px[i] = c.x[i]
+    end
+  end
+  self:updateChains(0)
+end
+local chainList, chainCF = {}, {}
+function Rig:updateChains(dt)
+  if self.sleeping or not self.world then return end
+  local n = 0
+  local g = V3(0, -1, 0)
+  for _, c in ipairs(self.chains) do
+    local a = self:anchorCF(c)
+    local d = a:VectorToWorldSpace(c.rest)
+    local prev = a.Position
+    local side = (c.axis == "z") and a.LookVector or a.RightVector
+    for i = 1, c.n do
+      local x = c.x[i]
+      local v = (x - c.px[i]) * (1 - c.damp)
+      c.px[i] = x
+      local target = prev + d * c.len
+      x = x + v + g * (c.grav * dt * dt) + (target - x) * c.stiff
+      local seg = x - prev
+      if seg.Magnitude < 1e-4 then seg = d end
+      x = prev + seg.Unit * c.len
+      c.x[i] = x
+      local Y = (prev - x).Unit
+      local X = side - Y * side:Dot(Y)
+      if X.Magnitude < 1e-3 then X = Y:Cross(V3(0, 0, 1)) end
+      if X.Magnitude < 1e-3 then X = V3(1, 0, 0) end
+      n = n + 1
+      chainList[n] = c.links[i]
+      chainCF[n] = CFrame.fromMatrix((prev + x) / 2, X.Unit, Y)
+      prev = x
+    end
+  end
+  for i = #chainList, n + 1, -1 do chainList[i] = nil chainCF[i] = nil end
+  if n > 0 then
+    local ok = pcall(function() workspace:BulkMoveTo(chainList, chainCF, Enum.BulkMoveMode.FireCFrameChanged) end)
+    if not ok then for i = 1, n do chainList[i].CFrame = chainCF[i] end end
+  end
+end
+
+------------------------------------------------------------------ apparence
+function Rig:setGround(pos, yaw) self.cf = CFrame.new(pos) * CFrame.Angles(0, yaw or 0, 0) end
+function Rig:getPos() return self.cf.Position end
+function Rig:center() return (self.base * CFrame.new(0, 3, 0)).Position end
+function Rig:partCF(name) return self.parts[name].CFrame end
+function Rig:setSleep(flag) self.sleeping = flag end
+
+-- « forme d'encre » : k = 0 normal, 1 = silhouette d'encre translucide (le néon reste allumé)
+function Rig:setInk(k, color)
+  color = color or K.ink
+  if k > 0 and (self.inkK or 0) == 0 then
+    self.orig = {}
+    for _, p in ipairs(self.partList) do self.orig[p] = { p.Color, p.Transparency, p.Material } end
+  end
+  if not self.orig then return end
+  for _, p in ipairs(self.partList) do
+    local o = self.orig[p]
+    if o[2] < 1 and o[3] ~= Enum.Material.Neon then
+      p.Color = o[1]:Lerp(color, k)
+      p.Transparency = o[2] + (0.45 - o[2]) * k
+    end
+  end
+  self.inkK = k
+end
+
+-- éveil : liserés en braise, néon plus chaud, braises sur la lame, volutes d'encre
+function Rig:setAwakened(on, pal)
+  if self.awakened == on then return end
+  self.awakened = on
+  for _, a in ipairs(self.acc) do
+    if a.trim then
+      a.part.Color = on and K.emberHot or a.color
+      a.part.Material = on and Enum.Material.Neon or a.mat
+    elseif a.glow then
+      a.part.Color = on and C(255, 200, 120) or a.color
+    end
+  end
+  if on and not self.fx then
+    self.fx = {}
+    for _, a in ipairs(self.acc) do
+      if a.blade and a.blade >= 2 then
+        self.fx[#self.fx + 1] = Util.emitter(a.part, {
+          Texture = Util.TEX.fire, Color = Util.csq({ { 0, C(255, 240, 200) }, { 0.3, K.emberHot }, { 1, K.ember } }), LightEmission = 1, Rate = 26,
+          Lifetime = NumberRange.new(0.25, 0.5), Speed = NumberRange.new(1, 3), SpreadAngle = Vector2.new(20, 20), EmissionDirection = Enum.NormalId.Bottom,
+          Size = Util.nsq({ { 0, 0.9 }, { 1, 0.1 } }), Transparency = Util.nsq({ { 0, 0.2 }, { 1, 1 } }), RotSpeed = NumberRange.new(-90, 90), Rotation = NumberRange.new(0, 360),
+        })
+        self.fx[#self.fx + 1] = Util.emitter(a.part, {
+          Texture = Util.TEX.spark, Color = Util.csq2(K.emberHot, K.ember), LightEmission = 1, Rate = 10, Lifetime = NumberRange.new(0.5, 1.1),
+          Speed = NumberRange.new(2, 6), Acceleration = V3(0, 8, 0), SpreadAngle = Vector2.new(60, 60), Size = Util.nsq({ { 0, 0.3 }, { 1, 0 } }),
+        })
+      end
+    end
+    self.fx[#self.fx + 1] = Util.emitter(self.parts.UpperTorso, {
+      Texture = Util.TEX.smoke, Color = Util.csq2(C(20, 18, 26), C(50, 40, 50)), LightEmission = 0, LightInfluence = 0, Rate = 18,
+      Lifetime = NumberRange.new(0.8, 1.4), Speed = NumberRange.new(1, 3), Acceleration = V3(0, 6, 0), SpreadAngle = Vector2.new(180, 180),
+      Size = Util.nsq({ { 0, 0.6 }, { 1, 2.4 } }), Transparency = Util.nsq({ { 0, 0.55 }, { 0.6, 0.75 }, { 1, 1 } }), RotSpeed = NumberRange.new(-40, 40), Rotation = NumberRange.new(0, 360),
+    })
+  end
+  if self.fx then for _, e in ipairs(self.fx) do e.Enabled = on end end
+end
+
+-- image rémanente : copie des pièces du corps et de la lame qui s'efface
+function Rig:ghost(color, life, transp0, mat)
+  local folder = N("Folder", { Name = "Ghost" }, Util.fxRoot())
+  local parts = {}
+  local t0 = transp0 or 0.35
+  local function copy(src)
+    parts[#parts + 1] = Util.part({ Size = src.Size * 1.02, CFrame = src.CFrame, Color = color, Transparency = t0, Material = mat or Enum.Material.Neon }, folder)
+  end
+  for _, def in ipairs(Rig.PARTS) do
+    if def[1] ~= "HumanoidRootPart" then copy(self.parts[def[1]]) end
+  end
+  for _, a in ipairs(self.acc) do if a.ghost then copy(a.part) end end
+  Util.over(life, function(a)
+    for _, p in ipairs(parts) do p.Transparency = Util.lerp(t0, 1, a) end
+  end, function() folder:Destroy() end)
+  return parts
+end
+
+function Rig:destroy()
+  if self.model then self.model:Destroy() end
+end
+
+return Rig
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX2"><Properties><string name="Name">AnimData</string><ProtectedString name="Source"><![CDATA[-- AnimData : poses et clips du Calligraphe (données pures).
+-- Torse, cou, jambes : Euler en degrés {rx, ry, rz} (Transform R15). Root ry+ = tourne à gauche, Waist rx- = penche en avant.
+-- Bras (repère du haut du torse) : RA = {az, el bras, az, el avant-bras, az, el LAME}, LA = {az, el, az, el, prise}
+--   az 0 = devant, +90 = gauche, -90 = droite, ±180 = derrière ; el +90 = haut ; el > 90 passe par-dessus la tête.
+--   Direction de la lame dans le monde ≈ Root ry + Waist ry + az de la lame : c'est ce qui dessine l'arc.
+-- Clé : {temps_s, easing, surcharges} ; easing du segment QUI ARRIVE (snap = arrive vite et s'arrête net).
+-- Marqueurs : TrailOn/TrailOff (le pinceau suit la lame), Hit, ComboWindow, + commandes (Dash, Jump, Dive, Land, Burst, Sheathe).
+-- move : {t0, t1, distance} = poussée de racine faite par le code.
+local D = {}
+
+D.GUARD = {
+  Root = { 0, 0, 0 },
+  Waist = { -14, -28, 0 }, Neck = { 6, 26, 0 },
+  RA = { -110, -62, -125, -40, -132, -10 },
+  LA = { 30, -40, 46, -10, 0 },
+  LeftHip = { 38, 0, -10 }, LeftKnee = { -52, 0, 0 }, LeftAnkle = { 14, 0, 0 },
+  RightHip = { -4, 0, 12 }, RightKnee = { -42, 0, 0 }, RightAnkle = { 40, 0, 0 },
+  Lift = 0, Snap = 1,
+}
+
+-- garde complète avec quelques surcharges (pour finir un clip sans « dérouler » un tour de racine)
+local function G(over)
+  local n = {}
+  for k, v in pairs(D.GUARD) do n[k] = v end
+  for k, v in pairs(over) do n[k] = v end
+  return n
+end
+
+local CROUCH = { LeftHip = { 64, 0, -12 }, LeftKnee = { -96, 0, 0 }, LeftAnkle = { 30, 0, 0 }, RightHip = { 40, 0, 14 }, RightKnee = { -100, 0, 0 }, RightAnkle = { 56, 0, 0 } }
+local TUCK = { LeftHip = { 70, 0, -10 }, LeftKnee = { -110, 0, 0 }, LeftAnkle = { 20, 0, 0 }, RightHip = { 50, 0, 10 }, RightKnee = { -105, 0, 0 }, RightAnkle = { 20, 0, 0 } }
+local function with(a, b)
+  local n = {}
+  for k, v in pairs(a) do n[k] = v end
+  for k, v in pairs(b) do n[k] = v end
+  return n
+end
+
+D.clips = {}
+
+-- 1. FAUCHÉE : grand arc horizontal droite -> gauche (≈ 275° de lame), pas en avant.
+D.clips.A1 = {
+  length = 0.95,
+  markers = { { 0.17, "TrailOn" }, { 0.27, "Hit" }, { 0.40, "TrailOff" }, { 0.55, "ComboWindow" } },
+  move = { { 0.12, 0.30, 3.5 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.16, "smooth", with(CROUCH, { Root = { 0, -20, 0 }, Waist = { -12, -55, 0 }, Neck = { 4, 50, 0 }, RA = { -75, 15, -85, 20, -95, 28 }, LA = { 60, -10, 80, 10, 0 } }) },
+    { 0.27, "snap", { Root = { 0, 10, 0 }, Waist = { -16, 10, 0 }, Neck = { 0, -6, 0 }, RA = { -35, -4, -25, 0, -20, 2 }, LA = { 0, -40, -20, -30, 0 },
+      LeftHip = { 56, 0, -10 }, LeftKnee = { -70, 0, 0 }, RightHip = { -20, 0, 12 }, RightKnee = { -30, 0, 0 } } },
+    { 0.36, "flat", { Root = { 0, 30, 0 }, Waist = { -16, 40, 0 }, Neck = { 0, -30, 0 }, RA = { 20, -18, 30, -20, 40, -22 }, LA = { -40, -40, -60, -30, 0 } } },
+    { 0.48, "out", { Waist = { -18, 48, 4 }, RA = { 30, -30, 40, -30, 47, -30 } } },
+    { 0.95, "smooth", "GUARD" },
+  },
+}
+
+-- 2. REVERS ASCENDANT : diagonale gauche-bas -> droite-haut, petit bond.
+D.clips.A2 = {
+  length = 1.0,
+  markers = { { 0.16, "TrailOn" }, { 0.26, "Hit" }, { 0.40, "TrailOff" }, { 0.58, "ComboWindow" } },
+  move = { { 0.12, 0.30, 3.0 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.15, "smooth", with(CROUCH, { Root = { 0, 25, 0 }, Waist = { -24, 40, 0 }, Neck = { 0, -40, 0 }, RA = { 50, -35, 65, -30, 80, -18 }, LA = { -40, -30, -60, -10, 0 } }) },
+    { 0.26, "snap", { Root = { 0, -5, 0 }, Waist = { -6, -10, -8 }, Neck = { 10, 10, 0 }, RA = { -20, 30, -25, 40, -30, 45 }, LA = { 60, -20, 80, 0, 0 },
+      LeftHip = { 30, 0, -10 }, LeftKnee = { -40, 0, 0 }, RightHip = { 0, 0, 12 }, RightKnee = { -30, 0, 0 }, Lift = 0.8, Snap = 0.7 } },
+    { 0.36, "flat", { Root = { 0, -30, 0 }, Waist = { 4, -40, -10 }, Neck = { 16, 30, 0 }, RA = { -70, 60, -80, 70, -95, 75 }, Lift = 1.3, Snap = 0.5 } },
+    { 0.52, "out", { RA = { -80, 55, -95, 60, -110, 55 }, Lift = 0.6, Snap = 0.8 } },
+    { 1.0, "smooth", "GUARD" },
+  },
+}
+
+-- 3. TOURBILLON CÉLESTE : saut, deux tours complets lame tendue (spirale), trois touches.
+D.clips.A3 = {
+  length = 1.3,
+  markers = { { 0.30, "TrailOn" }, { 0.40, "Hit" }, { 0.56, "Hit" }, { 0.72, "Hit" }, { 0.88, "TrailOff" }, { 0.98, "Land" }, { 1.05, "ComboWindow" } },
+  move = { { 0.30, 0.90, 5.0 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.18, "smooth", with(CROUCH, { Root = { 0, 30, 0 }, Waist = { -20, 30, 0 }, Neck = { 0, -30, 0 }, RA = { -90, -20, -90, -15, -90, -12 }, LA = { 90, -20, 90, -10, 0 } }) },
+    { 0.32, "launch", with(TUCK, { Root = { 0, -200, 0 }, Waist = { -6, 0, 0 }, Neck = { 0, 0, 0 }, RA = { -90, -8, -90, -8, -90, -5 }, LA = { 90, -5, 90, 0, 0 }, Lift = 3, Snap = 0 }) },
+    { 0.62, "flat", { Root = { 0, -470, 0 }, RA = { -90, -6, -90, -6, -90, -2 }, Lift = 5.5 } },
+    { 0.86, "flat", { Root = { 0, -720, 0 }, RA = { -90, -14, -90, -14, -90, -28 }, Lift = 4.0 } },
+    { 0.98, "snap", with(CROUCH, { Root = { 0, -720, 0 }, Waist = { -26, 0, 0 }, RA = { -100, -30, -110, -25, -120, -20 }, Lift = 0, Snap = 1 }) },
+    { 1.30, "smooth", G({ Root = { 0, -720, 0 } }) },
+  },
+}
+
+-- 4. PERCÉE DU DRAGON : armement bas et tourné, fente de 9 studs, estoc tendu.
+D.clips.A4 = {
+  length = 1.05,
+  markers = { { 0.25, "TrailOn" }, { 0.30, "Hit" }, { 0.37, "TrailOff" }, { 0.62, "ComboWindow" } },
+  move = { { 0.23, 0.32, 9.0 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.22, "smooth", with(CROUCH, { Root = { 0, -30, 0 }, Waist = { -20, -30, 0 }, Neck = { 4, 50, 0 }, RA = { -150, -30, -20, 10, 60, 5 }, LA = { 50, 0, 40, 10, 0 } }) },
+    { 0.30, "snap", { Root = { 0, 0, 0 }, Waist = { -24, 0, 0 }, Neck = { 10, 0, 0 }, RA = { 0, 6, 0, 6, 0, 5 }, LA = { 150, -10, 170, -10, 0 },
+      LeftHip = { 80, 0, -10 }, LeftKnee = { -85, 0, 0 }, LeftAnkle = { 10, 0, 0 }, RightHip = { -50, 0, 10 }, RightKnee = { -10, 0, 0 }, RightAnkle = { 50, 0, 0 } } },
+    { 0.45, "hold", {} },
+    { 0.62, "smooth", { RA = { -20, -20, -10, -20, 0, -25 }, Waist = { -20, -10, 0 } } },
+    { 1.05, "smooth", "GUARD" },
+  },
+}
+
+-- 5. CHUTE CÉLESTE : accroupi, saut de 9 studs, salto avant lame au-dessus de la tête, écrasement à deux mains.
+D.clips.A5 = {
+  length = 1.9,
+  markers = { { 0.47, "TrailOn" }, { 0.92, "Hit" }, { 0.96, "TrailOff" }, { 0.92, "Land" }, { 1.30, "ComboWindow" } },
+  move = { { 0.30, 0.90, 7.0 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.25, "smooth", with(CROUCH, { Waist = { -30, 0, 0 }, Neck = { 20, 0, 0 }, RA = { -30, -40, -20, -30, -10, -28 }, LA = { 30, -50, 20, -50, 1 } }) },
+    { 0.45, "launch", with(TUCK, { Waist = { 12, 0, 0 }, Neck = { 20, 0, 0 }, RA = { 0, 75, 0, 85, 0, 140 }, LA = { 30, 60, 20, 70, 1 }, Lift = 6, Snap = 0 }) },
+    { 0.65, "flat", { Root = { -200, 0, 0 }, Lift = 9 } },
+    { 0.80, "flat", { Root = { -360, 0, 0 }, Waist = { 16, 0, 0 }, Lift = 7.5 } },
+    { 0.92, "snap", with(CROUCH, { Root = { -360, 0, 0 }, Waist = { -45, 0, 0 }, Neck = { 10, 0, 0 }, RA = { 0, 10, 0, -5, 0, -16 }, LA = { 20, 0, 10, -10, 1 },
+      LeftHip = { 84, 0, -12 }, LeftKnee = { -118, 0, 0 }, RightHip = { 30, 0, 14 }, RightKnee = { -120, 0, 0 }, Lift = 0, Snap = 1 }) },
+    { 1.15, "hold", {} },
+    { 1.90, "smooth", G({ Root = { -360, 0, 0 } }) },
+  },
+}
+
+-- ÉCLAIRS (Frappe Alpha) : coupes très brèves jouées après chaque téléportation.
+D.clips.Eclair1 = {
+  length = 0.40,
+  markers = { { 0.01, "TrailOn" }, { 0.08, "Hit" }, { 0.17, "TrailOff" } },
+  move = {},
+  keys = {
+    { 0.00, "hold", with(CROUCH, { Waist = { -14, -50, 0 }, Neck = { 0, 40, 0 }, RA = { -80, -5, -90, 0, -100, 5 }, LA = { 60, -10, 80, 0, 0 } }) },
+    { 0.08, "snap", { Waist = { -14, 10, 0 }, Neck = { 0, -6, 0 }, RA = { -10, -8, 0, -4, 0, -2 } } },
+    { 0.20, "flat", { Waist = { -16, 40, 0 }, RA = { 30, -10, 40, -8, 50, -6 }, LA = { -40, -40, -60, -30, 0 } } },
+    { 0.40, "smooth", { Waist = { -16, 30, 0 }, RA = { 20, -30, 30, -26, 40, -20 } } },
+  },
+}
+D.clips.Eclair2 = {
+  length = 0.40,
+  markers = { { 0.01, "TrailOn" }, { 0.08, "Hit" }, { 0.18, "TrailOff" } },
+  move = {},
+  keys = {
+    { 0.00, "hold", with(CROUCH, { Waist = { -20, 40, 0 }, Neck = { 0, -40, 0 }, RA = { 50, -45, 65, -50, 80, -40 }, LA = { -40, -30, -60, -10, 0 } }) },
+    { 0.08, "snap", { Waist = { -6, -10, 0 }, RA = { -20, 25, -25, 35, -30, 40 }, LA = { 60, -20, 80, 0, 0 } } },
+    { 0.20, "flat", { Waist = { 0, -40, 0 }, RA = { -70, 55, -80, 65, -95, 70 } } },
+    { 0.40, "smooth", { RA = { -80, 40, -90, 45, -100, 40 } } },
+  },
+}
+D.clips.Eclair3 = {
+  length = 0.42,
+  markers = { { 0.01, "TrailOn" }, { 0.10, "Hit" }, { 0.18, "TrailOff" } },
+  move = {},
+  keys = {
+    { 0.00, "hold", with(TUCK, { Waist = { 10, 0, 0 }, RA = { 0, 75, 0, 85, 0, 140 }, LA = { 30, 60, 20, 70, 1 }, Snap = 0 }) },
+    { 0.10, "snap", with(CROUCH, { Waist = { -40, 0, 0 }, RA = { 0, 10, 0, -10, 0, -40 }, LA = { 20, 0, 10, -10, 1 }, Snap = 1 }) },
+    { 0.42, "smooth", { Waist = { -30, 0, 0 }, RA = { 0, 0, 0, -20, 0, -50 } } },
+  },
+}
+-- plongée finale : lame pointe en bas, à deux mains
+D.clips.Plongee = {
+  length = 1.1,
+  markers = { { 0.25, "Hit" } },
+  move = {},
+  keys = {
+    { 0.00, "hold", with(TUCK, { Waist = { -10, 0, 0 }, Neck = { -10, 0, 0 }, RA = { 0, 40, 0, 30, 0, -80 }, LA = { 20, 40, 10, 30, 1 }, Snap = 0 }) },
+    { 0.25, "snap", with(CROUCH, { Waist = { -38, 0, 0 }, Neck = { 10, 0, 0 }, RA = { 0, -20, 0, -40, 0, -88 }, LA = { 20, -20, 10, -40, 1 }, Snap = 1,
+      LeftHip = { 84, 0, -12 }, LeftKnee = { -118, 0, 0 }, RightHip = { 30, 0, 14 }, RightKnee = { -120, 0, 0 } }) },
+    { 0.60, "hold", {} },
+    { 1.10, "smooth", "GUARD" },
+  },
+}
+
+-- TRAIT UNIQUE (iaido) : garde de dégainage, fente de 30 studs en 0,12 s, pose figée, rengainage = tout explose.
+D.clips.Iai = {
+  length = 1.95,
+  markers = { { 0.58, "TrailOn" }, { 0.60, "Dash" }, { 0.72, "TrailOff" }, { 1.45, "Sheathe" } },
+  move = { { 0.60, 0.72, 30.0 } },
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.35, "smooth", with(CROUCH, { Waist = { -30, -50, 0 }, Neck = { 4, 50, 0 }, RA = { -150, -60, -170, -30, -170, -8 }, LA = { 40, -30, 30, -20, 0 },
+      LeftHip = { 74, 0, -12 }, LeftKnee = { -112, 0, 0 } }) },
+    { 0.58, "hold", {} },
+    { 0.66, "snap", { Root = { 0, 20, 0 }, Waist = { -24, 55, 0 }, Neck = { 0, -40, 0 }, RA = { 60, -15, 80, -10, 110, -8 }, LA = { -60, -40, -80, -20, 0 },
+      LeftHip = { 70, 0, -10 }, LeftKnee = { -100, 0, 0 }, LeftAnkle = { 20, 0, 0 }, RightHip = { -40, 0, 12 }, RightKnee = { -20, 0, 0 }, RightAnkle = { 50, 0, 0 } } },
+    { 1.30, "hold", {} },
+    { 1.48, "snap", { Root = { 0, 0, 0 }, Waist = { -14, -20, 0 }, Neck = { 6, 20, 0 }, RA = { -120, -50, -140, -20, -130, -5 }, LA = { 30, -40, 46, -10, 0 } } },
+    { 1.95, "smooth", "GUARD" },
+  },
+}
+
+-- ÉVEIL, phase 1 : un genou à terre, lame plantée devant, mains sur la poignée (tenue jusqu'à l'arrêt).
+D.clips.Kneel = {
+  length = 0.6, hold = true,
+  markers = {},
+  move = {},
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.60, "smooth", { Root = { 0, 0, 0 }, Waist = { -10, 0, 0 }, Neck = { -24, 0, 0 }, RA = { 20, -20, 10, -10, 0, -35 }, LA = { 20, -20, 10, -10, 1 },
+      LeftHip = { 84, 0, -8 }, LeftKnee = { -92, 0, 0 }, LeftAnkle = { 8, 0, 0 }, RightHip = { -6, 0, 6 }, RightKnee = { -100, 0, 0 }, RightAnkle = { -10, 0, 0 } } },
+  },
+}
+-- ÉVEIL, phase 3 : se relève d'un coup, lame dressée vers le ciel à deux mains.
+D.clips.Ascend = {
+  length = 1.8,
+  markers = { { 0.30, "Burst" } },
+  move = {},
+  keys = {
+    { 0.00, "hold", { Waist = { -10, 0, 0 }, Neck = { -24, 0, 0 }, RA = { 20, -20, 10, -10, 0, -35 }, LA = { 20, -20, 10, -10, 1 },
+      LeftHip = { 84, 0, -8 }, LeftKnee = { -92, 0, 0 }, LeftAnkle = { 8, 0, 0 }, RightHip = { -6, 0, 6 }, RightKnee = { -100, 0, 0 }, RightAnkle = { -10, 0, 0 } } },
+    { 0.30, "snap", { Waist = { 12, 0, 0 }, Neck = { 26, 0, 0 }, RA = { 0, 85, 5, 88, 0, 92 }, LA = { 20, 80, 10, 85, 1 },
+      LeftHip = { 6, 0, -14 }, LeftKnee = { -14, 0, 0 }, LeftAnkle = { 8, 0, 0 }, RightHip = { 4, 0, 14 }, RightKnee = { -14, 0, 0 }, RightAnkle = { 8, 0, 0 }, Lift = 1.2, Snap = 0.4 } },
+    { 1.10, "hold", {} },
+    { 1.80, "smooth", "GUARD" },
+  },
+}
+
+-- ENSŌ (ultime) : bond, un tour et demi lame tendue pour peindre le cercle dans le ciel, plongée au centre.
+D.clips.Enso = {
+  length = 2.7,
+  markers = { { 0.42, "Jump" }, { 0.62, "TrailOn" }, { 1.32, "TrailOff" }, { 1.45, "Dive" }, { 1.75, "Hit" } },
+  move = {},
+  keys = {
+    { 0.00, "hold", {} },
+    { 0.25, "smooth", with(CROUCH, { Waist = { -30, 0, 0 }, RA = { -30, -40, -20, -30, -10, -28 }, LA = { 30, -50, 20, -50, 1 } }) },
+    { 0.45, "launch", with(TUCK, { Waist = { 10, 0, 0 }, RA = { 0, 75, 0, 85, 0, 140 }, LA = { 30, 60, 20, 70, 1 }, Snap = 0 }) },
+    { 0.60, "smooth", { Waist = { -6, 0, 0 }, RA = { -90, -15, -90, -15, -90, -25 }, LA = { 90, -10, 90, 0, 0 } } },
+    { 1.30, "flat", { Root = { 0, -400, 0 } } },
+    { 1.50, "smooth", with(TUCK, { Root = { 0, -360, 0 }, Waist = { -10, 0, 0 }, RA = { 0, 40, 0, 30, 0, -80 }, LA = { 20, 40, 10, 30, 1 } }) },
+    { 1.75, "snap", with(CROUCH, { Root = { 0, -360, 0 }, Waist = { -38, 0, 0 }, RA = { 0, -20, 0, -40, 0, -88 }, LA = { 20, -20, 10, -40, 1 }, Snap = 1,
+      LeftHip = { 84, 0, -12 }, LeftKnee = { -118, 0, 0 }, RightHip = { 30, 0, 14 }, RightKnee = { -120, 0, 0 } }) },
+    { 2.10, "hold", {} },
+    { 2.70, "smooth", G({ Root = { 0, -360, 0 } }) },
+  },
+}
+
+return D
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX3"><Properties><string name="Name">Anim</string><ProtectedString name="Source"><![CDATA[-- Anim : moteur de poses (clips d'AnimData + locomotion procédurale + mélanges).
+-- Une pose = { Joint = {rx,ry,rz}, RA = {6 angles}, LA = {5 valeurs}, RootPos = {x,y,z}, Lift = n, Snap = 0..1 }.
+-- Dans un clip, les valeurs sont interpolées telles quelles (0 -> -720 fait deux tours) ;
+-- entre deux poses différentes (fondu, locomotion), les angles prennent le chemin le plus court.
+-- Les poses sont IMMUABLES une fois créées.
+local Util = require(script.Parent.Util)
+local Data = require(script.Parent.AnimData)
+
+local Anim = {}
+Anim.Data = Data
+
+local SCALARS = { Lift = 0, Snap = 1 }
+
+local function copyPose(p)
+  local n = {}
+  for k, v in pairs(p) do
+    if type(v) == "table" then
+      local t = {}
+      for i = 1, #v do t[i] = v[i] end
+      n[k] = t
+    else n[k] = v end
+  end
+  return n
+end
+Anim.copyPose = copyPose
+
+local function wrap(a) return ((a + 180) % 360) - 180 end
+
+function Anim.with(base, over)
+  local n = copyPose(base)
+  for k, v in pairs(over) do
+    if type(v) == "table" then
+      local t = {}
+      for i = 1, #v do t[i] = v[i] end
+      n[k] = t
+    else n[k] = v end
+  end
+  return n
+end
+
+local EASE = {
+  snap = function(u) return 1 - (1 - u) ^ 3 end,
+  smooth = function(u) return u * u * (3 - 2 * u) end,
+  launch = function(u) return u * u end,
+  flat = function(u) return u end,
+  back = function(u) local c1 = 1.70158 local c3 = c1 + 1 return 1 + c3 * (u - 1) ^ 3 + c1 * (u - 1) ^ 2 end,
+  hold = function(u) if u >= 1 then return 1 end return 0 end,
+  out = function(u) return 1 - (1 - u) * (1 - u) end,
+}
+Anim.EASE = EASE
+
+local function overlay(prev, over)
+  if over == "GUARD" then
+    local n = copyPose(Data.GUARD)
+    n.Lift = 0
+    n.Snap = 1
+    return n
+  end
+  return Anim.with(prev, over)
+end
+
+function Anim.resolve(clip)
+  if clip._res then return clip._res end
+  local res = {}
+  local prev = copyPose(Data.GUARD)
+  prev.Lift = 0
+  prev.Snap = 1
+  for i, k in ipairs(clip.keys) do
+    local pose = overlay(prev, k[3])
+    res[i] = { t = k[1], ease = k[2], pose = pose }
+    prev = pose
+  end
+  clip._res = res
+  return res
+end
+
+local function lerpArr(a, b, w, short, key)
+  if not a then return b end
+  if not b then return a end
+  local n = {}
+  local len = math.max(#a, #b)
+  for i = 1, len do
+    local x, y = a[i] or 0, b[i] or 0
+    if short and key ~= "RootPos" and not (key == "LA" and i == 5) then
+      n[i] = x + wrap(y - x) * w
+    else
+      n[i] = x + (y - x) * w
+    end
+  end
+  return n
+end
+
+local function mix(a, b, w, short)
+  if w <= 0 then return a end
+  if w >= 1 then return b end
+  local n = {}
+  for k, v in pairs(a) do
+    if type(v) == "table" then n[k] = lerpArr(v, b[k], w, short, k)
+    else
+      local y = b[k]
+      if y == nil then y = SCALARS[k] or v end
+      n[k] = v + (y - v) * w
+    end
+  end
+  for k, v in pairs(b) do
+    if n[k] == nil then
+      if type(v) == "table" then n[k] = v
+      else
+        local x = SCALARS[k] or v
+        n[k] = x + (v - x) * w
+      end
+    end
+  end
+  return n
+end
+
+-- mélange entre deux poses : chemin le plus court
+function Anim.blend(a, b, w) return mix(a, b, w, true) end
+
+function Anim.sample(clip, t)
+  local res = Anim.resolve(clip)
+  if t <= res[1].t then return res[1].pose end
+  for i = 2, #res do
+    if t <= res[i].t then
+      local a, b = res[i - 1], res[i]
+      local u = (t - a.t) / math.max(b.t - a.t, 1e-6)
+      local f = EASE[b.ease] or EASE.smooth
+      return mix(a.pose, b.pose, f(u), false)
+    end
+  end
+  return res[#res].pose
+end
+
+function Anim.moveAt(clip, t)
+  local d = 0
+  for _, m in ipairs(clip.move or {}) do
+    local u = math.clamp((t - m[1]) / math.max(m[2] - m[1], 1e-6), 0, 1)
+    d = d + m[3] * (1 - (1 - u) ^ 2)
+  end
+  return d
+end
+
+function Anim.marker(clip, name)
+  for _, m in ipairs(clip.markers) do if m[2] == name then return m[1] end end
+  return nil
+end
+
+------------------------------------------------------------------ locomotion du sabreur
+function Anim.idlePose(t)
+  local b = math.sin(t * 2.2)
+  return Anim.with(Data.GUARD, {
+    Waist = { -14 + b * 1.5, -28, 0 }, Neck = { 6 - b, 26, 0 },
+    RA = { -110, -62 + b * 2, -125, -40 + b * 2, -132, -10 + b * 1.5 },
+    LA = { 30, -40 + b * 3, 46, -10 + b * 3, 0 },
+    LeftKnee = { -50 - b * 2, 0, 0 }, RightKnee = { -42 - b * 2, 0, 0 },
+    RootPos = { 0, -0.03 * b, 0 }, Lift = 0, Snap = 1,
+  })
+end
+
+-- course : lame traînée derrière, buste penché
+function Anim.runPose(phase, s)
+  local sn, cs = math.sin(phase), math.cos(phase)
+  local hipR, hipL = 58 * sn, -58 * sn
+  local kneeR = -(20 + 75 * math.max(0, cs))
+  local kneeL = -(20 + 75 * math.max(0, -cs))
+  return {
+    Root = { 0, 0, 0 },
+    Waist = { -26 * s, 10 * sn, 0 }, Neck = { 16 * s, -10 * sn, 0 },
+    RightHip = { hipR, 0, 3 }, LeftHip = { hipL, 0, -3 },
+    RightKnee = { kneeR, 0, 0 }, LeftKnee = { kneeL, 0, 0 },
+    RightAnkle = { -(hipR + kneeR) * 0.5, 0, 0 }, LeftAnkle = { -(hipL + kneeL) * 0.5, 0, 0 },
+    RA = { -150, -40 + 6 * sn, -165, -22 + 6 * sn, -178, 4 },
+    LA = { 40 * sn, -30, 50 * sn + 20, 10, 0 },
+    RootPos = { 0, 0, 0 }, Lift = 0.14 * math.abs(cs), Snap = 1,
+  }
+end
+
+function Anim.airPose(vy)
+  local up = math.clamp(vy / 40, -1, 1)
+  return {
+    Root = { 0, 0, 0 }, Waist = { -14, -12, 0 }, Neck = { 10, 10, 0 },
+    LeftHip = { 50 + 20 * up, 0, -8 }, RightHip = { 18 - 12 * up, 0, 8 },
+    LeftKnee = { -86 - 20 * up, 0, 0 }, RightKnee = { -64 - 20 * up, 0, 0 },
+    LeftAnkle = { 20, 0, 0 }, RightAnkle = { 10, 0, 0 },
+    RA = { -110, 10 * up, -130, 20, -160, 30 }, LA = { 60, 10 + 30 * up, 80, 30, 0 },
+    Lift = 0, Snap = 0,
+  }
+end
+
+-- mannequin touché (bras en Euler : pas de sabre)
+function Anim.staggerPose(t, k, side)
+  local u = math.clamp(t / 0.5, 0, 1)
+  local a = (1 - u) * k
+  return {
+    Root = { 0, 0, 0 },
+    Waist = { 22 * a, 18 * a * side, 10 * a * side }, Neck = { 28 * a, -14 * a * side, 0 },
+    LeftShoulder = { 40 + 80 * a, 0, -30 - 30 * a }, RightShoulder = { 40 + 80 * a, 0, 30 + 30 * a },
+    LeftElbow = { 30 + 50 * a, 0, 0 }, RightElbow = { 30 + 50 * a, 0, 0 },
+    LeftHip = { 14 * a, 0, -4 }, RightHip = { -10 * a, 0, 4 },
+    LeftKnee = { -22 * a, 0, 0 }, RightKnee = { -14 * a, 0, 0 },
+    Lift = 0,
+  }
+end
+
+------------------------------------------------------------------ lecteur
+local Player = {}
+Player.__index = Player
+
+function Anim.newPlayer(rig)
+  local self = setmetatable({}, Player)
+  self.rig = rig
+  self.clip = nil
+  self.t = 0
+  self.speed = 1
+  self.since = 0
+  self.freeze = 0
+  self.last = Anim.idlePose(0)
+  return self
+end
+
+function Player:play(name, opts)
+  opts = opts or {}
+  local clip = Data.clips[name]
+  if not clip then error("clip inconnu : " .. tostring(name)) end
+  self.clip = clip
+  self.name = name
+  self.t = opts.start or 0
+  self.since = 0
+  self.speed = opts.speed or 1
+  self.onMarker = opts.onMarker
+  self.onDone = opts.onDone
+  self.fadeIn = opts.fadeIn or 0.06
+  self.fadeOut = opts.fadeOut or 0.18
+  self.from = self.last
+  self.fired = {}
+  for i, m in ipairs(clip.markers) do if m[1] < self.t then self.fired[i] = true end end
+  self.stopT = nil
+  Anim.resolve(clip)
+end
+
+function Player:stop(fadeOut)
+  if self.clip then
+    self.stopT = 0
+    self.fadeOut = fadeOut or self.fadeOut
+  end
+end
+function Player:isPlaying() return self.clip ~= nil end
+function Player:hitstop(d) if d > self.freeze then self.freeze = d end end
+function Player:progress() return self.t end
+
+function Player:update(dt, loco)
+  local out = loco
+  local step = dt
+  if self.freeze > 0 then
+    self.freeze = self.freeze - dt
+    step = 0
+  end
+  if self.clip then
+    local clip = self.clip
+    self.since = self.since + dt
+    self.t = self.t + step * self.speed
+    for i, m in ipairs(clip.markers) do
+      if not self.fired[i] and self.t >= m[1] then
+        self.fired[i] = true
+        if self.onMarker then Util.safe(self.onMarker, m[2], m[1]) end
+        if self.clip ~= clip then break end
+      end
+    end
+    if self.clip == clip then
+      local pose = Anim.sample(clip, math.min(self.t, clip.length))
+      local inW = math.clamp(self.since / math.max(self.fadeIn, 1e-4), 0, 1)
+      if inW < 1 then pose = Anim.blend(self.from, pose, Util.smooth(inW)) end
+      local outW = 1
+      if self.stopT ~= nil then
+        self.stopT = self.stopT + dt
+        outW = 1 - math.clamp(self.stopT / math.max(self.fadeOut, 1e-4), 0, 1)
+      elseif not clip.hold then
+        outW = math.clamp((clip.length - self.t) / math.max(self.fadeOut, 1e-4), 0, 1)
+      end
+      if outW < 1 then pose = Anim.blend(loco, pose, Util.smooth(outW)) end
+      out = pose
+      local finished = (self.stopT ~= nil and outW <= 0) or ((not clip.hold) and self.t >= clip.length)
+      if finished then
+        self.clip = nil
+        local cb = self.onDone
+        self.onDone = nil
+        if cb then Util.safe(cb) end
+      end
+    else
+      out = self.last
+    end
+  end
+  self.last = out
+  return out
+end
+
+return Anim
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX4"><Properties><string name="Name">Ink</string><ProtectedString name="Source"><![CDATA[-- Ink : effets « encre et braise » (pas d'aplats géométriques : tout est un TRAIT de pinceau).
+-- Un trait = une chaîne de Beams face caméra posés sur des points, avec :
+--   * une pression (largeur qui enfle puis s'affine), * un lavis translucide autour (le papier boit l'encre),
+--   * des poils secs (fins filaments décalés, avec des trous, qui s'arrêtent avant le trait),
+--   * un cœur de braise optionnel (LightEmission), * une queue qui s'amincit avec l'âge.
+-- Autres motifs : taches et gouttes au sol (SurfaceGui), gouttelettes balistiques, sceaux rouges, idéogramme peint,
+-- ensō, dragon d'encre, lignes de téléportation.
+local Util = require(script.Parent.Util)
+local N = Util.N
+local V3 = Vector3.new
+local C = Color3.fromRGB
+
+local Ink = {}
+Ink.COL = {
+  ink = C(14, 12, 20), ink2 = C(30, 26, 38), wash = C(70, 64, 86), ember = C(255, 100, 14), emberHot = C(255, 176, 64),
+  gold = C(255, 214, 120), red = C(190, 28, 32), paper = C(244, 234, 210), cyan = C(70, 224, 236), white = C(255, 246, 228),
+}
+local K = Ink.COL
+
+local host
+local function getHost()
+  if host and host.Parent then return host end
+  host = Util.part({ Name = "EncreHote", Transparency = 1, Size = V3(0.2, 0.2, 0.2), CFrame = CFrame.new(), Material = Enum.Material.SmoothPlastic })
+  return host
+end
+local function camPos() local c = workspace.CurrentCamera return c and c.CFrame.Position or V3(0, 20, 40) end
+
+------------------------------------------------------------------ le trait
+local Stroke = {}
+Stroke.__index = Stroke
+local active = {}
+local loop
+
+local function ensureLoop()
+  if loop then return end
+  loop = Util.every(function(dt)
+    for i = #active, 1, -1 do
+      local s = active[i]
+      local ok, dead = pcall(s.step, s, dt)
+      if not ok then
+        Util.errors[#Util.errors + 1] = "trait : " .. tostring(dead)
+        dead = true
+      end
+      if dead then
+        s:destroy()
+        table.remove(active, i)
+      end
+    end
+    return false
+  end)
+end
+
+-- opts : width, life, color, core (Color3|nil), glow (bool), strands (nb), wash (bool), coreScale, z
+function Ink.stroke(opts)
+  ensureLoop()
+  local s = setmetatable({}, Stroke)
+  s.width = opts.width or 1.5
+  s.life = opts.life or 0.6
+  s.pts = {}
+  s.t = 0
+  s.done = false
+  s.folder = N("Folder", { Name = "Trait" }, Util.fxRoot())
+  s.layers = {}
+  local function layer(def) s.layers[#s.layers + 1] = def end
+  if opts.wash ~= false then
+    layer({ scale = 1.9, color = opts.washColor or K.wash, tr = opts.washTr or 0.7, le = 0, z = -1, lifeK = 0.6, off = 0, tex = Util.TEX.smoke })
+  end
+  layer({ scale = 1, color = opts.color or K.ink, tr = opts.tr or 0.02, le = 0, z = 0, lifeK = 1, off = 0 })
+  for i = 1, (opts.strands or 3) do
+    local side = (i % 2 == 0) and 1 or -1
+    layer({ scale = Util.rand(0.06, 0.14), color = opts.color or K.ink, tr = 0.12, le = 0, z = 0.1, lifeK = Util.rand(0.45, 1.05), off = side * Util.rand(0.5, 0.95), gap = 0.18, stop = Util.rand(0.75, 1.0) })
+  end
+  -- 飛白 « blanc volant » : le pinceau sec laisse passer le papier en filets clairs dans l'encre
+  for i = 1, (opts.feibai or 2) do
+    layer({ scale = Util.rand(0.05, 0.1), color = K.paper, tr = 0.05, le = 0, z = 0.3, lifeK = Util.rand(0.5, 0.8), off = Util.rand(-0.45, 0.45), gap = 0.35 })
+  end
+  if opts.glow then
+    layer({ scale = 0.95, color = K.emberHot, tr = 0.5, le = 1, bright = 2, z = 0.5, lifeK = 0.45, off = 0 })
+  end
+  if opts.core then
+    layer({ scale = opts.coreScale or 0.26, color = opts.core, tr = 0, le = 1, bright = 4, z = 1, lifeK = 0.5, off = 0 })
+  end
+  for _, L in ipairs(s.layers) do L.atts, L.beams, L.head = {}, {}, 1 end
+  active[#active + 1] = s
+  return s
+end
+
+-- ajoute un point ; w = pression (0..1.5)
+function Stroke:add(p, w)
+  w = w or 1
+  local prev = self.pts[#self.pts]
+  local dir = prev and (p - prev.p) or nil
+  if prev and dir.Magnitude < 0.05 then return end
+  local idx = #self.pts + 1
+  local perp = V3(0, 1, 0)
+  if dir then
+    local tc = (camPos() - p)
+    local c = dir:Cross(tc)
+    if c.Magnitude > 1e-4 then perp = c.Unit end
+  end
+  self.pts[idx] = { p = p, w = w, t = self.t }
+  local h = getHost()
+  for _, L in ipairs(self.layers) do
+    local pos = p + perp * (L.off * 0.5 * self.width * w)
+    local a = Instance.new("Attachment")
+    a.Position = pos
+    a.Parent = h
+    L.atts[idx] = a
+    if idx > 1 and L.atts[idx - 1] and not (L.gap and Util.chance(L.gap)) and not L.stopped then
+      local b = Instance.new("Beam")
+      b.Attachment0 = L.atts[idx - 1]
+      b.Attachment1 = a
+      b.FaceCamera = true
+      b.Segments = 1
+      b.Color = ColorSequence.new(L.color)
+      b.Transparency = NumberSequence.new(L.tr)
+      b.LightEmission = L.le
+      b.LightInfluence = 0
+      b.Brightness = L.bright or 1
+      b.ZOffset = L.z
+      if L.tex then
+        b.Texture = L.tex
+        b.TextureMode = Enum.TextureMode.Wrap
+        b.TextureLength = 3
+        b.TextureSpeed = 0
+      end
+      b.Width0 = self.width * L.scale * prev.w
+      b.Width1 = self.width * L.scale * w
+      b.Parent = self.folder
+      L.beams[idx] = b
+    end
+  end
+end
+
+-- termine le trait : la fin s'effile (relève du pinceau)
+function Stroke:finish(flick)
+  local n = #self.pts
+  local k = math.min(n - 1, flick or 4)
+  for i = 0, k - 1 do
+    local p = self.pts[n - i]
+    if p then p.w = p.w * ((i + 1) / (k + 1)) * 0.9 end
+  end
+  for _, L in ipairs(self.layers) do
+    for i = math.max(2, n - k), n do
+      local b = L.beams[i]
+      if b then
+        b.Width0 = self.width * L.scale * self.pts[i - 1].w
+        b.Width1 = self.width * L.scale * self.pts[i].w
+      end
+    end
+  end
+  self.done = true
+end
+
+local function shrink(age, life)
+  local u = age / life
+  if u <= 0.3 then return 1 end
+  if u >= 1 then return 0 end
+  local x = (u - 0.3) / 0.7
+  return 1 - x * x * (3 - 2 * x)
+end
+
+function Stroke:step(dt)
+  self.t = self.t + dt
+  local alive = false
+  local n = #self.pts
+  for _, L in ipairs(self.layers) do
+    local life = self.life * L.lifeK
+    local thresh = life * 0.3
+    local i = L.head
+    while i <= n do
+      local p = self.pts[i]
+      local age = self.t - p.t
+      if age < thresh then alive = true break end
+      local k = shrink(age, life)
+      local wi = self.width * L.scale * p.w * k
+      local b = L.beams[i]
+      if b then b.Width1 = wi end
+      local nb = L.beams[i + 1]
+      if nb then nb.Width0 = wi end
+      if k <= 0 and i == L.head then
+        if b then b:Destroy() L.beams[i] = nil end
+        if L.atts[i - 1] then L.atts[i - 1]:Destroy() L.atts[i - 1] = nil end
+        L.head = i + 1
+      elseif k > 0 then
+        alive = true
+      end
+      i = i + 1
+    end
+  end
+  return self.done and not alive
+end
+
+function Stroke:destroy()
+  for _, L in ipairs(self.layers) do
+    for _, a in pairs(L.atts) do if a then a:Destroy() end end
+  end
+  if self.folder then self.folder:Destroy() end
+  self.folder = nil
+end
+
+-- pression d'un trait calligraphique : appui, plein, délié
+function Ink.pressure(u)
+  if u < 0.1 then return 0.45 + 5.5 * u end
+  if u > 0.72 then return math.max(0.12, 1 - (u - 0.72) / 0.28 * 0.88) end
+  return 1 + 0.08 * math.sin(u * 23)
+end
+
+-- trace un trait le long d'une polyligne en `dur` secondes. opts = opts du trait (+ spacing)
+function Ink.path(points, opts, dur, onTip)
+  local s = Ink.stroke(opts)
+  local total, lens = 0, {}
+  for i = 2, #points do lens[i] = (points[i] - points[i - 1]).Magnitude total = total + lens[i] end
+  local spacing = opts.spacing or math.max(0.5, total / 40)
+  local samples = {}
+  local d = 0
+  while d <= total do samples[#samples + 1] = d d = d + spacing end
+  samples[#samples + 1] = total
+  local function at(dist)
+    local acc = 0
+    for i = 2, #points do
+      if dist <= acc + lens[i] or i == #points then
+        return points[i - 1]:Lerp(points[i], math.clamp((dist - acc) / math.max(lens[i], 1e-4), 0, 1))
+      end
+      acc = acc + lens[i]
+    end
+    return points[#points]
+  end
+  local idx = 1
+  local press = opts.pressure or Ink.pressure
+  local function emitUpTo(u)
+    while idx <= #samples and samples[idx] <= u * total + 1e-6 do
+      local q = samples[idx] / math.max(total, 1e-4)
+      local pos = at(samples[idx])
+      s:add(pos, press(q))
+      if onTip then onTip(pos) end
+      idx = idx + 1
+    end
+  end
+  if (dur or 0) <= 0 then
+    emitUpTo(1)
+    s.done = true
+  else
+    Util.over(dur, function(a) emitUpTo(a) end, function() emitUpTo(1) s.done = true end)
+  end
+  return s
+end
+
+------------------------------------------------------------------ taches au sol
+local splats = {}
+-- tache d'encre : goutte principale, satellites, giclures allongées dans la direction dir
+function Ink.splat(pos, r, opts)
+  opts = opts or {}
+  local color = opts.color or K.ink
+  local part = Util.part({ Name = "Tache", Transparency = 1, Material = Enum.Material.SmoothPlastic, Size = V3(r * 2, 0.05, r * 2),
+    CFrame = CFrame.new(pos.X, 0.04 + Util.rand(0, 0.02), pos.Z) * CFrame.Angles(0, Util.rand(0, 6.28), 0) })
+  local sg = N("SurfaceGui", { Face = Enum.NormalId.Top, CanvasSize = Vector2.new(256, 256), LightInfluence = 0, Brightness = 1, ResetOnSpawn = false }, part)
+  local grp = N("CanvasGroup", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, GroupTransparency = 0 }, sg)
+  local function blob(x, y, s, sy, rot, col, tr)
+    local f = N("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(x, y), Size = UDim2.fromScale(s, sy or s), Rotation = rot or 0,
+      BackgroundColor3 = col or color, BackgroundTransparency = tr or 0, BorderSizePixel = 0 }, grp)
+    N("UICorner", { CornerRadius = UDim.new(0.5, 0) }, f)
+    return f
+  end
+  if opts.mini then
+    blob(0.5, 0.5, 0.5, 0.42, Util.rand(0, 180))
+    blob(0.5 + Util.rand(-0.3, 0.3), 0.5 + Util.rand(-0.3, 0.3), 0.14)
+  else
+  blob(0.5, 0.5, 0.62, 0.62, 0, opts.bleed or K.wash, 0.72)  -- le papier boit l'encre
+  blob(0.5, 0.5, 0.36, 0.3, Util.rand(0, 180))
+  for i = 1, 4 do blob(0.5 + Util.rand(-0.1, 0.1), 0.5 + Util.rand(-0.1, 0.1), Util.rand(0.14, 0.26), Util.rand(0.12, 0.22), Util.rand(0, 180)) end
+  local dirA = opts.dir and math.atan2(opts.dir.Z, opts.dir.X) or nil
+  for i = 1, opts.n or 9 do
+    local a = dirA and (dirA + Util.rand(-0.9, 0.9)) or Util.rand(0, 6.28)
+    local d = Util.rand(0.2, 0.46)
+    local x, y = 0.5 + math.cos(a) * d, 0.5 + math.sin(a) * d
+    local len = Util.rand(0.06, 0.22)
+    blob(0.5 + math.cos(a) * (d - len / 2), 0.5 + math.sin(a) * (d - len / 2), len, Util.rand(0.015, 0.04), math.deg(a))
+    blob(x, y, Util.rand(0.025, 0.07))
+  end
+  if opts.ember then
+    for i = 1, 4 do blob(0.5 + Util.rand(-0.25, 0.25), 0.5 + Util.rand(-0.25, 0.25), Util.rand(0.03, 0.08), nil, 0, K.ember, 0) end
+  end
+  end
+  local life = opts.life or 7
+  splats[#splats + 1] = part
+  if #splats > 45 then
+    local old = table.remove(splats, 1)
+    if old and old.Parent then old:Destroy() end
+  end
+  Util.over(0.12, function(a) part.Size = V3(r * 2 * (0.6 + 0.4 * Util.outCubic(a)), 0.05, r * 2 * (0.6 + 0.4 * Util.outCubic(a))) end)
+  Util.over(life * 0.4, function(a) grp.GroupTransparency = a end, function() if part.Parent then part:Destroy() end end, life * 0.6)
+  return part
+end
+
+-- gouttelettes balistiques : retombent et laissent une tache
+function Ink.droplets(pos, n, speed, opts)
+  opts = opts or {}
+  local color = opts.color or K.ink
+  for i = 1, n do
+    local s = Util.rand(0.18, 0.45) * (opts.size or 1)
+    local hot = Util.chance(opts.emberP or 0)
+    local b = Util.ball(CFrame.new(pos), s, hot and K.ember or color, 0)
+    b.Material = hot and Enum.Material.Neon or Enum.Material.SmoothPlastic
+    local dir = opts.dir and (opts.dir + V3(Util.rand(-0.7, 0.7), Util.rand(0.2, 1.1), Util.rand(-0.7, 0.7))) or V3(Util.rand(-1, 1), Util.rand(0.4, 1.4), Util.rand(-1, 1))
+    local v = dir.Unit * Util.rand(speed * 0.4, speed)
+    local p = pos
+    local t = 0
+    Util.every(function(dt)
+      t = t + dt
+      v = v + V3(0, -60, 0) * dt
+      p = p + v * dt
+      if not b.Parent then return true end
+      if p.Y <= 0.05 or t > 2.5 then
+        b:Destroy()
+        if t <= 2.5 and opts.splat ~= false then Ink.splat(V3(p.X, 0, p.Z), s * Util.rand(1.6, 2.6), { mini = true, life = opts.life or 4, color = color }) end
+        return true
+      end
+      b.CFrame = CFrame.new(p)
+      b.Size = V3(s, s, s) * (1 + math.min(1.5, v.Magnitude / 60))
+      return false
+    end)
+  end
+end
+
+------------------------------------------------------------------ marques de coupe
+-- coupe : un trait droit qui traverse la cible (angle dans le plan de la caméra)
+function Ink.cut(center, len, angle, opts)
+  opts = opts or {}
+  local cam = workspace.CurrentCamera
+  local cf = cam and cam.CFrame or CFrame.new()
+  local up = cf.UpVector * math.cos(angle) + cf.RightVector * math.sin(angle)
+  local a = center + up * (len / 2)
+  local b = center - up * (len / 2)
+  return Ink.path({ a, b }, { width = opts.width or 1.1, life = opts.life or 0.55, core = opts.core or K.emberHot, coreScale = 0.18, strands = 3, glow = opts.glow, spacing = len / 14 }, opts.dur or 0.06)
+end
+
+-- sceau rouge (tampon) : au sol ou face caméra
+function Ink.seal(pos, glyph, size, opts)
+  opts = opts or {}
+  local life = opts.life or 2.2
+  local part, gui
+  if opts.ground then
+    part = Util.part({ Name = "Sceau", Transparency = 1, Material = Enum.Material.SmoothPlastic, Size = V3(size, 0.05, size), CFrame = CFrame.new(pos.X, 0.09, pos.Z) * CFrame.Angles(0, opts.yaw or 0, 0) })
+    gui = N("SurfaceGui", { Face = Enum.NormalId.Top, CanvasSize = Vector2.new(256, 256), LightInfluence = 0, Brightness = 1.2 }, part)
+  else
+    part = Util.part({ Name = "Sceau", Transparency = 1, Material = Enum.Material.SmoothPlastic, Size = V3(0.2, 0.2, 0.2), CFrame = CFrame.new(pos) })
+    gui = N("BillboardGui", { Size = UDim2.new(size, 0, size, 0), AlwaysOnTop = true, LightInfluence = 0, Brightness = 1.2 }, part)
+  end
+  local grp = N("CanvasGroup", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, GroupTransparency = 0 }, gui)
+  local box = N("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.9, 0.9), BackgroundColor3 = K.red, BorderSizePixel = 0, Rotation = opts.rot or Util.rand(-6, 6) }, grp)
+  N("UICorner", { CornerRadius = UDim.new(0.08, 0) }, box)
+  local inner = N("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.84, 0.84), BackgroundTransparency = 1, BorderSizePixel = 0 }, box)
+  N("UIStroke", { Color = K.paper, Thickness = 4, Transparency = 0.15 }, inner)
+  N("UICorner", { CornerRadius = UDim.new(0.06, 0) }, inner)
+  N("TextLabel", { Size = UDim2.fromScale(0.8, 0.8), Position = UDim2.fromScale(0.1, 0.06), BackgroundTransparency = 1, Text = glyph, TextScaled = true, Font = Enum.Font.SourceSansBold, TextColor3 = K.paper }, box)
+  -- usure du tampon : quelques taches de papier dans l'encre rouge
+  for i = 1, 6 do
+    local f = N("Frame", { Position = UDim2.fromScale(Util.rand(0.05, 0.9), Util.rand(0.05, 0.9)), Size = UDim2.fromScale(Util.rand(0.02, 0.06), Util.rand(0.02, 0.05)), BackgroundColor3 = K.paper, BackgroundTransparency = 0.3, BorderSizePixel = 0 }, box)
+    N("UICorner", { CornerRadius = UDim.new(0.5, 0) }, f)
+  end
+  -- le tampon frappe : il arrive grand puis claque à sa taille
+  box.Size = UDim2.fromScale(1.6, 1.6)
+  grp.GroupTransparency = 0.6
+  Util.over(0.12, function(a) local s = 1.6 - 0.7 * Util.outCubic(a) box.Size = UDim2.fromScale(s, s) grp.GroupTransparency = 0.6 * (1 - a) end)
+  Util.over(life * 0.35, function(a) grp.GroupTransparency = a end, function() part:Destroy() end, life * 0.65)
+  return part
+end
+
+------------------------------------------------------------------ cercle (ensō), anneaux
+-- ensō horizontal : un cercle ouvert peint d'un seul geste, appui au départ, poils secs à la fin
+function Ink.enso(center, radius, dur, opts)
+  opts = opts or {}
+  local pts = {}
+  local a0 = opts.a0 or Util.rand(0, 6.28)
+  local span = opts.span or (math.pi * 2 * 0.9)
+  local n = opts.n or 56
+  for i = 0, n do
+    local a = a0 + span * (i / n)
+    local r = radius * (1 + 0.03 * math.sin(i * 0.7))
+    pts[#pts + 1] = center + V3(math.cos(a) * r, (opts.rise or 0) * (i / n), math.sin(a) * r)
+  end
+  return Ink.path(pts, { width = opts.width or 3, life = opts.life or 2.4, core = opts.core, glow = opts.glow, strands = opts.strands or 5, wash = opts.wash, feibai = opts.feibai, spacing = radius * span / n,
+    pressure = function(u) if u < 0.08 then return 0.6 + 5 * u end if u > 0.8 then return math.max(0.2, 1 - (u - 0.8) * 3.5) end return 1 - 0.25 * u end }, dur)
+end
+
+-- anneaux d'encre au sol qui s'élargissent (plusieurs traits circulaires décalés dans le temps)
+function Ink.rings(pos, r0, r1, count, opts)
+  opts = opts or {}
+  for i = 1, count do
+    local r = r0 + (r1 - r0) * (i - 1) / math.max(1, count - 1)
+    Util.later((i - 1) * (opts.step or 0.06), function()
+      Ink.enso(V3(pos.X, 0.35, pos.Z), r, 0.1, { width = (opts.width or 1.2) * Util.rand(0.45, 0.8) * (1 - 0.4 * (i - 1) / count), feibai = 0, life = opts.life or 0.7, core = opts.core, span = math.pi * 2 * Util.rand(0.75, 0.95), n = 28, strands = 2, wash = false })
+    end)
+  end
+end
+
+------------------------------------------------------------------ téléportation
+-- disparition : implosion + éclaboussure ; apparition : anneau cyan 1 -> 19 studs en 0,14 s (recette du skill)
+function Ink.vanish(pos)
+  Util.flash(CFrame.new(pos), 4, 0.3, 0.12, K.ink)
+  Ink.droplets(pos, 6, 22, { size = 0.8, life = 3 })
+end
+function Ink.appear(pos, ground)
+  Util.shockRing(CFrame.new(ground.X, 0.1, ground.Z), 1, 19, 0.14, K.cyan, 18, 2)
+  Util.flash(CFrame.new(pos), 0.5, 3.2, 0.12, K.cyan)
+end
+function Ink.streak(a, b, opts)
+  opts = opts or {}
+  return Ink.path({ a, b }, { width = opts.width or 0.9, life = opts.life or 0.35, strands = 3, wash = false, feibai = 1, core = opts.core, spacing = 0.6,
+    pressure = function(u) return 0.3 + 0.9 * math.sin(math.pi * u) end }, opts.dur or 0.05)
+end
+
+------------------------------------------------------------------ braise
+function Ink.flames(pos, power, dur)
+  local h = Util.host(CFrame.new(pos), 2 + power)
+  local e = Util.emitter(h, {
+    Texture = Util.TEX.fire, Color = Util.csq({ { 0, K.white }, { 0.25, K.emberHot }, { 0.7, K.ember }, { 1, C(120, 20, 10) } }), LightEmission = 1,
+    Shape = Enum.ParticleEmitterShape.Box, Rate = 0, Lifetime = NumberRange.new(0.4, 0.9), Speed = NumberRange.new(6, 14 + power * 3),
+    EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(25, 25), Size = Util.nsq({ { 0, 1.2 + power * 0.4 }, { 1, 0.2 } }),
+    Transparency = Util.nsq({ { 0, 0.1 }, { 0.7, 0.4 }, { 1, 1 } }), RotSpeed = NumberRange.new(-120, 120), Rotation = NumberRange.new(0, 360), Acceleration = V3(0, 10, 0),
+  })
+  e:Emit(math.floor(14 + power * 8))
+  local sp = Util.emitter(h, { Texture = Util.TEX.spark, Color = Util.csq2(K.emberHot, K.ember), LightEmission = 1, Rate = 0, Lifetime = NumberRange.new(0.6, 1.4),
+    Speed = NumberRange.new(10, 26), SpreadAngle = Vector2.new(70, 70), EmissionDirection = Enum.NormalId.Top, Acceleration = V3(0, -20, 0), Size = Util.nsq({ { 0, 0.4 }, { 1, 0 } }) })
+  sp:Emit(math.floor(10 + power * 6))
+  local l = Util.light(h, K.ember, 4 + power, 14 + power * 3)
+  Util.over(dur or 0.7, function(a) l.Brightness = (4 + power) * (1 - a) * (0.8 + 0.2 * math.sin(a * 40)) end, function() Util.debris(h, 1.5) end)
+end
+
+------------------------------------------------------------------ idéogramme peint
+-- 永 (« éternité ») : contient les huit traits fondamentaux de la calligraphie. Coordonnées 0..1, y vers le bas.
+Ink.GLYPH_YONG = {
+  { V3(0.46, 0.05, 0), V3(0.55, 0.15, 0) },
+  { V3(0.24, 0.32, 0), V3(0.44, 0.30, 0), V3(0.20, 0.62, 0) },
+  { V3(0.50, 0.20, 0), V3(0.51, 0.55, 0), V3(0.50, 0.90, 0), V3(0.40, 0.83, 0) },
+  { V3(0.80, 0.28, 0), V3(0.58, 0.46, 0) },
+  { V3(0.58, 0.46, 0), V3(0.72, 0.66, 0), V3(0.92, 0.88, 0) },
+}
+-- peint un idéogramme dans le plan de cf (face caméra), trait après trait ; onTip(pos) suit le pinceau
+function Ink.paint(glyph, cf, size, dur, opts, onTip, onDone)
+  opts = opts or {}
+  local per = dur / #glyph
+  local strokes = {}
+  local function map(v) return (cf * CFrame.new((v.X - 0.5) * size, (0.5 - v.Y) * size, 0)).Position end
+  for i, st in ipairs(glyph) do
+    Util.later((i - 1) * per, function()
+      local pts = {}
+      for _, v in ipairs(st) do pts[#pts + 1] = map(v) end
+      strokes[i] = Ink.path(pts, { width = opts.width or size * 0.1, life = opts.life or 3, strands = opts.strands or 3, core = opts.core, glow = opts.glow, spacing = size / 36 }, per * 0.85, onTip)
+      -- l'encre coule : quelques gouttes tombent du trait
+      Util.later(per * 0.6, function() Ink.droplets(pts[#pts], 2, 4, { size = 0.9, dir = V3(0, -1, 0), life = 4 }) end)
+    end)
+  end
+  if onDone then Util.later(dur, onDone) end
+  return strokes, map
+end
+
+------------------------------------------------------------------ dragon d'encre
+-- pathFn(u) -> position (u = 0..1) ; la tête suit le chemin, le corps est un trait épais qui s'effile derrière
+function Ink.dragon(pathFn, dur, opts)
+  opts = opts or {}
+  local sc = opts.scale or 1
+  local folder = N("Folder", { Name = "Dragon" }, Util.fxRoot())
+  local parts = {}
+  local function piece(size, off, color, mat, class)
+    local p = N(class or "Part", { Size = size * sc, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false,
+      Material = mat or Enum.Material.SmoothPlastic, Color = color }, folder)
+    parts[#parts + 1] = { p = p, off = CFrame.new(off.Position * sc) * (off - off.Position) }
+  end
+  local SP, NE = Enum.Material.SmoothPlastic, Enum.Material.Neon
+  piece(V3(2.2, 1.6, 2.6), CFrame.new(0, 0, 0), K.ink, SP)
+  piece(V3(1.5, 1.0, 1.9), CFrame.new(0, -0.15, -2.0), K.ink, SP)
+  piece(V3(1.3, 0.4, 1.9), CFrame.new(0, -0.85, -1.7) * CFrame.Angles(math.rad(14), 0, 0), K.ink2, SP)
+  piece(V3(0.5, 0.26, 0.2), CFrame.new(0.62, 0.25, -1.05), K.ember, NE)
+  piece(V3(0.5, 0.26, 0.2), CFrame.new(-0.62, 0.25, -1.05), K.ember, NE)
+  for _, s in ipairs({ 1, -1 }) do
+    piece(V3(0.32, 0.32, 2.6), CFrame.new(0.65 * s, 0.9, 1.3) * CFrame.Angles(math.rad(28), math.rad(14 * s), 0), K.gold, NE)
+    piece(V3(0.12, 0.12, 2.4), CFrame.new(0.7 * s, -0.4, -2.6) * CFrame.Angles(math.rad(-10), math.rad(-40 * s), 0), K.ember, NE)
+  end
+  for i = 1, 4 do piece(V3(0.4, 1.3, 1.0), CFrame.new(0, 1.0, 0.2 + i * 0.55) * CFrame.Angles(math.rad(-30), 0, 0), K.ink2, SP, "WedgePart") end
+  local body = Ink.stroke({ width = 3.6 * sc, life = opts.life or 0.9, core = K.ember, coreScale = 0.12, glow = opts.glow, strands = 4 })
+  local swirl = Ink.stroke({ width = 0.5 * sc, life = (opts.life or 0.9) * 0.8, color = K.ember, wash = false, strands = 0, core = K.emberHot, coreScale = 0.5 })
+  local last = pathFn(0)
+  local t = 0
+  Util.every(function(dt)
+    t = t + dt
+    local u = math.min(1, t / dur)
+    local p = pathFn(u)
+    local v = p - last
+    if v.Magnitude > 0.01 then
+      local cf = CFrame.lookAt(p, p + v)
+      for _, it in ipairs(parts) do it.p.CFrame = cf * it.off end
+      local w = 1 - 0.5 * u
+      body:add(p - v.Unit * 1.2 * sc, w)
+      local side = cf.RightVector * math.cos(t * 14) + cf.UpVector * math.sin(t * 14)
+      swirl:add(p - v.Unit * 1.5 * sc + side * 1.4 * sc, w)
+    end
+    last = p
+    if u >= 1 then
+      body:finish(6)
+      swirl:finish(4)
+      folder:Destroy()
+      if opts.onDone then Util.safe(opts.onDone, p) end
+      return true
+    end
+    return false
+  end)
+end
+
+return Ink
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX5"><Properties><string name="Name">Cam</string><ProtectedString name="Source"><![CDATA[-- Cam : caméra à la troisième personne (orbite, zoom, secousses, coup de FOV, cadrage d'ultime).
+local Util = require(script.Parent.Util)
+
+local Cam = {}
+Cam.yaw = 0          -- 0 = la caméra est derrière le héros, côté +Z
+Cam.pitch = 0.5
+Cam.dist = 34
+Cam.fov = 70
+Cam.ult = 0          -- 0..1 : cadrage d'ultime (rapproché, plus bas)
+Cam.ultTarget = 0
+local shakeForce, shakeTime, shakeDur = 0, 0, 1
+local fovAdd, fovDur, fovT = 0, 1, 0
+local focus = Vector3.new(0, 4, 0)
+local cam
+
+function Cam.init()
+  cam = workspace.CurrentCamera
+  cam.CameraType = Enum.CameraType.Scriptable
+  cam.FieldOfView = Cam.fov
+end
+
+function Cam.rotate(dx, dy)
+  Cam.yaw = Cam.yaw - dx * 0.0065
+  Cam.pitch = math.clamp(Cam.pitch + dy * 0.0055, -0.1, 1.2)
+end
+function Cam.zoom(d) Cam.dist = math.clamp(Cam.dist - d * 2.2, 9, 60) end
+
+function Cam.shake(force, dur)
+  if force >= shakeForce * math.max(0, 1 - shakeTime / shakeDur) then
+    shakeForce = force
+    shakeTime = 0
+    shakeDur = math.max(dur, 0.05)
+  end
+end
+function Cam.punchFov(delta, dur) fovAdd = delta fovDur = dur fovT = 0 end
+function Cam.setUlt(a) Cam.ultTarget = a end
+
+-- direction avant de la caméra projetée au sol
+function Cam.forward() return Vector3.new(-math.sin(Cam.yaw), 0, -math.cos(Cam.yaw)) end
+function Cam.right() return Vector3.new(math.cos(Cam.yaw), 0, -math.sin(Cam.yaw)) end
+function Cam.position() return cam and cam.CFrame.Position or Vector3.new(0, 10, 30) end
+
+function Cam.update(dt, target)
+  if not cam then return end
+  focus = focus:Lerp(target + Vector3.new(0, 1.2, 0), math.min(1, dt * 9))
+  Cam.ult = Cam.ult + (Cam.ultTarget - Cam.ult) * math.min(1, dt * 2.5)
+  local u = Util.smooth(Cam.ult)
+  local dist = Cam.dist * (1 - 0.38 * u)
+  local pitch = Cam.pitch * (1 - 0.7 * u) + 0.02 * u
+  local dir = Vector3.new(math.sin(Cam.yaw) * math.cos(pitch), math.sin(pitch), math.cos(Cam.yaw) * math.cos(pitch))
+  local pos = focus + dir * dist
+  local look = focus + Vector3.new(0, 0.8 * u, 0)
+  local cf = CFrame.lookAt(pos, look)
+  local fovOver = nil
+  if Cam.override then
+    local ok, ocf, ofov = pcall(Cam.override, dt)
+    if ok and ocf then
+      Cam.ocf = Cam.ocf and Cam.ocf:Lerp(ocf, math.min(1, dt * 6)) or ocf
+      cf = Cam.ocf
+      fovOver = ofov
+    else
+      Cam.override = nil
+    end
+  else
+    Cam.ocf = nil
+  end
+  if shakeTime < shakeDur then
+    shakeTime = shakeTime + dt
+    local k = shakeForce * math.max(0, 1 - shakeTime / shakeDur)
+    cf = cf * CFrame.new(Util.rand(-1, 1) * k * 0.45, Util.rand(-1, 1) * k * 0.45, 0) * CFrame.Angles(0, 0, Util.rand(-1, 1) * k * 0.012)
+  end
+  cam.CFrame = cf
+  fovT = fovT + dt
+  local f = 0
+  if fovT < fovDur then f = fovAdd * (1 - Util.outCubic(fovT / fovDur)) end
+  cam.FieldOfView = (fovOver or Cam.fov) + f + 6 * u
+end
+
+return Cam
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX6"><Properties><string name="Name">World</string><ProtectedString name="Source"><![CDATA[-- World : arène-papier au crépuscule. Le sol est un grand rouleau de papier de riz : l'encre des coups s'y lit
+-- (noir sur clair = valeur avant teinte). Montagnes en lavis autour, bambous, lanternes, cadre d'ensō peint au sol.
+-- Étalonnage piloté : normal, encre (désaturé), figé (iaido), éveil (sursaturé).
+local Util = require(script.Parent.Util)
+local N = Util.N
+local V3 = Vector3.new
+local C = Color3.fromRGB
+
+local World = {}
+World.RADIUS = 96
+local lighting = game:GetService("Lighting")
+local fx = {}
+
+local GRADES = {
+  normal = { Saturation = 0.1, Contrast = 0.08, Brightness = 0, TintColor = C(255, 250, 242) },
+  ink = { Saturation = -0.85, Contrast = 0.28, Brightness = -0.04, TintColor = C(255, 240, 222) },
+  freeze = { Saturation = -1, Contrast = 0.4, Brightness = 0.02, TintColor = C(255, 232, 214) },
+  awaken = { Saturation = 0.45, Contrast = 0.18, Brightness = 0.04, TintColor = C(255, 226, 196) },
+}
+
+function World.grade(mode, dur)
+  local g = GRADES[mode] or GRADES.normal
+  if fx.cc then Util.tween(fx.cc, dur or 0.5, g) end
+end
+
+function World.bloomPulse(peak, dur)
+  if not fx.bloom then return end
+  fx.bloom.Intensity = peak
+  Util.tween(fx.bloom, dur, { Intensity = 0.55 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+end
+
+local function lightingSetup()
+  lighting.ClockTime = 17.6
+  lighting.GeographicLatitude = 30
+  lighting.Brightness = 2.2
+  lighting.Ambient = C(96, 86, 92)
+  lighting.OutdoorAmbient = C(140, 120, 120)
+  lighting.EnvironmentDiffuseScale = 0.5
+  lighting.EnvironmentSpecularScale = 0.3
+  lighting.GlobalShadows = true
+  lighting.ExposureCompensation = 0.15
+  for _, c in ipairs(lighting:GetChildren()) do
+    if c:IsA("PostEffect") or c:IsA("Atmosphere") or c:IsA("Sky") then c:Destroy() end
+  end
+  fx.atmo = N("Atmosphere", { Density = 0.36, Offset = 0.1, Color = C(240, 200, 170), Decay = C(150, 110, 120), Glare = 0.4, Haze = 1.8 }, lighting)
+  fx.bloom = N("BloomEffect", { Intensity = 0.55, Size = 30, Threshold = 0.95 }, lighting)
+  fx.cc = N("ColorCorrectionEffect", GRADES.normal, lighting)
+  fx.rays = N("SunRaysEffect", { Intensity = 0.06, Spread = 0.6 }, lighting)
+  fx.dof = N("DepthOfFieldEffect", { FarIntensity = 0.25, FocusDistance = 60, InFocusRadius = 80, NearIntensity = 0 }, lighting)
+end
+
+-- montagne en lavis : bloc tourné de 45° à demi enterré (arête vers le haut), couleur qui pâlit avec la distance
+local function mountain(root, pos, h, col, rng)
+  local look = CFrame.lookAt(pos, V3(0, pos.Y, 0))
+  local sz = h * 1.414
+  local p = Util.part({ Size = V3(h * rng:NextNumber(1.4, 2.2), sz, sz), CFrame = look * CFrame.Angles(math.pi / 4, 0, 0),
+    Color = col, Material = Enum.Material.SmoothPlastic }, root)
+  p.CastShadow = false
+  return p
+end
+
+local function bamboo(root, pos, rng)
+  for i = 1, rng:NextInteger(4, 7) do
+    local p = pos + V3(rng:NextNumber(-3, 3), 0, rng:NextNumber(-3, 3))
+    local h = rng:NextNumber(18, 34)
+    local segs = math.floor(h / 3)
+    local lean = V3(rng:NextNumber(-0.06, 0.06), 1, rng:NextNumber(-0.06, 0.06)).Unit
+    local col = C(70 + rng:NextInteger(0, 30), 110 + rng:NextInteger(0, 30), 60)
+    for s = 0, segs - 1 do
+      local c = p + lean * (s * 3 + 1.5)
+      local seg = Util.part({ Shape = Enum.PartType.Cylinder, Size = V3(3, 0.7, 0.7), CFrame = CFrame.lookAt(c, c + lean) * CFrame.Angles(0, math.pi / 2, 0), Color = col, Material = Enum.Material.SmoothPlastic }, root)
+      seg.CastShadow = true
+      Util.part({ Shape = Enum.PartType.Cylinder, Size = V3(0.18, 0.82, 0.82), CFrame = CFrame.lookAt(p + lean * (s * 3 + 3), p + lean * (s * 3 + 4)) * CFrame.Angles(0, math.pi / 2, 0), Color = C(46, 74, 40), Material = Enum.Material.SmoothPlastic }, root)
+    end
+    for l = 1, 5 do
+      local top = p + lean * (h - rng:NextNumber(0, 8))
+      local d = V3(rng:NextNumber(-1, 1), rng:NextNumber(-0.4, 0.1), rng:NextNumber(-1, 1)).Unit
+      Util.part({ Size = V3(0.12, 0.7, 3.2), CFrame = CFrame.lookAt(top + d * 1.6, top + d * 3.2), Color = C(84, 130, 64), Material = Enum.Material.SmoothPlastic }, root)
+    end
+  end
+end
+
+local function lantern(root, pos)
+  local stone = C(150, 140, 128)
+  Util.part({ Size = V3(2.4, 0.6, 2.4), CFrame = CFrame.new(pos + V3(0, 0.3, 0)), Color = stone, Material = Enum.Material.Slate }, root)
+  Util.part({ Size = V3(0.9, 3.4, 0.9), CFrame = CFrame.new(pos + V3(0, 2.3, 0)), Color = stone, Material = Enum.Material.Slate }, root)
+  Util.part({ Size = V3(2.2, 0.4, 2.2), CFrame = CFrame.new(pos + V3(0, 4.2, 0)), Color = stone, Material = Enum.Material.Slate }, root)
+  local lamp = Util.part({ Size = V3(1.5, 1.4, 1.5), CFrame = CFrame.new(pos + V3(0, 5.1, 0)), Color = C(255, 196, 120), Material = Enum.Material.Neon }, root)
+  Util.part({ Size = V3(2.8, 0.5, 2.8), CFrame = CFrame.new(pos + V3(0, 6.05, 0)), Color = stone, Material = Enum.Material.Slate }, root)
+  Util.part({ Size = V3(0.7, 0.6, 0.7), CFrame = CFrame.new(pos + V3(0, 6.6, 0)), Color = stone, Material = Enum.Material.Slate }, root)
+  Util.light(lamp, C(255, 170, 90), 2.2, 20)
+end
+
+function World.build()
+  lightingSetup()
+  local root = N("Folder", { Name = "Arene" }, workspace)
+  local rng = Random.new(7)
+  -- sol : papier de riz, bord brûlé
+  local floor = Util.part({ Shape = Enum.PartType.Cylinder, Size = V3(2, World.RADIUS * 2, World.RADIUS * 2), CFrame = CFrame.new(0, -1, 0) * CFrame.Angles(0, 0, math.pi / 2),
+    Color = C(236, 224, 198), Material = Enum.Material.SmoothPlastic }, root)
+  floor.Name = "Papier"
+  floor.CanCollide = true
+  floor.CanQuery = true
+  floor.CastShadow = false
+  local rim = Util.part({ Shape = Enum.PartType.Cylinder, Size = V3(1.9, World.RADIUS * 2 + 10, World.RADIUS * 2 + 10), CFrame = CFrame.new(0, -1.1, 0) * CFrame.Angles(0, 0, math.pi / 2),
+    Color = C(70, 46, 36), Material = Enum.Material.SmoothPlastic }, root)
+  rim.CastShadow = false
+  local ground = Util.part({ Size = V3(1200, 2, 1200), CFrame = CFrame.new(0, -2.2, 0), Color = C(198, 178, 150), Material = Enum.Material.SmoothPlastic }, root)
+  ground.CastShadow = false
+  -- grand ensō peint au sol (bord de l'arène) : taches qui se chevauchent le long du cercle = trait brossé, pas un anneau net
+  local deco = Util.part({ Transparency = 1, Size = V3(170, 0.05, 170), CFrame = CFrame.new(0, 0.02, 0), Material = Enum.Material.SmoothPlastic }, root)
+  local sg = N("SurfaceGui", { Face = Enum.NormalId.Top, CanvasSize = Vector2.new(2048, 2048), LightInfluence = 1 }, deco)
+  local steps = 220
+  for i = 0, steps do
+    local u = i / steps
+    local a = 0.6 + u * math.pi * 2 * 0.88
+    local press = (u < 0.06) and (0.5 + u * 8) or ((u > 0.8) and math.max(0.15, 1 - (u - 0.8) * 4) or 1)
+    local r = 0.47 + 0.006 * math.sin(u * 40)
+    local s = (0.016 + rng:NextNumber(0, 0.008)) * press
+    local f = N("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5 + math.cos(a) * r, 0.5 + math.sin(a) * r), Size = UDim2.fromScale(s, s * rng:NextNumber(0.6, 1)),
+      Rotation = math.deg(a), BackgroundColor3 = C(24, 20, 28), BackgroundTransparency = 0.08 + (1 - press) * 0.3, BorderSizePixel = 0 }, sg)
+    N("UICorner", { CornerRadius = UDim.new(0.5, 0) }, f)
+  end
+  -- sceau de l'atelier, rouge, à l'entrée
+  local seal = N("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.86), Size = UDim2.fromScale(0.05, 0.05), Rotation = 4, BackgroundColor3 = C(190, 28, 32), BorderSizePixel = 0 }, sg)
+  N("UICorner", { CornerRadius = UDim.new(0.08, 0) }, seal)
+  N("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "書", TextScaled = true, Font = Enum.Font.SourceSansBold, TextColor3 = C(244, 234, 210) }, seal)
+  -- montagnes en lavis (3 plans)
+  local layers = { { 230, C(90, 84, 102), 40, 70 }, { 320, C(140, 128, 140), 60, 110 }, { 430, C(190, 170, 168), 80, 150 } }
+  for _, L in ipairs(layers) do
+    for i = 1, 16 do
+      local a = (i / 16) * math.pi * 2 + rng:NextNumber(-0.15, 0.15)
+      local pos = V3(math.cos(a) * L[1], -2, math.sin(a) * L[1])
+      local h = rng:NextNumber(L[3], L[4])
+      mountain(root, pos, h, L[2], rng)
+    end
+  end
+  -- bambous et lanternes au bord
+  for i = 1, 10 do
+    local a = (i / 10) * math.pi * 2 + 0.3
+    bamboo(root, V3(math.cos(a) * (World.RADIUS + 6), 0, math.sin(a) * (World.RADIUS + 6)), rng)
+  end
+  for i = 1, 8 do
+    local a = (i / 8) * math.pi * 2
+    lantern(root, V3(math.cos(a) * (World.RADIUS - 6), 0, math.sin(a) * (World.RADIUS - 6)))
+  end
+  -- pétales et poussière dorée dans l'air
+  local host = Util.host(CFrame.new(0, 24, 0), 1, root)
+  host.Size = V3(180, 40, 180)
+  Util.emitter(host, { Texture = Util.TEX.spark, Color = Util.csq2(C(255, 220, 160), C(255, 180, 120)), Shape = Enum.ParticleEmitterShape.Box, ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume,
+    Rate = 26, Lifetime = NumberRange.new(6, 10), Speed = NumberRange.new(0.3, 1.2), SpreadAngle = Vector2.new(180, 180), Size = Util.nsq({ { 0, 0.1 }, { 0.5, 0.22 }, { 1, 0.1 } }),
+    Transparency = Util.nsq({ { 0, 1 }, { 0.2, 0.3 }, { 0.8, 0.5 }, { 1, 1 } }), LightEmission = 0.6 })
+  return root
+end
+
+return World
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX7"><Properties><string name="Name">UI</string><ProtectedString name="Source"><![CDATA[-- UI : interface de l'étape 3 (style rouleau : papier, encre, sceau rouge).
+local Util = require(script.Parent.Util)
+local N = Util.N
+local C = Color3.fromRGB
+
+local UI = {}
+UI.cb = { action = nil }
+local gui, flashFrame, barTop, barBottom, titleLabel, titleSeal, subLabel, comboLabel, comboSub, statsLabel, awakeFill, awakeFrame, inkFrame
+local comboT = 0
+local PAPER, INK, RED, EMBER = C(240, 230, 206), C(18, 16, 24), C(190, 28, 32), C(255, 120, 30)
+local BRUSH = Enum.Font.PermanentMarker
+
+local function label(parent, props)
+  props.BackgroundTransparency = props.BackgroundTransparency or 1
+  props.Font = props.Font or Enum.Font.GothamBold
+  props.TextColor3 = props.TextColor3 or INK
+  return N("TextLabel", props, parent)
+end
+
+function UI.build()
+  local pg = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+  local old = pg:FindFirstChild("CalligrapheUI")
+  if old then old:Destroy() end
+  gui = N("ScreenGui", { Name = "CalligrapheUI", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 10 }, pg)
+
+  -- bandeau d'aide : un petit rouleau en haut à gauche
+  local scroll = N("Frame", { Size = UDim2.fromOffset(430, 112), Position = UDim2.fromOffset(18, 16), BackgroundColor3 = PAPER, BackgroundTransparency = 0.08, BorderSizePixel = 0 }, gui)
+  N("UICorner", { CornerRadius = UDim.new(0, 6) }, scroll)
+  N("UIStroke", { Color = C(120, 84, 52), Thickness = 2, Transparency = 0.2 }, scroll)
+  label(scroll, { Size = UDim2.new(1, -90, 0, 34), Position = UDim2.fromOffset(14, 6), Text = "ÉTAPE 3 · LE CALLIGRAPHE", TextSize = 24, Font = BRUSH, TextXAlignment = Enum.TextXAlignment.Left })
+  label(scroll, { Size = UDim2.new(1, -28, 0, 66), Position = UDim2.fromOffset(14, 40), TextSize = 13, Font = Enum.Font.GothamMedium, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = C(60, 50, 50),
+    Text = "WASD / ZQSD / flèches : bouger · Espace : saut · Clic droit + souris : caméra · Molette : zoom\nClic : sabre ×5 · E : Frappe Alpha · F : Trait unique · R : Éveil · G : Ensō" })
+  local stamp = N("Frame", { Size = UDim2.fromOffset(54, 54), Position = UDim2.new(1, -66, 0, 10), BackgroundColor3 = RED, BorderSizePixel = 0, Rotation = 5 }, scroll)
+  N("UICorner", { CornerRadius = UDim.new(0, 5) }, stamp)
+  label(stamp, { Size = UDim2.fromScale(1, 1), Text = "書", TextScaled = true, Font = Enum.Font.SourceSansBold, TextColor3 = PAPER })
+
+  -- barre d'actions : cartes de papier, lettre au pinceau
+  local bar = N("Frame", { Size = UDim2.fromOffset(600, 86), Position = UDim2.new(0.5, -300, 1, -104), BackgroundTransparency = 1 }, gui)
+  local actions = { { "attack", "CLIC", "SABRE ×5" }, { "alpha", "E", "FRAPPE ALPHA" }, { "iai", "F", "TRAIT UNIQUE" }, { "awaken", "R", "ÉVEIL" }, { "enso", "G", "ENSŌ" } }
+  for i, a in ipairs(actions) do
+    local b = N("TextButton", { Size = UDim2.fromOffset(112, 80), Position = UDim2.fromOffset((i - 1) * 122, 0), BackgroundColor3 = PAPER, BackgroundTransparency = 0.05, BorderSizePixel = 0, Text = "", AutoButtonColor = true }, bar)
+    N("UICorner", { CornerRadius = UDim.new(0, 6) }, b)
+    N("UIStroke", { Color = (a[1] == "awaken") and RED or C(120, 84, 52), Thickness = 2 }, b)
+    label(b, { Size = UDim2.new(1, 0, 0, 42), Position = UDim2.fromOffset(0, 4), Text = a[2], TextSize = 32, Font = BRUSH, TextColor3 = (a[1] == "awaken") and RED or INK })
+    label(b, { Size = UDim2.new(1, -8, 0, 26), Position = UDim2.fromOffset(4, 48), Text = a[3], TextSize = 13, TextColor3 = C(80, 64, 56) })
+    b.MouseButton1Click:Connect(function() if UI.cb.action then UI.cb.action(a[1]) end end)
+  end
+
+  -- jauge d'éveil (au-dessus de la barre)
+  awakeFrame = N("Frame", { Size = UDim2.fromOffset(600, 10), Position = UDim2.new(0.5, -300, 1, -118), BackgroundColor3 = INK, BackgroundTransparency = 0.3, BorderSizePixel = 0, Visible = false }, gui)
+  N("UICorner", { CornerRadius = UDim.new(0, 5) }, awakeFrame)
+  awakeFill = N("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = EMBER, BorderSizePixel = 0 }, awakeFrame)
+  N("UICorner", { CornerRadius = UDim.new(0, 5) }, awakeFill)
+  N("UIGradient", { Color = Util.csq({ { 0, C(255, 70, 20) }, { 0.5, C(255, 170, 60) }, { 1, C(255, 236, 180) } }) }, awakeFill)
+
+  -- compteur de coups : chiffre au pinceau + sous-titre
+  comboLabel = label(gui, { Size = UDim2.fromOffset(420, 90), Position = UDim2.new(1, -460, 0.3, 0), Text = "", TextSize = 80, Font = BRUSH, TextColor3 = INK, TextStrokeColor3 = PAPER, TextStrokeTransparency = 0.2, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Right })
+  comboSub = label(gui, { Size = UDim2.fromOffset(420, 30), Position = UDim2.new(1, -460, 0.3, 86), Text = "", TextSize = 22, Font = BRUSH, TextColor3 = RED, TextStrokeColor3 = PAPER, TextStrokeTransparency = 0.3, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Right })
+
+  -- titre géant + sceau
+  titleLabel = label(gui, { Size = UDim2.fromOffset(1000, 170), Position = UDim2.new(0.5, -500, 0.24, -85), Text = "", TextSize = 140, Font = BRUSH, TextColor3 = INK, TextStrokeColor3 = PAPER, TextStrokeTransparency = 1, TextTransparency = 1 })
+  subLabel = label(gui, { Size = UDim2.fromOffset(1000, 40), Position = UDim2.new(0.5, -500, 0.24, 80), Text = "", TextSize = 30, Font = BRUSH, TextColor3 = RED, TextTransparency = 1 })
+  titleSeal = N("Frame", { Size = UDim2.fromOffset(110, 110), Position = UDim2.new(0.5, 330, 0.24, -40), BackgroundColor3 = RED, BorderSizePixel = 0, Rotation = 6, BackgroundTransparency = 1 }, gui)
+  N("UICorner", { CornerRadius = UDim.new(0, 8) }, titleSeal)
+  label(titleSeal, { Name = "G", Size = UDim2.fromScale(1, 1), Text = "", TextScaled = true, Font = Enum.Font.SourceSansBold, TextColor3 = PAPER, TextTransparency = 1 })
+
+  -- voile d'encre (bords de l'écran) pour l'éveil
+  inkFrame = N("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = "", ImageTransparency = 1 }, gui)
+  local vig = N("Frame", { Name = "Voile", Size = UDim2.fromScale(1, 1), BackgroundColor3 = INK, BackgroundTransparency = 1, BorderSizePixel = 0 }, inkFrame)
+  N("UIGradient", { Transparency = Util.nsq({ { 0, 0 }, { 0.22, 1 }, { 0.78, 1 }, { 1, 0 } }) }, vig)
+
+  barTop = N("Frame", { Size = UDim2.new(1, 0, 0, 0), BackgroundColor3 = INK, BorderSizePixel = 0 }, gui)
+  barBottom = N("Frame", { Size = UDim2.new(1, 0, 0, 0), Position = UDim2.new(0, 0, 1, 0), AnchorPoint = Vector2.new(0, 1), BackgroundColor3 = INK, BorderSizePixel = 0 }, gui)
+  flashFrame = N("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = C(255, 255, 255), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 50 }, gui)
+  statsLabel = label(gui, { Size = UDim2.fromOffset(300, 20), Position = UDim2.new(1, -316, 0, 12), Text = "", TextSize = 13, TextXAlignment = Enum.TextXAlignment.Right, Font = Enum.Font.GothamMedium, TextColor3 = C(90, 70, 60) })
+  return gui
+end
+
+function UI.setStats(text) statsLabel.Text = text end
+
+local NAMES = { "FAUCHÉE", "REVERS", "TOURBILLON", "PERCÉE DU DRAGON", "CHUTE CÉLESTE" }
+function UI.combo(n, step, hot)
+  comboT = 2.4
+  comboLabel.Text = tostring(n) .. " coups"
+  comboLabel.TextColor3 = hot and EMBER or INK
+  comboLabel.TextTransparency = 0
+  comboLabel.Rotation = Util.rand(-4, 2)
+  comboLabel.TextSize = 60
+  Util.tween(comboLabel, 0.14, { TextSize = 84, Rotation = -2 }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+  comboSub.Text = NAMES[step] or ""
+  comboSub.TextTransparency = 0
+end
+function UI.comboTick(dt)
+  if comboT > 0 then
+    comboT = comboT - dt
+    if comboT <= 0.5 then
+      local a = 1 - math.max(0, comboT) / 0.5
+      comboLabel.TextTransparency = a
+      comboSub.TextTransparency = a
+    end
+  end
+end
+
+function UI.flash(color, dur, strength)
+  flashFrame.BackgroundColor3 = color
+  flashFrame.BackgroundTransparency = 1 - (strength or 0.8)
+  Util.tween(flashFrame, dur or 0.4, { BackgroundTransparency = 1 })
+end
+
+function UI.bars(on, h)
+  local s = on and (h or 80) or 0
+  Util.tween(barTop, 0.5, { Size = UDim2.new(1, 0, 0, s) })
+  Util.tween(barBottom, 0.5, { Size = UDim2.new(1, 0, 0, s) })
+end
+
+function UI.vignette(a, dur)
+  Util.tween(inkFrame.Voile, dur or 0.5, { BackgroundTransparency = 1 - a })
+end
+
+function UI.title(text, sub, glyph, color)
+  titleLabel.Text = text
+  titleLabel.TextColor3 = color or INK
+  titleLabel.TextTransparency = 0
+  titleLabel.TextStrokeTransparency = 0.1
+  titleLabel.TextSize = 230
+  Util.tween(titleLabel, 0.22, { TextSize = 140 }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+  subLabel.Text = sub or ""
+  subLabel.TextTransparency = 0
+  titleSeal.BackgroundTransparency = glyph and 0 or 1
+  titleSeal.G.Text = glyph or ""
+  titleSeal.G.TextTransparency = glyph and 0 or 1
+  titleSeal.Size = UDim2.fromOffset(200, 200)
+  Util.tween(titleSeal, 0.16, { Size = UDim2.fromOffset(110, 110) }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+  Util.later(1.4, function()
+    Util.tween(titleLabel, 0.6, { TextTransparency = 1, TextStrokeTransparency = 1 })
+    Util.tween(subLabel, 0.6, { TextTransparency = 1 })
+    Util.tween(titleSeal, 0.6, { BackgroundTransparency = 1 })
+    Util.tween(titleSeal.G, 0.6, { TextTransparency = 1 })
+  end)
+end
+
+function UI.awake(frac)
+  awakeFrame.Visible = frac > 0
+  awakeFill.Size = UDim2.fromScale(math.clamp(frac, 0, 1), 1)
+end
+
+-- dégâts : chiffre au pinceau qui monte
+function UI.damage(pos, text, hot, big)
+  local host = Util.part({ Transparency = 1, Material = Enum.Material.SmoothPlastic, Size = Vector3.new(0.2, 0.2, 0.2), CFrame = CFrame.new(pos) })
+  local bb = N("BillboardGui", { Size = UDim2.fromOffset(260, 80), AlwaysOnTop = true, LightInfluence = 0, MaxDistance = 240 }, host)
+  local l = label(bb, { Size = UDim2.fromScale(1, 1), Text = text, TextColor3 = hot and EMBER or INK, TextStrokeColor3 = PAPER, TextSize = big and 56 or 34, Font = BRUSH, TextStrokeTransparency = 0.1 })
+  local ox = Util.rand(-1.6, 1.6)
+  Util.over(0.95, function(a)
+    host.CFrame = CFrame.new(pos + Vector3.new(ox * a, 3.4 * Util.outCubic(a), 0))
+    l.TextTransparency = Util.inCubic(a)
+    l.TextStrokeTransparency = 0.1 + 0.9 * Util.inCubic(a)
+  end, function() host:Destroy() end)
+end
+
+return UI
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX8"><Properties><string name="Name">Dummy</string><ProtectedString name="Source"><![CDATA[-- Dummy : mannequin d'entraînement. Reçoit les coups : recul, envol, tournoiement, flash, retour à son poste.
+local Util = require(script.Parent.Util)
+local Rig = require(script.Parent.Rig)
+local Anim = require(script.Parent.Anim)
+local N = Util.N
+local V3 = Vector3.new
+
+local Dummy = {}
+Dummy.__index = Dummy
+
+function Dummy.new(name, home, yaw)
+  local self = setmetatable({}, Dummy)
+  self.rig = Rig.build({ name = name, kind = "dummy" })
+  self.home = home
+  self.pos = home
+  self.yaw = yaw or 0
+  self.vel = V3(0, 0, 0)
+  self.vy = 0
+  self.h = 0
+  self.stag = 99
+  self.k = 0
+  self.side = 1
+  self.spin = 0
+  self.spinRate = 0
+  self.freeze = 0
+  self.t = 0
+  self.hits = 0
+  self.hl = N("Highlight", { Adornee = self.rig.model, FillColor = Color3.fromRGB(255, 255, 255), FillTransparency = 1, OutlineColor = Color3.fromRGB(255, 255, 255), OutlineTransparency = 1, DepthMode = Enum.HighlightDepthMode.Occluded }, self.rig.model)
+  self:applyVisual(0)
+  return self
+end
+
+-- dir : direction (plate) du coup ; force : vitesse horizontale ; launch : vitesse verticale
+function Dummy:hit(dir, force, launch, color, float)
+  self.float = float or 0
+  self.vel = V3(dir.X, 0, dir.Z).Unit * force
+  if launch > 0 then
+    self.vy = launch
+    self.spinRate = (force + launch) * 9
+  end
+  self.stag = 0
+  self.k = math.clamp(0.5 + force / 60, 0.5, 1)
+  self.side = Util.chance(0.5) and 1 or -1
+  self.hits = self.hits + 1
+  self.hl.FillTransparency = 0.25
+  self.hl.OutlineTransparency = 0
+  self.hl.OutlineColor = color
+  self.hl.FillColor = color:Lerp(Color3.new(1, 1, 1), 0.6)
+  Util.tween(self.hl, 0.35, { FillTransparency = 1, OutlineTransparency = 1 })
+end
+
+function Dummy:chest() return self.pos + V3(0, 3.8 + self.h, 0) end
+function Dummy:isAirborne() return self.h > 0.05 or self.vy > 0 end
+
+function Dummy:applyVisual(dt)
+  local pose
+  local air = self:isAirborne()
+  if self.stag < 0.7 or air then
+    pose = Anim.staggerPose(self.stag, self.k, self.side)
+  else
+    local b = math.sin(self.t * 1.6)
+    pose = { Waist = { b * 1.0, 0, 0 }, LeftShoulder = { 0, 0, -4 }, RightShoulder = { 0, 0, 4 }, Lift = 0 }
+  end
+  if air and self.spinRate > 0 then
+    self.spin = self.spin + self.spinRate * dt
+    pose = Anim.with(pose, { Root = { self.spin, 0, 0 } })
+    self.rig.snap = false
+  else
+    self.rig.snap = true
+    self.spin = 0
+  end
+  self.rig.lift = self.h
+  self.rig:setGround(self.pos, self.yaw)
+  self.rig:applyPose(pose)
+end
+
+function Dummy:update(dt, t, heroPos)
+  self.t = t
+  if self.freeze > 0 then
+    self.freeze = self.freeze - dt
+    return
+  end
+  self.stag = self.stag + dt
+  local air = self:isAirborne()
+  if self.float and self.float > 0 then
+    self.float = self.float - dt
+    self.vy = self.vy * math.max(0, 1 - 8 * dt)
+    self.h = self.h + self.vy * dt
+    if self.h < 0 then self.h = 0 self.vy = 0 end
+  elseif air then
+    self.vy = self.vy - 95 * dt
+    self.h = self.h + self.vy * dt
+    if self.h <= 0 then
+      self.h = 0
+      self.vy = 0
+      self.spinRate = 0
+      self.vel = self.vel * 0.3
+      self.stag = 0.2
+    end
+  end
+  self.pos = self.pos + self.vel * dt
+  local r = self.pos.Magnitude
+  if r > 88 then self.pos = self.pos.Unit * 88 end
+  self.vel = self.vel * math.max(0, 1 - (air and 0.4 or 5) * dt)
+  if (not air) and self.stag > 1.3 and self.vel.Magnitude < 1 then
+    local to = self.home - self.pos
+    if to.Magnitude > 0.4 then
+      self.pos = self.pos + to.Unit * math.min(to.Magnitude, 9 * dt)
+    end
+  end
+  if heroPos and not air then
+    local d = heroPos - self.pos
+    local want = math.atan2(-d.X, -d.Z)
+    local diff = ((want - self.yaw + math.pi) % (math.pi * 2)) - math.pi
+    self.yaw = self.yaw + diff * math.min(1, dt * 5)
+  end
+  self:applyVisual(dt)
+end
+
+return Dummy
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX9"><Properties><string name="Name">Calligraphe</string><ProtectedString name="Source"><![CDATA[-- Calligraphe : le sabreur jouable. Machine à états (free / attack / alpha / iai / awaken / enso).
+-- Le principe central : le PINCEAU SUIT LA LAME. Au marqueur TrailOn, on échantillonne le clip (90 Hz) avec la même FK
+-- que le corps et on pose les traits d'encre exactement là où passe la lame (pas de croissant plaqué à la main :
+-- l'arc dessiné ne peut pas être désaligné). La détection de touche utilise ces mêmes points.
+local Util = require(script.Parent.Util)
+local Rig = require(script.Parent.Rig)
+local Anim = require(script.Parent.Anim)
+local Ink = require(script.Parent.Ink)
+local N = Util.N
+local V3 = Vector3.new
+local K = Ink.COL
+
+local H = {}
+H.__index = H
+
+local SPEED, GRAVITY, JUMP, ARENA = 26, 120, 50, 88
+local AWAKE_TIME = 25
+
+-- une ligne par coup : chaque palier est plus grand et visiblement différent (forme de la marque, couches, sol)
+local STEP = {
+  { clip = "A1", power = 1.2, dmg = 180, force = 16, launch = 0, hs = 0.06, width = 2.4, life = 0.55, mark = "diag" },
+  { clip = "A2", power = 1.7, dmg = 240, force = 8, launch = 30, hs = 0.07, width = 2.6, life = 0.6, mark = "x", float = 0.5 },
+  { clip = "A3", power = 1.4, dmg = 150, force = 6, launch = 16, hs = 0.045, width = 2.9, life = 0.75, mark = "ring", float = 0.4 },
+  { clip = "A4", power = 2.8, dmg = 460, force = 38, launch = 6, hs = 0.11, width = 2.2, life = 0.6, mark = "pierce" },
+  { clip = "A5", power = 4.6, dmg = 1200, force = 30, launch = 48, hs = 0.15, width = 3.8, life = 0.9, mark = "crater" },
+}
+
+local function flat(v) return V3(v.X, 0, v.Z) end
+local function yawOf(d) return math.atan2(-d.X, -d.Z) end
+local function angDiff(a, b) return ((b - a + math.pi) % (math.pi * 2)) - math.pi end
+local function segDist(p, a, b)
+  local ab = b - a
+  local l2 = ab:Dot(ab)
+  if l2 < 1e-6 then return (p - a).Magnitude end
+  local u = math.clamp((p - a):Dot(ab) / l2, 0, 1)
+  return (p - (a + ab * u)).Magnitude
+end
+
+------------------------------------------------------------------ pinceau compagnon
+local function buildBrush(parent)
+  local C = Color3.fromRGB
+  local folder = N("Model", { Name = "Pinceau" }, parent)
+  local list = {}
+  local function piece(name, size, y, color, mat, shape)
+    local p = N("Part", { Name = name, Size = size, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false,
+      Material = mat or Enum.Material.SmoothPlastic, Color = color }, folder)
+    if shape then p.Shape = shape end
+    list[#list + 1] = { p = p, off = CFrame.new(0, y, 0) }
+    return p
+  end
+  piece("Manche", V3(0.38, 3.2, 0.38), 1.4, C(26, 22, 30))
+  for _, y in ipairs({ 0.4, 1.4, 2.6 }) do piece("Bague", V3(0.44, 0.12, 0.44), y, Rig.COL.gold) end
+  piece("Cordon", V3(0.5, 0.14, 0.5), 3.06, Rig.COL.ember, Enum.Material.Neon)
+  piece("Virole", V3(0.64, 0.5, 0.64), -0.42, Rig.COL.gold)
+  piece("Touffe", V3(0.86, 0.86, 0.86), -0.95, K.ink, nil, Enum.PartType.Ball)
+  piece("Poils", V3(0.5, 0.9, 0.5), -1.55, K.ink)
+  local tip = piece("Pointe", V3(0.26, 0.5, 0.26), -2.1, K.ink)
+  return { folder = folder, list = list, tip = tip, pos = V3(0, 6, 0) }
+end
+
+------------------------------------------------------------------ construction
+function H.new(env)
+  local self = setmetatable({}, H)
+  self.env = env
+  self.rig = Rig.build({ name = "Calligraphe", kind = "calli" })
+  self.player = Anim.newPlayer(self.rig)
+  self.pos = V3(0, 0, 22)
+  self.yaw = 0
+  self.vel = V3(0, 0, 0)
+  self.h, self.vy, self.float = 0, 0, 0
+  self.state = "free"
+  self.combo, self.expire, self.hits = 0, 0, 0
+  self.window, self.buffer = false, false
+  self.moveD, self.moveK = 0, 1
+  self.phase, self.moveBlend, self.ghostT = 0, 0, 0
+  self.awakened, self.awakeT = false, 0
+  self.t = 0
+  self.brush = buildBrush(workspace)
+  self.rig:setGround(self.pos, self.yaw)
+  self.rig:applyPose(Anim.idlePose(0), true)
+  self.rig:resetChains()
+  return self
+end
+
+function H:forward() return V3(-math.sin(self.yaw), 0, -math.cos(self.yaw)) end
+function H:ground() return V3(self.pos.X, 0, self.pos.Z) end
+function H:center() return self.pos + V3(0, 3.6 + self.h, 0) end
+
+function H:nearest(maxDist, from)
+  local best, bd = nil, maxDist
+  from = from or self.pos
+  for _, d in ipairs(self.env.dummies) do
+    local dist = flat(d.pos - from).Magnitude
+    if dist < bd then best, bd = d, dist end
+  end
+  return best, bd
+end
+function H:aim(maxDist)
+  local t, dist = self:nearest(maxDist or 34)
+  if t then
+    local d = flat(t.pos - self.pos)
+    if d.Magnitude > 0.1 then self.yaw = yawOf(d) end
+  end
+  return t, dist
+end
+
+------------------------------------------------------------------ le pinceau suit la lame
+function H:endSweep()
+  if self.sweep then self:emitSweep(true) end
+  self.sweep = nil
+end
+
+function H:startSweep(clip, t0, opts)
+  opts = opts or {}
+  self:endSweep()
+  local t1 = Anim.marker(clip, "TrailOff") or (t0 + 0.2)
+  local samples = {}
+  local ts = t0
+  local saveSnap = self.rig.snap
+  while ts <= t1 + 1e-6 do
+    local pose = Anim.sample(clip, ts)
+    local world, shift = self.rig:solve(pose)
+    local lift = pose.Lift or 0
+    samples[#samples + 1] = { ts = ts,
+      mid = self.rig:bladeFor(world, shift, lift, 0.78), inner = self.rig:bladeFor(world, shift, lift, 0.4),
+      tip = self.rig:bladeFor(world, shift, lift, 1.05), base = self.rig:bladeFor(world, shift, lift, 0.15) }
+    ts = ts + 1 / 60
+  end
+  self.rig.snap = saveSnap
+  local aw = self.awakened
+  local W = (opts.width or 2.4) * (aw and 1.35 or 1)
+  local L = (opts.life or 0.6) * (aw and 1.2 or 1)
+  self.sweep = {
+    clip = clip, t1 = t1, samples = samples, idx = 1, hitFrom = 1, hitSegs = {},
+    main = Ink.stroke({ width = W, life = L, core = aw and K.emberHot or (opts.core and K.ember or nil), coreScale = 0.16, glow = aw, strands = 4 }),
+    inner = Ink.stroke({ width = W * 0.32, life = L * 0.7, wash = false, strands = 2 }),
+    edge = Ink.stroke({ width = W * 0.2, life = L * 0.8, wash = false, strands = 1, color = aw and K.ember or K.ink2 }),
+  }
+end
+
+function H:emitSweep(force)
+  local s = self.sweep
+  if not s then return end
+  local now = self.player:progress()
+  local base = self.rig.cf * CFrame.new(0, self.h, 0)
+  local n = #s.samples
+  while s.idx <= n and (force or s.samples[s.idx].ts <= now + 1e-4) do
+    local smp = s.samples[s.idx]
+    local u = (s.idx - 1) / math.max(1, n - 1)
+    local press = 0.25 + 0.85 * math.sin(math.pi * math.clamp(u, 0.03, 0.97)) ^ 0.7
+    local mid, inner, tip, b0 = base * smp.mid, base * smp.inner, base * smp.tip, base * smp.base
+    s.main:add(mid, press)
+    s.inner:add(inner, press)
+    s.edge:add(tip, press)
+    s.hitSegs[#s.hitSegs + 1] = { b0, tip }
+    s.idx = s.idx + 1
+  end
+  if s.idx > n then
+    s.main:finish(5) s.inner:finish(3) s.edge:finish(3)
+    self.lastSweep = s
+    self.sweep = nil
+  end
+end
+
+-- cibles touchées par la lame depuis la dernière touche (mêmes points que l'encre)
+function H:sweepTargets(tol)
+  local s = self.sweep or self.lastSweep
+  local segs = s and s.hitSegs or {}
+  local from = s and s.hitFrom or 1
+  local out = {}
+  for _, d in ipairs(self.env.dummies) do
+    local c = d:chest()
+    local best = 1e9
+    for i = from, #segs do
+      local dd = segDist(c, segs[i][1], segs[i][2])
+      if dd < best then best = dd end
+    end
+    if best <= (tol or 3.2) then out[#out + 1] = d end
+  end
+  if s then s.hitFrom = #segs + 1 end
+  return out
+end
+
+------------------------------------------------------------------ impacts
+function H:strike(d, step, dir)
+  local cfg = type(step) == "table" and step or STEP[step]
+  local aw = self.awakened
+  local power = cfg.power + (aw and 1 or 0)
+  dir = dir or flat(d.pos - self.pos)
+  if dir.Magnitude < 0.1 then dir = self:forward() end
+  dir = dir.Unit
+  d:hit(dir, cfg.force, cfg.launch, aw and K.ember or K.red, cfg.float)
+  d.freeze = cfg.hs
+  self.player:hitstop(cfg.hs)
+  local at = d:chest()
+  local s = 1 + power * 0.18
+  local mark = cfg.mark
+  local core = aw and K.emberHot or K.ember
+  -- t = 0 : flash bref (la plus grande chose à l'écran), blanc chaud puis braise
+  Util.flash(CFrame.new(at), 1.2 + power, 0.4, 0.09, K.white)
+  Util.flash(CFrame.new(at), 0.6, 2.5 + power * 1.4, 0.18, K.ember, 0.02)
+  -- +0,02 s : la marque d'encre (forme différente à chaque palier)
+  Util.later(0.02, function()
+    if mark == "diag" then
+      Ink.cut(at, 7 * s, Util.rand(0.5, 0.9), { width = 1.1 * s, core = core, glow = aw })
+    elseif mark == "x" then
+      Ink.cut(at, 7.5 * s, 0.7, { width = 1.1 * s, core = core, glow = aw })
+      Util.later(0.05, function() Ink.cut(at, 7.5 * s, -0.7, { width = 1.1 * s, core = core, glow = aw }) end)
+    elseif mark == "ring" then
+      Ink.cut(at, 5.5 * s, Util.rand(-1.4, 1.4), { width = 0.9 * s, core = core, glow = aw, dur = 0.04 })
+    elseif mark == "pierce" then
+      Ink.path({ at - dir * 6, at + dir * 12 }, { width = 1.4 * s, life = 0.7, core = core, glow = aw, strands = 5, spacing = 0.8 }, 0.07)
+      Ink.path({ at - dir * 3 + V3(0, 1.2, 0), at + dir * 9 + V3(0, 1.6, 0) }, { width = 0.35 * s, life = 0.5, wash = false, strands = 2, spacing = 0.8 }, 0.06)
+    elseif mark == "crater" then
+      Ink.cut(at + V3(0, 2, 0), 18, Util.rand(-0.15, 0.15), { width = 2.2 * s, core = core, glow = aw, dur = 0.08, life = 0.9 })
+    end
+  end)
+  Ink.droplets(at, math.floor(5 + power * 3), 16 + power * 4, { dir = dir, emberP = aw and 0.35 or 0.05 })
+  Ink.splat(V3(d.pos.X, 0, d.pos.Z) + dir * 1.5, 1.6 + power * 0.7, { dir = dir, ember = aw })
+  if aw then Ink.flames(at, power * 0.5, 0.6) end
+  if self.env.ui then self.env.ui.damage(at + V3(0, 1.5, 0), tostring(math.floor(cfg.dmg * (aw and 1.5 or 1) * Util.rand(0.9, 1.1))), aw, power >= 3) end
+  if self.env.cam then self.env.cam.shake(0.2 + power * 0.18, 0.1 + power * 0.03) end
+end
+
+function H:bumpCombo(n, step)
+  self.hits = self.hits + n
+  if self.env.ui then self.env.ui.combo(self.hits, step, self.awakened) end
+end
+
+function H:inkGhost(life)
+  if self.awakened then self.rig:ghost(K.ember, life or 0.3, 0.55, Enum.Material.Neon)
+  else self.rig:ghost(K.ink, life or 0.3, 0.45, Enum.Material.SmoothPlastic) end
+end
+
+------------------------------------------------------------------ racine
+function H:pushRoot(clip)
+  local d = Anim.moveAt(clip, self.player:progress()) * self.moveK
+  local delta = d - self.moveD
+  self.moveD = d
+  if delta == 0 then return end
+  local step = delta
+  if not self.passThrough and delta > 0 then
+    local t = self:nearest(40)
+    if t then
+      local to = flat(t.pos - self.pos)
+      if to.Magnitude > 0.01 and to.Unit:Dot(self:forward()) > 0.5 then step = math.min(delta, math.max(0, to.Magnitude - 3.4)) end
+    end
+  end
+  self.pos = self.pos + self:forward() * step
+end
+
+------------------------------------------------------------------ combo ×5
+function H:attack()
+  if self.state == "free" then
+    if self.expire <= 0 then self.combo = 0 end
+    self:startStep(self.combo % 5 + 1)
+  elseif self.state == "attack" then
+    if self.window then self:startStep(self.combo % 5 + 1) else self.buffer = true end
+  end
+end
+
+function H:startStep(n)
+  local cfg = STEP[n]
+  local clip = Anim.Data.clips[cfg.clip]
+  self.state = "attack"
+  self.combo = n
+  self.window, self.buffer = false, false
+  self.moveD, self.expire = 0, 0
+  self:endSweep()
+  if n == 1 then self.hits = 0 end
+  local t, dist = self:aim(34)
+  -- rapprochement : la poussée du clip est allongée pour atteindre la cible (portée de lame ≈ 8 studs)
+  local total = Anim.moveAt(clip, clip.length)
+  self.moveK = 1
+  if t and total > 0 then
+    local extra = math.clamp(dist - 7, 0, 12)
+    self.moveK = (total + extra) / total
+  end
+  self.curClip = clip
+  self.player:play(cfg.clip, {
+    fadeIn = 0.07,
+    onMarker = function(name, mt) self:onMarker(name, n, mt) end,
+    onDone = function()
+      if self.state == "attack" and self.combo == n then
+        self.state = "free"
+        self.expire = 0.6
+      end
+    end,
+  })
+  if n >= 3 then self:inkGhost(0.35) end
+end
+
+function H:onMarker(name, n, mt)
+  local cfg = STEP[n]
+  local clip = Anim.Data.clips[cfg.clip]
+  local aw = self.awakened
+  if name == "TrailOn" then
+    self:startSweep(clip, mt, { width = cfg.width, life = cfg.life, core = n >= 4 })
+  elseif name == "TrailOff" then
+    self:emitSweep(true)
+  elseif name == "Hit" then
+    self:emitSweep()
+    local list = self:sweepTargets(n == 4 and 4 or 3.4)
+    for _, d in ipairs(list) do self:strike(d, n) end
+    if #list > 0 then self:bumpCombo(#list, n) end
+    local g = self:ground() + self:forward() * 4.5
+    if n == 4 then
+      if self.env.cam then self.env.cam.punchFov(9, 0.35) end
+      Ink.droplets(self:center() + self:forward() * 6, 10, 26, { dir = self:forward() * 2, emberP = aw and 0.4 or 0.1 })
+    elseif n == 5 then
+      Ink.splat(g, 9, { n = 16, ember = aw, life = 9 })
+      Ink.rings(g, 6, 20, 3, { core = aw and K.ember or nil, width = 1.6 })
+      Ink.droplets(g + V3(0, 1, 0), 22, 34, { emberP = aw and 0.4 or 0.1, size = 1.4 })
+      Ink.seal(g + V3(2.5, 0, 2.5), "破", 6, { ground = true, life = 3, yaw = self.yaw })
+      if self.env.world then self.env.world.bloomPulse(2.2, 0.6) end
+      if self.env.cam then self.env.cam.punchFov(16, 0.5) self.env.cam.shake(1.4, 0.45) end
+      if self.env.ui then self.env.ui.flash(aw and K.emberHot or K.white, 0.3, 0.45) end
+      if aw then
+        Ink.flames(g, 4, 1.0)
+        self:summonDragon(self.pos + V3(0, 24, 0) - self:forward() * 10, g)
+      end
+    end
+  elseif name == "Land" then
+    Ink.splat(self:ground(), 3.5, { n = 8, ember = aw })
+    Ink.rings(self:ground(), 3, 9, 2, { width = 0.9 })
+  elseif name == "ComboWindow" then
+    self.window = true
+    if self.buffer then
+      self.buffer = false
+      self:startStep(n % 5 + 1)
+    end
+  end
+end
+
+------------------------------------------------------------------ dragon d'encre (éveil)
+function H:summonDragon(from, to, onDone)
+  local mid = (from + to) / 2 + V3(0, 10, 0)
+  local side = self:forward():Cross(V3(0, 1, 0)) * 14
+  Ink.dragon(function(u)
+    local a = from:Lerp(mid + side, u)
+    local b = (mid + side):Lerp(to, u)
+    return a:Lerp(b, u) + V3(0, math.sin(u * math.pi * 3) * 1.5, 0)
+  end, 0.7, { scale = 1.2, glow = true, life = 0.8, onDone = function(p)
+    Ink.flames(p, 5, 1.0)
+    Ink.splat(V3(p.X, 0, p.Z), 7, { n = 12, ember = true })
+    Ink.droplets(p + V3(0, 1, 0), 16, 30, { emberP = 0.5 })
+    if self.env.cam then self.env.cam.shake(1.2, 0.4) end
+    if onDone then onDone() end
+  end })
+end
+
+------------------------------------------------------------------ E : FRAPPE ALPHA
+-- Le sabreur devient encre : il disparaît, réapparaît tout autour de la cible (et des voisines), tranche, recommence,
+-- puis tombe du ciel. Mi-invisible : silhouette d'encre translucide, néon allumé, traînée entre chaque saut.
+function H:alpha()
+  if self.state ~= "free" then return end
+  local main = self:nearest(42)
+  self.state = "alpha"
+  self.hits = 0
+  self:endSweep()
+  local aw = self.awakened
+  local center = main and main.pos or (self.pos + self:forward() * 10)
+  Ink.vanish(self:center())
+  self:inkGhost(0.4)
+  self.rig:setInk(0.9)
+  local n = aw and 11 or 8
+  local i = 0
+  local base = math.atan2(self.pos.Z - center.Z, self.pos.X - center.X)
+  local function finale()
+    local tgt = main
+    local c = tgt and tgt.pos or center
+    local from = self:center()
+    self.pos = V3(c.X, 0, c.Z) + self:forward() * -1.5
+    self.h, self.vy, self.float = 13, -40, 0
+    self.rig:resetChains()
+    Ink.streak(from, self:center(), { width = 1.2, core = aw and K.ember or nil })
+    Ink.appear(self:center(), self:ground())
+    self.player:play("Plongee", {
+      fadeIn = 0.02,
+      onMarker = function()
+        if tgt then self:strike(tgt, { power = 3.6, dmg = 900, force = 10, launch = 40, hs = 0.14, mark = "crater" }, V3(0, 0, 0) + self:forward()) self:bumpCombo(1, 5) end
+        local g = self:ground()
+        Ink.splat(g, 10, { n = 16, ember = aw, life = 9 })
+        Ink.rings(g, 5, 18, 3, { core = aw and K.ember or nil })
+        Ink.seal(g + V3(3, 0, -2), "斬", 6.5, { ground = true, life = 3 })
+        if self.env.cam then self.env.cam.shake(1.5, 0.5) self.env.cam.punchFov(14, 0.5) end
+        if self.env.world then self.env.world.bloomPulse(2.4, 0.6) end
+        if aw then Ink.flames(g, 4, 1) self:summonDragon(g + V3(0, 30, 0) + self:forward() * 18, g + self:forward() * 2) end
+        Util.later(0.25, function() self.rig:setInk(0) Ink.vanish(self:center()) end)
+      end,
+      onDone = function() if self.state == "alpha" then self.state = "free" end end,
+    })
+  end
+  local function blink()
+    if self.state ~= "alpha" then return end
+    i = i + 1
+    if i > n then return finale() end
+    -- cible de ce saut : la principale, ou une voisine proche (rebond entre adversaires)
+    local tgt = main
+    if main and i % 3 == 2 then
+      local other = nil
+      for _, d in ipairs(self.env.dummies) do
+        if d ~= main and flat(d.pos - main.pos).Magnitude < 18 then other = other or d end
+      end
+      tgt = other or main
+    end
+    local c = tgt and tgt.pos or center
+    local a = base + i * 2.4 + Util.rand(-0.3, 0.3)
+    local r = 5.2 + (i % 2) * 1.2
+    local from = self:center()
+    self.pos = V3(c.X + math.cos(a) * r, 0, c.Z + math.sin(a) * r)
+    self.yaw = yawOf(flat(c - self.pos))
+    self.h = (i % 3 == 0) and 3.5 or 0
+    self.vy, self.float = 0, 0.3
+    self.rig:resetChains()
+    Ink.streak(from, self:center(), { width = 0.8 + i * 0.05, core = aw and K.ember or nil })
+    Ink.appear(self:center(), self:ground())
+    self:inkGhost(0.25)
+    local clipName = ({ "Eclair1", "Eclair2", "Eclair3" })[(i - 1) % 3 + 1]
+    local clip = Anim.Data.clips[clipName]
+    self.player:play(clipName, {
+      fadeIn = 0.01,
+      onMarker = function(name, mt)
+        if name == "TrailOn" then self:startSweep(clip, mt, { width = 2.0 + i * 0.08, life = 0.45, core = true })
+        elseif name == "TrailOff" then self:emitSweep(true)
+        elseif name == "Hit" then
+          self:emitSweep()
+          local list = self:sweepTargets(3.6)
+          if #list == 0 and tgt then list = { tgt } end
+          for _, d in ipairs(list) do self:strike(d, { power = 1.2 + i * 0.12, dmg = 110, force = 2, launch = (i == 1) and 22 or 4, hs = 0.03, mark = (i % 2 == 0) and "x" or "diag", float = 0.6 }) end
+          self:bumpCombo(#list, math.min(4, 1 + math.floor(i / 3)))
+        end
+      end,
+    })
+    Util.later(math.max(0.15, 0.3 - i * 0.017), blink)
+  end
+  Util.later(0.12, blink)
+end
+
+------------------------------------------------------------------ F : TRAIT UNIQUE (iaido)
+function H:iai()
+  if self.state ~= "free" then return end
+  self.state = "iai"
+  self:endSweep()
+  self:aim(40)
+  self.moveD, self.moveK = 0, 1
+  self.passThrough = true
+  local aw = self.awakened
+  local clip = Anim.Data.clips.Iai
+  self.curClip = clip
+  local start, crossed
+  -- charge : l'encre monte du sol pendant la garde
+  Ink.splat(self:ground(), 4, { n = 6 })
+  self.player:play("Iai", {
+    onMarker = function(name, mt)
+      if name == "TrailOn" then
+        self:startSweep(clip, mt, { width = 2.6, life = 1.6, core = true })
+      elseif name == "Dash" then
+        start = self:center()
+        if self.env.cam then self.env.cam.punchFov(18, 0.4) end
+        for k = 1, 5 do Util.later(k * 0.022, function() self:inkGhost(0.5) end) end
+        Util.later(0.13, function()
+          local stop = self:center()
+          local dir = flat(stop - start)
+          -- un seul trait horizontal géant (« 一 ») le long du passage, et son ombre au sol
+          Ink.path({ start - dir.Unit * 2, stop + dir.Unit * 3 }, { width = 3.4, life = 2.2, core = aw and K.emberHot or K.ember, coreScale = 0.1, glow = aw, strands = 8, spacing = 0.9 }, 0.05)
+          Ink.path({ V3(start.X, 0.3, start.Z), V3(stop.X, 0.3, stop.Z) }, { width = 1.6, life = 2.6, strands = 5, spacing = 1.2 }, 0.06)
+          crossed = {}
+          for _, d in ipairs(self.env.dummies) do
+            if segDist(d:chest(), start, stop) < 5 then
+              crossed[#crossed + 1] = d
+              d.freeze = 0.9
+            end
+          end
+          if self.env.world then self.env.world.grade("freeze", 0.08) end
+          if self.env.ui then self.env.ui.flash(K.white, 0.2, 0.35) end
+        end)
+      elseif name == "Sheathe" then
+        if self.env.world then self.env.world.grade("normal", 0.35) end
+        for k, d in ipairs(crossed or {}) do
+          Util.later((k - 1) * 0.06, function()
+            self:strike(d, { power = 3.4, dmg = 950, force = 14, launch = 36, hs = 0.06, mark = "crater" })
+            Ink.flames(d:chest(), aw and 4 or 2.4, 0.9)
+          end)
+        end
+        if crossed and #crossed > 0 then self:bumpCombo(#crossed, 4) end
+        if self.env.cam then self.env.cam.shake(1.1, 0.4) end
+        if self.env.ui then self.env.ui.title("一", "TRAIT UNIQUE", "刀") end
+      end
+    end,
+    onDone = function()
+      self.passThrough = false
+      if self.state == "iai" then self.state = "free" end
+    end,
+  })
+end
+
+------------------------------------------------------------------ R : ÉVEIL (3 phases)
+-- 1. Recueillement : genou à terre, le monde perd ses couleurs, l'encre monte en spirales.
+-- 2. Le trait : le pinceau peint 永 dans le ciel, trait après trait.
+-- 3. Embrasement : l'idéogramme prend feu, un dragon d'encre en sort, plonge dans la lame ; le sabreur se dresse.
+function H:awaken()
+  if self.state ~= "free" then return end
+  self.state = "awaken"
+  self:endSweep()
+  local env = self.env
+  local fwd = self:forward()
+  local g = self:ground()
+  local t0 = os.clock()
+  -- caméra de cinéma : orbite lente et basse, puis recul pour cadrer le ciel peint
+  if env.cam then
+    env.cam.override = function()
+      local t = os.clock() - t0
+      local c = g + V3(0, 3.5, 0)
+      if t < 1.4 then
+        local a = self.yaw + 0.6 + t * 0.45
+        return CFrame.lookAt(c + V3(-math.sin(a) * 12, 2.5 + t, -math.cos(a) * 12), c + V3(0, 1.5, 0)), 55
+      elseif t < 3.9 then
+        local p = g + fwd * 30 + V3(0, 8, 0)
+        return CFrame.lookAt(p, g + V3(0, 9, 0) - fwd * 3), 62
+      else
+        local a = self.yaw + 0.3
+        return CFrame.lookAt(c + V3(-math.sin(a) * 16, 3 - (t - 3.9) * 0.5, -math.cos(a) * 16), c + V3(0, 4, 0)), 66
+      end
+    end
+  end
+  if env.ui then env.ui.bars(true, 70) env.ui.vignette(0.55, 0.8) end
+  if env.world then env.world.grade("ink", 0.9) end
+  self.player:play("Kneel", { fadeIn = 0.25 })
+  -- phase 1 : encre qui monte en spirales du sol, flaque autour
+  Ink.splat(g, 6, { n = 10, life = 10 })
+  for k = 1, 6 do
+    local a0 = k / 6 * math.pi * 2
+    Util.later(0.1 + k * 0.08, function()
+      local pts = {}
+      for j = 0, 20 do
+        local u = j / 20
+        local a = a0 + u * 4.5
+        local r = 4.2 - 1.6 * u
+        pts[#pts + 1] = g + V3(math.cos(a) * r, 0.3 + u * 9, math.sin(a) * r)
+      end
+      Ink.path(pts, { width = 0.9, life = 1.2, strands = 3 }, 0.9)
+    end)
+  end
+  -- phase 2 : le pinceau peint 永 dans le ciel derrière le sabreur
+  local gc = g - fwd * 6 + V3(0, 13, 0)
+  local glyphCF = CFrame.lookAt(gc, gc - fwd)
+  Util.later(1.4, function()
+    self.brushTip = gc + V3(-3, 6, 0)
+    Ink.paint(Ink.GLYPH_YONG, glyphCF, 15, 2.0, { width = 1.7, life = 3.4, strands = 4 }, function(p) self.brushTip = p end)
+  end)
+  -- phase 3 : l'idéogramme s'embrase, le dragon en sort et plonge dans la lame
+  Util.later(3.5, function()
+    self.brushTip = nil
+    Ink.paint(Ink.GLYPH_YONG, glyphCF * CFrame.new(0, 0, -0.3), 15, 0.4, { width = 0.6, life = 0.9, core = K.emberHot, glow = true })
+    for k = 1, 5 do Util.later(k * 0.06, function() Ink.flames(gc + V3(Util.rand(-6, 6), Util.rand(-6, 6), 0), 2.5, 0.8) end) end
+    if env.world then env.world.bloomPulse(1.8, 0.8) end
+  end)
+  Util.later(3.9, function()
+    local sword = self.rig:bladeWorld(0.8)
+    local turns = 2
+    Ink.dragon(function(u)
+      local a = u * turns * math.pi * 2
+      local r = 14 * (1 - u) + 1
+      local y = 13 * (1 - u) + 2 + 4 * math.sin(u * math.pi)
+      local p = g + V3(math.cos(a) * r, y, math.sin(a) * r)
+      return gc:Lerp(p, math.min(1, u * 4)):Lerp(sword, math.max(0, (u - 0.85) / 0.15))
+    end, 1.15, { scale = 1.3, glow = true, life = 1.0 })
+  end)
+  Util.later(5.05, function()
+    self.player:play("Ascend", {
+      fadeIn = 0.03,
+      onMarker = function(name)
+        if name ~= "Burst" then return end
+        self:setAwakened(true)
+        if env.world then env.world.grade("awaken", 0.06) env.world.bloomPulse(3.6, 1.2) Util.later(0.9, function() env.world.grade("normal", 1.6) end) end
+        if env.ui then env.ui.flash(K.white, 0.6, 0.85) env.ui.title("ÉVEIL", "永 · l'encre devient braise", "永", Color3.fromRGB(190, 28, 32)) env.ui.vignette(0, 1.2) end
+        if env.cam then env.cam.shake(1.6, 0.8) env.cam.punchFov(22, 0.7) end
+        Ink.seal(g, "醒", 10, { ground = true, life = 5, yaw = self.yaw })
+        Ink.enso(V3(g.X, 0.35, g.Z), 13, 0.25, { width = 3.2, life = 3.5, core = K.ember, glow = true })
+        Ink.rings(g, 6, 26, 5, { core = K.ember, width = 1.8, life = 1.2 })
+        Ink.splat(g, 12, { n = 22, ember = true, life = 12 })
+        Ink.droplets(g + V3(0, 2, 0), 30, 40, { emberP = 0.5, size = 1.3 })
+        Ink.flames(g + V3(0, 1, 0), 6, 1.4)
+        -- colonne de braise : un trait vertical géant qui monte de la lame
+        Ink.path({ g + V3(0, 0.5, 0), g + V3(0, 46, 0) }, { width = 5, life = 1.4, color = K.ember, washColor = K.emberHot, washTr = 0.6, core = K.white, coreScale = 0.2, glow = true, strands = 6, spacing = 1.5 }, 0.18)
+      end,
+      onDone = function()
+        if self.state == "awaken" then self.state = "free" end
+      end,
+    })
+  end)
+  Util.later(6.4, function()
+    if env.cam then env.cam.override = nil end
+    if env.ui then env.ui.bars(false) end
+  end)
+end
+
+function H:setAwakened(on)
+  self.awakened = on
+  self.awakeT = on and AWAKE_TIME or 0
+  self.rig:setAwakened(on)
+  self.brush.tip.Color = on and K.ember or K.ink
+  self.brush.tip.Material = on and Enum.Material.Neon or Enum.Material.SmoothPlastic
+  if not on then
+    Ink.droplets(self:center(), 14, 14, { emberP = 0.3 })
+    Ink.splat(self:ground(), 4, { n = 8 })
+  end
+end
+
+------------------------------------------------------------------ G : ENSŌ (ultime)
+-- bond à 16 studs, un tour et demi lame tendue (le cercle peint dans le ciel), plongée ; au sol un ensō géant se referme
+-- et tout ce qui est dedans est tranché, puis le sceau tombe.
+function H:enso()
+  if self.state ~= "free" then return end
+  self.state = "enso"
+  self:endSweep()
+  local env = self.env
+  local aw = self.awakened
+  local clip = Anim.Data.clips.Enso
+  local main = self:aim(30)
+  local center = main and V3(main.pos.X, 0, main.pos.Z) or (self:ground() + self:forward() * 10)
+  local startPos = self.pos
+  local peak = 16
+  -- trajectoire verticale pilotée par le temps du clip
+  self.hCurve = function(t)
+    if t < 0.42 then return 0 end
+    if t < 0.62 then return peak * Util.outCubic((t - 0.42) / 0.2) end
+    if t < 1.45 then return peak + math.sin((t - 0.62) * 6) * 0.4 end
+    if t < 1.75 then return peak * (1 - Util.inQuad((t - 1.45) / 0.3)) end
+    return 0
+  end
+  self.hMove = function(t)
+    local u = math.clamp((t - 0.42) / 1.33, 0, 1)
+    return startPos:Lerp(center - self:forward() * 1.5, Util.smooth(u))
+  end
+  if env.cam then
+    local t0 = os.clock()
+    env.cam.override = function()
+      local t = os.clock() - t0
+      local up = math.min(1, t / 0.6)
+      return CFrame.lookAt(center + V3(0, 16 + 30 * up, 24 + 10 * up), center + V3(0, 6 * up, 0)), 70
+    end
+  end
+  if env.ui then env.ui.bars(true, 60) end
+  self.player:play("Enso", {
+    onMarker = function(name, mt)
+      if name == "Jump" then
+        Ink.splat(self:ground(), 4, { n = 8 })
+        Ink.rings(self:ground(), 2, 8, 2, {})
+      elseif name == "TrailOn" then
+        self:startSweep(clip, mt, { width = 3.2, life = 1.4, core = true })
+      elseif name == "TrailOff" then
+        self:emitSweep(true)
+      elseif name == "Dive" then
+        if env.cam then env.cam.punchFov(12, 0.4) end
+      elseif name == "Hit" then
+        local g = center
+        Ink.enso(V3(g.X, 0.35, g.Z), 20, 0.22, { width = 4.4, life = 3.2, core = aw and K.ember or nil, glow = aw })
+        Ink.splat(g, 8, { n = 14, ember = aw, life = 10 })
+        Ink.droplets(g + V3(0, 1, 0), 24, 34, { emberP = aw and 0.5 or 0.1, size = 1.3 })
+        if env.cam then env.cam.shake(1.8, 0.6) end
+        if env.world then env.world.bloomPulse(2.8, 0.8) end
+        local inside = {}
+        for _, d in ipairs(env.dummies) do
+          if flat(d.pos - g).Magnitude < 22 then inside[#inside + 1] = d end
+        end
+        -- les coupes : traits qui traversent le cercle, puis chaque cible saute
+        for k = 1, 10 do
+          Util.later(0.18 + k * 0.035, function()
+            local a = Util.rand(0, math.pi)
+            local d = V3(math.cos(a), 0, math.sin(a)) * 19
+            local o = V3(Util.rand(-6, 6), Util.rand(1, 5), Util.rand(-6, 6))
+            Ink.path({ g + o - d, g + o + d }, { width = 1.0 + (k % 3) * 0.3, life = 0.8, core = aw and K.emberHot or K.ember, coreScale = 0.15, strands = 2, feibai = 1, spacing = 2.2 }, 0.05)
+          end)
+        end
+        Util.later(0.6, function()
+          for _, d in ipairs(inside) do
+            self:strike(d, { power = 4.2, dmg = 1600, force = 20, launch = 54, hs = 0.08, mark = "crater" })
+            if aw then Ink.flames(d:chest(), 3.5, 1) end
+          end
+          if #inside > 0 then self:bumpCombo(#inside, 5) end
+          Ink.seal(g + V3(0, 0, 0), "円", 9, { ground = true, life = 4 })
+          if env.ui then env.ui.title("円", "ENSŌ", "禅") end
+          if aw then self:summonDragon(g + V3(0, 34, 0) - self:forward() * 20, g) end
+        end)
+      end
+    end,
+    onDone = function()
+      self.hCurve, self.hMove = nil, nil
+      if self.state == "enso" then self.state = "free" end
+    end,
+  })
+  Util.later(2.6, function()
+    if env.cam then env.cam.override = nil end
+    if env.ui then env.ui.bars(false) end
+  end)
+end
+
+------------------------------------------------------------------ saut
+function H:jump()
+  if self.state == "free" and self.h <= 0.05 then
+    self.vy = JUMP
+    Ink.splat(self:ground(), 1.6, { n = 4, life = 3 })
+  end
+end
+
+------------------------------------------------------------------ boucle
+function H:updateBrush(dt, t)
+  local b = self.brush
+  local target, k
+  if self.brushTip then
+    target = self.brushTip + V3(0.3, 2.2, 0.3)
+    k = 18
+  else
+    target = (self.rig.cf * CFrame.new(2.3, 5.6 + self.h + math.sin(t * 1.7) * 0.35, 1.9)).Position
+    k = 6
+  end
+  b.pos = b.pos:Lerp(target, math.min(1, dt * k))
+  local cf = CFrame.new(b.pos) * CFrame.Angles(0, self.yaw, 0) * CFrame.Angles(math.rad(self.brushTip and -10 or 20), 0, math.rad(self.brushTip and 8 or -18 + math.sin(t * 1.3) * 6))
+  for _, it in ipairs(b.list) do it.p.CFrame = cf * it.off end
+end
+
+function H:update(dt, t, mv, camPos)
+  self.t = t
+  if self.expire > 0 then
+    self.expire = self.expire - dt
+    if self.expire <= 0 then self.combo = 0 end
+  end
+  if self.awakened then
+    self.awakeT = self.awakeT - dt
+    if self.env.ui then self.env.ui.awake(self.awakeT / AWAKE_TIME) end
+    if self.awakeT <= 0 then
+      self:setAwakened(false)
+      if self.env.ui then self.env.ui.awake(0) end
+    end
+  end
+  local moving = mv.Magnitude > 0.1
+  if self.state == "free" then
+    local want = moving and (mv.Unit * math.min(1, mv.Magnitude) * SPEED * (self.awakened and 1.15 or 1)) or V3(0, 0, 0)
+    self.vel = self.vel:Lerp(want, math.min(1, dt * (moving and 10 or 8)))
+    self.pos = self.pos + self.vel * dt
+    if moving then self.yaw = self.yaw + angDiff(self.yaw, yawOf(mv)) * math.min(1, dt * 12) end
+  else
+    self.vel = self.vel * math.max(0, 1 - 8 * dt)
+  end
+  if self.curClip and (self.state == "attack" or self.state == "iai") and self.player.clip == self.curClip then self:pushRoot(self.curClip) end
+  -- verticale
+  if self.hCurve and self.player.clip then
+    self.h = self.hCurve(self.player:progress())
+    if self.hMove then self.pos = self.hMove(self.player:progress()) end
+  elseif self.float > 0 then
+    self.float = self.float - dt
+  elseif self.h > 0 or self.vy > 0 then
+    self.vy = self.vy - GRAVITY * dt
+    self.h = self.h + self.vy * dt
+    if self.h <= 0 then
+      self.h = 0
+      if self.vy < -30 then Ink.splat(self:ground(), 2, { n = 5, life = 3 }) end
+      self.vy = 0
+    end
+  end
+  local r = flat(self.pos).Magnitude
+  if r > ARENA then self.pos = flat(self.pos).Unit * ARENA end
+  -- pose
+  local speed = flat(self.vel).Magnitude
+  self.moveBlend = self.moveBlend + ((speed > 3 and 1 or 0) - self.moveBlend) * math.min(1, dt * 10)
+  self.phase = self.phase + dt * (6 + speed * 0.4)
+  local loco
+  if self.h > 0.05 and self.state == "free" then
+    loco = Anim.airPose(self.vy)
+  else
+    local idle = Anim.idlePose(t)
+    loco = (self.moveBlend > 0.02) and Anim.blend(idle, Anim.runPose(self.phase, math.min(1, speed / SPEED)), self.moveBlend) or idle
+  end
+  local out = self.player:update(dt, loco)
+  self.rig.snap = self.h <= 0.05
+  self.rig.lift = self.h
+  self.rig:setGround(self.pos, self.yaw)
+  self.rig:applyPose(out)
+  self.rig:updateChains(math.min(dt, 1 / 30))
+  self:emitSweep()
+  -- traînée d'encre à la course
+  if self.state == "free" and speed > SPEED * 0.8 then
+    self.ghostT = self.ghostT - dt
+    if self.ghostT <= 0 then
+      self.ghostT = self.awakened and 0.07 or 0.12
+      self:inkGhost(0.22)
+    end
+  end
+  self:updateBrush(dt, t)
+end
+
+return H
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX10"><Properties><string name="Name">LISEZ_MOI</string><ProtectedString name="Source"><![CDATA[--[[
+ÉTAPE 3 · LE CALLIGRAPHE — atelier de sabre à l'encre (inspiré du skin « Calligraphe », pas une copie)
+Ouvrir dans Studio puis Play. Tout est procédural : aucun mesh, aucune image importée.
+
+TOUCHES
+  WASD / ZQSD / flèches : bouger · Espace : saut · clic droit + souris : caméra · molette : zoom
+  Clic : sabre ×5 (Fauchée, Revers, Tourbillon céleste, Percée du dragon, Chute céleste)
+  E : Frappe Alpha (téléportations autour de la cible, silhouette d'encre, chute finale)
+  F : Trait unique (iaido : 30 studs en 0,12 s, le monde se fige, rengainage = tout explose)
+  R : Éveil (3 phases : recueillement, 永 peint dans le ciel, embrasement + dragon d'encre) puis 25 s éveillé
+  G : Ensō (bond, cercle peint dans le ciel, plongée, l'ensō se referme au sol)
+
+MODULES (ReplicatedStorage.Calligraphe)
+  Rig : personnage + sabre + IK des bras (RA/LA = directions bras, avant-bras, lame) + chaînes (natte, pans, glands)
+  AnimData : toutes les poses et clips (données pures, marqueurs TrailOn/Hit/TrailOff/ComboWindow...)
+  Anim : moteur (échantillonnage, fondus au plus court chemin, lecteur à marqueurs, hit-stop)
+  Ink : traits de pinceau (Beams face caméra), taches, gouttes, sceaux, 永, ensō, dragon
+  Calligraphe : machine à états du sabreur ; le pinceau SUIT LA LAME (échantillonnage du clip au TrailOn)
+  World, UI, Cam, Dummy, Util
+
+RÉGLAGES EN DIRECT (barre de commande, en Play) : _G.Calligraphe est le personnage.
+  ex. _G.Calligraphe:setAwakened(true)
+
+]]
+return nil
+]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="RBX16"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX15"><Properties><string name="Name">Server</string><ProtectedString name="Source"><![CDATA[-- Script serveur : pas de personnage Roblox par défaut, l'atelier est entièrement piloté par le client.
+local Players = game:GetService("Players")
+Players.CharacterAutoLoads = false
+local function clear(plr)
+  if plr.Character then plr.Character:Destroy() end
+end
+for _, p in ipairs(Players:GetPlayers()) do clear(p) end
+Players.PlayerAdded:Connect(function(p)
+  p.CharacterAdded:Connect(function(c) task.defer(function() c:Destroy() end) end)
+end)
+]]></ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="RBX20"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX18"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX17"><Properties><string name="Name">Main</string><ProtectedString name="Source"><![CDATA[-- Main (LocalScript) : l'atelier de l'étape 3. Monde-papier, interface, caméra, le Calligraphe, cinq mannequins de paille.
+-- Touches : WASD / ZQSD / flèches · Espace · clic = sabre ×5 · E Frappe Alpha · F Trait unique · R Éveil · G Ensō
+local RS = game:GetService("ReplicatedStorage")
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
+
+local Kit = RS:WaitForChild("Calligraphe")
+local function req(n) return require(Kit:WaitForChild(n)) end
+local Util = req("Util")
+local Cam = req("Cam")
+local World = req("World")
+local UI = req("UI")
+local Dummy = req("Dummy")
+local Hero = req("Calligraphe")
+local V3 = Vector3.new
+
+pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, false) end)
+
+World.build()
+UI.build()
+Cam.init()
+
+local dummies = {}
+local spots = { V3(-12, 0, -4), V3(12, 0, -4), V3(0, 0, -12), V3(-22, 0, -26), V3(22, 0, -26) }
+for i, p in ipairs(spots) do
+  dummies[i] = Dummy.new("Mannequin" .. i, p, math.atan2(p.X, p.Z - 22))
+end
+
+local hero = Hero.new({ dummies = dummies, ui = UI, cam = Cam, world = World })
+_G.Calligraphe = hero -- accès depuis la barre de commande de Studio (réglages en direct)
+
+UI.cb.action = function(name)
+  if name == "attack" then hero:attack()
+  elseif name == "alpha" then hero:alpha()
+  elseif name == "iai" then hero:iai()
+  elseif name == "awaken" then hero:awaken()
+  elseif name == "enso" then hero:enso() end
+end
+
+local rmb = false
+UIS.InputBegan:Connect(function(input, processed)
+  if input.UserInputType == Enum.UserInputType.MouseButton2 then
+    rmb = true
+    pcall(function() UIS.MouseBehavior = Enum.MouseBehavior.LockCurrentPosition end)
+    return
+  end
+  if processed then return end
+  if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+    hero:attack()
+  elseif input.UserInputType == Enum.UserInputType.Keyboard then
+    local kc = input.KeyCode
+    if kc == Enum.KeyCode.E then hero:alpha()
+    elseif kc == Enum.KeyCode.F then hero:iai()
+    elseif kc == Enum.KeyCode.R then hero:awaken()
+    elseif kc == Enum.KeyCode.G then hero:enso()
+    elseif kc == Enum.KeyCode.Space then hero:jump() end
+  end
+end)
+UIS.InputEnded:Connect(function(input)
+  if input.UserInputType == Enum.UserInputType.MouseButton2 then
+    rmb = false
+    pcall(function() UIS.MouseBehavior = Enum.MouseBehavior.Default end)
+  end
+end)
+UIS.InputChanged:Connect(function(input)
+  if input.UserInputType == Enum.UserInputType.MouseMovement and rmb then
+    Cam.rotate(input.Delta.X, input.Delta.Y)
+  elseif input.UserInputType == Enum.UserInputType.MouseWheel then
+    Cam.zoom(input.Position.Z ~= 0 and input.Position.Z or input.Delta.Z)
+  end
+end)
+
+local function key(k) return UIS:IsKeyDown(k) end
+local function moveVector()
+  local f, r = 0, 0
+  if key(Enum.KeyCode.W) or key(Enum.KeyCode.Z) or key(Enum.KeyCode.Up) then f = f + 1 end
+  if key(Enum.KeyCode.S) or key(Enum.KeyCode.Down) then f = f - 1 end
+  if key(Enum.KeyCode.D) or key(Enum.KeyCode.Right) then r = r + 1 end
+  if key(Enum.KeyCode.A) or key(Enum.KeyCode.Q) or key(Enum.KeyCode.Left) then r = r - 1 end
+  local v = Cam.forward() * f + Cam.right() * r
+  if v.Magnitude > 1 then v = v.Unit end
+  return v
+end
+
+local t, statT, frames = 0, 0, 0
+RunService.RenderStepped:Connect(function(dt)
+  dt = math.min(dt, 0.05)
+  t = t + dt
+  hero:update(dt, t, moveVector(), Cam.position())
+  for _, d in ipairs(dummies) do d:update(dt, t, hero.pos) end
+  Cam.update(dt, hero.pos + V3(0, 3 + hero.h * 0.6, 0))
+  UI.comboTick(dt)
+  frames = frames + 1
+  statT = statT + dt
+  if statT >= 0.5 then
+    UI.setStats(string.format("%d i/s · %d effets", math.floor(frames / statT + 0.5), Util.updaterCount()))
+    frames, statT = 0, 0
+  end
+end)
+]]></ProtectedString></Properties></Item></Item><Item class="StarterCharacterScripts" referent="RBX19"><Properties><string name="Name">StarterCharacterScripts</string></Properties></Item></Item></roblox>
