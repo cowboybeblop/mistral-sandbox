@@ -41,6 +41,9 @@ Comme à l'étape 4 : juste après le 4e coup, E et F ouvrent chacun une suite d
 - R Éclipse : un seul clip de 2 s (`UL`) + trois marqueurs : `Hit..Hit3` (touches tout autour pendant la toupie montante), `Throw` (deux dagues dans les yeux,
   la seconde plaque la cible au sol), `Land` (poussière), `Recall` (grosse touche finale sur la cible couchée + les dagues reviennent aux mains, suivies en direct).
   Les dagues de la main sont cachées entre le lancer et le rappel. La cible reste au sol ~2 s : le rappel arrive pendant qu'elle est couchée.
+- Retour de l'utilisateur : « pas assez de temps en l'air, trop proche de la cible (on ne voit pas lancer les dagues), ralentir le R ». Corrigé : 3,05 s au lieu de 2,0, montée à 4 studs, suspension
+  d'environ 0,4 s avant le lancer et descente lente (~1,5 s en l'air au total), et `keepDistance` : pendant la montée le héros recule (ou avance) pour se trouver à 6,5-9 studs de la cible ;
+  vol des dagues plus lent (0,16-0,34 s selon la distance), rappel en 0,3 s. Règle : une compétence en l'air a besoin d'une SUSPENSION et d'une DISTANCE de lecture.
 - Question de lecture : « après un combo ×4 » : R marche à tout moment (comme le R de Katarina) et juste après le finisseur ; à restreindre à cette fenêtre si tu préfères.
 
 ## 3. Méthodes qui ont servi (nouvelles par rapport à l'étape 4)

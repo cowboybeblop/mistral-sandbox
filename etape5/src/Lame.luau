@@ -343,6 +343,21 @@ function H:cast(key)
   end
 end
 
+-- l'éclipse se lance de loin (on doit VOIR les dagues partir) : recul ou approche pendant la montée, jusqu'à 6,5-9 studs de la cible
+function H:keepDistance(target, dmin, dmax, t0, t1)
+  if not target then return end
+  local c = flat(target.pos)
+  local rel = flat(self.pos) - c
+  local r0 = rel.Magnitude
+  if r0 < 0.1 or (r0 >= dmin and r0 <= dmax) then return end
+  local want = math.clamp(r0, dmin, dmax)
+  local dir = rel.Unit
+  Util.over(t1 - t0, function(a)
+    local r = r0 + (want - r0) * Util.outCubic(a)
+    self.pos = V3(c.X + dir.X * r, self.pos.Y, c.Z + dir.Z * r)
+  end, nil, t0)
+end
+
 -- glissade autour de la cible pendant l'armement (suite « contournement ») : la distance tend vers la portée du coup
 function H:orbit(target, deg, reach)
   local c = flat(target.pos)
@@ -376,6 +391,7 @@ function H:startStep(n)
   self.reach = cfg.reach
   if cfg.special or cfg.orbit then self.moveK = 1 else self:gapClose(clip, dist, cfg.maxGap or 4) end
   if cfg.orbit and target then self:orbit(target, cfg.orbit, cfg.reach) end
+  if cfg.special == "ultime" then self:keepDistance(target, 6.5, 9, 0.18, 0.9) end
   if cfg.cd and self.env.ui then self.env.ui.combo(self.hits, cfg.name) end
   self:play(cfg.clip, function(name, mt) self:onMarker(name, n, mt) end, function()
     if self.blinking then self.blinking = false self.rig:setAlpha(0) end
@@ -603,9 +619,9 @@ function H:ultThrow(cfg)
     local to = target and (target:head() + face * 0.55 + side * 0.28 * s) or (from + fwd * 12)
     local dv = (to - from)
     dv = dv.Magnitude > 0.1 and dv.Unit or fwd
-    Util.later((i - 1) * 0.07, function()
+    Util.later((i - 1) * 0.1, function()
       Fx.speedLines(from, dv, 3, 3, 0.3, 0.14, col.light)
-      self:flyDagger(function() return from end, function() return to end, 0.14, 0.2, function()
+      self:flyDagger(function() return from end, function() return to end, math.clamp((to - from).Magnitude / 36, 0.16, 0.34), 0.3, function()
         if target and cfg.eyes then
           self:strike(target, cfg.eyes[i], to, 1, 1, dv)
           self:bumpCombo(1)
@@ -628,7 +644,7 @@ function H:ultRecall(cfg)
     self:bumpCombo(1)
   end
   for _, s in ipairs({ 1, -1 }) do
-    self:flyDagger(function() return from end, function() return self.rig:fistWorld(s) end, 0.22, 1.2, function()
+    self:flyDagger(function() return from end, function() return self.rig:fistWorld(s) end, 0.3, 1.2, function()
       self.rig:setWeapon(s, true)
       Fx.sparks(self.rig:fistWorld(s), V3(0, 1, 0), 4, 8, col.light)
     end)

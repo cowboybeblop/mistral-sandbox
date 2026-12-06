@@ -149,29 +149,32 @@ return function(D)
       { 0.24, "out", { LF = { -0.5, 1.8, -1.7, 10 } } },
       { 0.42, "smooth", "GUARD" } } }
 
-  -- R · ÉCLIPSE (comme le R de Katarina, mais en l'air) : on s'accroupit, puis tour sur soi en montant (deux tours, dagues en croix) ;
-  -- tout en haut, face à la cible, les deux dagues partent dans ses yeux (elle tombe au sol) ; on retombe, puis les dagues sont rappelées
-  -- depuis la cible couchée. Racine cumulée : la dernière clé garde 710 (= -10 + 720).
+  -- R · ÉCLIPSE (comme le R de Katarina, mais en l'air) : on s'accroupit, puis tour sur soi en montant (deux tours, dagues en croix) pendant
+  -- que le code recule le héros à 6,5-9 studs de la cible (pour qu'on voie le lancer) ; tout en haut, une longue suspension, puis les deux dagues
+  -- partent dans les yeux de la cible (elle tombe au sol) ; descente lente, puis les dagues sont rappelées depuis la cible couchée.
+  -- Racine cumulée : la dernière clé garde 710 (= -10 + 720). Durée 3,05 s : tout est plus lent et plus long en l'air (4 studs de haut, ~1,5 s).
   local function ulSpin(i)
     local psi = -20 + 90 * i
-    return whirl(psi, { Lift = 0.5 + 2.7 * (i / 8), RF = RH(psi - 80, 2.4, 1.5, 40), LF = RH(psi + 80, 2.4, 1.5, 40), RB = BD(psi - 80, 0, 0), LB = BD(psi + 80, 0, 0),
+    return whirl(psi, { Lift = 0.6 + 3.6 * (i / 8), RF = RH(psi - 80, 2.4, 1.5, 40), LF = RH(psi + 80, 2.4, 1.5, 40), RB = BD(psi - 80, 0, 0), LB = BD(psi + 80, 0, 0),
       LeftKnee = { -60, 0, 0 }, RightKnee = { -70, 0, 0 } })
   end
   local ulKeys = { { 0, "hold", {} },
-    { 0.14, "smooth", with(hips(-20, { 40, -6 }, { -18, 8 }), { RF = { 0.4, 1.3, -1.2, 40 }, RB = BD(30, 10, 0), LF = { -0.4, 1.3, -1.2, 40 }, LB = BD(-30, 10, 0), Waist = { -24, -10, 0 }, Neck = { 8, 10, 0 },
+    { 0.18, "smooth", with(hips(-20, { 40, -6 }, { -18, 8 }), { RF = { 0.4, 1.3, -1.2, 40 }, RB = BD(30, 10, 0), LF = { -0.4, 1.3, -1.2, 40 }, LB = BD(-30, 10, 0), Waist = { -24, -10, 0 }, Neck = { 8, 10, 0 },
       LeftKnee = { -78, 0, 0 }, RightKnee = { -74, 0, 0 }, RootPos = { 0, -0.7, 0.1 } }) } }
-  for i = 0, 8 do ulKeys[#ulKeys + 1] = { 0.2 + 0.08 * i, "flat", ulSpin(i) } end
-  ulKeys[#ulKeys + 1] = { 0.92, "snap", with(hips(710, { 40, -6 }, { -20, 8 }), { RF = { 0.7, 1.7, -1.8, 10 }, RB = BD(0, 3, 0), LF = { -0.7, 1.7, -1.8, 10 }, LB = BD(0, 3, 0), Waist = { -10, 0, 0 }, Neck = { 0, 0, 0 },
-    LeftKnee = { -90, 0, 0 }, RightKnee = { -80, 0, 0 }, Lift = 3.2, RootPos = { 0, 0, 0 } }) }
-  ulKeys[#ulKeys + 1] = { 1.02, "out", { RF = { 0.9, 1.6, -1.5, 10 }, LF = { -0.9, 1.6, -1.5, 10 }, Lift = 3.0 } }
-  ulKeys[#ulKeys + 1] = { 1.26, "launch", { RF = { 1.0, 0.9, -0.8, 20 }, RB = BD(0, -30, 0), LF = { -1.0, 0.9, -0.8, 20 }, LB = BD(0, -30, 0), Waist = { -30, 0, 0 }, Neck = { 10, 0, 0 },
+  for i = 0, 8 do ulKeys[#ulKeys + 1] = { 0.26 + 0.11 * i, "flat", ulSpin(i) } end
+  -- suspension : bras écartés, on arme (0,16 s), puis le lancer
+  ulKeys[#ulKeys + 1] = { 1.3, "smooth", with(hips(710, { 40, -6 }, { -20, 8 }), { RF = { 1.5, 2.0, 0.3, 60 }, RB = BD(-60, 20, 0), LF = { -1.5, 2.0, 0.3, 60 }, LB = BD(60, 20, 0), Waist = { -6, 0, 0 }, Neck = { 0, 0, 0 },
+    LeftKnee = { -90, 0, 0 }, RightKnee = { -84, 0, 0 }, Lift = 4.4, RootPos = { 0, 0, 0 } }) }
+  ulKeys[#ulKeys + 1] = { 1.42, "snap", { RF = { 0.7, 1.7, -1.8, 10 }, RB = BD(0, -2, 0), LF = { -0.7, 1.7, -1.8, 10 }, LB = BD(0, -2, 0), Waist = { -14, 0, 0 } } }
+  ulKeys[#ulKeys + 1] = { 1.7, "out", { RF = { 0.9, 1.6, -1.5, 10 }, LF = { -0.9, 1.6, -1.5, 10 }, Lift = 4.2 } }
+  -- descente lente (elle accélère), accroupie à l'arrivée, puis les bras s'ouvrent pour le rappel
+  ulKeys[#ulKeys + 1] = { 2.05, "launch", { RF = { 1.0, 0.9, -0.8, 20 }, RB = BD(0, -30, 0), LF = { -1.0, 0.9, -0.8, 20 }, LB = BD(0, -30, 0), Waist = { -30, 0, 0 }, Neck = { 10, 0, 0 },
     LeftKnee = { -80, 0, 0 }, RightKnee = { -76, 0, 0 }, Lift = 0, RootPos = { 0, -0.7, -0.2 } } }
-  ulKeys[#ulKeys + 1] = { 1.5, "smooth", { RF = { 1.8, 1.0, -2.4, 40 }, RB = BD(0, -30, 0), LF = { -1.8, 1.0, -2.4, 40 }, LB = BD(0, -30, 0), Waist = { -22, 0, 0 }, LeftKnee = { -70, 0, 0 }, RightKnee = { -66, 0, 0 } } }
-  ulKeys[#ulKeys + 1] = { 1.72, "snap", { RF = { 0.5, 1.5, -1.0, 40 }, RB = BD(0, 10, 0), LF = { -0.5, 1.5, -1.0, 40 }, LB = BD(0, 10, 0), Waist = { -14, 0, 0 } } }
-  ulKeys[#ulKeys + 1] = { 2.0, "smooth", with(G, { Root = { 0, 710, 0 }, LeftHip = { 34, -710, -8 }, RightHip = { -20, -710, 10 } }) }
-  C.UL = { length = 2.0, guard = "dague", hands = { 1, -1 }, sdt = 1 / 30,
-    markers = { { 0.2, "TrailOn" }, { 0.36, "Hit" }, { 0.52, "Hit2" }, { 0.68, "Hit3" }, { 0.84, "TrailOff" }, { 0.92, "Throw" }, { 1.26, "Land" }, { 1.5, "Recall" }, { 1.8, "ComboWindow" } },
-    move = { { 0.3, 1.1, 2.0 } },
+  ulKeys[#ulKeys + 1] = { 2.45, "smooth", { RF = { 1.8, 1.0, -2.4, 40 }, RB = BD(0, -30, 0), LF = { -1.8, 1.0, -2.4, 40 }, LB = BD(0, -30, 0), Waist = { -22, 0, 0 }, LeftKnee = { -70, 0, 0 }, RightKnee = { -66, 0, 0 } } }
+  ulKeys[#ulKeys + 1] = { 2.7, "snap", { RF = { 0.5, 1.5, -1.0, 40 }, RB = BD(0, 10, 0), LF = { -0.5, 1.5, -1.0, 40 }, LB = BD(0, 10, 0), Waist = { -14, 0, 0 } } }
+  ulKeys[#ulKeys + 1] = { 3.05, "smooth", with(G, { Root = { 0, 710, 0 }, LeftHip = { 34, -710, -8 }, RightHip = { -20, -710, 10 } }) }
+  C.UL = { length = 3.05, guard = "dague", hands = { 1, -1 }, sdt = 1 / 30,
+    markers = { { 0.26, "TrailOn" }, { 0.48, "Hit" }, { 0.7, "Hit2" }, { 0.92, "Hit3" }, { 1.14, "TrailOff" }, { 1.42, "Throw" }, { 2.05, "Land" }, { 2.45, "Recall" }, { 2.9, "ComboWindow" } },
     keys = ulKeys }
 
   ------------------------------------------------------------------ SUITES APRÈS LE FINISSEUR (E : coups appuyés, F : contournement)
