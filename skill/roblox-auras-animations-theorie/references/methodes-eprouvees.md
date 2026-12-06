@@ -18,6 +18,7 @@ encore dans le moteur.
 10. Effets : jamais d'aplat
 11. Deux registres : héroïque (étape 3) et coups de base de MMO (étape 4)
 12. Pièges rencontrés
+13. Armes blanches (épée, dagues) : lame dirigée, traversée, jeu d'assassin
 
 ## 1. Travailler sans Studio : la boucle de contrôle
 Quand l'ordinateur de l'utilisateur est éteint, on livre un `.rbxlx` fabriqué par script. On le contrôle par quatre
@@ -188,3 +189,33 @@ posées chaque image par `workspace:BulkMoveTo`. La formule est celle de Roblox 
   déclenche que dans sa fenêtre, avec une touche de secours (R).
 - Un réglage écrit dans un outil de test doit être appliqué **après** l'initialisation du jeu, sinon le jeu
   l'écrase (caméra de rendu).
+- Une caméra de rendu qui change de côté (le héros se retourne) doit **couper son lissage** : la moyenne de deux orientations
+  opposées donne une vue vide (image blanche trompeuse, pas un bug du jeu).
+- Mesurer une distance « à travers » avec des hauteurs différentes : la poitrine d'une cible est à 4 studs du sol, le trajet d'une
+  traversée est au sol. **Aplatir** (y = 0) avant de comparer, sinon rien n'est touché.
+- Un accessoire collé à la main pour un test peut flotter : lancer le détecteur de pièces détachées sur chaque personnage
+  (il a trouvé un bout de fourreau mal placé dès la première passe).
+
+## 13. Armes blanches (épée, dagues) : lame dirigée, traversée, jeu d'assassin
+Mêmes bases que le poing (§2 à §10) ; ce qui s'ajoute, validé à l'étape 5 (épée de base de style Yi sans la peinture, dagues de base de style Katarina).
+- **La lame se dirige.** Une pose donne la main `{x, y, z, coude}` ET la direction de la lame `{dx, dy, dz, roulis}` dans le repère de la racine.
+  Le moteur vise le **poignet** (la main fait 0,25 de plus dans le sens de la lame : IK avec un avant-bras de 1,2 au lieu de 1,45), puis tourne le
+  poignet. Pour écrire sans calculer : une main « sur un cercle » `RH(azimut, rayon, hauteur)` et une lame `BD(azimut, élévation, roulis)`.
+  Un revers = roulis 180. Pas besoin de limiter le poignet pour un rig en blocs.
+- **Une arc de lame = trois clés** (armement, contact, fin) ; une toupie = une clé tous les 45-55°, lame et racine tournent ensemble.
+  La racine est cumulée (344 = -16 + 360) et les hanches gardent `ry = -racine`.
+- **La traînée suit la POINTE ; la touche utilise la LAME ENTIÈRE** (segments garde -> pointe à chaque échantillon). Plusieurs touches
+  (`Hit`, `Hit2`...) et plusieurs traits (chaque `TrailOn` s'arrête au `TrailOff` suivant) par clip.
+- **Portée et collision par arme.** Épée de 5 studs : portée 5, rayon de collision 4 (la lame ne traverse pas le corps). Dagues de 2 studs :
+  portée 3,6, collision 3. La mobilité d'un assassin = on **ferme la distance dans le coup** (poussée allongée jusqu'à 4 studs, 8 pour une
+  fente lancée).
+- **Traversée (Alpha Strike, pas de l'ombre)** : un clip avec trois marqueurs. `Blink` : héros transparent (une quarantaine de pièces),
+  image rémanente, ruban sur le trajet ; une touche « de passage » frappe tout ce qui est près de la ligne départ -> arrivée ;
+  `Appear` : racine derrière la cible, tournée vers elle, le corps encore tourné dans le sens de la course (Root -180 -> 0) puis un tour d'une coupe.
+- **Dague lancée** : projectile (arc + rotation) qui touche puis se plante au sol, avec une onde pulsante ; elle sert de destination à la
+  compétence de traversée. Cacher la dague de la main 0,4 s (sinon il y en a deux).
+- **Tourbillon de dagues** : touches « tout autour » (distance au héros) plutôt que segments de lame, tous les 90°.
+- **Reste du registre de base** : une seule couleur d'accent (turquoise pour l'épée, cramoisi pour les dagues), rubans de 0,5 à 1,0 stud, effets
+  < 0,2 s. Une marque de coupe fine (un trait légèrement courbe qui traverse l'impact) remplace l'étoile pour un tranchant ; l'étoile reste pour l'estoc.
+- **Rythme du jeu d'assassin** : plus serré que le poing (coups de base de 0,25 à 0,5 s, rafale de 0,20 s) mais toujours une phrase : le finisseur
+  garde sa tenue et son arrêt sur image (0,16 à 0,24 s), seuls les coups intermédiaires sont courts (0,02 à 0,045 s).

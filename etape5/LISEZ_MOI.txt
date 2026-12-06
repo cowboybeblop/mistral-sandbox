@@ -1,0 +1,46 @@
+ÉTAPE 5 · LES ARMES DE BASE : L'ÉPÉE (le Duelliste) ET LES DAGUES (la Lame courte)
+================================================================================
+
+Même logique que l'étape 4 (attaques de base d'un début de MMO) : sobre, lisible, répétable des centaines de fois ; le poids vient du
+TEMPS (arrêt sur image, recul de la cible, secousse) et pas de la taille des effets. Ce qui change : on tient une arme, et le jeu est
+MOBILE et NERVEUX (assassin) : on ferme la distance dans le coup, on traverse la cible, on disparaît pour réapparaître derrière.
+
+  Épée   = ce qui se voit chez les skins de Maître Yi : coupes nettes et rapides à une main, demi-pas, fente, traversée de la cible.
+           Rien du style peinture ni de ses effets : une traînée fine turquoise, une marque de coupe, une étincelle.
+  Dagues = ce qui se voit chez Katarina : deux lames, très bas, très vite, tours sur soi, pas de l'ombre vers la dague lancée.
+           Une traînée fine cramoisie, rien d'autre.
+
+COMMENT JOUER (Roblox Studio : Play, ou ouvrir le fichier et lancer)
+  WASD / ZQSD / flèches : bouger · Clic droit + souris : caméra · Molette : zoom
+  1 : épée · 2 : dagues (changer d'arme en direct)
+  Clic            : combo de base ×4
+  Q E F           : compétences (une case allumée = prête)
+  Espace          : esquive ; le clic juste après lance une riposte
+  Les cases du bas sont cliquables (écran tactile).
+  Q ne sert plus à aller à gauche : utiliser A ou la flèche gauche.
+
+ÉPÉE (le Duelliste)
+  Clic ×4   Taille (droite -> gauche) · Revers (gauche -> droite) · Estoc (fente) · Tourbillon (finisseur : demi-tour et demi, petit saut)
+  Q Passe   le Duelliste traverse la cible (et tout ce qui est sur la ligne), réapparaît derrière elle et se retourne d'une coupe.
+            Ensuite, clic ×3 = Volée : Croix · Remontée · Fendoir (bond et coupe verticale qui plaque la cible au sol)
+  E Éventail  trois coupes en un souffle sans bouger de place
+  F Fente volante  l'estoc lancé de loin (jusqu'à 8 studs de plus) ; le clic suivant repart sur le Revers
+  Espace Pas de côté, puis clic = Riposte (revers montant qui soulève la cible)
+
+DAGUES (la Lame courte)
+  Clic ×4   Entaille (dague D) · Contre-entaille (dague G) · Croix (les deux) · Pirouette (finisseur : un tour, une touche par dague)
+  E Lancer  la dague part, touche, se plante au sol à côté de la cible (elle y reste 6 s et pulse)
+  Q Pas de l'ombre   vers la dague plantée si elle existe (on atterrit dessus, un tour sur soi), sinon derrière la cible la plus proche.
+            Ensuite, clic ×3 = Rafale : Estoc droit · Estoc gauche · Bond (les deux lames plantées vers le bas, la cible au sol)
+  F Lotus   deux tours complets, une touche tous les 90° sur tout ce qui est autour (jusqu'à 6,4 studs) ; la dernière projette en l'air
+  Espace Roulade, puis clic = Contre (deux estocs montants)
+
+RYTHME (retour de l'étape 4 : « certains moments forts trop rapides, rythme monotone »)
+  Chaque enchaînement est écrit comme une PHRASE : des temps courts, une respiration, UN temps fort.
+  Épée   ta-ta … TAA … BOUM  (taille et revers serrés, l'estoc se retire à vue, le tourbillon s'enroule puis reste sur son geste)
+  Dagues tac-tac-tac … BAM   (tout est plus serré ; seule la pirouette s'accroupit à vue)
+  Finisseurs : arrêt sur image de 0,16 à 0,24 s (un coup léger : 0,02 s), court ralenti, zoom de caméra, effets qui restent au sol.
+
+CE QUI A ÉTÉ VÉRIFIÉ HORS STUDIO (pas de vrai rendu Roblox) : jeu entier rejoué dans un simulateur d'API (0 erreur, 0 propriété refusée,
+aucune pièce détachée, ~1 100 instances au pic), rendus de profil de chaque coup, journal des touches et des écarts entre touches.
+Sons : aucun (c'est ce qui manque le plus pour le poids ; à ajouter à l'arrêt sur image).

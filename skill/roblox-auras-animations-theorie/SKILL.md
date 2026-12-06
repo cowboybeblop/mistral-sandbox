@@ -60,7 +60,7 @@ Et trois idées apprises en pratique (`LESSONS.md`) :
 | `references/auras.md` | Toute aura, bouclier, statut, charge, éveil : recettes, couches « petite puis grande », budgets, pièges |
 | `references/animation-attaques.md` | Toute animation d'attaque, dash, combo, ultime : anatomie, frames, easing, marqueurs, hit-stop, trails |
 | `references/formats-et-pipeline.md` | Lire, produire ou importer un `.rbxmx` d'animation, un flipbook, un preset ; publier ; priorités |
-| `references/methodes-eprouvees.md` | **Toute pratique** : contrôle sans Studio, rig maison, IK des poings, traînée échantillonnée, portée, réactions, enchaînements, phrasé du rythme, effets sans aplat |
+| `references/methodes-eprouvees.md` | **Toute pratique** : contrôle sans Studio, rig maison, IK des poings, **lame dirigée (épée, dagues)**, traversée / pas de l'ombre, traînée échantillonnée, portée, réactions, enchaînements, phrasé du rythme, effets sans aplat |
 | `references/checklists.md` | Avant de montrer un résultat : checklists VFX, aura, animation et boucle d'autocritique |
 | `references/auto-evaluation.md` | S'entraîner : questions-réponses pour vérifier que la théorie est acquise |
 | `references/sources-et-licences.md` | Où retrouver chaque idée dans les dépôts, et ce qu'on a le droit de réutiliser |

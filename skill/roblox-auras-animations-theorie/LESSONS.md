@@ -11,8 +11,9 @@ Contexte des étapes :
 - **Étape 2** : atelier original d'auras et de combo à poings, noté **15/20**.
 - **Étape 3** : sabreur inspiré de Maître Yi Calligraphe, noté **18/20**.
 - **Étape 4** : coups de poing de base de MMO, inspirés de Sett au skin de base.
+- **Étape 5** : épée de base (attaques des skins de Maître Yi, sans la peinture ni les effets) et dagues de base (Katarina) : jeu d'assassin, nerveux, très mobile.
 
-Les étapes 2 à 4 ont été livrées en `.rbxlx` et validées **hors Studio** : simulateur d'API et rendus de contrôle,
+Les étapes 2 à 5 ont été livrées en `.rbxlx` et validées **hors Studio** : simulateur d'API et rendus de contrôle,
 sans le vrai rendu Roblox.
 
 ## Retours de l'utilisateur
@@ -72,6 +73,13 @@ sans le vrai rendu Roblox.
 
   → `animation-attaques.md` §8 et §10.
 
+- **2026-12-06 · étape 5 · armes** · « les attaques d'une épée de base et d'une dague de base, avec le gameplay assassin / nerveux / très mobile ;
+  de Yi on reprend la façon d'attaquer, pas le style peinture ni les effets ».
+  → **Règle** : le registre « de base » (une couleur d'accent, traits fins, effets < 0,2 s, poids = temps) s'applique aux armes. La mobilité vient du
+  **mouvement dans le coup** (poussée allongée jusqu'à 4-8 studs), de la **traversée** de la cible et de touches qui enchaînent sans pause ;
+  le finisseur garde malgré tout sa tenue et son arrêt sur image.
+  → `methodes-eprouvees.md` §13.
+
 ## Constats en pratique (ce que j'ai vu, mesuré ou vérifié hors Studio)
 
 - **Simulateur d'API** · Un faux Roblox piloté par le dictionnaire officiel de l'API refuse toute propriété
@@ -112,6 +120,12 @@ sans le vrai rendu Roblox.
   sobres tiennent sous 1 100 instances.
 - **Caméra de contrôle** · Pour juger un coup hors Studio, la caméra doit être **de profil**, perpendiculaire au
   coup. De dos, le personnage cache l'impact.
+- **Lame dirigée (étape 5)** · Décrire la pose par « où va la main » + « où pointe la lame » (azimut, élévation, roulis) rend les arcs d'épée
+  lisibles comme une boussole ; le moteur vise le poignet puis le tourne. Une toupie demande une clé tous les 45-55° et une racine cumulée.
+- **Touche de traversée** · Les distances « à travers » doivent être **aplaties** (hauteur 0) : la poitrine est à 4 studs du sol, le trajet est au sol.
+  Le journal des touches l'a révélé (la touche de passage ne trouvait personne).
+- **Caméra de contrôle qui change de côté** · Couper son lissage, sinon l'image est vide au moment du retournement.
+- **Rayon de collision** · Par arme : 4,0 pour une lame de 5 studs, 3,0 pour des dagues. Sinon la lame traverse le corps de la cible.
 - **Touches** · En AZERTY, Q sert à aller à gauche. Une compétence sur Q ne se déclenche que dans sa fenêtre
   (case allumée), avec une touche de secours.
 
@@ -132,5 +146,7 @@ Toujours **non vues dans Studio**. Les étapes 2 à 4 ont été jouées dans un 
       (étapes 2 et 3), pas confirmées en rendu réel.
 - [ ] Les textures `.dds` intégrées (`sparkles_main`, `smoke_main`, `fire_main`) et les caractères CJK dans les
       `TextLabel` : rendu à confirmer.
+- [ ] Étape 5 : lisibilité des lames et des rubans fins à pleine vitesse ; disparition / réapparition du pas de l'ombre (transparence globale) ;
+      poses extrêmes de l'IK de lame (revers à roulis 180, Fendoir bras levé) ; poids des arrêts sur image sans son.
 - [ ] Réglages reportés de l'étape 3, à faire avec Studio : Ensō (départ en l'air), traits plus fins, Frappe Alpha
       plus lisible.
