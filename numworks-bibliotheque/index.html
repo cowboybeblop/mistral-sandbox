@@ -59,6 +59,9 @@ h2{font-size:17px;margin:22px 0 8px}
   </div>
   <div class="tabs" id="tabs"></div>
 
+  <h2>Niveaux de blocs <span class="sub" style="font-weight:400;font-size:13px">— du plus récent au plus ancien dans le programme</span></h2>
+  <div class="bases" id="levels"></div>
+
   <h2>Bases à gauche <span class="sub" style="font-weight:400;font-size:13px">— clique pour les imposer comme membre gauche</span></h2>
   <div class="bases" id="bases"></div>
 
@@ -85,6 +88,14 @@ const BLOCKS = [
   ['x!','(#)!',v=>{if(v<0||v>20||Math.abs(v-Math.round(v))>1e-9)return NaN;let r=1;for(let i=2;i<=Math.round(v);i++)r*=i;return r}],
   ['x','#',v=>v]
 ];
+// Niveaux : 0 = le plus récent dans le programme (supérieur), 1 = lycée (1re/Terminale), 2 = le plus ancien (collège/2de)
+const LEVELS=[
+  {name:'Niveau 1 — le plus récent',sub:'supérieur',blocks:['arcsin','arccos','arctan','sinh','cosh','tanh','arsinh','arcosh','artanh','x!','sign','round']},
+  {name:'Niveau 2 — intermédiaire',sub:'lycée',blocks:['sin','cos','tan','ln','log','exp','10^','∛','floor','ceil','frac']},
+  {name:'Niveau 3 — le plus ancien',sub:'collège / 2de',blocks:['√','abs','x']}
+];
+const lvlOf=n=>LEVELS.findIndex(l=>l.blocks.includes(n));
+const activeLv=new Set([0,1,2]);
 const BASES = [
   {s:'y', f:(x,y)=>y}, {s:'y²', f:(x,y)=>y*y}, {s:'y+x', f:(x,y)=>y+x}
 ];
@@ -96,7 +107,8 @@ const pick=(r,a)=>a[Math.floor(r()*a.length)];
 // ---------- Nœuds {s: texte, f: fonction(v)->nombre, p: priorité (4 atome,3 ^,2 × ÷,1 + −)} ----------
 const wrap=(n,min)=>n.p<min?'('+n.s+')':n.s;
 function block(r,v){ // v = 'x' ou 'y'
-  const [,tpl,fn]=pick(r,BLOCKS);
+  const pool=BLOCKS.filter(b=>activeLv.has(lvlOf(b[0])));
+  const [,tpl,fn]=pick(r,pool);
   return {s:tpl.replace('#',v), g:(x,y)=>fn(v==='x'?x:y), p:4};
 }
 function prefixed(r,v){
@@ -167,8 +179,16 @@ function bases(){
   $('bases').innerHTML='';
   [{s:'Au hasard'},...BASES].forEach((b,k)=>{const e=document.createElement('button');e.className='chip'+(k-1===baseSel?' on':'');e.textContent=k?b.s+' =':b.s;e.title='Utiliser comme membre gauche (mode « Droite »)';e.onclick=()=>{baseSel=k-1;if($('side').value!=='right')$('side').value='right';render()};$('bases').appendChild(e)});
 }
+function levels(){
+  $('levels').innerHTML='';
+  LEVELS.forEach((l,k)=>{const e=document.createElement('button');e.className='chip'+(activeLv.has(k)?' on':'');
+    e.textContent=l.name+' ('+l.sub+')';e.title=l.blocks.join(', ');
+    e.onclick=()=>{if(activeLv.has(k)){if(activeLv.size>1)activeLv.delete(k)}else activeLv.add(k);render()};$('levels').appendChild(e)});
+  const d=document.createElement('div');d.className='note';d.style.width='100%';
+  d.textContent='Blocs actifs : '+LEVELS.filter((l,k)=>activeLv.has(k)).map(l=>l.blocks.join(' ')).join(' · ');$('levels').appendChild(d);
+}
 function render(){
-  tabs();bases();out.length=0;
+  tabs();bases();levels();out.length=0;
   const mode=$('side').value,seed=+$('seed').value||1,count=+$('count').value;
   const labels={right:'à droite',left:'à gauche',both:'des deux côtés'};
   $('title').textContent=n+(n===1?' bloc ':' blocs ')+labels[mode];
