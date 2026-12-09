@@ -47,12 +47,13 @@ h2{font-size:17px;margin:22px 0 8px}
 .pad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,38px);gap:4px}
 .pad button{padding:0}
 .hint{text-align:center;font-size:12px;color:#aab;margin-top:6px}
-body.ell .fn-only{display:none!important}
-body:not(.ell) .ell-only{display:none!important}
+body.sec-ell .fn-only,body.sec-ell .fn-solo,body.sec-ell .mix-only{display:none!important}
+body.sec-fn .ell-only,body.sec-fn .mix-only{display:none!important}
+body.sec-mix .ell-only,body.sec-mix .fn-solo{display:none!important}
 .info{color:var(--muted);font-size:12px;margin-bottom:4px}
 </style>
 </head>
-<body>
+<body class="sec-fn">
 <header>
   <h1>Bibliothèque de fonctions NumWorks</h1>
   <p class="sub">Chaînes de 1 à 10 blocs, à droite ou à gauche du « = », à taper dans le grapheur.</p>
@@ -60,6 +61,15 @@ body:not(.ell) .ell-only{display:none!important}
 <main>
   <div class="tabs" id="sections"></div>
   <div class="bar">
+    <label class="mix-only">Mélange
+      <select id="mtype">
+        <option value="subst">x remplacé par une chaîne : y² = u³ + au + b</option>
+        <option value="add">Courbe + chaîne : y² = x³ + ax + b ± chaîne(x)</option>
+        <option value="mul">Courbe × chaîne : y² = (x³ + ax + b) × chaîne(x)</option>
+        <option value="ysub">Blocs à gauche : chaîne(y) = x³ + ax + b</option>
+        <option value="any">Un peu de tout</option>
+      </select>
+    </label>
     <label class="ell-only">Type
       <select id="etype">
         <option value="mordell">Mordell : y² = x³ + b</option>
@@ -68,7 +78,7 @@ body:not(.ell) .ell-only{display:none!important}
         <option value="famous">Courbes célèbres (rang connu)</option>
       </select>
     </label>
-    <label class="fn-only">Côté
+    <label class="fn-solo">Côté
       <select id="side">
         <option value="right">Droite (n blocs à droite)</option>
         <option value="left">Gauche (n blocs à gauche)</option>
@@ -89,14 +99,14 @@ body:not(.ell) .ell-only{display:none!important}
   <h2 class="fn-only">Niveaux de blocs <span class="sub" style="font-weight:400;font-size:13px">— du plus récent au plus ancien dans le programme</span></h2>
   <div class="bases fn-only" id="levels"></div>
 
-  <h2 class="fn-only">Bases à gauche <span class="sub" style="font-weight:400;font-size:13px">— clique pour les imposer comme membre gauche</span></h2>
-  <div class="bases fn-only" id="bases"></div>
+  <h2 class="fn-solo">Bases à gauche <span class="sub" style="font-weight:400;font-size:13px">— clique pour les imposer comme membre gauche</span></h2>
+  <div class="bases fn-solo" id="bases"></div>
 
   <h2 id="title"></h2>
   <div class="grid" id="grid"></div>
 
-  <h2 class="fn-only">Comment ça marche</h2>
-  <p class="note fn-only">Chaque bloc est une fonction du menu « Fonctions » du grapheur NumWorks (trigonométrie, hyperbolique, log/exp, racines, valeur absolue, partie entière…). Devant chaque bloc, une opération le transforme : <b>÷</b> (1/bloc), <b>×</b> (coefficient 2, 3 ou la variable), <b>√</b> (racine du bloc) ou <b>exposant</b> (² ³ ou ⁻¹). Entre les blocs : <b>+ − × ÷</b> ou un exposant. À droite la variable est <i>x</i> ; à gauche les blocs s'appliquent à <i>y</i> (équation implicite, que le grapheur NumWorks accepte). Une même graine donne toujours la même bibliothèque. Les aperçus utilisent la fenêtre par défaut de la NumWorks (x∈[−10 ; 10]) ; « Grapheur » ou un clic sur l'aperçu ouvre un écran où l'on peut se déplacer et zoomer ; une courbe vide signifie souvent que la fonction n'est pas définie dans cette fenêtre.</p>
+  <h2 class="fn-solo">Comment ça marche</h2>
+  <p class="note fn-solo">Chaque bloc est une fonction du menu « Fonctions » du grapheur NumWorks (trigonométrie, hyperbolique, log/exp, racines, valeur absolue, partie entière…). Devant chaque bloc, une opération le transforme : <b>÷</b> (1/bloc), <b>×</b> (coefficient 2, 3 ou la variable), <b>√</b> (racine du bloc) ou <b>exposant</b> (² ³ ou ⁻¹). Entre les blocs : <b>+ − × ÷</b> ou un exposant. À droite la variable est <i>x</i> ; à gauche les blocs s'appliquent à <i>y</i> (équation implicite, que le grapheur NumWorks accepte). Une même graine donne toujours la même bibliothèque. Les aperçus utilisent la fenêtre par défaut de la NumWorks (x∈[−10 ; 10]) ; « Grapheur » ou un clic sur l'aperçu ouvre un écran où l'on peut se déplacer et zoomer ; une courbe vide signifie souvent que la fonction n'est pas définie dans cette fenêtre.</p>
 </main>
 <div id="modal"><div class="calc">
   <div class="top"><span class="eq" id="meq"></span><button id="mclose" title="Fermer">✕</button></div>
@@ -251,8 +261,9 @@ function levels(){
 }
 let section='fn';
 function sections(){
+  document.body.className='sec-'+section;
   $('sections').innerHTML='';
-  [['fn','Fonctions à blocs'],['ell','Courbes elliptiques']].forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t;if(k===section)b.className='on';b.onclick=()=>{section=k;document.body.classList.toggle('ell',k==='ell');render()};$('sections').appendChild(b)});
+  [['fn','Fonctions à blocs'],['ell','Courbes elliptiques'],['mix','Blocs + elliptiques']].forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t;if(k===section)b.className='on';b.onclick=()=>{section=k;render()};$('sections').appendChild(b)});
 }
 function addCard(g,e,i){
   const card=document.createElement('div');card.className='card';
@@ -306,8 +317,33 @@ function renderEll(){
   }
   out.length=0;items.forEach((e,i)=>{out.push(e.text);addCard(g,e,i)});
 }
+// ---------- Mélange : courbe elliptique y² = x³ + ax + b combinée à des chaînes de blocs ----------
+function mixEntry(seed,n,kind,idx){
+  const r=rng(seed*65537+n*131+idx*17+kind.length);
+  const ri=(lo,hi)=>lo+Math.floor(r()*(hi-lo+1));
+  let a=ri(-5,5),b=ri(-5,5);while(4*a**3+27*b*b===0){b=ri(1,5)}
+  if(kind==='any')kind=pick(r,['subst','add','mul','ysub']);
+  const cub=(U)=>{ // cubique en U (nœud)
+    const us=U.p<4?'('+U.s+')':U.s;
+    return {s:poly([[1,us+'^3'],[a,us],[b,'']]).replace(/(\d)×\(/g,'$1×('),g:(x,y)=>{const u=U.g(x,y);return u**3+a*u+b},p:1};
+  };
+  const X={s:'x',g:(x)=>x,p:4};
+  const Y2={s:'y^2',g:(x,y)=>y*y,p:3};
+  let L,R,desc;
+  if(kind==='subst'){L=Y2;R=cub(chain(r,n,'x'));desc='x remplacé'}
+  else if(kind==='add'){const c=chain(r,n,'x');L=Y2;R=combine(cub(X),pick(r,[['+',1],['−',1]]),c);desc='courbe + chaîne'}
+  else if(kind==='mul'){L=Y2;R=combine(cub(X),['×',2],chain(r,n,'x'));desc='courbe × chaîne'}
+  else{L=chain(r,n,'y');R=cub(X);desc='blocs à gauche'}
+  return {text:L.s+'='+R.s,F:(x,y)=>L.g(x,y)-R.g(x,y),info:desc};
+}
+function renderMix(){
+  const kind=$('mtype').value,seed=+$('seed').value||1,count=+$('count').value,g=$('grid');g.innerHTML='';
+  tabs();levels();out.length=0;
+  $('title').textContent=n+(n===1?' bloc':' blocs')+' + courbe elliptique';
+  for(let i=0;i<count;i++){const e=mixEntry(seed,n,kind,i);out.push(e.text);addCard(g,e,i)}
+}
 function render(){
-  sections();if(section==='ell')return renderEll();
+  sections();if(section==='ell')return renderEll();if(section==='mix')return renderMix();
   tabs();bases();levels();out.length=0;
   const mode=$('side').value,seed=+$('seed').value||1,count=+$('count').value;
   const labels={right:'à droite',left:'à gauche',both:'des deux côtés'};
@@ -336,7 +372,7 @@ addEventListener('keydown',ev=>{if(!cur)return;const k=ev.key;
   else if(k==='+'||k==='=')zoom(1/1.5);else if(k==='-')zoom(1.5);else return;ev.preventDefault()});
 $('regen').onclick=()=>{$('seed').value=Math.floor(Math.random()*99999)+1;render()};
 $('copyall').onclick=()=>copy(out.join('\n'));
-['side','seed','count','etype'].forEach(id=>$(id).onchange=render);
+['side','seed','count','etype','mtype'].forEach(id=>$(id).onchange=render);
 $('ang').onchange=()=>{deg=$('ang').value==='deg';render();if(cur)redraw()};
 render();
 </script>
