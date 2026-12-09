@@ -47,6 +47,9 @@ h2{font-size:17px;margin:22px 0 8px}
 .pad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,38px);gap:4px}
 .pad button{padding:0}
 .hint{text-align:center;font-size:12px;color:#aab;margin-top:6px}
+body.ell .fn-only{display:none!important}
+body:not(.ell) .ell-only{display:none!important}
+.info{color:var(--muted);font-size:12px;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -55,15 +58,24 @@ h2{font-size:17px;margin:22px 0 8px}
   <p class="sub">Chaînes de 1 à 10 blocs, à droite ou à gauche du « = », à taper dans le grapheur.</p>
 </header>
 <main>
+  <div class="tabs" id="sections"></div>
   <div class="bar">
-    <label>Côté
+    <label class="ell-only">Type
+      <select id="etype">
+        <option value="mordell">Mordell : y² = x³ + b</option>
+        <option value="short">Forme courte : y² = x³ + ax + b</option>
+        <option value="gen">Weierstrass générale (a₁…a₆)</option>
+        <option value="famous">Courbes célèbres (rang connu)</option>
+      </select>
+    </label>
+    <label class="fn-only">Côté
       <select id="side">
         <option value="right">Droite (n blocs à droite)</option>
         <option value="left">Gauche (n blocs à gauche)</option>
         <option value="both">Les deux côtés</option>
       </select>
     </label>
-    <label>Angles
+    <label class="fn-only">Angles
       <select id="ang"><option value="deg" selected>Degrés (réglage NumWorks FR)</option><option value="rad">Radians</option></select>
     </label>
     <label>Graine <input type="number" id="seed" value="1"></label>
@@ -72,19 +84,19 @@ h2{font-size:17px;margin:22px 0 8px}
     <button id="copyall">Copier toute la page</button>
     <span id="status" class="ok"></span>
   </div>
-  <div class="tabs" id="tabs"></div>
+  <div class="tabs fn-only" id="tabs"></div>
 
-  <h2>Niveaux de blocs <span class="sub" style="font-weight:400;font-size:13px">— du plus récent au plus ancien dans le programme</span></h2>
-  <div class="bases" id="levels"></div>
+  <h2 class="fn-only">Niveaux de blocs <span class="sub" style="font-weight:400;font-size:13px">— du plus récent au plus ancien dans le programme</span></h2>
+  <div class="bases fn-only" id="levels"></div>
 
-  <h2>Bases à gauche <span class="sub" style="font-weight:400;font-size:13px">— clique pour les imposer comme membre gauche</span></h2>
-  <div class="bases" id="bases"></div>
+  <h2 class="fn-only">Bases à gauche <span class="sub" style="font-weight:400;font-size:13px">— clique pour les imposer comme membre gauche</span></h2>
+  <div class="bases fn-only" id="bases"></div>
 
   <h2 id="title"></h2>
   <div class="grid" id="grid"></div>
 
-  <h2>Comment ça marche</h2>
-  <p class="note">Chaque bloc est une fonction du menu « Fonctions » du grapheur NumWorks (trigonométrie, hyperbolique, log/exp, racines, valeur absolue, partie entière…). Devant chaque bloc, une opération le transforme : <b>÷</b> (1/bloc), <b>×</b> (coefficient 2, 3 ou la variable), <b>√</b> (racine du bloc) ou <b>exposant</b> (² ³ ou ⁻¹). Entre les blocs : <b>+ − × ÷</b> ou un exposant. À droite la variable est <i>x</i> ; à gauche les blocs s'appliquent à <i>y</i> (équation implicite, que le grapheur NumWorks accepte). Une même graine donne toujours la même bibliothèque. Les aperçus utilisent la fenêtre par défaut de la NumWorks (x∈[−10 ; 10]) ; « Grapheur » ou un clic sur l'aperçu ouvre un écran où l'on peut se déplacer et zoomer ; une courbe vide signifie souvent que la fonction n'est pas définie dans cette fenêtre.</p>
+  <h2 class="fn-only">Comment ça marche</h2>
+  <p class="note fn-only">Chaque bloc est une fonction du menu « Fonctions » du grapheur NumWorks (trigonométrie, hyperbolique, log/exp, racines, valeur absolue, partie entière…). Devant chaque bloc, une opération le transforme : <b>÷</b> (1/bloc), <b>×</b> (coefficient 2, 3 ou la variable), <b>√</b> (racine du bloc) ou <b>exposant</b> (² ³ ou ⁻¹). Entre les blocs : <b>+ − × ÷</b> ou un exposant. À droite la variable est <i>x</i> ; à gauche les blocs s'appliquent à <i>y</i> (équation implicite, que le grapheur NumWorks accepte). Une même graine donne toujours la même bibliothèque. Les aperçus utilisent la fenêtre par défaut de la NumWorks (x∈[−10 ; 10]) ; « Grapheur » ou un clic sur l'aperçu ouvre un écran où l'on peut se déplacer et zoomer ; une courbe vide signifie souvent que la fonction n'est pas définie dans cette fenêtre.</p>
 </main>
 <div id="modal"><div class="calc">
   <div class="top"><span class="eq" id="meq"></span><button id="mclose" title="Fermer">✕</button></div>
@@ -237,24 +249,71 @@ function levels(){
   const d=document.createElement('div');d.className='note';d.style.width='100%';
   d.textContent='Blocs actifs : '+LEVELS.filter((l,k)=>activeLv.has(k)).map(l=>l.blocks.join(' ')).join(' · ');$('levels').appendChild(d);
 }
+let section='fn';
+function sections(){
+  $('sections').innerHTML='';
+  [['fn','Fonctions à blocs'],['ell','Courbes elliptiques']].forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t;if(k===section)b.className='on';b.onclick=()=>{section=k;document.body.classList.toggle('ell',k==='ell');render()};$('sections').appendChild(b)});
+}
+function addCard(g,e,i){
+  const card=document.createElement('div');card.className='card';
+  const cv=document.createElement('canvas');
+  const f=document.createElement('div');f.className='f';f.textContent=e.text;
+  const row=document.createElement('div');row.className='row';
+  const nb=document.createElement('span');nb.textContent='#'+(i+1);
+  const bt=document.createElement('button');bt.textContent='Copier';bt.onclick=()=>copy(e.text);
+  const zb=document.createElement('button');zb.textContent='Grapheur ⤢';zb.onclick=()=>openGraph(e);const rb2=document.createElement('span');rb2.style.cssText='display:flex;gap:6px';rb2.append(zb,bt);row.append(nb,rb2);
+  card.append(cv,f);if(e.info){const d=document.createElement('div');d.className='info';d.textContent=e.info;card.append(d)}card.append(row);g.appendChild(card);
+  cv.onclick=()=>openGraph(e);cv.style.cursor='zoom-in';
+  draw(cv,e.F,e.view?e.view():defView());
+}
+// ---------- Courbes elliptiques : y² + a₁xy + a₃y = x³ + a₂x² + a₄x + a₆ ----------
+function poly(terms){ // [[coef,'x^3'],...] -> texte façon NumWorks
+  let t='';for(const [c,m] of terms){if(!c)continue;const a=Math.abs(c),body=m===''?String(a):(a===1?'':a+'×')+m;t+=(c<0?'-':(t?'+':''))+body}
+  return t||'0';
+}
+function ellipticFromA(A){ // A = [a1,a2,a3,a4,a6]
+  const [a1,a2,a3,a4,a6]=A;
+  const b2=a1*a1+4*a2,b4=2*a4+a1*a3,b6=a3*a3+4*a6,b8=a1*a1*a6+4*a2*a6-a1*a3*a4+a2*a3*a3-a4*a4;
+  const D=-b2*b2*b8-8*b4**3-27*b6*b6+9*b2*b4*b6,c4=b2*b2-24*b4;
+  if(D===0)return null;
+  const left=poly([[1,'y^2'],[a1,'x×y'],[a3,'y']]),right=poly([[1,'x^3'],[a2,'x^2'],[a4,'x'],[a6,'']]);
+  const j=c4**3/D,jt=Number.isInteger(j)?String(j):j.toPrecision(5);
+  return {text:left+'='+right,F:(x,y)=>y*y+a1*x*y+a3*y-(x*x*x+a2*x*x+a4*x+a6),
+    info:'Δ = '+D+' · j = '+jt+' · '+(D>0?'2 composantes réelles':'1 composante réelle')};
+}
+const FAMOUS=[
+  {A:[0,0,1,-1,0],n:'37a1 · rang 1 (plus petit conducteur de rang 1)'},
+  {A:[0,0,1,0,0],x:[1],n:''},
+  {A:[0,-1,1,-10,-20],n:'11a1 · rang 0'},
+  {A:[0,1,1,0,0],n:'43a1 · rang 1'},
+  {A:[0,1,1,-2,0],n:'389a1 · rang 2 (premier conducteur de rang 2)'},
+  {A:[0,0,1,-7,6],n:'5077a1 · rang 3 (plus petit conducteur de rang 3)'},
+  {A:[0,0,0,-1,0],n:'32a2 · rang 0 · y² = x³ − x'}
+].filter(c=>!c.x);
+function renderEll(){
+  const type=$('etype').value,seed=+$('seed').value||1,count=+$('count').value,g=$('grid');g.innerHTML='';
+  const titles={mordell:'Courbes de Mordell y² = x³ + b',short:'Forme de Weierstrass courte y² = x³ + ax + b',gen:'Forme de Weierstrass générale',famous:'Courbes célèbres (étiquettes de Cremona)'};
+  $('title').textContent=titles[type];
+  const items=[];
+  if(type==='famous'){FAMOUS.forEach(c=>{const e=ellipticFromA(c.A);e.info=c.n+' · '+e.info;items.push(e)})}
+  else{
+    const r=rng(seed*7919+type.length*31);let tries=0;
+    while(items.length<count&&tries++<2000){
+      const ri=(lo,hi)=>lo+Math.floor(r()*(hi-lo+1));
+      const A=type==='mordell'?[0,0,0,0,ri(-12,12)]:type==='short'?[0,0,0,ri(-6,6),ri(-6,6)]:[ri(0,1),ri(-1,1),ri(0,1),ri(-5,5),ri(-5,5)];
+      const e=ellipticFromA(A);if(!e||items.some(o=>o.text===e.text))continue;items.push(e);
+    }
+  }
+  out.length=0;items.forEach((e,i)=>{out.push(e.text);addCard(g,e,i)});
+}
 function render(){
+  sections();if(section==='ell')return renderEll();
   tabs();bases();levels();out.length=0;
   const mode=$('side').value,seed=+$('seed').value||1,count=+$('count').value;
   const labels={right:'à droite',left:'à gauche',both:'des deux côtés'};
   $('title').textContent=n+(n===1?' bloc ':' blocs ')+labels[mode];
   const g=$('grid');g.innerHTML='';
-  for(let i=0;i<count;i++){
-    const e=entry(seed,n,mode,i);out.push(e.text);
-    const card=document.createElement('div');card.className='card';
-    const cv=document.createElement('canvas');
-    const f=document.createElement('div');f.className='f';f.textContent=e.text;
-    const row=document.createElement('div');row.className='row';
-    const nb=document.createElement('span');nb.textContent='#'+(i+1);
-    const bt=document.createElement('button');bt.textContent='Copier';bt.onclick=()=>copy(e.text);
-    const zb=document.createElement('button');zb.textContent='Grapheur ⤢';zb.onclick=()=>openGraph(e);const rb2=document.createElement('span');rb2.style.cssText='display:flex;gap:6px';rb2.append(zb,bt);row.append(nb,rb2);card.append(cv,f,row);g.appendChild(card);
-    cv.onclick=()=>openGraph(e);cv.style.cursor='zoom-in';
-    draw(cv,e.F,defView());
-  }
+  for(let i=0;i<count;i++){const e=entry(seed,n,mode,i);out.push(e.text);addCard(g,e,i)}
 }
 // ---------- Grapheur plein écran : navigation, zoom, dézoom ----------
 let cur=null,view=defView(),raf=0;
@@ -277,7 +336,7 @@ addEventListener('keydown',ev=>{if(!cur)return;const k=ev.key;
   else if(k==='+'||k==='=')zoom(1/1.5);else if(k==='-')zoom(1.5);else return;ev.preventDefault()});
 $('regen').onclick=()=>{$('seed').value=Math.floor(Math.random()*99999)+1;render()};
 $('copyall').onclick=()=>copy(out.join('\n'));
-['side','seed','count'].forEach(id=>$(id).onchange=render);
+['side','seed','count','etype'].forEach(id=>$(id).onchange=render);
 $('ang').onchange=()=>{deg=$('ang').value==='deg';render();if(cur)redraw()};
 render();
 </script>
