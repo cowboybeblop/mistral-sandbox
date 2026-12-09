@@ -301,6 +301,14 @@ game = sub1(game, "cv.onclick=e=>{const r=cv.getBoundingClientRect();\n  const x
   "cv.onclick=e=>{const [x,y]=cvPt(e);", "onclick")
 game = sub1(game, "function majResolution(force){\n  const r=cv.getBoundingClientRect();\n  const dpr=window.devicePixelRatio||1;\n  const larg=r.width||W;",
   "function cvPt(e){const r=cv.getBoundingClientRect();\n  if(document.getElementById('feuille').classList.contains('pano'))return[(e.clientY-r.top)/r.height*W,(1-(e.clientX-r.left)/r.width)*H];\n  return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]}\nfunction majResolution(force){\n  const r=cv.getBoundingClientRect();\n  const dpr=window.devicePixelRatio||1;\n  const _fc=document.getElementById('feuille').classList;\n  const larg=((_fc.contains('pano')||_fc.contains('cine'))?Math.max(r.width,r.height):r.width)||W;", "majResolution")
+# 術 · les arts du sanctuaire (tools/rituels.js) : actions récurrentes animées
+RITUELS = (HERE / "rituels.js").read_text(encoding="utf-8")
+game = sub1(game, 'const TYPES=[["Bandit","bandit"]', RITUELS + '\nconst TYPES=[["Bandit","bandit"]', "rituels")
+game = sub1(game, 'L.id==="forge"?forgeB(L):', 'L.id==="sanctuaire"?sanctuaireB(L):L.id==="forge"?forgeB(L):', "sanctuaire dessin")
+game = sub1(game, '["具","L\'ARMURERIE","Ce qui te garde debout."]][BOU.sec]||[];',
+            '["具","L\'ARMURERIE","Ce qui te garde debout."],\n             ["術","LE SANCTUAIRE","Ce qui frappe à ta place, de loin en loin."]][BOU.sec]||[];', "sanctuaire enseigne")
+game = sub1(game, "  for(let i=0;i<VIT;i++){\n    if(!E)pondre();", "  for(let i=0;i<VIT;i++){\n    majRituels();\n    if(!E)pondre();", "majRituels")
+game = sub1(game, "dessinerRythme();dessinerEclat();", "dessinerRythme();dessinerEclat();dessinerRituels();", "dessinerRituels")
 game = sub1(game, "function pasBoucle(){\n", "function pasBoucle(){\n  if(window.CG_PAUSE)return;\n", "pasBoucle")
 game = sub1(game, "function snReveiller(){\n", "function snReveiller(){\n  if(window.CG_PAUSE)return;\n", "snReveiller")
 

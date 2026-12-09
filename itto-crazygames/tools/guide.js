@@ -57,6 +57,15 @@ function initGuide(){
       h+=row(a.kan,esc(a.nom),'multiplie <em>tout</em> : frappes et alliés. '+(n?"rang "+n+" → ×"+F(1+n*a.mg,2):"pas encore acheté")
         +' · chaque rang ajoute +'+Math.round(a.mg*100)+' %',N(c1)+' 銭<br><small>'+manque(c1)+'</small>',S.mon>=c1?"ok":"")});
 
+    h+='<h3>術 Les arts du sanctuaire <small style="font-weight:400;color:var(--lavis)">— des événements qui reviennent</small></h3>';
+    h+='<p class="gnote">Au <em>sanctuaire</em> (village, à gauche de la forge), tu apprends des arts : toutes les 8 à 30 secondes, <em>quelque chose descend du ciel</em> '
+      +'— flèches, dragon, foudre, tengu, lune — et frappe l\'ennemi à ta place. Chaque rang d\'un art ajoute <em>un pourcentage de ta puissance</em> '
+      +'(dégâts auto + 3 frappes par seconde) : il vieillit bien, puisqu\'il grossit avec tout le reste. '
+      +'Ils se déclenchent dès que tu as rejoint un ennemi, <em>se transmettent à l\'héritier</em>, mais se taisent pendant les passages de gardien.</p>';
+    ARTS.forEach(function(a){
+      var n=lvl(a.id), c1=cout(a), ct=RIT.cd[a.id];
+      h+=row(a.kan,esc(a.nom),esc(a.txt)+' · <em>toutes les '+a.T+' s</em>'+(n?' · +'+Math.round(n*a.k*100)+' % de ta puissance (≈ '+N(artTotal(a))+' dégâts par déclenchement'+(ct>0?', prochain dans '+Math.ceil(ct)+' s':', prêt')+')':''),
+        N(c1)+' 銭<br><small>'+manque(c1)+'</small>',S.mon>=c1?"ok":"")});
     h+='<h3>Les autres mécaniques automatiques</h3>';
     h+=row("歩","La marche","Le héros avance seul d\'ennemi en ennemi. Taper accélère la course tant que tu n\'as pas rejoint l\'ennemi"
       +(aRang("foulee")?' (foulée ×'+(1+aRang("foulee")*.18).toFixed(2)+')':'')+'.',"");
@@ -74,7 +83,8 @@ function initGuide(){
       +'Forge, armurerie, bourse, honneur et points permanents restent.');
     h+=tip('<b>Stratégie :</b> 1) loue des Rōnin dès le départ, 2) passe aux archers puis aux moines dès que le rapport 銭 / dégâts s\'améliore, '
       +'3) la Bannière multiplie le tout — achète-la quand tes alliés pèsent plus que tes frappes, '
-      +'4) laisse le puits et les rizières t\'enrichir pendant que tu avances.');
+      +'4) les arts du sanctuaire valent le coup dès que ta puissance est solide : c\'est le meilleur investissement qui reste à l\'héritier, '
+      +'5) laisse le puits et les rizières t\'enrichir pendant que tu avances.');
     return h}
 
   /* ---- 銭 · tout ce qui s'achète ---- */
@@ -92,6 +102,7 @@ function initGuide(){
       N(coutReparation())+' 銭<br><small>'+manque(coutReparation())+'</small>',S.mon>=coutReparation()?"ok":"");
     h+=lignesAmel(1,"宿 L'auberge","— ceux qui frappent sans toi");
     h+=lignesAmel(2,"具 L'armurerie","— ce qui te garde debout");
+    h+=lignesAmel(3,"術 Le sanctuaire","— des événements qui reviennent (restent à l\'héritier)");
     h+='<h3>装 Le teinturier — l\'apparence</h3>';
     var tot=0,pos=0;try{Object.keys(COSM).forEach(function(k){COSM[k].l.forEach(function(x){tot++})});}catch(e){}
     h+=row("装",tot+" pièces d\'allure","Tête, masque, vêtement, dos, ceinture. Purement esthétique : ne change aucun chiffre du combat. Les prix montent à chaque pièce.","tout au long de la partie");
@@ -115,7 +126,7 @@ function initGuide(){
     var l=colAmel(col).slice().sort(function(a,b){return cout(a)-cout(b)});return l[0]}
   function tabAvenir(){
     var h='<h3>Tes prochains achats</h3>';
-    [[0,"鍛","La forge"],[1,"宿","L'auberge"],[2,"具","L'armurerie"]].forEach(function(t){
+    [[0,"鍛","La forge"],[1,"宿","L'auberge"],[2,"具","L'armurerie"],[3,"術","Le sanctuaire"]].forEach(function(t){
       var a=prochain(t[0]);if(!a)return;var c1=cout(a);
       h+=row(t[1],t[2]+" — "+esc(a.nom),"rang "+(lvl(a.id)+1)+" : "+esc(a.eff(lvl(a.id)+1)),N(c1)+' 銭<br><small>'+manque(c1)+'</small>',S.mon>=c1?"ok":"")});
     var neuf=AMEL.filter(function(a){return lvl(a.id)===0}).sort(function(a,b){return cout(a)-cout(b)}).slice(0,3);
@@ -158,6 +169,7 @@ function initGuide(){
      ["鍛","La forge","Aiguiser la lame, kata, souffle, esprit, armure, onguent ; reforger si elle est ébréchée."],
      ["宿","L'auberge","Recruter des Rōnin, archers, moines, onmyōji — et la Bannière du clan."],
      ["具","L'armurerie","Garde : dō, kote, kabuto, jinbaori."],
+     ["社","Le sanctuaire","Apprendre les arts : pluie de flèches, souffle du dragon, foudre, lames du tengu, lune écarlate."],
      ["装","Le teinturier","Changer d'allure (35 pièces, sans effet sur le combat)."],
      ["店","Le brocanteur","Vendre les gerbes de riz, puis les lames dorées."],
      ["井","Le puits","Une offrande de 銭 toutes les 30 s (grossit avec tes dégâts auto)."],
