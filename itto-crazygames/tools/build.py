@@ -90,6 +90,48 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;
   #tuto .bande{padding:7px 14px 9px}#tuto .t1{font-size:13px}#tuto .t2{font-size:10px;letter-spacing:.08em;margin-top:3px}
   #frapper{padding:18px}
   #jrPlein{position:static!important;padding:8px 12px;line-height:1.6;color:var(--lavis)}}
+
+/* ===== Mobile portrait : un poste de jeu, pas une page web =====
+   Scène en haut, HUD sombre « encre », et en bas un grand sceau rouge à
+   frapper sous le pouce. */
+@media(max-width:620px) and (orientation:portrait){
+  html,body{background:#191713}
+  #feuille{background:#191713;color:var(--papier);padding-top:env(safe-area-inset-top)}
+  #scene{background:var(--papier)}
+  #barre{background:#191713;border:none;color:var(--papier);padding:10px 14px 4px;gap:7px 10px;
+    grid-template-columns:repeat(4,1fr)}
+  #barre #vieboite{order:1;grid-column:1/-1}#barre #gardeboite{order:2;grid-column:1/-1}
+  #barre .stat{order:3}#barre #vieboite,#barre #gardeboite{order:unset}
+  #barre #vieboite{order:1}#barre #gardeboite{order:2}#barre button{order:4}
+  #barre .stat:not(#vieboite):not(#gardeboite){background:#25221c;border-radius:3px;padding:5px 8px;
+    align-items:flex-start}
+  .lab{color:#a79d80}.val{color:var(--papier)}
+  #vienom,#gardenom,#etape{color:#a79d80;font-size:11px}#etape b{color:var(--papier)}
+  #chrono{color:#d9776e}
+  #vie{height:8px;background:#35312a;border-color:#8a8168}#viefill{background:var(--papier)}
+  #garde{height:8px;background:#35312a}
+  #barre button{background:#25221c;color:var(--papier);border:1px solid #4a4538;border-radius:3px;
+    padding:10px 2px;font-size:clamp(8px,2.4vw,10px);letter-spacing:.02em;grid-column:span 1;white-space:nowrap;overflow:hidden}
+  #barre #basc{grid-column:1/-1;font-size:12px;letter-spacing:.14em;padding:12px;order:3}
+  #barre button:active,#barre button.on{background:var(--papier);color:#191713}
+  #basc.guide{border-color:var(--rouge);color:#e0867d}
+  #lieu{background:#25221c;color:var(--papier);border-top:1px solid #4a4538}#lieu b{color:var(--papier)}
+  #jrPlein{color:#a79d80;font-size:11px;padding:6px 16px;text-shadow:none;min-height:42px}
+  #jrPlein div:first-child{color:var(--papier)}
+  #frapper{background:#191713;border:none;color:var(--papier);padding:16px;margin-top:auto;
+    position:relative;z-index:0;isolation:isolate;-webkit-touch-callout:none}
+  #frapper:active,#frapper.tape{background:#191713}
+  #feuille>#frapper[data-mode=route]{flex:1 1 auto;min-height:130px;font-size:15px;letter-spacing:.16em;
+    padding:0 0 env(safe-area-inset-bottom)}
+  #frapper[data-mode=route]::before{content:"";position:absolute;inset:0;margin:auto;z-index:-1;
+    height:min(60vw,88%);aspect-ratio:1;border-radius:50%;background:var(--rouge);
+    box-shadow:0 0 0 5px #191713,0 0 0 7px #a8413a,0 0 38px rgba(168,65,58,.45);
+    transition:transform .07s}
+  #frapper[data-mode=route]:active::before,#frapper.tape::before{transform:scale(.92);background:#c0534a}
+  #frapper:disabled::before{background:var(--lavis);box-shadow:none}
+  #scene[data-mode=village]~#barre #vieboite,#scene[data-mode=village]~#barre #gardeboite{display:none}
+  #cgSon{background:rgba(25,23,19,.72);color:var(--papier);border-color:#8a8168}
+}
 @media(max-height:480px){
   #barre{padding:3px 10px;gap:2px 12px}.val{font-size:13px}.lab{font-size:8.5px}
   #barre button{padding:5px 9px;font-size:9px}#frapper{padding:9px;font-size:13px}
@@ -132,6 +174,11 @@ game = sub1(game, 'if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==="r"){e.preven
             'if(false){e.preventDefault();', "ctrl+shift+r")
 game = sub1(game, 'if(k==="f"&&!e.repeat){pleinEcran();return}', "", "touche F")
 game = sub1(game, 'if(k==="r"&&!e.repeat&&!e.ctrlKey&&!e.metaKey){recBasculer();return}', "", "touche R")
+
+# tactile : l'aide du village ne parle plus de clavier
+HINT='"Flèches, ZQSD ou clic pour marcher. E pour agir."'
+assert game.count(HINT)==2
+game = game.replace(HINT, '(matchMedia("(pointer:coarse)").matches?"Touche la scène pour marcher, le bouton pour agir.":'+HINT+')')
 
 # 3. pause pendant une pub + son coupé
 game = sub1(game, "function pasBoucle(){\n", "function pasBoucle(){\n  if(window.CG_PAUSE)return;\n", "pasBoucle")
@@ -229,7 +276,9 @@ BOOT = r"""
     function placeJr(){var mob=innerWidth<=620;
       if(mob&&jr.parentNode!==fe)fe.insertBefore(jr,fr);
       else if(!mob&&jr.parentNode===fe)cvEl.appendChild(jr)}
-    setInterval(function(){placeJr();fit();cvEl.dataset.mode=mode},250);placeJr();fit();
+    setInterval(function(){placeJr();fit();
+    /* retour tactile : une vibration brève à chaque frappe */
+    fr.addEventListener("pointerdown",function(e){if(e.pointerType==="touch"&&navigator.vibrate)try{navigator.vibrate(8)}catch(_){}});cvEl.dataset.mode=mode;fr.dataset.mode=mode},250);placeJr();fit();
     /* --- gameplayStart / Stop --- */
     var JEU={route:1,halte:1,champ:1,village:1};
     function wantPlay(){return !window.CG_PAUSE&&document.visibilityState==="visible"&&!!JEU[mode]}

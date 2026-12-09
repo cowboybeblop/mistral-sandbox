@@ -23,7 +23,7 @@ Le build échoue exprès si un des motifs patchés a disparu du source.
 - **Retirés** : mode admin (hash, Ctrl+Maj+A, triple-clic), capture vidéo, plein écran maison (CrazyGames a le sien).
 - **Mise en page** : plus de page qui défile ; la scène occupe toute la hauteur disponible, bestiaire
   et lignée deviennent des panneaux (boutons BESTIAIRE / LIGNÉE), le son passe en pastille ♪ en haut à droite.
-  Testé en 1280×720, 1024×576, 390×800 (portrait) et 800×380 (paysage).
+  Sur mobile portrait : HUD sombre « encre », grand sceau FRAPPER sous le pouce (vibration à chaque coup), bouton d'action collé en bas au village. Testé en 1280×720, 1024×576, 390×844, 360×740, 320×568 et 800×380 (paysage).
 
 ## Non vérifié ici (à faire dans l'outil de test de CrazyGames)
 - Le vrai SDK : mon environnement ne peut pas joindre `sdk.crazygames.com`. J'ai testé avec une maquette
