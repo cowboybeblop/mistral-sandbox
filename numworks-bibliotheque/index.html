@@ -25,6 +25,7 @@ input[type=number]{width:90px}
 .tabs button{min-width:42px}
 h2{font-size:17px;margin:22px 0 8px}
 .bases{display:flex;flex-wrap:wrap;gap:8px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .chip{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-family:ui-monospace,Consolas,monospace;cursor:pointer}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}
@@ -58,7 +59,7 @@ h2{font-size:17px;margin:22px 0 8px}
   </div>
   <div class="tabs" id="tabs"></div>
 
-  <h2>Bases à gauche</h2>
+  <h2>Bases à gauche <span class="sub" style="font-weight:400;font-size:13px">— clique pour les imposer comme membre gauche</span></h2>
   <div class="bases" id="bases"></div>
 
   <h2 id="title"></h2>
@@ -124,10 +125,11 @@ function chain(r,n,v){
 }
 
 // ---------- Construction d'une entrée de bibliothèque ----------
+let baseSel=-1; // -1 = base au hasard
 function entry(seed,n,mode,idx){
   const r=rng(seed*100003+n*1009+idx*37+(mode==='left'?1:mode==='both'?2:0));
   let L,R;
-  if(mode==='right'){const b=pick(r,BASES);L={s:b.s,g:b.f};R=chain(r,n,'x')}
+  if(mode==='right'){const rb=pick(r,BASES);const b=baseSel>=0?BASES[baseSel]:rb;L={s:b.s,g:b.f};R=chain(r,n,'x')}
   else if(mode==='left'){L=chain(r,n,'y');R=pick(r,[{s:'x',g:(x)=>x},{s:'x²',g:(x)=>x*x},{s:'0',g:()=>0}])}
   else{L=chain(r,n,'y');R=chain(r,n,'x')}
   return {text:L.s+'='+R.s,F:(x,y)=>L.g(x,y)-R.g(x,y)};
@@ -163,10 +165,10 @@ function tabs(){
 }
 function bases(){
   $('bases').innerHTML='';
-  BASES.forEach(b=>{const e=document.createElement('div');e.className='chip';e.textContent=b.s+' =';e.title='Copier';e.onclick=()=>copy(b.s+'=');$('bases').appendChild(e)});
+  [{s:'Au hasard'},...BASES].forEach((b,k)=>{const e=document.createElement('button');e.className='chip'+(k-1===baseSel?' on':'');e.textContent=k?b.s+' =':b.s;e.title='Utiliser comme membre gauche (mode « Droite »)';e.onclick=()=>{baseSel=k-1;if($('side').value!=='right')$('side').value='right';render()};$('bases').appendChild(e)});
 }
 function render(){
-  tabs();out.length=0;
+  tabs();bases();out.length=0;
   const mode=$('side').value,seed=+$('seed').value||1,count=+$('count').value;
   const labels={right:'à droite',left:'à gauche',both:'des deux côtés'};
   $('title').textContent=n+(n===1?' bloc ':' blocs ')+labels[mode];
@@ -187,7 +189,7 @@ $('regen').onclick=()=>{$('seed').value=Math.floor(Math.random()*99999)+1;render
 $('copyall').onclick=()=>copy(out.join('\n'));
 ['side','seed','count'].forEach(id=>$(id).onchange=render);
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',render);
-bases();render();
+render();
 </script>
 </body>
 </html>
