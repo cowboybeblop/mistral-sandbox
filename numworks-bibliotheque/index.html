@@ -63,6 +63,9 @@ h2{font-size:17px;margin:22px 0 8px}
         <option value="both">Les deux côtés</option>
       </select>
     </label>
+    <label>Angles
+      <select id="ang"><option value="deg" selected>Degrés (réglage NumWorks FR)</option><option value="rad">Radians</option></select>
+    </label>
     <label>Graine <input type="number" id="seed" value="1"></label>
     <label>Par page <select id="count"><option>6</option><option selected>12</option><option>24</option></select></label>
     <button id="regen">🎲 Nouvelle bibliothèque</button>
@@ -96,9 +99,11 @@ h2{font-size:17px;margin:22px 0 8px}
 
 <script>
 // ---------- Blocs du menu Fonctions de la NumWorks (syntaxe de saisie, évaluation JS) ----------
+let deg=true; // unité d'angle : la NumWorks (réglage français) est en degrés par défaut
+const toR=v=>deg?v*Math.PI/180:v, fromR=v=>deg?v*180/Math.PI:v;
 const BLOCKS = [
-  ['sin','sin(#)',Math.sin],['cos','cos(#)',Math.cos],['tan','tan(#)',Math.tan],
-  ['arcsin','arcsin(#)',Math.asin],['arccos','arccos(#)',Math.acos],['arctan','arctan(#)',Math.atan],
+  ['sin','sin(#)',v=>Math.sin(toR(v))],['cos','cos(#)',v=>Math.cos(toR(v))],['tan','tan(#)',v=>Math.tan(toR(v))],
+  ['arcsin','arcsin(#)',v=>fromR(Math.asin(v))],['arccos','arccos(#)',v=>fromR(Math.acos(v))],['arctan','arctan(#)',v=>fromR(Math.atan(v))],
   ['sinh','sinh(#)',Math.sinh],['cosh','cosh(#)',Math.cosh],['tanh','tanh(#)',Math.tanh],
   ['arsinh','arsinh(#)',Math.asinh],['arcosh','arcosh(#)',Math.acosh],['artanh','artanh(#)',Math.atanh],
   ['ln','ln(#)',Math.log],['log','log(#)',Math.log10],
@@ -273,6 +278,7 @@ addEventListener('keydown',ev=>{if(!cur)return;const k=ev.key;
 $('regen').onclick=()=>{$('seed').value=Math.floor(Math.random()*99999)+1;render()};
 $('copyall').onclick=()=>copy(out.join('\n'));
 ['side','seed','count'].forEach(id=>$(id).onchange=render);
+$('ang').onchange=()=>{deg=$('ang').value==='deg';render();if(cur)redraw()};
 render();
 </script>
 </body>
