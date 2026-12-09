@@ -24,6 +24,12 @@ Le build échoue exprès si un des motifs patchés a disparu du source.
 - **Mise en page** : plus de page qui défile ; la scène occupe toute la hauteur disponible, bestiaire
   et lignée deviennent des panneaux (boutons BESTIAIRE / LIGNÉE), le son passe en pastille ♪ en haut à droite.
   Sur mobile portrait : HUD sombre « encre », grand sceau FRAPPER sous le pouce (vibration à chaque coup), bouton d'action collé en bas au village. Portrait : scène plein écran zoomée sur le combat (caméra qui suit le personnage au village), HUD en haut, sceau FRAPPER en bas. 10 mon de départ pour une partie neuve. Paysage téléphone : scène plein cadre, HUD et gros bouton FRAPPER posés dessus. Portrait : les cinématiques passent en plein écran, couchées d'un quart de tour. Testé en 1280×720, 1024×576, 390×844, 360×740, 320×568 et 800×380 (paysage).
+- **Bouton 導 GUIDE** (ou touche `G`) : panneau en 5 onglets — **Automatisation** (dégâts auto/s, meilleur rapport
+  prix/dégâts, Bannière, puits, rizières, lignée ; avertit que les alliés se dispersent à la succession),
+  **Acheter** (tout ce que vendent forge, auberge, armurerie, ferme, avec « manque X 銭 »), **Prochaines étapes**
+  (prochain achat par boutique, région, gardien, temple), **Où aller**, **Les bases**. Se met à jour en direct. Le bouton clignote tant qu'il n'a pas été ouvert.
+- **Correctif** : le trait de lignée « Souffle long » (alliés ×1,12) n'était lu nulle part dans le jeu d'origine ; il agit désormais.
+- Audit du code : voir `AUDIT.md`.
 
 ## Non vérifié ici (à faire dans l'outil de test de CrazyGames)
 - Le vrai SDK : mon environnement ne peut pas joindre `sdk.crazygames.com`. J'ai testé avec une maquette

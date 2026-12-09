@@ -41,6 +41,44 @@ FONTS = """
 """
 
 CG_CSS = r"""
+
+/* ---------- guide ---------- */
+#guide{display:none;position:fixed;inset:0;z-index:56;overflow:auto;background:var(--papier);color:var(--encre);
+  padding:18px max(18px,calc(50% - 380px)) 80px;-webkit-user-select:text;user-select:text}
+#guide.on{display:block}
+body:has(#guide.on) #voile,body:has(#lignee.on) #voile,body:has(#bestiaire.on) #voile,body:has(#guide.on) #cgSon{display:none!important}
+#bestiaire,#lignee{color:var(--encre)}
+.cine #guide{display:none}
+#guide h2{font-family:"Shippori Mincho",serif;font-size:22px;margin:2px 0 2px;letter-spacing:.12em}
+#guide .chapo{font-size:12px;color:var(--lavis);margin:0 0 12px}
+#guide h3{font-family:"Shippori Mincho",serif;font-size:15px;margin:20px 0 6px;letter-spacing:.06em;
+  border-bottom:1px solid var(--trait);padding-bottom:4px}
+.gtabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 6px;position:sticky;top:0;background:var(--papier);padding:6px 0;z-index:1}
+.gtab{padding:7px 11px;background:none;border:1px solid var(--trait);color:var(--encre);cursor:pointer;
+  font-family:"Shippori Mincho",serif;font-size:12px;letter-spacing:.06em}
+.gtab.on{background:var(--encre);color:var(--papier);border-color:var(--encre)}
+.gtab.star{border-color:var(--rouge);color:var(--rouge)}.gtab.star.on{background:var(--rouge);color:var(--papier)}
+.gcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0 4px}
+.gcard{border:1px solid var(--trait);padding:8px 10px;background:rgba(255,255,255,.18)}
+.gcard b{display:block;font-family:"Shippori Mincho",serif;font-size:20px;font-weight:600}
+.gcard span{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--lavis)}
+.grow{display:flex;gap:10px;align-items:baseline;border-top:1px solid var(--trait);padding:7px 2px;font-size:12px}
+.grow:last-child{border-bottom:1px solid var(--trait)}
+.grow .k{font-family:"Shippori Mincho",serif;font-size:16px;width:28px;flex:none;text-align:center}
+.grow .n{font-family:"Shippori Mincho",serif;font-weight:600;width:150px;flex:none}
+.grow .d{color:var(--lavis);flex:1}
+.grow .c{color:var(--rouge);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.grow.ok .c{color:#2f6b3a;font-weight:600}.grow.lock{opacity:.55}
+.gnote{font-size:12px;line-height:1.7;margin:6px 0;color:var(--encre)}
+.gnote em{font-style:normal;color:var(--rouge);font-weight:500}
+.gtip{border-left:3px solid var(--rouge);background:rgba(168,65,58,.07);padding:8px 12px;margin:10px 0;font-size:12px;line-height:1.7}
+.gkey{display:inline-block;border:1px solid var(--lavis);border-radius:3px;padding:0 5px;font-size:11px;margin:0 1px}
+#guideBtn{padding:7px 14px;background:none;border:1px solid var(--encre);color:var(--encre);
+  font-family:"Shippori Mincho",serif;font-size:11px;letter-spacing:.14em;cursor:pointer}
+#guideBtn:hover,#guideBtn.on{background:var(--encre);color:var(--papier)}
+#guideBtn.nouveau{border-color:var(--rouge);color:var(--rouge);animation:pulse .9s steps(2) 6}
+@media(max-width:620px){.grow{flex-wrap:wrap;gap:2px 8px}.grow .n{width:auto;flex:1 1 60%}.grow .d{flex:1 1 100%;order:3}
+  .grow .c{flex:none}}
 /* ================= CrazyGames : mise en page intégrée =================
    Le jeu vit dans une iframe de taille imposée, sans défilement de page :
    la scène prend toute la hauteur que lui laissent la barre et le bouton. */
@@ -210,7 +248,7 @@ head_body = sub1(head_body, '<canvas id="cv" width="680" height="330" aria-label
 # bouton lignée + pastille de son (insérés dans le DOM)
 head_body = sub1(head_body,
     '<button id="pleinBtn"',
-    '<button id="ligBtn" title="La lignée">族 LIGNÉE</button>\n    <button id="pleinBtn"', "ligBtn")
+    '<button id="guideBtn" title="Guide — raccourci : G">導 GUIDE</button>\n    <button id="ligBtn" title="La lignée">族 LIGNÉE</button>\n    <button id="pleinBtn"', "ligBtn")
 head_body = sub1(head_body, '<div id="voile"></div>',
     '<div id="voile"></div>\n<button id="cgSon" title="Son" aria-label="Son">♪</button>', "cgSon")
 
@@ -234,6 +272,11 @@ game = game.replace(HINT, '(matchMedia("(pointer:coarse)").matches?"Touche la sc
 
 # 10 mon de départ pour une partie neuve (les sauvegardes existantes ne sont pas touchées)
 game = sub1(game, "tuto:0,mon:0,voie:1,", "tuto:0,mon:10,voie:1,", "mon de départ")
+
+# Audit : le trait « Souffle long » de la lignée (alliés ×1,12) existait mais n'était lu nulle part
+game = sub1(game, "return d*multGlobal()}\nfunction", "return d*multGlobal()}\nfunction", "ctrl") if False else game
+game = sub1(game, "function dps(){let d=0;AMEL.forEach(a=>{if(a.dp)d+=lvl(a.id)*a.dp});return d*multGlobal()}",
+            "function dps(){let d=0;AMEL.forEach(a=>{if(a.dp)d+=lvl(a.id)*a.dp});return d*multGlobal()*cumul(\"mp\")}", "trait mp")
 
 # 3. pause pendant une pub + son coupé
 game = sub1(game, "function pasBoucle(){\n", "function pasBoucle(){\n  if(window.CG_PAUSE)return;\n", "pasBoucle")
@@ -314,6 +357,7 @@ BOOT = r"""
       if(e.key==="Escape"){["bestiaire","lignee"].forEach(function(id){
         document.getElementById(id).classList.remove("on")});
         document.getElementById("sonBar").classList.remove("open")}});
+    /*GUIDE*/
     /* --- taille de la scène : toute la hauteur que laissent barre + bouton --- */
     var cvEl=document.getElementById("scene"), fe=document.getElementById("feuille"), lastKey="";
     var cvCanvas=document.getElementById("cv"), mqP=matchMedia("(max-width:620px) and (orientation:portrait)"), zoomEtat="";
@@ -395,6 +439,8 @@ BOOT = r"""
 </script>
 """
 
+GUIDE = (HERE / "guide.js").read_text(encoding="utf-8")
+BOOT = sub1(BOOT, "    /*GUIDE*/\n", GUIDE + '\n    try{initGuide()}catch(e){console.error("[cg] guide",e)}\n', "guide")
 html = head_body + '<script type="text/plain" id="gameSrc">\n' + game + '</script>\n' + BOOT + "</body>\n</html>\n"
 assert "</script>" not in game
 OUT.write_text(html, encoding="utf-8")
