@@ -289,54 +289,59 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;
   #frapper{padding:18px}
   #jrPlein{position:static!important;padding:8px 12px;line-height:1.6;color:var(--lavis)}}
 
-/* ===== Mobile portrait : un poste de jeu, pas une page web =====
-   Scène en haut, HUD sombre « encre », et en bas un grand sceau rouge à
-   frapper sous le pouce. */
+/* ===== Mobile portrait : scène plein écran, commandes posées dessus =====
+   La scène est centrée (et zoomée pendant les combats) sur un fond d'encre ;
+   le HUD flotte en haut, le sceau FRAPPER sous le pouce en bas. */
 @media(max-width:620px) and (orientation:portrait){
   html,body{background:#191713}
-  #feuille{background:#191713;color:var(--papier);padding-top:env(safe-area-inset-top)}
-  #scene{background:var(--papier)}
-  #barre{background:#191713;border:none;color:var(--papier);padding:10px 14px 4px;gap:7px 10px;
-    grid-template-columns:repeat(4,1fr)}
+  #feuille{display:block;position:fixed;inset:0;height:auto;overflow:hidden;background:#191713;color:var(--papier)}
+  #scene{position:absolute;left:0;right:0;margin:0;overflow:hidden;background:#191713}
+  #scene>canvas{max-width:none;-webkit-mask-image:linear-gradient(transparent,#000 13%,#000 87%,transparent);
+    mask-image:linear-gradient(transparent,#000 13%,#000 87%,transparent)}
+  #barre{position:absolute;top:0;left:0;right:0;z-index:30;pointer-events:none;border:none;color:var(--papier);
+    background:linear-gradient(#191713 62%,rgba(25,23,19,0));
+    padding:calc(8px + env(safe-area-inset-top)) 14px 30px;gap:6px 8px;
+    display:grid;grid-template-columns:repeat(4,1fr)}
+  #barre button,#barre input{pointer-events:auto}
   #barre #vieboite{order:1;grid-column:1/-1}#barre #gardeboite{order:2;grid-column:1/-1}
-  #barre .stat{order:3}#barre #vieboite,#barre #gardeboite{order:unset}
-  #barre #vieboite{order:1}#barre #gardeboite{order:2}#barre button{order:4}
-  #barre .stat:not(#vieboite):not(#gardeboite){background:#25221c;border-radius:3px;padding:5px 8px;
-    align-items:flex-start}
-  .lab{color:#a79d80}.val{color:var(--papier)}
-  #vienom,#gardenom,#etape{color:#a79d80;font-size:11px}#etape b{color:var(--papier)}
+  #barre .stat{order:3;min-width:0}#barre #vieboite,#barre #gardeboite{min-width:0}
+  #barre .stat:not(#vieboite):not(#gardeboite){background:rgba(37,34,28,.85);border-radius:3px;padding:3px 8px;align-items:flex-start}
+  #barre button{order:4}
+  .lab{color:#a79d80;font-size:8.5px;letter-spacing:.1em}.val{color:var(--papier);font-size:14px}
+  #vienom,#gardenom,#etape{color:#c9bfa2;font-size:10px;margin:0 0 2px}#etape{margin:2px 0 0}#etape b{color:var(--papier)}
   #chrono{color:#d9776e}
-  #vie{height:8px;background:#35312a;border-color:#8a8168}#viefill{background:var(--papier)}
-  #garde{height:8px;background:#35312a}
-  #barre button{background:#25221c;color:var(--papier);border:1px solid #4a4538;border-radius:3px;
-    padding:10px 2px;font-size:clamp(8px,2.4vw,10px);letter-spacing:.02em;grid-column:span 1;white-space:nowrap;overflow:hidden}
-  #barre #basc{grid-column:1/-1;font-size:12px;letter-spacing:.14em;padding:12px;order:3}
+  #vie{height:7px;background:rgba(53,49,42,.9);border-color:#8a8168}#viefill{background:var(--papier)}
+  #garde{height:7px;background:rgba(53,49,42,.9)}
+  #barre button{background:rgba(37,34,28,.88);color:var(--papier);border:1px solid #4a4538;border-radius:3px;
+    padding:8px 2px;font-size:clamp(8px,2.4vw,10px);letter-spacing:.02em;grid-column:span 1;white-space:nowrap;overflow:hidden;margin:0}
   #barre button:active,#barre button.on{background:var(--papier);color:#191713}
+  #barre #basc{grid-column:1/-1;font-size:11px;letter-spacing:.14em;padding:9px;order:3}
   #basc.guide{border-color:var(--rouge);color:#e0867d}
-  #lieu{background:#25221c;color:var(--papier);border-top:1px solid #4a4538}#lieu b{color:var(--papier)}
-  #jrPlein{color:#a79d80;font-size:11px;padding:6px 16px;text-shadow:none;min-height:42px}
-  #jrPlein div:first-child{color:var(--papier)}
-  #frapper{background:#191713;border:none;color:var(--papier);padding:16px;margin-top:auto;
-    position:relative;z-index:0;isolation:isolate;-webkit-touch-callout:none}
-  #frapper:active,#frapper.tape{background:#191713}
-  #feuille>#frapper[data-mode=route]{flex:1 1 auto;min-height:130px;font-size:15px;letter-spacing:.16em;
-    padding:0 0 env(safe-area-inset-bottom)}
-  #frapper[data-mode=route]::before{content:"";position:absolute;inset:0;margin:auto;z-index:-1;
-    height:min(60vw,88%);aspect-ratio:1;border-radius:50%;background:var(--rouge);
-    box-shadow:0 0 0 5px #191713,0 0 0 7px #a8413a,0 0 38px rgba(168,65,58,.45);
-    transition:transform .07s}
-  #frapper[data-mode=route]:active::before,#frapper.tape::before{transform:scale(.92);background:#c0534a}
-  #frapper:disabled::before{background:var(--lavis);box-shadow:none}
   #scene[data-mode=village]~#barre #vieboite,#scene[data-mode=village]~#barre #gardeboite{display:none}
-  #cgSon{background:rgba(25,23,19,.72);color:var(--papier);border-color:#8a8168}
+  #lieu{position:absolute!important;left:12px;right:12px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:30;
+    background:rgba(37,34,28,.9);color:var(--papier);border:1px solid #4a4538;border-radius:3px;padding:7px 12px;font-size:11px}
+  #lieu b{color:var(--papier)}
+  #jrPlein{position:absolute!important;left:0;right:0;bottom:calc(112px + env(safe-area-inset-bottom));z-index:29;
+    color:#c9bfa2;font-size:11px;padding:0 16px;line-height:1.5;text-shadow:none;text-align:center;pointer-events:none}
+  #scene[data-mode=route]~#jrPlein{bottom:calc(190px + env(safe-area-inset-bottom))}
+  @media(max-height:700px){#jrPlein{display:none}}
+  #jrPlein div:first-child{color:var(--papier)}
+  #frapper{position:absolute!important;z-index:31;color:var(--papier);-webkit-touch-callout:none;
+    left:58px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;padding:16px;
+    background:rgba(37,34,28,.92);border:1px solid #8a8168;border-radius:3px;font-size:13px;letter-spacing:.14em}
+  #frapper:active,#frapper.tape{background:rgba(37,34,28,.92)}
+  #frapper[data-mode=route]{left:50%;right:auto;bottom:calc(20px + env(safe-area-inset-bottom));
+    width:min(38vw,150px);height:min(38vw,150px);padding:0;border-radius:50%;transform:translateX(-50%);
+    background:var(--rouge);border:4px solid #191713;font-size:14px;letter-spacing:.12em;
+    box-shadow:0 0 0 2px var(--rouge),0 0 34px rgba(168,65,58,.5);transition:filter .07s}
+  #frapper[data-mode=route]:active,#frapper[data-mode=route].tape{background:#c0534a;transform:translateX(-50%) scale(.93)}
+  #frapper:disabled{background:var(--lavis);box-shadow:none}
+  #scene #tuto{position:fixed;top:auto;bottom:calc(min(38vw,150px) + 34px + env(safe-area-inset-bottom));left:0;right:0;margin:0}
+  #scene:has(#tuto.on)~#jrPlein{display:none}
+  #cgSon{top:auto;bottom:calc(24px + env(safe-area-inset-bottom));left:14px;right:auto;
+    background:rgba(25,23,19,.72);color:var(--papier);border-color:#8a8168}
+  #sonBar{top:auto;bottom:calc(66px + env(safe-area-inset-bottom));left:14px;right:auto}
 }
-@media(max-height:480px){
-  #barre{padding:3px 10px;gap:2px 12px}.val{font-size:13px}.lab{font-size:8.5px}
-  #barre button{padding:5px 9px;font-size:9px}#frapper{padding:9px;font-size:13px}
-  #tuto .bande{padding:5px 14px 7px}#tuto .t1{font-size:12px}#tuto .t2{font-size:9px;margin-top:2px}
-  #jrPlein{font-size:10px;line-height:1.4}#etape,#gardenom,#vienom{font-size:9px;margin-bottom:1px}
-  #garde,#vie{height:6px}}
-
 /* ===== Portrait : les cinématiques passent en plein écran, couchées =====
    La scène est large (680x330) : en portrait elle ne peut remplir l'écran qu'en
    tournant d'un quart de tour. Aucune interaction n'y dépend des coordonnées. */
@@ -11431,7 +11436,7 @@ const AMEL=[
  {id:"jinbaori",col:2,kan:"陣",nom:"Jinbaori du clan", eff:n=>"garde ×"+(1+n*.3).toFixed(2),base:7000,g:2.1,pvm:.3}
 ];
 const S={look:{tete:"chonmage",masque:"",buste:"",dos:"",bas:"",fait:0}, cosm:[],
-  tuto:0,mon:0,voie:1,tues:0,honneur:0,niv:{},retraites:0,lignee:[],nom:"",vie:100,monde:0,auto:1,zones:{},armes:0,armesVal:0,breches:0,station:-1,affinite:0,bestiaire:{},benediction:0,record:0,arbre:{},ptsTemp:0,etpN:1,etpI:0,
+  tuto:0,mon:10,voie:1,tues:0,honneur:0,niv:{},retraites:0,lignee:[],nom:"",vie:100,monde:0,auto:1,zones:{},armes:0,armesVal:0,breches:0,station:-1,affinite:0,bestiaire:{},benediction:0,record:0,arbre:{},ptsTemp:0,etpN:1,etpI:0,
   dons:{},gardiens:{},horloge:0,champ:0,lame:0,
   riz:0,rizTotal:0,ferme:{rangs:3,engrais:0,faucille:0},
   /* svAppliquer ne recopie que les cles deja presentes ici — c'est ce qui
@@ -15538,7 +15543,31 @@ pondre();maj();
         document.getElementById("sonBar").classList.remove("open")}});
     /* --- taille de la scène : toute la hauteur que laissent barre + bouton --- */
     var cvEl=document.getElementById("scene"), fe=document.getElementById("feuille"), lastKey="";
+    var cvCanvas=document.getElementById("cv"), mqP=matchMedia("(max-width:620px) and (orientation:portrait)"), zoomEtat="";
+    var PG={s:1,cw:0,vw:0,cur:0,on:0};
+    function fitPortrait(){
+      var vw=fe.clientWidth, vh=fe.clientHeight;
+      if(fe.classList.contains("cine")){PG.on=0;cvEl.style.height=cvEl.style.top="";cvCanvas.style.width=cvCanvas.style.marginLeft="";return}
+      var zoom=!!{route:1,village:1,champ:1,halte:1}[mode], ch=zoom?vh*.48:vw*330/680, s=ch/330, cw=680*s;
+      if(cw<vw){cw=vw;s=cw/680;ch=330*s}
+      cvEl.style.width=vw+"px";cvEl.style.height=Math.round(ch)+"px";
+      cvEl.style.top=Math.round((vh-ch)/2-vh*.02)+"px";
+      cvCanvas.style.width=Math.round(cw)+"px";
+      PG.s=s;PG.cw=cw;PG.vw=vw;PG.on=1;
+      var k=Math.round(cw)+"|"+Math.round(ch);
+      if(k!==zoomEtat){zoomEtat=k;try{majResolution(1)}catch(e){}}}
+    /* caméra : suit le combat (fixe) ou le personnage (village), en douceur */
+    function pan(){
+      requestAnimationFrame(pan);
+      if(!PG.on||!mqP.matches)return;
+      var cx=(mode==="route")?310:((typeof PJ!=="undefined"&&PJ.x)||340);
+      var t=Math.max(PG.vw-PG.cw,Math.min(0,PG.vw/2-cx*PG.s));
+      PG.cur+=(t-PG.cur)*.14;if(Math.abs(t-PG.cur)<.5)PG.cur=t;
+      cvCanvas.style.marginLeft=Math.round(PG.cur)+"px"}
+    pan();
     function fit(){
+      if(mqP.matches){fitPortrait();return}
+      if(zoomEtat){zoomEtat="";cvEl.style.height=cvEl.style.top="";cvCanvas.style.width=cvCanvas.style.marginLeft="";lastKey=""}
       var others=0, kids=fe.children;
       for(var i=0;i<kids.length;i++){var el=kids[i];if(el===cvEl)continue;
         var cs=getComputedStyle(el);if(cs.display==="none"||cs.position==="fixed"||cs.position==="absolute")continue;
