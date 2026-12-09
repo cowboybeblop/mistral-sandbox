@@ -1,0 +1,39 @@
+# 一刀 — paquet CrazyGames
+
+| Fichier | Rôle |
+|---|---|
+| `itto-crazygames.zip` | **à envoyer** sur CrazyGames (1 Mo ; `index.html` à la racine + `fonts/`) |
+| `dist/` | le même contenu, décompressé |
+| `covers/` | couvertures 1920×1080, 800×1200, 800×800 |
+| `tools/build.py` | régénère `dist/index.html` depuis `tools/itto_45_002.source.html` |
+| `tools/covers.js` | régénère les couvertures |
+
+Pour une nouvelle version du jeu : remplacer `tools/itto_45_002.source.html`,
+lancer `python3 tools/build.py`, puis refaire le zip (`cd dist && zip -r ../itto-crazygames.zip index.html fonts`).
+Le build échoue exprès si un des motifs patchés a disparu du source.
+
+## Ce que le build change par rapport à votre fichier
+- **Polices** Google (appels externes interdits) → sous-ensembles woff2 embarqués (270 Ko).
+- **SDK CrazyGames v3** : `init`, `loadingStart/Stop`, `gameplayStart/Stop` (route/village/champ = jeu ;
+  titre, cinématiques, atelier, pub, onglet masqué = arrêt), `happytime` à chaque succession,
+  pub *midgame* aux coupures naturelles (arrivée au village, fin de cinématique de zone) avec
+  garde-fou ≥ 150 s après le lancement et ≥ 4 min entre deux pubs ; jeu et son en pause pendant la pub.
+- **Sauvegarde** : via `SDK.data` (sync cloud si connecté), repli `localStorage`. Un compte « Ronin »
+  est créé d'office : plus besoin de la barre de comptes (cachée, comme téléchargement/import de code).
+- **Retirés** : mode admin (hash, Ctrl+Maj+A, triple-clic), capture vidéo, plein écran maison (CrazyGames a le sien).
+- **Mise en page** : plus de page qui défile ; la scène occupe toute la hauteur disponible, bestiaire
+  et lignée deviennent des panneaux (boutons BESTIAIRE / LIGNÉE), le son passe en pastille ♪ en haut à droite.
+  Testé en 1280×720, 1024×576, 390×800 (portrait) et 800×380 (paysage).
+
+## Non vérifié ici (à faire dans l'outil de test de CrazyGames)
+- Le vrai SDK : mon environnement ne peut pas joindre `sdk.crazygames.com`. J'ai testé avec une maquette
+  qui reproduit l'API (init, data, ad, game) : sauvegarde/rechargement, pub + pause, gameplayStart/Stop OK.
+  Utilisez le **QA Tool / Preview** de CrazyGames avant de publier.
+- Le jeu est **100 % en français**. Les joueurs CrazyGames sont surtout anglophones : prévoir une
+  version EN si vous visez de bons chiffres (c'est un chantier de traduction, pas de build).
+- Réseau lent / vieux téléphones : la toile monte jusqu'à 3× la résolution (RES.max=3) ; à surveiller.
+
+## Formulaire de soumission (suggestion)
+- Titre : *Itto — Chronique d'une lame* · Catégorie : Idle / Clicker · Mobile : oui · Langue : français
+- Description : « Un ronin, un sabre, une route d'encre. Frappe, forge ta lame, vaincs les gardiens
+  et transmets ton sabre de génération en génération dans ce jeu de progression à l'encre de Chine. »
