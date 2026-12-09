@@ -327,6 +327,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;
   #frapper{padding:18px}
   #jrPlein{position:static!important;padding:8px 12px;line-height:1.6;color:var(--lavis)}}
 
+#voieBtn{display:none}
 /* ===== Mobile portrait : scène plein écran, commandes posées dessus =====
    La scène est centrée (et zoomée pendant les combats) sur un fond d'encre ;
    le HUD flotte en haut, le sceau FRAPPER sous le pouce en bas. */
@@ -390,6 +391,17 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;
     transform:translate(-50%,-50%) rotate(90deg);background:#000}
   #feuille.cine #jrPlein{display:none!important}
   #feuille.cine #passer{right:auto;left:12px;bottom:12px}
+  /* panneaux peints sur la toile (forge, voie, plan du champ) : plein écran, couchés, et cliquables */
+  #feuille.pano{background:#000}
+  #feuille.pano #scene{position:fixed!important;left:50%;top:50%;margin:0;z-index:35;
+    width:min(100vh,calc(100vw*2.0606))!important;
+    transform:translate(-50%,-50%) rotate(90deg);background:#000}
+  #feuille.pano #jrPlein{display:none!important}
+  #feuille.cine #scene>canvas,#feuille.pano #scene>canvas{-webkit-mask-image:none;mask-image:none}
+  #feuille.pano #barre,#feuille.pano #frapper,#feuille.pano #basc,#feuille.pano #lieu{visibility:hidden}
+  #feuille.pano #scene #tuto{top:auto;bottom:6px;left:8px;right:8px}
+  body:has(#feuille.pano) #cgSon{display:none!important}
+  #voieBtn{display:block}
 }
 /* ===== Paysage (téléphone) : scène plein cadre, commandes posées dessus ===== */
 @media(orientation:landscape) and (max-height:500px){
@@ -463,6 +475,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;
     <button id="basc" title="Raccourci : V">里 AU VILLAGE</button>
     <button id="bestBtn" title="Raccourci : B">獣 BESTIAIRE</button>
     <button id="lookBtn" title="Changer d'allure">装 APPARENCE</button>
+    <button id="voieBtn" title="La Voie — points à poser">道 VOIE</button>
     <button id="guideBtn" title="Guide — raccourci : G">導 GUIDE</button>
     <button id="ligBtn" title="La lignée">族 LIGNÉE</button>
     <button id="pleinBtn" title="Plein écran — raccourci : F">⛶ PLEIN ÉCRAN</button>
@@ -4094,10 +4107,14 @@ const cvRepos=document.createElement("canvas");cvRepos.width=W;cvRepos.height=H;
 const cxRepos=cvRepos.getContext("2d");
 /* On arrondit par quarts : sans cela, deux pixels de largeur en plus
    refaisaient toute la texture du papier. */
+function cvPt(e){const r=cv.getBoundingClientRect();
+  if(document.getElementById('feuille').classList.contains('pano'))return[(e.clientY-r.top)/r.height*W,(1-(e.clientX-r.left)/r.width)*H];
+  return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]}
 function majResolution(force){
   const r=cv.getBoundingClientRect();
   const dpr=window.devicePixelRatio||1;
-  const larg=r.width||W;
+  const _fc=document.getElementById('feuille').classList;
+  const larg=((_fc.contains('pano')||_fc.contains('cine'))?Math.max(r.width,r.height):r.width)||W;
   /* Pendant une capture on peint en pleine finesse meme si la page est
      affichee en petit : la toile peut etre plus grande que la place
      qu'elle occupe a l'ecran, le navigateur la reduit a l'affichage et le
@@ -14270,8 +14287,7 @@ $("frapper").addEventListener("keydown",e=>{if(e.key==="Enter"&&mode==="planche"
 /* Le plan etait dessine mais muet : CH_poser() n'etait appelee de nulle
    part, donc on ne pouvait rien y tracer. Voici les trois mains qui
    manquaient — presser, glisser, relacher. */
-const chXY=e=>{const r=cv.getBoundingClientRect();
-  return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
+const chXY=e=>cvPt(e);
 cv.addEventListener("mousedown",e=>{
   if(mode!=="champ"||!CH_planOuvert)return;
   const[x,y]=chXY(e);
@@ -14294,8 +14310,8 @@ cv.addEventListener("mousemove",e=>{
   if(k===CH_dernier)return;              /* une case n'est posee qu'une fois */
   CH_dernier=k;CH_poser(q[0],q[1])});
 addEventListener("mouseup",()=>{CH_peint=0;CH_dernier=null});
-cv.onmousemove=e=>{const r=cv.getBoundingClientRect();
-  ARB.mx=(e.clientX-r.left)/r.width*W; ARB.my=(e.clientY-r.top)/r.height*H;
+cv.onmousemove=e=>{const _p=cvPt(e);
+  ARB.mx=_p[0]; ARB.my=_p[1];
   if(ARB.ouvert){const q=noeudSous(ARB.mx,ARB.my);ARB.surv=q?q.id:null}
   if(BOU.ouvert)BOU.surv=ligneSous(ARB.my);
   if(mode==="atelier"){atSurvol(ARB.mx,ARB.my);return}
@@ -14306,13 +14322,11 @@ cv.onmousemove=e=>{const r=cv.getBoundingClientRect();
 cv.onmouseleave=()=>{ARB.surv=null;ARB.mx=ARB.my=-99};
 cv.addEventListener("mousemove",e=>{
   if(mode!=="village"){PE_vise=null;return}
-  const r=cv.getBoundingClientRect();
-  const x=(e.clientX-r.left)/r.width*W, y=(e.clientY-r.top)/r.height*H;
+  const [x,y]=cvPt(e);
   const z=peSous(x,y);
   PE_vise=z?z.id:null;
   cv.style.cursor=z?"pointer":"pointer"});
-cv.onclick=e=>{const r=cv.getBoundingClientRect();
-  const x=(e.clientX-r.left)/r.width*W, y=(e.clientY-r.top)/r.height*H;
+cv.onclick=e=>{const [x,y]=cvPt(e);
   if(mode==="atelier"){atClic(x,y);return}
   const cine=(mode==="intro"||mode==="titre"||mode==="succession"||mode==="zone"||mode==="planche");
   if(!cine){
@@ -15802,7 +15816,7 @@ function initGuide(){
     var PG={s:1,cw:0,vw:0,cur:0,on:0};
     function fitPortrait(){
       var vw=fe.clientWidth, vh=fe.clientHeight;
-      if(fe.classList.contains("cine")){PG.on=0;cvEl.style.height=cvEl.style.top="";cvCanvas.style.width=cvCanvas.style.marginLeft="";return}
+      if(fe.classList.contains("cine")||fe.classList.contains("pano")){PG.on=0;cvEl.style.height=cvEl.style.top="";cvCanvas.style.width=cvCanvas.style.marginLeft="";return}
       var zoom=!!{route:1,village:1,champ:1,halte:1}[mode], ch=zoom?vh*.48:vw*330/680, s=ch/330, cw=680*s;
       if(cw<vw){cw=vw;s=cw/680;ch=330*s}
       cvEl.style.width=vw+"px";cvEl.style.height=Math.round(ch)+"px";
@@ -15814,12 +15828,18 @@ function initGuide(){
     /* caméra : suit le combat (fixe) ou le personnage (village), en douceur */
     function pan(){
       requestAnimationFrame(pan);
+      var pw=!!(mqP.matches&&((typeof BOU!=="undefined"&&(BOU.ouvert||ARB.ouvert))||(mode==="champ"&&typeof CH_planOuvert!=="undefined"&&CH_planOuvert)));
+      if(pw!==fe.classList.contains("pano")){fe.classList.toggle("pano",pw);zoomEtat="";fitPortrait();try{majResolution(1)}catch(e){}}
       if(!PG.on||!mqP.matches)return;
       var cx=(mode==="route")?310:((typeof PJ!=="undefined"&&PJ.x)||340);
       var t=Math.max(PG.vw-PG.cw,Math.min(0,PG.vw/2-cx*PG.s));
       PG.cur+=(t-PG.cur)*.14;if(Math.abs(t-PG.cur)<.5)PG.cur=t;
       cvCanvas.style.marginLeft=Math.round(PG.cur)+"px"}
     pan();
+    var vb=document.getElementById("voieBtn");
+    vb.onclick=function(){if(typeof BOU==="undefined"||BOU.ouvert||ARB.ouvert)return;
+      if({route:1,village:1,halte:1}[mode])try{basculerVoie()}catch(e){}};
+    setInterval(function(){try{var n=permLibres()+tempLibres();vb.textContent="道 VOIE"+(n>0?" · "+n:"");vb.classList.toggle("nouveau",n>0)}catch(e){}},500);
     function fit(){
       if(mqP.matches){fitPortrait();return}
       if(zoomEtat){zoomEtat="";cvEl.style.height=cvEl.style.top="";cvCanvas.style.width=cvCanvas.style.marginLeft="";lastKey=""}

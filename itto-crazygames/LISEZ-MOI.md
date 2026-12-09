@@ -28,6 +28,7 @@ Le build échoue exprès si un des motifs patchés a disparu du source.
   prix/dégâts, Bannière, puits, rizières, lignée ; avertit que les alliés se dispersent à la succession),
   **Acheter** (tout ce que vendent forge, auberge, armurerie, ferme, avec « manque X 銭 »), **Prochaines étapes**
   (prochain achat par boutique, région, gardien, temple), **Où aller**, **Les bases**. Se met à jour en direct. Le bouton clignote tant qu'il n'a pas été ouvert.
+- **Portrait, panneaux peints sur la toile** (forge/auberge/armurerie, arbre de la Voie, plan du champ) : la scène passe en plein écran couchée d'un quart de tour pour rester lisible et cliquable (✕ en bas à droite, ou la touche Échap). Un bouton **道 VOIE** (avec le nombre de points à poser) remplace le médaillon quand la scène est zoomée.
 - **Correctif** : le trait de lignée « Souffle long » (alliés ×1,12) n'était lu nulle part dans le jeu d'origine ; il agit désormais.
 - Audit du code : voir `AUDIT.md`.
 

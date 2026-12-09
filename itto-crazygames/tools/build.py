@@ -129,6 +129,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;
   #frapper{padding:18px}
   #jrPlein{position:static!important;padding:8px 12px;line-height:1.6;color:var(--lavis)}}
 
+#voieBtn{display:none}
 /* ===== Mobile portrait : scène plein écran, commandes posées dessus =====
    La scène est centrée (et zoomée pendant les combats) sur un fond d'encre ;
    le HUD flotte en haut, le sceau FRAPPER sous le pouce en bas. */
@@ -192,6 +193,17 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;
     transform:translate(-50%,-50%) rotate(90deg);background:#000}
   #feuille.cine #jrPlein{display:none!important}
   #feuille.cine #passer{right:auto;left:12px;bottom:12px}
+  /* panneaux peints sur la toile (forge, voie, plan du champ) : plein écran, couchés, et cliquables */
+  #feuille.pano{background:#000}
+  #feuille.pano #scene{position:fixed!important;left:50%;top:50%;margin:0;z-index:35;
+    width:min(100vh,calc(100vw*2.0606))!important;
+    transform:translate(-50%,-50%) rotate(90deg);background:#000}
+  #feuille.pano #jrPlein{display:none!important}
+  #feuille.cine #scene>canvas,#feuille.pano #scene>canvas{-webkit-mask-image:none;mask-image:none}
+  #feuille.pano #barre,#feuille.pano #frapper,#feuille.pano #basc,#feuille.pano #lieu{visibility:hidden}
+  #feuille.pano #scene #tuto{top:auto;bottom:6px;left:8px;right:8px}
+  body:has(#feuille.pano) #cgSon{display:none!important}
+  #voieBtn{display:block}
 }
 /* ===== Paysage (téléphone) : scène plein cadre, commandes posées dessus ===== */
 @media(orientation:landscape) and (max-height:500px){
@@ -248,7 +260,7 @@ head_body = sub1(head_body, '<canvas id="cv" width="680" height="330" aria-label
 # bouton lignée + pastille de son (insérés dans le DOM)
 head_body = sub1(head_body,
     '<button id="pleinBtn"',
-    '<button id="guideBtn" title="Guide — raccourci : G">導 GUIDE</button>\n    <button id="ligBtn" title="La lignée">族 LIGNÉE</button>\n    <button id="pleinBtn"', "ligBtn")
+    '<button id="voieBtn" title="La Voie — points à poser">道 VOIE</button>\n    <button id="guideBtn" title="Guide — raccourci : G">導 GUIDE</button>\n    <button id="ligBtn" title="La lignée">族 LIGNÉE</button>\n    <button id="pleinBtn"', "ligBtn")
 head_body = sub1(head_body, '<div id="voile"></div>',
     '<div id="voile"></div>\n<button id="cgSon" title="Son" aria-label="Son">♪</button>', "cgSon")
 
@@ -279,6 +291,16 @@ game = sub1(game, "function dps(){let d=0;AMEL.forEach(a=>{if(a.dp)d+=lvl(a.id)*
             "function dps(){let d=0;AMEL.forEach(a=>{if(a.dp)d+=lvl(a.id)*a.dp});return d*multGlobal()*cumul(\"mp\")}", "trait mp")
 
 # 3. pause pendant une pub + son coupé
+game = sub1(game, "const chXY=e=>{const r=cv.getBoundingClientRect();\n  return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};",
+  "const chXY=e=>cvPt(e);", "chXY")
+game = sub1(game, "cv.onmousemove=e=>{const r=cv.getBoundingClientRect();\n  ARB.mx=(e.clientX-r.left)/r.width*W; ARB.my=(e.clientY-r.top)/r.height*H;",
+  "cv.onmousemove=e=>{const _p=cvPt(e);\n  ARB.mx=_p[0]; ARB.my=_p[1];", "onmousemove")
+game = sub1(game, "  const r=cv.getBoundingClientRect();\n  const x=(e.clientX-r.left)/r.width*W, y=(e.clientY-r.top)/r.height*H;\n  const z=peSous(x,y);",
+  "  const [x,y]=cvPt(e);\n  const z=peSous(x,y);", "mousemove village")
+game = sub1(game, "cv.onclick=e=>{const r=cv.getBoundingClientRect();\n  const x=(e.clientX-r.left)/r.width*W, y=(e.clientY-r.top)/r.height*H;",
+  "cv.onclick=e=>{const [x,y]=cvPt(e);", "onclick")
+game = sub1(game, "function majResolution(force){\n  const r=cv.getBoundingClientRect();\n  const dpr=window.devicePixelRatio||1;\n  const larg=r.width||W;",
+  "function cvPt(e){const r=cv.getBoundingClientRect();\n  if(document.getElementById('feuille').classList.contains('pano'))return[(e.clientY-r.top)/r.height*W,(1-(e.clientX-r.left)/r.width)*H];\n  return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]}\nfunction majResolution(force){\n  const r=cv.getBoundingClientRect();\n  const dpr=window.devicePixelRatio||1;\n  const _fc=document.getElementById('feuille').classList;\n  const larg=((_fc.contains('pano')||_fc.contains('cine'))?Math.max(r.width,r.height):r.width)||W;", "majResolution")
 game = sub1(game, "function pasBoucle(){\n", "function pasBoucle(){\n  if(window.CG_PAUSE)return;\n", "pasBoucle")
 game = sub1(game, "function snReveiller(){\n", "function snReveiller(){\n  if(window.CG_PAUSE)return;\n", "snReveiller")
 
@@ -364,7 +386,7 @@ BOOT = r"""
     var PG={s:1,cw:0,vw:0,cur:0,on:0};
     function fitPortrait(){
       var vw=fe.clientWidth, vh=fe.clientHeight;
-      if(fe.classList.contains("cine")){PG.on=0;cvEl.style.height=cvEl.style.top="";cvCanvas.style.width=cvCanvas.style.marginLeft="";return}
+      if(fe.classList.contains("cine")||fe.classList.contains("pano")){PG.on=0;cvEl.style.height=cvEl.style.top="";cvCanvas.style.width=cvCanvas.style.marginLeft="";return}
       var zoom=!!{route:1,village:1,champ:1,halte:1}[mode], ch=zoom?vh*.48:vw*330/680, s=ch/330, cw=680*s;
       if(cw<vw){cw=vw;s=cw/680;ch=330*s}
       cvEl.style.width=vw+"px";cvEl.style.height=Math.round(ch)+"px";
@@ -376,12 +398,18 @@ BOOT = r"""
     /* caméra : suit le combat (fixe) ou le personnage (village), en douceur */
     function pan(){
       requestAnimationFrame(pan);
+      var pw=!!(mqP.matches&&((typeof BOU!=="undefined"&&(BOU.ouvert||ARB.ouvert))||(mode==="champ"&&typeof CH_planOuvert!=="undefined"&&CH_planOuvert)));
+      if(pw!==fe.classList.contains("pano")){fe.classList.toggle("pano",pw);zoomEtat="";fitPortrait();try{majResolution(1)}catch(e){}}
       if(!PG.on||!mqP.matches)return;
       var cx=(mode==="route")?310:((typeof PJ!=="undefined"&&PJ.x)||340);
       var t=Math.max(PG.vw-PG.cw,Math.min(0,PG.vw/2-cx*PG.s));
       PG.cur+=(t-PG.cur)*.14;if(Math.abs(t-PG.cur)<.5)PG.cur=t;
       cvCanvas.style.marginLeft=Math.round(PG.cur)+"px"}
     pan();
+    var vb=document.getElementById("voieBtn");
+    vb.onclick=function(){if(typeof BOU==="undefined"||BOU.ouvert||ARB.ouvert)return;
+      if({route:1,village:1,halte:1}[mode])try{basculerVoie()}catch(e){}};
+    setInterval(function(){try{var n=permLibres()+tempLibres();vb.textContent="道 VOIE"+(n>0?" · "+n:"");vb.classList.toggle("nouveau",n>0)}catch(e){}},500);
     function fit(){
       if(mqP.matches){fitPortrait();return}
       if(zoomEtat){zoomEtat="";cvEl.style.height=cvEl.style.top="";cvCanvas.style.width=cvCanvas.style.marginLeft="";lastKey=""}
