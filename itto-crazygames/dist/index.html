@@ -336,6 +336,53 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;
   #tuto .bande{padding:5px 14px 7px}#tuto .t1{font-size:12px}#tuto .t2{font-size:9px;margin-top:2px}
   #jrPlein{font-size:10px;line-height:1.4}#etape,#gardenom,#vienom{font-size:9px;margin-bottom:1px}
   #garde,#vie{height:6px}}
+
+/* ===== Portrait : les cinématiques passent en plein écran, couchées =====
+   La scène est large (680x330) : en portrait elle ne peut remplir l'écran qu'en
+   tournant d'un quart de tour. Aucune interaction n'y dépend des coordonnées. */
+@media(max-width:620px) and (orientation:portrait){
+  #feuille.cine{background:#000}
+  #feuille.cine #scene{position:fixed!important;left:50%;top:50%;margin:0;z-index:20;
+    width:min(100vh,calc(100vw*2.0606))!important;
+    transform:translate(-50%,-50%) rotate(90deg);background:#000}
+  #feuille.cine #jrPlein{display:none!important}
+  #feuille.cine #passer{right:auto;left:12px;bottom:12px}
+}
+/* ===== Paysage (téléphone) : scène plein cadre, commandes posées dessus ===== */
+@media(orientation:landscape) and (max-height:500px){
+  html,body{background:#191713}
+  #feuille{display:block;overflow:hidden;background:#191713;position:fixed;inset:0;height:auto}
+  #scene{margin:0 auto}
+  #barre,#frapper,#lieu{position:absolute!important}
+  #barre{top:0;left:0;right:0;border:none;background:linear-gradient(rgba(25,23,19,.82),rgba(25,23,19,0));
+    padding:5px 12px 22px;gap:2px 12px;align-items:flex-start;pointer-events:none;color:var(--papier);z-index:30}
+  #barre button,#barre input{pointer-events:auto}
+  #barre #vieboite,#barre #gardeboite{flex:none;width:104px;min-width:0}
+  #barre{justify-content:flex-start}#barre>*{order:2}#barre>.stat:nth-child(-n+4){order:0}
+  #barre::after{content:"";order:1;flex-basis:100%;height:0}
+  .lab{color:#c9bfa2}.val{color:var(--papier);font-size:13px}
+  #vienom,#gardenom,#etape{color:#d6ccae;font-size:9px;margin:0 0 1px}#etape b{color:var(--papier)}
+  #vie{height:6px;background:rgba(25,23,19,.6);border-color:#d6ccae}#viefill{background:var(--papier)}
+  #garde{height:6px;background:rgba(25,23,19,.6)}
+  #barre button{background:rgba(25,23,19,.7);color:var(--papier);border:1px solid #8a8168;border-radius:3px;
+    padding:4px 8px;font-size:9px;letter-spacing:.04em;margin:0}
+  #barre button:active,#barre button.on{background:var(--papier);color:#191713}
+  #basc{margin-left:0!important}
+  #lieu{left:52px;right:200px;bottom:10px;padding:6px 12px;background:rgba(25,23,19,.72);color:var(--papier);
+    border:1px solid #4a4538;border-radius:3px;font-size:11px;z-index:30;width:auto}
+  #lieu b{color:var(--papier)}
+  #frapper{right:16px;bottom:12px;z-index:31;width:auto;padding:10px 20px;border:1px solid #8a8168;
+    background:rgba(25,23,19,.78);color:var(--papier);font-size:12px;letter-spacing:.14em;border-radius:3px}
+  #frapper[data-mode=route]{width:92px;height:92px;padding:0;border-radius:50%;border:3px solid #191713;
+    background:var(--rouge);box-shadow:0 0 0 2px var(--rouge),0 0 22px rgba(168,65,58,.5);font-size:11px;letter-spacing:.08em}
+  #frapper[data-mode=route]:active,#frapper.tape{background:#c0534a;transform:scale(.94)}
+  #frapper:disabled{background:var(--lavis)}
+  #jrPlein{bottom:6px;font-size:10px;max-width:60%;margin:0 auto;left:0;right:0}
+  #scene #tuto{top:78px;left:12px;right:auto;text-align:left}
+  #cgSon{top:auto;bottom:10px;left:10px;right:auto;width:30px;height:30px;font-size:14px;
+    background:rgba(25,23,19,.72);color:var(--papier);border-color:#8a8168}
+  #sonBar{top:auto;bottom:48px;left:10px;right:auto}
+}
 </style>
 </head>
 <body>
