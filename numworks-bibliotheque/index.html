@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bibliothèque de fonctions NumWorks</title>
+<meta name="claude:search" content="Bibliothèque de fonctions aléatoires pour le grapheur NumWorks : chaînes de 1 à 10 blocs (sin, ln, abs, racine…) à droite ou à gauche du signe égal, avec opérations (÷ × √ exposant, + −) entre les blocs. On choisit le nombre de blocs, on régénère avec une graine, on voit un aperçu de la courbe et on copie la formule à taper dans la calculatrice.">
+<style>
+:root{--bg:#f4f1ea;--panel:#fffdf8;--ink:#23211c;--muted:#6f6a5e;--line:#ddd6c6;--accent:#d6590b;--curve:#1d5fd1;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#17161a;--panel:#201f25;--ink:#ece8de;--muted:#9a95a6;--line:#34323c;--accent:#ff8a3d;--curve:#6ea8ff;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:18px 16px 8px;max-width:1200px;margin:auto}
+h1{margin:0 0 4px;font-size:24px}
+.sub{color:var(--muted);margin:0}
+main{max-width:1200px;margin:auto;padding:8px 16px 40px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:10px 0}
+.bar label{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:6px}
+button,input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+input[type=number]{width:90px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tabs button{min-width:42px}
+h2{font-size:17px;margin:22px 0 8px}
+.bases{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-family:ui-monospace,Consolas,monospace;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}
+.card canvas{width:100%;height:auto;aspect-ratio:3/2;display:block;border-radius:6px;background:var(--bg)}
+.f{font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:break-word;margin:8px 0 6px;min-height:38px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:12px}
+.row button{padding:3px 9px;font-size:12px}
+.note{color:var(--muted);font-size:13px;max-width:820px}
+.ok{color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Bibliothèque de fonctions NumWorks</h1>
+  <p class="sub">Chaînes de 1 à 10 blocs, à droite ou à gauche du « = », à taper dans le grapheur.</p>
+</header>
+<main>
+  <div class="bar">
+    <label>Côté
+      <select id="side">
+        <option value="right">Droite (n blocs à droite)</option>
+        <option value="left">Gauche (n blocs à gauche)</option>
+        <option value="both">Les deux côtés</option>
+      </select>
+    </label>
+    <label>Graine <input type="number" id="seed" value="1"></label>
+    <label>Par page <select id="count"><option>6</option><option selected>12</option><option>24</option></select></label>
+    <button id="regen">🎲 Nouvelle bibliothèque</button>
+    <button id="copyall">Copier toute la page</button>
+    <span id="status" class="ok"></span>
+  </div>
+  <div class="tabs" id="tabs"></div>
+
+  <h2>Bases à gauche</h2>
+  <div class="bases" id="bases"></div>
+
+  <h2 id="title"></h2>
+  <div class="grid" id="grid"></div>
+
+  <h2>Comment ça marche</h2>
+  <p class="note">Chaque bloc est une fonction du menu « Fonctions » du grapheur NumWorks (trigonométrie, hyperbolique, log/exp, racines, valeur absolue, partie entière…). Devant chaque bloc, une opération le transforme : <b>÷</b> (1/bloc), <b>×</b> (coefficient 2, 3 ou la variable), <b>√</b> (racine du bloc) ou <b>exposant</b> (² ³ ou ⁻¹). Entre les blocs : <b>+ − × ÷</b> ou un exposant. À droite la variable est <i>x</i> ; à gauche les blocs s'appliquent à <i>y</i> (équation implicite, que le grapheur NumWorks accepte). Une même graine donne toujours la même bibliothèque. L'aperçu est tracé sur x∈[−6 ; 6], y∈[−4 ; 4] ; une courbe vide signifie souvent que la fonction n'est pas définie dans cette fenêtre.</p>
+</main>
+
+<script>
+// ---------- Blocs du menu Fonctions de la NumWorks (syntaxe de saisie, évaluation JS) ----------
+const BLOCKS = [
+  ['sin','sin(#)',Math.sin],['cos','cos(#)',Math.cos],['tan','tan(#)',Math.tan],
+  ['arcsin','arcsin(#)',Math.asin],['arccos','arccos(#)',Math.acos],['arctan','arctan(#)',Math.atan],
+  ['sinh','sinh(#)',Math.sinh],['cosh','cosh(#)',Math.cosh],['tanh','tanh(#)',Math.tanh],
+  ['arsinh','arsinh(#)',Math.asinh],['arcosh','arcosh(#)',Math.acosh],['artanh','artanh(#)',Math.atanh],
+  ['ln','ln(#)',Math.log],['log','log(#)',Math.log10],
+  ['exp','e^(#)',Math.exp],['10^','10^(#)',v=>Math.pow(10,v)],
+  ['√','√(#)',Math.sqrt],['∛','root(#,3)',Math.cbrt],
+  ['abs','abs(#)',Math.abs],['floor','floor(#)',Math.floor],['ceil','ceil(#)',Math.ceil],
+  ['frac','frac(#)',v=>v-Math.floor(v)],['sign','sign(#)',Math.sign],
+  ['round','round(#,0)',Math.round],
+  ['x!','(#)!',v=>{if(v<0||v>20||Math.abs(v-Math.round(v))>1e-9)return NaN;let r=1;for(let i=2;i<=Math.round(v);i++)r*=i;return r}],
+  ['x','#',v=>v]
+];
+const BASES = [
+  {s:'y', f:(x,y)=>y}, {s:'y²', f:(x,y)=>y*y}, {s:'y+x', f:(x,y)=>y+x}
+];
+
+// ---------- Générateur pseudo-aléatoire à graine ----------
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+
+// ---------- Nœuds {s: texte, f: fonction(v)->nombre, p: priorité (4 atome,3 ^,2 × ÷,1 + −)} ----------
+const wrap=(n,min)=>n.p<min?'('+n.s+')':n.s;
+function block(r,v){ // v = 'x' ou 'y'
+  const [,tpl,fn]=pick(r,BLOCKS);
+  return {s:tpl.replace('#',v), g:(x,y)=>fn(v==='x'?x:y), p:4};
+}
+function prefixed(r,v){
+  const b=block(r,v), k=Math.floor(r()*4);
+  if(k===0){return {s:'1/'+b.s,g:(x,y)=>1/b.g(x,y),p:2}}                       // division
+  if(k===1){const c=pick(r,['2','3',v]);const cv=(x,y)=>c==='2'?2:c==='3'?3:(v==='x'?x:y);
+            return {s:c+'×'+b.s,g:(x,y)=>cv(x,y)*b.g(x,y),p:2}}                 // multiplication
+  if(k===2){return {s:'√('+b.s+')',g:(x,y)=>Math.sqrt(b.g(x,y)),p:4}}           // racine
+  const e=pick(r,[['²',2],['³',3],['^(-1)',-1]]);                                // exposant
+  const bs=b.s.endsWith('!')?'('+b.s+')':b.s;
+  return {s:bs+(e[0]==='²'?'^2':e[0]==='³'?'^3':e[0]),g:(x,y)=>Math.pow(b.g(x,y),e[1]),p:3};
+}
+const JOIN=[['+',1],['−',1],['×',2],['÷',2],['^',3]];
+function combine(a,j,b){
+  const [op,p]=j;
+  if(op==='^')return {s:wrap(a,4)+'^'+wrap(b,4),g:(x,y)=>Math.pow(a.g(x,y),b.g(x,y)),p:3};
+  if(op==='+')return {s:a.s+'+'+b.s,g:(x,y)=>a.g(x,y)+b.g(x,y),p:1};
+  if(op==='−')return {s:a.s+'-'+wrap(b,2),g:(x,y)=>a.g(x,y)-b.g(x,y),p:1};
+  if(op==='×')return {s:wrap(a,2)+'×'+wrap(b,3),g:(x,y)=>a.g(x,y)*b.g(x,y),p:2};
+  return {s:wrap(a,2)+'/'+wrap(b,3),g:(x,y)=>a.g(x,y)/b.g(x,y),p:2};
+}
+function chain(r,n,v){
+  let res=prefixed(r,v);
+  for(let i=1;i<n;i++)res=combine(res,pick(r,JOIN),prefixed(r,v));
+  return res;
+}
+
+// ---------- Construction d'une entrée de bibliothèque ----------
+function entry(seed,n,mode,idx){
+  const r=rng(seed*100003+n*1009+idx*37+(mode==='left'?1:mode==='both'?2:0));
+  let L,R;
+  if(mode==='right'){const b=pick(r,BASES);L={s:b.s,g:b.f};R=chain(r,n,'x')}
+  else if(mode==='left'){L=chain(r,n,'y');R=pick(r,[{s:'x',g:(x)=>x},{s:'x²',g:(x)=>x*x},{s:'0',g:()=>0}])}
+  else{L=chain(r,n,'y');R=chain(r,n,'x')}
+  return {text:L.s+'='+R.s,F:(x,y)=>L.g(x,y)-R.g(x,y)};
+}
+
+// ---------- Aperçu : courbe implicite F(x,y)=0 par changements de signe ----------
+const W=270,H=180,XM=6,YM=4,NX=135,NY=90;
+function draw(cv,F){
+  const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;
+  const c=cv.getContext('2d');c.scale(dpr,dpr);
+  const css=getComputedStyle(document.documentElement);
+  c.strokeStyle=css.getPropertyValue('--line');c.lineWidth=1;c.beginPath();
+  c.moveTo(0,H/2);c.lineTo(W,H/2);c.moveTo(W/2,0);c.lineTo(W/2,H);c.stroke();
+  const v=[];for(let j=0;j<=NY;j++){const row=[];for(let i=0;i<=NX;i++){const x=-XM+2*XM*i/NX,y=YM-2*YM*j/NY;let z;try{z=F(x,y)}catch(e){z=NaN}row.push(z)}v.push(row)}
+  c.fillStyle=css.getPropertyValue('--curve');const cw=W/NX,ch=H/NY;let hit=0;
+  for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){
+    const a=v[j][i],b=v[j][i+1],d=v[j+1][i],e=v[j+1][i+1];
+    if(!isFinite(a+b+d+e))continue;
+    const mn=Math.min(a,b,d,e),mx=Math.max(a,b,d,e);
+    if(mn<=0&&mx>=0&&Math.min(Math.abs(mn),Math.abs(mx))<6&&mx-mn<40){c.fillRect(i*cw-.2,j*ch-.2,cw+.4,ch+.4);hit++}
+  }
+  if(!hit){c.fillStyle=css.getPropertyValue('--muted');c.font='12px system-ui';c.fillText('(rien dans cette fenêtre)',8,16)}
+}
+
+// ---------- Interface ----------
+const $=id=>document.getElementById(id);
+let n=3;const out=[];
+function say(t){$('status').textContent=t;setTimeout(()=>{$('status').textContent=''},1800)}
+async function copy(t){try{await navigator.clipboard.writeText(t);say('Copié : '+(t.length>40?t.slice(0,40)+'…':t))}catch(e){say('Copie refusée : sélectionne le texte à la main')}}
+function tabs(){
+  $('tabs').innerHTML='';
+  for(let k=1;k<=10;k++){const b=document.createElement('button');b.textContent=k+(k===1?' bloc':' blocs');if(k===n)b.className='on';b.onclick=()=>{n=k;render()};$('tabs').appendChild(b)}
+}
+function bases(){
+  $('bases').innerHTML='';
+  BASES.forEach(b=>{const e=document.createElement('div');e.className='chip';e.textContent=b.s+' =';e.title='Copier';e.onclick=()=>copy(b.s+'=');$('bases').appendChild(e)});
+}
+function render(){
+  tabs();out.length=0;
+  const mode=$('side').value,seed=+$('seed').value||1,count=+$('count').value;
+  const labels={right:'à droite',left:'à gauche',both:'des deux côtés'};
+  $('title').textContent=n+(n===1?' bloc ':' blocs ')+labels[mode];
+  const g=$('grid');g.innerHTML='';
+  for(let i=0;i<count;i++){
+    const e=entry(seed,n,mode,i);out.push(e.text);
+    const card=document.createElement('div');card.className='card';
+    const cv=document.createElement('canvas');
+    const f=document.createElement('div');f.className='f';f.textContent=e.text;
+    const row=document.createElement('div');row.className='row';
+    const nb=document.createElement('span');nb.textContent='#'+(i+1);
+    const bt=document.createElement('button');bt.textContent='Copier';bt.onclick=()=>copy(e.text);
+    row.append(nb,bt);card.append(cv,f,row);g.appendChild(card);
+    draw(cv,e.F);
+  }
+}
+$('regen').onclick=()=>{$('seed').value=Math.floor(Math.random()*99999)+1;render()};
+$('copyall').onclick=()=>copy(out.join('\n'));
+['side','seed','count'].forEach(id=>$(id).onchange=render);
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',render);
+bases();render();
+</script>
+</body>
+</html>
