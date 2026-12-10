@@ -141,7 +141,6 @@ function CH_tuyauH(r,c){
   if(CH_terre[r][c]!==CH_TUYAU)return false;
   return CH_relie(r,c-1)||CH_relie(r,c+1)
 }
-const CH_LARG=.30;
 
 /* pousse : chaque case semee retient l'instant ou elle l'a ete */
 const CH_seme=[];

@@ -58,9 +58,7 @@ function maj(){
       ? "Chaque trait hérité s'ajoute à ceux des générations précédentes."
       : "";
   }
-  const F=$("frapper"), secs=document.querySelectorAll("main section");
-  document.querySelector('[data-a="planche"]')&&
-    document.querySelector('[data-a="planche"]').classList.toggle("on",mode==="planche");
+  const F=$("frapper");
   if(mode==="halte"){
     const p=HA.pres;
     $("lieu").style.display="flex";
@@ -68,27 +66,20 @@ function maj(){
     $("lieuNom").textContent=p?p.nom:HALTE.nom;
     F.textContent=p?p.act:"APPROCHE-TOI DE QUELQUE CHOSE";
     F.disabled=!p;
-    secs.forEach(x=>x.classList.remove("actif"))
   }else if(mode==="atelier"){
     F.textContent=AT.premiere?"此れでよし  PRENDRE LA ROUTE":"此れでよし  C'EST LUI";
     F.disabled=false;
-    secs.forEach(x=>x.classList.remove("actif"))
-  }else if(mode==="planche"){
-    F.textContent="PLANCHE DE POSES — "+TYPES_PL[PL.i].toUpperCase();F.disabled=true;
-    secs.forEach(x=>x.classList.remove("actif"))
   }else if(mode==="village"){
     const L=PJ.pres;
     $("lieuTxt").textContent=L?L.txt:(matchMedia("(pointer:coarse)").matches?"Touche la scène pour marcher, le bouton pour agir.":"Flèches, ZQSD ou clic pour marcher. E pour agir.");
     $("lieuNom").textContent=L?L.nom:"";
     F.textContent=L?L.kan+"  "+L.act:"APPROCHE-TOI D'UN LIEU";
     F.disabled=!L;
-    secs.forEach((s,i)=>s.classList.toggle("actif",!!L&&L.sec===i))
   }else{
     F.textContent="FRAPPER";F.disabled=false;
     /* on ne frappe plus quand la lecon est ailleurs : le bouton dit ou */
     if(tu()===TU_VILLAGE){F.textContent="里 RETOURNE AU VILLAGE";F.disabled=true}
     $("lieu").style.display="none";
-    secs.forEach(s=>s.classList.remove("actif"))
   }
   /* la porte du village ne s'allume qu'au moment ou il faut la franchir */
   $("basc").classList.toggle("guide",tu()===TU_VILLAGE&&mode!=="village");
@@ -109,7 +100,6 @@ $("basc").onclick=()=>{
 $("bestBtn").onclick=()=>{const b=$("bestiaire");
   b.classList.toggle("on");$("bestBtn").classList.toggle("on",b.classList.contains("on"));
   if(b.classList.contains("on")){majBestiaire();b.scrollIntoView({behavior:"smooth",block:"nearest"})}};
-$("frapper").addEventListener("keydown",e=>{if(e.key==="Enter"&&mode==="planche")e.preventDefault()});
 /* Le plan etait dessine mais muet : CH_poser() n'etait appelee de nulle
    part, donc on ne pouvait rien y tracer. Voici les trois mains qui
    manquaient — presser, glisser, relacher. */
@@ -154,7 +144,7 @@ cv.addEventListener("mousemove",e=>{
   cv.style.cursor=z?"pointer":"pointer"});
 cv.onclick=e=>{const [x,y]=cvPt(e);
   if(mode==="atelier"){atClic(x,y);return}
-  const cine=(mode==="intro"||mode==="titre"||mode==="succession"||mode==="zone"||mode==="planche");
+  const cine=(mode==="intro"||mode==="titre"||mode==="succession"||mode==="zone");
   if(!cine){
     if(BOU.ouvert){
       if(surFermerB(x,y)){fermerBoutique();return}

@@ -251,7 +251,7 @@ function dessinerZoneOni(){
       pointsSuspension(W/2,44,3,f-ZO.points,3.4);
     if(f>=ZO.points2&&f<ZO.noir+6)
       pointsSuspension(262,PIED_S-116,3,f-ZO.points2,3);
-    if(!PL.nu)M.avant();
+    M.avant();
     poussiere(true)
   }
   /* ---------- le noir ---------- */

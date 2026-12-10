@@ -222,7 +222,7 @@
   }
   function start() { D.documentElement.lang = L; hook(); walk(D.body); }
   function set(code) {          // change de langue : on enregistre puis on recharge
-    try { if (typeof svSauver === "function") svSauver(1); } catch (e) {}
+    try { if (typeof svSauver === "function") svSauver(); } catch (e) {}
     try { W.LS.setItem("itto.lang", code); } catch (e) {}
     location.reload();
   }

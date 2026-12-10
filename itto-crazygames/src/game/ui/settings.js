@@ -1,23 +1,5 @@
-/* ---------- 全 · le plein ecran ----------
-   Deux prefixes a couvrir : Safari n'a toujours que la version webkit. */
-function pleinEcran(){
-  const f=$("feuille");
-  const on=document.fullscreenElement||document.webkitFullscreenElement;
-  try{
-    if(on){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}
-    else{(f.requestFullscreen||f.webkitRequestFullscreen).call(f)}
-  }catch(e){note("Ce navigateur refuse le plein écran.")}
-}
-function majPlein(){
-  const on=!!(document.fullscreenElement||document.webkitFullscreenElement);
-  const b=$("pleinBtn");if(b)b.textContent=on?"⛶ QUITTER":"⛶ PLEIN ÉCRAN"
-}
-["fullscreenchange","webkitfullscreenchange"].forEach(ev=>
-  document.addEventListener(ev,majPlein));
-
 /* ---------- 音 · les reglages du son ----------
-   Trois commandes, gardees hors de l'admin : couper le son n'est pas un
-   outil de developpeur. Les valeurs suivent la partie, comme le reste. */
+   Les valeurs suivent la partie, comme le reste. */
 function sonMaj(){
   snVol();
   const b=$("sonBtn");if(b)b.classList.toggle("mute",!SN.on);
@@ -37,12 +19,8 @@ function sonLire(){
 ["pointerdown","keydown","touchstart"].forEach(ev=>
   window.addEventListener(ev,()=>snReveiller(),{passive:true}));
 
-function note(t){const j=document.getElementById("journal");
-  const d=document.createElement("div");d.textContent=t;j.prepend(d);
-  while(j.children.length>4)j.lastChild.remove();
-  /* En plein ecran le journal disparait avec le reste de la page : on en
-     garde les deux dernieres lignes, posees sur la scene. */
-  const p=document.getElementById("jrPlein");
-  if(p){const e=document.createElement("div");e.textContent=t;p.prepend(e);
-        while(p.children.length>2)p.lastChild.remove()}}
+/* 記 · le journal : les deux derniers messages, poses sur la scene */
+function note(t){const p=$("jrPlein");
+  const e=document.createElement("div");e.textContent=t;p.prepend(e);
+  while(p.children.length>2)p.lastChild.remove()}
 

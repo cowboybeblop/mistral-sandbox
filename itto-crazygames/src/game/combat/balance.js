@@ -36,13 +36,6 @@ const EQ={
   frontDgt:.75, /* part de la frappe additionnee              */
   gardien:1     /* la garde des gardiens, d'un cran           */
 };
-const EQ_DEF={pvBase:14,pvPas:1.36,pvBoss:7,pvMonte:.55,
-              dgt:26,dgtBoss:48,dgtPas:.15,dgtMonte:0,
-              cad:2.1,cadBoss:1.55,rendMort:.20,rendEtape:.12,
-              frontDes:6,front2:0,front3:0,frontPv:1,frontDgt:.75,gardien:1};
-/* Ce que coute un masque, en petits hommes de la meme etape. C'est le
-   seul chiffre qui dit si la courbe monte ou si elle saute. */
-const eqMarche=()=>EQ.pvBoss*(EQ.dgtBoss/EQ.dgt)*(EQ.cad/EQ.cadBoss);
 /* Le premier coup ne doit pas arriver apres la fin du combat : un echange
    dure une seconde et demie, une garde levee a 2,2 s ne servait a rien. */
 const ATT_1=.30, ATT_1_BOSS=.25;

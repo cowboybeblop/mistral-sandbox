@@ -424,4 +424,3 @@ function sanctuaireB(L){
     tache(lx,by-11,1.5,.3,OR)}
 }
 
-const TYPES=[["Bandit","bandit"],["Rōnin déchu","ronin"],["Archer d'embuscade","archer"]];

@@ -25,8 +25,6 @@ function zoneReste(e){let v=zoneRang(e);
   for(let i=0;i<ZONE_N;i++){if(v<zoneLong(i))return zoneLong(i)-v;v-=zoneLong(i)}return 1}
 /* la derniere etape de la terre qui contient e : celle du gardien */
 const zoneFin=e=>(e|0)+zoneReste(e)-1;
-/* combien de haltes tient cette terre — l'admin l'affiche */
-const HALTES_ZONE=Math.max(1,Math.floor(ZONE_1/ETP_HALTE));
 /* La croissance ralentit passe la vingtieme etape : lineaire jusqu'au
    bout, les dernieres regions demanderaient des centaines d'ennemis. */
 const etpAmpleur=e=>e<=20?e:20+Math.pow(e-20,.62);
@@ -45,8 +43,6 @@ function ouvrirEtape(e){
   troupeVider();bruit("etape")                          /* le groupe se leve a la prochaine ponte */
 }
 const etpReste=()=>Math.max(0,(S.etpN||1)-(S.etpI||0));
-/* le dernier homme d'une etape sur cinq porte le masque */
-const etpBoss=()=>S.voie%5===0&&etpReste()<=1;
 /* Le gardien ferme la region : dernier homme de la derniere etape. */
 const etpZoneBoss=()=>zoneReste(S.voie)===1&&etpReste()<=1;
 const iHalte=e=>Math.floor((e===undefined?S.voie:e)/ETP_HALTE);
@@ -115,11 +111,6 @@ const NOMS_HALTE={
              "L'écho du chemin","La lanterne seule"],
   village:["L'arche de cendre","Le mur des cent mains","La porte qui respire"]}
 };
-/* 素通り · traverser les stations sans s'y arreter.
-   De quoi laisser tourner une partie en x5 sans avoir a en sortir a la
-   main toutes les dix etapes. Volontairement NON sauvegarde : au
-   rechargement on rejoue normalement. */
-let SAUT_HA=0;
 const HALTE={wx:0,type:"",nom:"",fait:0,actif:0,ban:0};
 /* Le type est tire au sort, le nom vient du vivier de ce type : sans quoi
    « La foret de bambous » finirait par abriter un colporteur. */
@@ -161,33 +152,8 @@ function majHalte(){
      entrerHalte() alors qu'on venait tout juste de quitter la halte : on
      etait teleporte au village, puis rappele de force devant le grenier
      l'image suivante. On n'entre dans une halte que depuis la route. */
-  if(ex<214&&!HALTE.fait&&mode==="route"){
-    if(SAUT_HA){
-      /* On la traverse, mais on encaisse ce qu'elle donne : sans cela une
-         partie laissee en auto ne se soigne jamais et meurt en trois
-         etapes. effetHalte() existait deja et n'etait appele de nulle
-         part — c'est exactement ce qu'il lui fallait faire. */
-      HALTE.fait=1;effetHalte()}
-    else entrerHalte()}
+  if(ex<214&&!HALTE.fait&&mode==="route")entrerHalte();
   if(ex<-140)HALTE.actif=0
-}
-function effetHalte(){
-  if(HALTE.type==="repos"){
-    S.vie=gardeMax();S.alerte=0;
-    note(HALTE.nom+" — tu reprends ton souffle. Garde rétablie.")}
-  else if(HALTE.type==="marchand"){
-    if(S.armes>0){const g=S.armesVal,n=S.armes;
-      S.mon+=g;S.armes=0;S.armesVal=0;
-      note(HALTE.nom+" — un colporteur t'achète "+n+" lame"+(n>1?"s":"")+" pour "+num(g)+" 銭.")}
-    else note(HALTE.nom+" — le colporteur n'a rien pour toi aujourd'hui.")}
-  else if(HALTE.type==="sanctuaire"){
-    S.vie=gardeMax();S.alerte=0;S.benediction=dureeBeni();
-    note(HALTE.nom+" — tu t'inclines sous l'arche. La lame te semble plus légère.")}
-  else if(HALTE.type==="rencontre"){
-    S.affinite=(S.affinite||0)+1;RENC.t=tick;RENC.actif=1;
-    note(HALTE.nom+" — "+repliqueFemme())}
-  else note(HALTE.nom+".");
-  maj()
 }
 function borne(x,y,h,type){              /* poteau indicateur au bord du chemin */
   ligne([[x,y],[x,y-h]],3,.8);
@@ -229,7 +195,7 @@ const RZA=-520, RZB=1300;                  /* etendue du lieu, en offsets */
 /* --- palette --- */
 const R_CIEL_T="#7fb3c2", R_CIEL_M="#cfe0cf", R_CIEL_B="#f9e4b4", R_CIEL_H="#fff3d4";
 const R_SOL_H="#ffdf9c", R_SOL_C="#fffaea";
-const R_MONT3="#a6bccd", R_MONT2="#89ab9f", R_MONT1="#5f8f6d", R_BRUME="#eaf2e2";
+const R_MONT3="#a6bccd", R_MONT2="#89ab9f", R_MONT1="#5f8f6d";
 const R_EAU_L="#a9dcd0", R_EAU="#68b0ae", R_EAU_P="#417f8c", R_ECUME="#f4fdf2";
 const R_VLOIN="#86b45f", R_V1="#6fa04a", R_V2="#a3cb63", R_V3="#4d7a36",
       R_V4="#33552a", R_V5="#1f3b1c", R_VSEC="#c2b566";

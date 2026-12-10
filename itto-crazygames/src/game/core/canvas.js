@@ -25,11 +25,6 @@ let PAPIER=PAPIER_J, INV=0;
    zero, on s'en approche seulement. */
 const NEUF={on:0};
 
-/* 試 · le mode d'essai. Il ne touche a rien d'autre qu'a la frappe et a la
-   garde : les paliers, la mesure, l'esquive et le butin marchent comme en
-   partie normale, donc ce qu'on observe sous ce mode reste vrai sans lui.
-   Il n'est jamais sauvegarde — il vit le temps de l'onglet. */
-const TEST={on:0, deg:15000};
 const ROUGE="#a8413a", OR="#b0872f";
 function lav(a){return INV?"rgba(226,216,192,"+a+")":"rgba(25,23,19,"+a+")"}
 

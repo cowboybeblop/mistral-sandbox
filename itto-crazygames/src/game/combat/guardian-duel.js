@@ -325,10 +325,4 @@ function majMusique(){
     if(q===7){shime(tt+spb*.5,.075);taiko(tt+spb*.5,120,44,.18,.12)}
   }
 }
-/* la pulsation courante, 0 au temps, 1 juste avant le suivant */
-function musPhase(){
-  if(!MUS.ac||!MUS.depart)return (tick%30)/30;
-  const spb=60/MUS.bpm;
-  return ((MUS.ac.currentTime-MUS.depart)%spb)/spb
-}
 

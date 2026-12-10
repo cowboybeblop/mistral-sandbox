@@ -16,7 +16,6 @@
    ═══════════════════════════════════════════════════════════════════════ */
 
 const FIG={
-  on:1,
   cerne:.46,     /* largeur du liseré clair, en unites d'echelle */
   cerneMax:1.15,  /* ... plafonnee : au-dela, la figure se decoupe  */
   loin:.74,      /* valeur des membres qui sont derriere le corps  */
@@ -285,13 +284,10 @@ function brosse(x,y,e,fn){
   cx.restore()
 }
 
-/* ---------- 2. + assemblage : guerrier() repasse ici -------------------
-   Meme signature, meme squelette, memes poses. On n'a change que
-   l'ordre des valeurs et ce qu'on pose entre deux pieces. */
-const _guerrier=guerrier;
-
-guerrier=function(x,y,type,pose,t,dir,echMul,vent,angArme){
-  if(!FIG.on)return _guerrier(x,y,type,pose,t,dir,echMul,vent,angArme);
+/* ---------- 2. + assemblage : guerrier() -------------------------------
+   Toutes les figures humaines passent ici : squelette, poses et pieces de
+   costume viennent de figures/, l'ordre des valeurs et le cerne d'ici. */
+function guerrier(x,y,type,pose,t,dir,echMul,vent,angArme){
   const A=ARCH[type],p=POSES[pose]||POSES.garde;
   const e=A.ech*(echMul||1);
   const marche=pose==="marche", courir=pose==="course";
@@ -332,14 +328,8 @@ guerrier=function(x,y,type,pose,t,dir,echMul,vent,angArme){
   if(A.daisho)daisho(S2,e,degaine);
 
   /* --- le fond : bras et jambe de l'autre cote, dilues --- */
-  /* Ce rendu-ci est une SECONDE implementation de guerrier() : celle qui
-     tourne reellement en jeu (FIG.on vaut 1 par defaut), pendant que
-     l'originale, ligne ~2142, ne sert plus que de repli — et c'est elle
-     que le banc de montage extrait. Les points d'accroche ajoutes pour
-     les gardiens n'avaient donc ete poses que d'un cote : le maitre de la
-     boue apparaissait sans sa boue, celui du blizzard avec ses jambes au
-     milieu de sa tourmente, et l'armure du general ne se voyait pas. Ils
-     sont maintenant aux deux endroits, dans le meme ordre. */
+  /* Les points d'accroche des gardiens (A.bas, A.buste, A.armeF, A.masque)
+     suivent l'ordre de pose : fond, jambes, torse, buste, bras, arme, tete. */
   figPale(FIG.loin,function(){
     bras(S2.artG,S2.cdG,S2.mainG,e,A.manche||1);
     if(!A.sansJambes){
@@ -424,7 +414,7 @@ const _dessinerEtre=dessinerEtre;
 const VOLE={onibi:1,chochin:1};              /* ceux qui ne touchent pas le sol */
 dessinerEtre=function(x,y,type,pose,t,dir,echMul,vent,angArme){
   const C=CREA[type];
-  if(!C||!FIG.on)return _dessinerEtre(x,y,type,pose,t,dir,echMul,vent,angArme);
+  if(!C)return _dessinerEtre(x,y,type,pose,t,dir,echMul,vent,angArme);
   const e=C.ech*(echMul===undefined?1:echMul);
   const corps=function(){
     if(FIG.appui&&!VOLE[type]){

@@ -7,7 +7,7 @@
    ce qui pousse est a droite, et la grange est la charniere. */
 
 const AP_TERRE="#7d7361", AP_TERRE_S="#574f41";
-const AP_VERT="#8aa863", AP_VERT_S="#5e7a44", AP_VERT_C="#a9c47e";
+const AP_VERT="#8aa863", AP_VERT_S="#5e7a44";
 const AP_BOIS="#6b5540", AP_BOIS_S="#41331f";
 const AP_CHAUME="#c7a869", AP_CHAUME_S="#8e7440";
 const AP_MUR="#efe9d8", AP_OR="#d8b44a";

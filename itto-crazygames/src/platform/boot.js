@@ -119,9 +119,9 @@
     function placeJr(){var mob=innerWidth<=620;
       if(mob&&jr.parentNode!==fe)fe.insertBefore(jr,fr);
       else if(!mob&&jr.parentNode===fe)cvEl.appendChild(jr)}
-    setInterval(function(){placeJr();fit();
+    setInterval(function(){placeJr();fit();cvEl.dataset.mode=mode;fr.dataset.mode=mode},250);placeJr();fit();
     /* retour tactile : une vibration brève à chaque frappe */
-    fr.addEventListener("pointerdown",function(e){if(e.pointerType==="touch"&&navigator.vibrate)try{navigator.vibrate(8)}catch(_){}});cvEl.dataset.mode=mode;fr.dataset.mode=mode},250);placeJr();fit();
+    fr.addEventListener("pointerdown",function(e){if(e.pointerType==="touch"&&navigator.vibrate)try{navigator.vibrate(8)}catch(_){}});
     /* --- gameplayStart / Stop --- */
     var JEU={route:1,halte:1,champ:1,village:1};
     function wantPlay(){return !window.CG_PAUSE&&document.visibilityState==="visible"&&!!JEU[mode]}
@@ -145,9 +145,6 @@
     var _fz=finZone;finZone=function(){var r=_fz.apply(this,arguments);setTimeout(pub,1500);return r};
     var _ls=lancerSuccession;lancerSuccession=function(){
       var r=_ls.apply(this,arguments);try{if(SDK)SDK.game.happytime()}catch(e){}return r};
-    /* --- sauvegarde à la fermeture --- */
-    document.addEventListener("visibilitychange",function(){
-      if(document.visibilityState==="hidden"){try{if(SV_compte)svSauver(1)}catch(e){}}})
   }
 
   if(sdkOk()){

@@ -181,7 +181,6 @@ function frapperJoueur(fact){
   /* On arrete le coup avant qu'il ne retire quoi que ce soit : bloquer
      seulement mourir() laisserait la barre de garde tomber a zero et
      l'affichage mentirait sur ce qui se passe. */
-  if(TEST.on)return;
   const d=E.dgt*reduction()*(fact===undefined?1:fact);
   S.vie=Math.max(0,S.vie-d);
   E.atkT=5;coupEnnemi();bruit("garde");
@@ -195,7 +194,6 @@ function frapperJoueur(fact){
   if(S.vie<=0)mourir()
 }
 function mourir(){
-  if(TEST.on){S.vie=gardeMax();return}   /* dernier filet, si un coup passe ailleurs */
   /* Tomber vaut la moitie d'un retrait choisi — mais jamais rien : sans ce
      plancher, mourir tot ne laissait aucun honneur et la lignee tournait
      en rond, chaque generation refaisant exactement la precedente. */

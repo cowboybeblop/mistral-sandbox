@@ -607,9 +607,7 @@ const YOKAI=[
  {id:"kitsune",nom:"Kitsune 狐",         x:1698,y:302,s:1.00,f:kitsune,
   ou:"assis devant le temple"}
 ];
-const YO={force:0,vu:{}};
 function voileYokai(k){                 /* il se materialise quand on approche */
-  if(YO.force)return 1;
   const d=Math.abs(PJ.x-k.x);
   if(d>215)return 0;
   if(d<95)return 1;
@@ -618,7 +616,6 @@ function voileYokai(k){                 /* il se materialise quand on approche *
 function dessinerYokai(k){
   const a=voileYokai(k);
   if(a<=0)return;
-  if(a>=1&&!YO.vu[k.id]){YO.vu[k.id]=1;0}
   cx.globalAlpha=a*.94;
   k.f(k.x,k.y,k.s,tick);
   cx.globalAlpha=1;

@@ -58,11 +58,11 @@ addEventListener("keydown",e=>{
   if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
   touches[e.key.toLowerCase()]=1;
   const k=e.key.toLowerCase();
-  
+
   if(k==="v"&&!e.repeat&&(mode==="village"||peutAllerVillage())){
     $("basc").click();return}
   if(k==="b"&&!e.repeat){$("bestBtn").click();return}
-  
+
   /* Un coup, un geste. Pas de repetition tant qu'on tient la barre : la
      lame n'est pas une gachette. */
   if(e.key===" "&&!e.repeat)frapperTouche();

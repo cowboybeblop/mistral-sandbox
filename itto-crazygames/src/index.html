@@ -24,12 +24,6 @@
 <button id="cgLang" title="Langue" aria-label="Langue">🌐</button>
 <div id="langMenu"></div>
 <div id="feuille">
-  <header>
-    <h1>一刀</h1>
-    <div class="sous">chronique d'une lame</div>
-    <div id="sceau">侍</div>
-  </header>
-
   <div id="scene"><canvas id="cv" width="680" height="330" aria-label="Scène de combat à l'encre"></canvas>
   <div id="jrPlein"></div>
   <button id="passer">PASSER ›</button>
@@ -57,7 +51,6 @@
     <button id="voieBtn" title="La Voie — points à poser">道 VOIE</button>
     <button id="guideBtn" title="Guide — raccourci : G">導 GUIDE</button>
     <button id="ligBtn" title="La lignée">族 LIGNÉE</button>
-    <button id="pleinBtn" title="Plein écran — raccourci : F">⛶ PLEIN ÉCRAN</button>
   </div>
 
   <div id="lieu"><span id="lieuTxt"></span><b id="lieuNom"></b></div>
@@ -75,119 +68,10 @@
     <div id="ligListe"></div>
   </div>
 
-  <div id="admin">
-    <h3>MODE ADMIN</h3>
-    <p class="aide">Ctrl+Maj+A pour masquer · Ctrl+Maj+R pour basculer le rendu · #admin dans l'URL · triple-clic sur le sceau 侍</p>
-    <div class="arow"><span>Mon</span>
-      <button data-a="m3">+1 000</button><button data-a="m6">+1 M</button>
-      <button data-a="m9">+1 G</button><button data-a="mx">×10</button>
-      <button data-a="m0">à zéro</button></div>
-    <div class="arow"><span>Étape</span>
-      <button data-a="v-5">−5</button><button data-a="v1">+1</button>
-      <button data-a="v5">+5</button><button data-a="v25">+25</button>
-      <button data-a="v100">+100</button></div>
-    <div class="arow"><span>Rangs</span>
-      <button data-a="r1">+1 partout</button><button data-a="r10">+10 partout</button>
-      <button data-a="r50">+50 partout</button><button data-a="r0">tout à zéro</button></div>
-    <div class="arow"><span>Honneur</span>
-      <button data-a="h1">+1</button><button data-a="h10">+10</button>
-      <button data-a="h100">+100</button><button data-a="h0">à zéro</button></div>
-    <div class="arow"><span>Combat</span>
-      <button data-a="kill">tuer l'ennemi</button><button data-a="kill10">tuer 10×</button>
-      <button data-a="boss">forcer un oni</button>
-      <button data-a="vie100">garde 100 %</button>
-      <button data-a="vie10">garde 10 %</button>
-      <button data-a="tuemoi">me tuer</button></div>
-    <div class="arow"><span>Vitesse</span>
-      <button data-a="s1" class="on">×1</button><button data-a="s5">×5</button>
-      <button data-a="s25">×25</button>
-      <button data-a="auto">auto-frappe : non</button>
-      <button data-a="sauth">stations : on s'arrête</button></div>
-    <div class="arow"><span>Visuel</span>
-      <button data-a="planche">planche de poses</button>
-      <button data-a="plsuiv">personnage suivant</button>
-      <button data-a="nu">décor : oui</button>
-      <button data-a="shake">tester la secousse</button>
-      <button data-a="yokai">révéler les yōkai</button></div>
-    <div class="arow"><span>Mondes</span>
-      <button data-a="monde0">道 la route</button>
-      <button data-a="monde1">鬼界 pays des oni</button>
-      <button data-a="monde2">合戦 champ de bataille</button>
-      <button data-a="monde3">田 les rizières</button>
-      <button data-a="monde4">吹雪 le col</button>
-      <button data-a="monde5">祭 la nuit du festival</button>
-      <button data-a="mondeauto">auto : régions enchaînées</button></div>
-    <div class="arow"><span>Cinématiques</span>
-      <button data-a="succ">jouer la succession</button>
-      <button data-a="intro">rejouer l'intro</button>
-      <button data-a="fincine">couper la cinématique</button>
-      <button data-a="zone2">合戦 entrée en zone de guerre</button>
-      <button data-a="zone1">鬼界 entrée au pays des oni</button>
-      <button data-a="zone4">吹雪 entrée au col</button>
-      <button data-a="zone3">田 entrée aux rizières</button>
-      <button data-a="zone5">祭 entrée au festival</button>
-      <button data-a="zoneferme">飢 la famine, à la ferme</button></div>
-    <div class="arow"><span>Stations</span>
-      <button data-a="ha_sanctuaire">竹林 sanctuaire</button>
-      <button data-a="ha_rencontre">la rencontre</button>
-      <button data-a="ha_repos">halte de repos</button>
-      <button data-a="ha_marchand">colporteur</button>
-      <button data-a="ha_village">門 porte du village</button>
-      <button data-a="ha_appel">米 le bout du champ</button>
-      <button data-a="gd0">道 le Gardien du poste</button>
-      <button data-a="gd1">鬼界 le Porteur de lanternes</button>
-      <button data-a="gd2">合戦 le Général au faucon</button>
-      <button data-a="gd3">田 le Maître de la boue</button>
-      <button data-a="gd4">吹雪 le Maître du blizzard</button>
-      <button data-a="palier">破 pousser le gardien au palier</button>
-      <button data-a="mus">鼓 tambour : oui</button>
-      <button data-a="finzone">→ aller à la fin de la zone</button></div>
-    <div class="arow"><span>Divers</span>
-      <button data-a="raz">tout réinitialiser</button>
-      <button data-a="puits">recharger le puits</button>
-      <button data-a="test">試 mode d'essai : non</button>
-      <button data-a="neuf">九 gardien : normal</button>
-      <button data-a="rendu">墨 rendu : figure</button></div>
-    <div class="arow"><span>Équilibrage</span><span id="eqreg"></span>
-      <button data-a="eqraz">↺ valeurs d'origine</button>
-      <button data-a="auchamp">田 devant les champs</button>
-      <button data-a="lame-">刃 lame précédente</button>
-      <button data-a="lame+">刃 lame suivante</button>
-</div>
-    <div class="arow"><span>Didacticiel</span>
-      <button data-a="tu0">0 · frapper</button>
-      <button data-a="tu1">1 · vivre</button>
-      <button data-a="tu2">2 · au village</button>
-      <button data-a="tu3">3 · la forge</button>
-      <button data-a="tu4">4 · acheter</button>
-      <button data-a="tu5">5 · vers l'est</button>
-      <button data-a="tu6">✓ terminé</button></div>
-    <div id="eqMarche"></div>
-    <div id="adLog"></div>
-  </div>
-
-  <div id="journal"></div>
-  <div id="cpt">
-    <span class="k">記</span>
-    <select id="cptSel" title="compte courant"></select>
-    <button id="cptNew">nouveau</button>
-    <button id="cptSave">enregistrer</button>
-    <button id="cptDl">télécharger</button>
-    <button id="cptFic">ouvrir un fichier</button>
-    <button id="cptExp">copier le code</button>
-    <button id="cptImp">coller un code</button>
-    <button id="cptDel">effacer</button>
-    <input id="cptFicIn" type="file" accept=".json,.itto,application/json" hidden>
-    <span id="cptEtat"></span>
-  </div>
-  <div id="cptAvert"></div>
-  <div id="recTemoin"><span class="pt"></span><b id="recDuree">0:00</b></div>
   <div id="sonBar">
     <button id="sonBtn">♪ son</button>
-    <button id="recBtn" title="Enregistre la scène en vidéo — raccourci : R">● capturer</button>
     <label><span>nappe</span><input id="sonM" type="range" min="0" max="1" step=".05"></label>
     <label><span>bruitages</span><input id="sonB" type="range" min="0" max="1" step=".05"></label>
-  </div>
   </div>
 </div>
 
@@ -235,13 +119,11 @@
 @@include game/combat/guardian-duel.js
 @@include game/audio/sound.js
 @@include game/audio/rhythm.js
-@@include game/ui/capture.js
 @@include game/ui/settings.js
 @@include game/ui/interface.js
 @@include game/ui/workshop.js
 @@include game/core/loop.js
-@@include game/debug/admin.js
-@@include game/core/resume.js
+@@include game/core/start.js
 </script>
 <script>
 @@include i18n/runtime.js

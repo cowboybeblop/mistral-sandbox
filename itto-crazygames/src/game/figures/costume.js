@@ -72,13 +72,6 @@ function sode(S,e){                   /* epaulieres qui debordent */
     forme([[q[0]-d*2*e,q[1]-4*e],[q[0]+d*9*e,q[1]-2*e],
            [q[0]+d*10.5*e,q[1]+18*e],[q[0]-d*1*e,q[1]+16*e]],.9)})
 }
-function teteProfil(S,e,r){            /* profil : le contour porte le caractere */
-  const[x,y]=S.tete,k=(r||5.2)/5.2;
-  const P=(a,b)=>[x+a*k*e,y+b*k*e];
-  forme([P(0,-5.6),P(3.6,-4.9),P(5.1,-2.8),P(4.2,-1.4),P(7.6,.2),P(4.9,1.0),
-         P(5.9,2.1),P(5.2,3.8),P(1.4,5.0),P(-2.8,4.0),P(-5.0,1.2),P(-5.5,-2.2),
-         P(-3.0,-5.2)],.45)
-}
 function craneDos(S,e,r){              /* vu de dos : crane symetrique, mage vers le haut */
   const[x,y]=S.tete, R=r*e, P=(u,v)=>[x+u*R,y+v*R];
   forme([P(-.98,-.30),P(-.86,-.80),P(-.44,-1.06),P(0,-1.12),P(.44,-1.06),

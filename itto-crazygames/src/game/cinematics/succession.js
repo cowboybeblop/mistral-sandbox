@@ -186,10 +186,6 @@ function lancerSuccession(fin,gain){
   SUCC.f=0;SUCC.part=[];SUCC.chib=0;
   mode="succession";majEcrans()
 }
-function rejouerIntro(){
-  INTRO.f=0;INTRO.camX=0;INTRO.camY=0;INTRO.traces=[];INTRO.morts=[0,0,0];INTRO.coupe=0;
-  mode="intro";majEcrans()
-}
 function finSuccession(){
   /* La bourse passe au suivant. Sans elle, chaque generation repartait de
      rien et refaisait exactement la precedente : c'est elle, desormais,

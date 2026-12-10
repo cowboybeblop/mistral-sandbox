@@ -6,7 +6,7 @@
    Le rouge des bavoirs de pierre est la seule couleur qui tienne : c'est
    ce qu'on met sur les statues pour que les morts aient chaud. */
 
-const NG_HAUT="#c9d3dc", NG_BAS="#eef2f5", NG_OMBRE="#aebbc7";
+const NG_OMBRE="#aebbc7";
 const NG_CRETE=["#c4d0da","#d5dee5","#e6ecf0"];
 const NG_NEIGE="#f7fafb", NG_CREUX="#c3ceda", NG_BOIS="#4a4740";
 const NG_ROUGE="#b8453c";

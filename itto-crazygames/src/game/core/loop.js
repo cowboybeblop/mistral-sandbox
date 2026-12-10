@@ -1,6 +1,5 @@
 /* ---------- boucle ---------- */
 const FPS=12, DT=1/FPS;
-function TICK(){pasBoucle()}
 let tick=0;
 function pasBoucle(){
   if(window.CG_PAUSE)return;
@@ -15,7 +14,7 @@ function pasBoucle(){
   if(mode==="atelier"){majCam();dessiner();return}
   if(mode==="halte"){
     bougerHalte();majCam();dessiner();
-    if(tick%2===0){maj();if(estAdmin())adRefresh()}
+    if(tick%2===0)maj();
     return
   }
   if(mode==="zone"){
@@ -52,48 +51,14 @@ function pasBoucle(){
     if(SUCC.f>=SA.fin){finSuccession();return}
     majCam();dessiner();return
   }
-  for(let i=0;i<VIT;i++){
-    majRituels();
-    if(!E)pondre();
-    else if(E.mort){E.mort--;if(!E.mort)pondre()}
-    else{
-      const ecart=E.wx-ROUTE.d;
-      majRegion();majButin();majHalte();
-      if(!E||mode!=="route")break;   /* on vient d entrer dans une station */
-      if(ecart>E.portee){                    /* voyage : le monde defile */
-        const vit=(ROUTE.v+ROUTE.boost)*(1+aRang("foulee")*.18);
-        ROUTE.d+=Math.min(vit,ecart-E.portee);
-        ROUTE.ph+=vit/FOULEE;                 /* la foulee suit la vitesse reelle */
-        ROUTE.boost=Math.max(0,ROUTE.boost-.55);
-        ROUTE.arret=false
-      }else{
-        ROUTE.boost=0;                                 /* rencontre : on s'arrete et on se bat */
-        ROUTE.arret=true;
-        const d=dps()*DT; if(d>0)frapper(true,d);
-        if(E.zone){majGardien();if(E.rupt>0)E.charge=0}
-        else if(mode==="route"&&S.voie>=ETAPE_DEGATS){
-          E.att-=DT;
-          /* le temps ou l'on voit venir : il vaut tout le reste, et il
-             est propre a chaque bete — une charge de taureau s'annonce
-             une seconde a l'avance, un loup a peine trois images */
-          const Ct=cbt(E.type), tel=Ct?Ct.tel:CHARGE;
-          E.charge=E.att<tel?1-Math.max(0,E.att)/tel:0;
-          if(E.att<=0){E.att=E.cad;E.charge=0;E.frap=9;attaqueEffet();
-            frapperJoueur()}
-        }else if(!E.zone)E.charge=0;
-        if(E.boss&&!E.zone){E.t-=DT;if(E.t<=0){echouer();break}}   /* echouer() vide E : sortir avant de le relire */
-      }
-      E.x=212+(E.wx-ROUTE.d)
-    }
-    if(AUTO&&mode==="route")frapper(false)
-  }
+  avancerRoute();
   if(mode==="champ"){bougerChamp();dessinerChamp();
     if(tick%2===0)maj();return}
   if(mode==="village"){if(!BOU.ouvert&&!ARB.ouvert)bougerPJ();
     if(PJ.tx!==null&&Math.abs(PJ.tx-PJ.x)>6)bruit("pas");
     if(puitsCD>0)puitsCD=Math.max(0,puitsCD-DT)}
   if(S.benediction>0)S.benediction--;
-  if(soinSec()>0&&S.vie<gardeMax())S.vie=Math.min(gardeMax(),S.vie+soinSec()*DT*VIT);
+  if(soinSec()>0&&S.vie<gardeMax())S.vie=Math.min(gardeMax(),S.vie+soinSec()*DT);
   if(poseF.length)pose=poseF.shift();
   else if(mode==="route"&&!ROUTE.arret)pose="course";
   else pose=(Math.floor(tick/17)%3===0)?"souffle":"garde";
@@ -130,14 +95,48 @@ function pasBoucle(){
   if(coupCD>0)coupCD--;
 
   dessiner();
-  if(tick%2===0){maj();if(estAdmin())adRefresh()}
+  if(tick%2===0)maj();
+}
+/* la route : l'ennemi approche, ou l'on se bat */
+function avancerRoute(){
+  majRituels();
+  if(!E)pondre();
+  else if(E.mort){E.mort--;if(!E.mort)pondre()}
+  else{
+    const ecart=E.wx-ROUTE.d;
+    majRegion();majButin();majHalte();
+    if(!E||mode!=="route")return;   /* on vient d entrer dans une station */
+    if(ecart>E.portee){                    /* voyage : le monde defile */
+      const vit=(ROUTE.v+ROUTE.boost)*(1+aRang("foulee")*.18);
+      ROUTE.d+=Math.min(vit,ecart-E.portee);
+      ROUTE.ph+=vit/FOULEE;                 /* la foulee suit la vitesse reelle */
+      ROUTE.boost=Math.max(0,ROUTE.boost-.55);
+      ROUTE.arret=false
+    }else{
+      ROUTE.boost=0;                                 /* rencontre : on s'arrete et on se bat */
+      ROUTE.arret=true;
+      const d=dps()*DT; if(d>0)frapper(true,d);
+      if(E.zone){majGardien();if(E.rupt>0)E.charge=0}
+      else if(mode==="route"&&S.voie>=ETAPE_DEGATS){
+        E.att-=DT;
+        /* le temps ou l'on voit venir : il vaut tout le reste, et il
+           est propre a chaque bete — une charge de taureau s'annonce
+           une seconde a l'avance, un loup a peine trois images */
+        const Ct=cbt(E.type), tel=Ct?Ct.tel:CHARGE;
+        E.charge=E.att<tel?1-Math.max(0,E.att)/tel:0;
+        if(E.att<=0){E.att=E.cad;E.charge=0;E.frap=9;attaqueEffet();
+          frapperJoueur()}
+      }else if(!E.zone)E.charge=0;
+      if(E.boss&&!E.zone){E.t-=DT;if(E.t<=0){echouer();return}}   /* echouer() vide E : sortir avant de le relire */
+    }
+    E.x=212+(E.wx-ROUTE.d)
+  }
 }
 setInterval(pasBoucle,1000/FPS);
 
 function dessiner(){
   dessinerScene();
-  if(mode!=="intro"&&mode!=="titre"&&mode!=="succession"&&mode!=="zone"
-     &&mode!=="planche"&&mode!=="atelier"){
+  if(mode!=="intro"&&mode!=="titre"&&mode!=="succession"&&mode!=="zone"&&mode!=="atelier"){
     majJauge();
     if(!ARB.ouvert&&!BOU.ouvert)dessinerJauge();
     medaillon();dessinerVoie();dessinerBoutique();
@@ -149,12 +148,10 @@ function dessinerScene(){
   cx.clearRect(0,0,W,H);
   majCam();
   if(mode!=="route"){INV=0;PAPIER=PAPIER_J;ENCRE=ENCRE_J;cx.drawImage(pap,0,0,W,H)}
-  else if(PL.nu){INV=0;PAPIER=PAPIER_J;ENCRE=ENCRE_J;cx.drawImage(pap,0,0,W,H)}
   if(mode==="halte"){dessinerHalte();return}
   if(mode==="zone"){dessinerZone();return}
   if(mode==="succession"){dessinerSuccession();return}
   if(mode==="intro"||mode==="titre"){dessinerIntro();return}
-  if(mode==="planche"){dessinerPlanche();return}
   if(mode==="atelier"){dessinerAtelier();return}
   if(mode==="village"){dessinerVillage();vignette();return}
   const v=VENT();
@@ -166,7 +163,7 @@ function dessinerScene(){
   cx.save();
   if(CIN.u>.01&&cinZoom()>0){const zo=1+CIN.u*cinZoom();
     cx.translate(CIN.x,CIN.y);cx.scale(zo,zo);cx.translate(-CIN.x,-CIN.y)}
-  if(!PL.nu)decorRoute();
+  decorRoute();
   ENCRE=ENCRE_J;                       /* les figures gardent l'encre noire */
   planFixe(()=>{
     const fente=pose==="frappe"?22:pose==="suivi"?13:pose==="arme"?-6:0;
@@ -225,90 +222,8 @@ function dessinerScene(){
       cx.fillText(d.mal?("−"+d.v+" %"):
         (d.or2?("刀 "+num(d.v)+" 銭"):((d.or?"+":"")+num(d.v)+(d.or?" 銭":""))),d.x,d.y)});
     cx.globalAlpha=1});
-  if(!PL.nu)avantPlanRoute();
+  avantPlanRoute();
   cx.restore();
   dessinerBarres();
   banniereStation();cartouche()
 }
-
-/* ---------- planche de poses ---------- */
-const PL={nu:0,i:0};
-const TYPES_PL=["samourai","musha","ronin","bandit","archer","oni"];
-const POSES_PL=["garde","souffle","marche","arme","frappe","suivi","menace","touche"];
-function dessinerPlanche(){
-  const T=TYPES_PL[PL.i], A=ARCH[T];
-  const mul=.95/A.ech;                 /* taille normalisee pour comparer le detail */
-  const cols=4, pas=W/cols, lignes=[150,300];
-  cx.textAlign="left";cx.fillStyle=ENCRE;
-  cx.font='600 15px "Shippori Mincho",serif';
-  cx.fillText(T,14,24);
-  cx.font='10px ui-monospace,Menlo,monospace';cx.globalAlpha=.55;
-  cx.fillText("echelle reelle "+A.ech+"   arme "+A.arme+"   tete "+A.tete
-             +"   ("+(PL.i+1)+"/"+TYPES_PL.length+")",14,38);
-  cx.globalAlpha=1;
-  POSES_PL.forEach((po,i)=>{
-    const base=lignes[Math.floor(i/cols)], x=pas*(i%cols+.5);
-    cx.globalAlpha=.18;ligne([[x-pas*.40,base],[x+pas*.40,base]],1,.4);cx.globalAlpha=1;
-    ombre(x,base,20*mul*A.ech,.15);
-    guerrier(x,base,T,po,tick,1,mul,VENT());
-    cx.textAlign="center";cx.fillStyle=ENCRE;cx.globalAlpha=.62;
-    cx.font='10px ui-monospace,Menlo,monospace';
-    cx.fillText(po,x,base+15);cx.globalAlpha=1})
-}
-
-/* ---------- 均 · les curseurs d'equilibrage ----------
-   Les memes valeurs que EQ, avec leur plage. On les bouge en jouant :
-   c'est la seule facon de savoir si la courbe monte ou si elle saute. */
-const EQ_REG=[
-  ["dgt",       "petit · frappe",  8, 80, 1],
-  ["cad",       "petit · cadence", 1.0, 3.5, .05],
-  ["pvBase",    "petit · garde",   6, 40, 1],
-  ["dgtPas",    "frappe · palier", 0, .40, .01],
-  ["dgtMonte",  "montée frappe",   0, 1.2, .05],
-  ["pvMonte",   "montée garde",    0, 1.5, .05],
-  ["dgtBoss",   "masque · frappe", 10, 120, 1],
-  ["pvBoss",    "masque · garde",  1.5, 12, .1],
-  ["rendMort",  "rendu par mort",  0, .30, .01],
-  ["rendEtape", "rendu par étape", 0, .40, .01],
-  ["front2",    "front à deux",    0, 1, .05],
-  ["front3",    "front à trois",   0, 1, .05],
-  ["frontPv",   "front · garde",   .4, 1.2, .05],
-  ["frontDgt",  "front · frappe",  .3, 1.2, .05],
-  ["gardien",   "gardien · garde", .3, 3, .05]
-];
-function eqMarcheTxte(){
-  const m=eqMarche();
-  const d=EQ_DEF.pvBoss*(EQ_DEF.dgtBoss/EQ_DEF.dgt)*(EQ_DEF.cad/EQ_DEF.cadBoss);
-  /* un front de trois dure frontPv×3 fois plus longtemps sous une frappe
-     frontDgt×3 : ce produit dit ce qu'il coute face aux memes hommes pris
-     un a un, et c'est le chiffre qui surprend. */
-  const f3=3*EQ.frontPv*3*EQ.frontDgt/3;
-  return "un masque coûte "+m.toFixed(1)+" petits hommes de la même étape"
-       + "  (à l'origine : "+d.toFixed(1)+")\n"
-       + "un front de trois coûte "+f3.toFixed(1)+" fois les mêmes hommes pris séparément"
-       + "  ·  une étape de 6 rend "+Math.round(EQ.rendMort*600)+" % de garde";
-}
-function eqRefresh(){
-  const e=$("eqMarche"); if(e)e.textContent=eqMarcheTxte();
-  EQ_REG.forEach(r=>{const i=$("eq_"+r[0]);
-    if(!i)return;
-    i.value=EQ[r[0]];
-    const b=i.nextElementSibling;
-    if(b)b.textContent=(+EQ[r[0]]).toFixed(r[4]<1?2:0)})
-}
-function eqCurseurs(){
-  const box=$("eqreg"); if(!box||box.dataset.fait)return; box.dataset.fait="1";
-  EQ_REG.forEach(r=>{
-    const l=document.createElement("label");
-    l.innerHTML='<span>'+r[1]+'</span><input id="eq_'+r[0]+'" type="range" min="'+r[2]
-      +'" max="'+r[3]+'" step="'+r[4]+'" value="'+EQ[r[0]]+'"><b></b>';
-    const inp=l.querySelector("input");
-    inp.oninput=()=>{EQ[r[0]]=+inp.value;eqRefresh();
-      /* l'ennemi en cours garde ses vieilles valeurs : on le repond pour
-         que le curseur se sente tout de suite */
-      if(E&&!E.mort&&!E.zone){const t=E.pv/E.pvMax;E=null;pondre();
-        if(E){E.pv=Math.max(1,Math.round(E.pvMax*t));maj()}}};
-    box.appendChild(l)});
-  eqRefresh()
-}
-

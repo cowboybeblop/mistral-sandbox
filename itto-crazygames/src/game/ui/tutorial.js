@@ -29,32 +29,6 @@ function tuAvancer(n){
   else if(n===TU_FIN)note("Tu sais ce qu'il faut savoir. Le reste s'apprend en marchant.");
   maj()
 }
-/* --- aller directement a une etape, pour la tester --- */
-/* Poser S.tuto ne suffit pas : chaque etape suppose un lieu. On deplace
-   donc le jeu d'abord, le didacticiel neutralise — sinon entrer au
-   village ou ouvrir le coffre declencherait tuAvancer en chemin et l'on
-   arriverait une etape trop loin. */
-function tutoAller(n){
-  n=Math.max(0,Math.min(TU_FIN,n));
-  if(BOU.ouvert)fermerBoutique();
-  if(ARB.ouvert)basculerVoie();
-  S.tuto=TU_FIN;                         /* le trajet ne doit rien declencher */
-  if(n>=TU_FIN){                         /* « terminé » ne deplace personne */
-    note("Didacticiel : terminé.");maj();return}
-  if(n<=TU_VILLAGE){
-    if(mode!=="route")allerA("route");
-  }else{
-    if(mode!=="village")allerA("village");
-    PJ.x=(n===TU_ACHAT?470:(n===TU_ROUTE?320:170));
-    PJ.y=294;PJ.tx=null;CAMV.x=0;PJ.pres=proche();
-    if(n===TU_ACHAT){BOU.ouvert=1;BOU.sec=0;BOU.surv=-1;ARB.ouvert=0}
-  }
-  S.tuto=n;
-  const L=TU_TXT[n];
-  note(n>=TU_FIN?"Didacticiel : terminé.":
-       ("Didacticiel : étape "+n+"/"+TU_FIN+" — "+(L?L[0]:"")));
-  maj()
-}
 /* --- le cartouche : une bande d'encre sous le canvas, en HTML --- */
 /* Il etait peint dans la scene, donc en noir sur du papier clair, et il
    se noyait dans le decor. En HTML il a un fond opaque : il reste lisible

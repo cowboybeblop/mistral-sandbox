@@ -45,13 +45,6 @@ html,body{margin:0;background:#cfc4a4;color:var(--encre);
   font-family:"Zen Kaku Gothic New",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 #feuille{max-width:760px;margin:0 auto;background:var(--papier);
   box-shadow:0 0 0 1px rgba(25,23,19,.22), 0 18px 40px rgba(0,0,0,.28);min-height:100vh}
-header{display:flex;align-items:baseline;gap:14px;padding:18px 22px 10px;
-  border-bottom:1px solid var(--trait)}
-h1{font-family:"Shippori Mincho",serif;font-size:30px;font-weight:600;margin:0;letter-spacing:.14em}
-.sous{font-family:"Shippori Mincho",serif;font-size:13px;color:var(--lavis);letter-spacing:.08em}
-#sceau{margin-left:auto;width:34px;height:34px;background:var(--rouge);
-  display:grid;place-items:center;color:var(--papier);font-family:"Shippori Mincho",serif;
-  font-size:17px;border-radius:2px}
 canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:manipulation}
 #barre{display:flex;align-items:center;gap:14px;padding:10px 22px;
   border-top:1px solid var(--trait);border-bottom:1px solid var(--trait);flex-wrap:wrap}
@@ -82,13 +75,12 @@ canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:manipu
   background:rgba(232,222,197,.82);border:1px solid var(--encre);font-family:"Shippori Mincho",serif;
   font-size:11px;letter-spacing:.18em;cursor:pointer;color:var(--encre);z-index:5}
 #feuille{position:relative}
-.cine #barre,.cine #frapper,.cine main,.cine #retraite,.cine #journal,.cine #lieu{display:none}
+.cine #barre,.cine #frapper,.cine #lieu{display:none}
 /* Le cartouche du didacticiel manquait a cette liste : il s'allumait des
    la premiere image de l'introduction, et disait « frappe » par-dessus
    Sekigahara, avant meme que le ronin soit sur la route. Il attend
    maintenant le jeu, comme le reste de l'interface. */
 .cine #tuto.on{display:none}
-.cine header{opacity:.25}
 #lieu{display:none;align-items:center;gap:12px;padding:9px 22px;background:var(--papier2);
   border-top:1px solid var(--trait);font-size:12px;color:var(--lavis)}
 #lieu b{font-family:"Shippori Mincho",serif;font-size:14px;color:var(--encre);font-weight:600}
@@ -102,36 +94,11 @@ canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:manipu
 #basc:hover{background:var(--encre);color:var(--papier)}
 /* le didacticiel n'ajoute qu'un battement : ni encadre, ni infobulle */
 #basc.guide{border-color:var(--rouge);color:var(--rouge)}
-/* --- 記 · la barre des comptes : discrete, dans le bandeau du bas --- */
-#cpt{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap;
-  font-family:system-ui,sans-serif;font-size:10.5px;opacity:.78}
-#cpt .k{font-family:"Shippori Mincho",serif;font-size:13px;opacity:.7}
-#cpt select,#cpt button{font:inherit;color:var(--encre);background:transparent;
-  border:1px solid var(--trait);padding:2px 7px;cursor:pointer}
-#cpt select{max-width:150px}
-#cpt button:hover{background:var(--encre);color:var(--papier)}
-#cptEtat{opacity:.6;margin-left:2px}
-#cptAvert{display:none;margin:7px 0 0;font-size:10.5px;line-height:1.65;color:var(--lavis);
-  border-left:2px solid var(--rouge);padding:2px 0 2px 9px}
-#cptAvert.on{display:block}
 #sonBar{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-top:9px;
   font-size:11px;color:var(--lavis)}
 #sonBar label{display:flex;align-items:center;gap:6px}
 #sonBar input{width:88px}
 #sonBtn.mute{opacity:.45;text-decoration:line-through}
-#recBtn.rec{color:var(--rouge);border-color:var(--rouge)}
-/* Le temoin est en HTML, donc hors de la toile : il ne se retrouve pas
-   dans le film. Et il est en position fixe, donc il reste visible en
-   plein ecran, ou toute l'interface disparait. */
-#recTemoin{display:none;position:fixed;top:14px;right:16px;z-index:60;
-  align-items:center;gap:8px;padding:6px 12px;border-radius:2px;
-  background:rgba(20,18,14,.82);color:#e8dec5;
-  font:12px/1 "Shippori Mincho",serif;letter-spacing:.08em}
-#recTemoin.on{display:flex}
-#recTemoin .pt{width:9px;height:9px;border-radius:50%;background:var(--rouge);
-  animation:battre 1.1s ease-in-out infinite}
-@keyframes battre{0%,100%{opacity:1}50%{opacity:.25}}
-#cptAvert b{font-weight:600;color:var(--encre)}
 /* --- 手ほどき · le voile : tout s'assombrit sauf ce qu'il faut toucher --- */
 #voile{position:fixed;inset:0;background:rgba(12,10,8,.66);z-index:40;
   pointer-events:none;opacity:0;transition:opacity .45s ease;display:none}
@@ -153,11 +120,6 @@ canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:manipu
 #tuto .t2{font-size:13px;letter-spacing:.16em;display:block;margin-top:6px;
   color:#e6b9a8;animation:tuTexte 1.6s ease-in-out infinite}
 @keyframes tuTexte{0%,100%{opacity:.62}50%{opacity:1}}
-section.actif{background:rgba(168,65,58,.07)}
-section.actif h2::after{content:" ●";color:var(--rouge);font-size:9px;vertical-align:middle}
-main{display:grid;grid-template-columns:1fr 1fr;gap:0}
-section{padding:16px 22px 22px}
-section+section{border-left:1px solid var(--trait)}
 h2{font-family:"Shippori Mincho",serif;font-size:15px;font-weight:600;margin:0 0 3px;letter-spacing:.1em}
 .chapo{font-size:11px;color:var(--lavis);margin:0 0 14px}
 .up{display:flex;gap:11px;width:100%;text-align:left;background:none;border:none;
@@ -175,31 +137,6 @@ h2{font-family:"Shippori Mincho",serif;font-size:15px;font-weight:600;margin:0 0
 .droite{text-align:right;flex:none}
 .prix{font-family:"Shippori Mincho",serif;font-size:14px;white-space:nowrap}
 .rang{font-size:10px;color:var(--lavis);letter-spacing:.1em}
-#retraite{margin:0;padding:16px 22px 26px;border-top:1px solid var(--trait);background:var(--papier2)}
-#retraite button{margin-top:9px;padding:9px 18px;background:none;border:1px solid var(--encre);
-  font-family:"Shippori Mincho",serif;font-size:13px;letter-spacing:.16em;cursor:pointer;color:inherit}
-#retraite button:disabled{opacity:.35;cursor:not-allowed}
-#retraite button:hover:not(:disabled){background:var(--encre);color:var(--papier)}
-#admin{display:none;margin:0;padding:14px 22px 18px;border-top:2px dashed var(--rouge);
-  background:rgba(168,65,58,.05);font-family:ui-monospace,"SFMono-Regular",Menlo,monospace}
-#admin.on{display:block}
-#admin h3{margin:0 0 2px;font-family:"Shippori Mincho",serif;font-size:13px;font-weight:600;
-  letter-spacing:.14em;color:var(--rouge)}
-#admin .aide{font-size:10px;color:var(--lavis);margin:0 0 11px;font-family:inherit}
-.arow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px}
-.arow>span:first-child{font-size:10px;letter-spacing:.1em;text-transform:uppercase;
-  color:var(--lavis);width:96px;flex:none}
-#admin button{padding:4px 9px;font-family:inherit;font-size:11px;background:var(--papier);
-  border:1px solid var(--encre);cursor:pointer;color:inherit}
-#admin button:hover{background:var(--encre);color:var(--papier)}
-#admin button.on{background:var(--rouge);border-color:var(--rouge);color:var(--papier)}
-#adLog{font-size:10.5px;color:var(--lavis);margin-top:9px;line-height:1.6;white-space:pre-wrap}
-#eqreg{display:flex;flex-wrap:wrap;gap:5px 12px;flex:1}
-#eqreg label{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--lavis)}
-#eqreg label span{min-width:74px}
-#eqreg input{width:82px}
-#eqreg b{font-weight:400;color:var(--encre);min-width:34px;text-align:right}
-#eqMarche{font-size:10.5px;color:var(--rouge);margin:2px 0 8px 102px;white-space:pre-line;line-height:1.6}
 #lignee{padding:16px 22px 20px;border-top:1px solid var(--trait)}
 #bestiaire{padding:16px 22px 20px;border-top:1px solid var(--trait);display:none}
 #bestiaire.on{display:block}
@@ -221,40 +158,11 @@ h2{font-family:"Shippori Mincho",serif;font-size:15px;font-weight:600;margin:0 0
 .gen .d{color:var(--lavis);flex:1}
 .gen .t{color:var(--rouge);font-size:11px;white-space:nowrap}
 .cine #lignee{display:none}
-#journal{padding:12px 22px 26px;font-size:11.5px;color:var(--lavis);
-  font-family:"Shippori Mincho",serif;line-height:1.85;min-height:76px}
-#journal div{opacity:.45}
-#journal div:first-child{opacity:1;color:var(--encre)}
-@media(max-width:620px){main{grid-template-columns:1fr}
-  section+section{border-left:none;border-top:1px solid var(--trait)}
-  h1{font-size:24px}}
-/* ---------- 全 · le plein ecran ----------
-   On met toute la feuille en plein ecran plutot que le seul canvas : la
-   barre de garde, le bouton FRAPPER et la ligne de lieu doivent rester
-   la, sinon on ne peut plus jouer. Tout le reste — l'en-tete, le journal,
-   la lignee, les comptes — s'efface : c'est de la lecture, pas du jeu.
-   La scene se cale sur la plus contraignante des deux dimensions, en
-   gardant ses 680x330. */
-#feuille:fullscreen, #feuille:-webkit-full-screen{
-  max-width:none;width:100vw;min-height:100vh;box-shadow:none;
-  display:flex;flex-direction:column;justify-content:center}
-#feuille:fullscreen > header, #feuille:fullscreen > #journal,
-#feuille:fullscreen > #lignee, #feuille:fullscreen > #bestiaire,
-#feuille:fullscreen > #cpt, #feuille:fullscreen > #cptAvert,
-#feuille:fullscreen > #sonBar, #feuille:fullscreen > #admin,
-#feuille:-webkit-full-screen > header, #feuille:-webkit-full-screen > #journal,
-#feuille:-webkit-full-screen > #lignee, #feuille:-webkit-full-screen > #bestiaire,
-#feuille:-webkit-full-screen > #cpt, #feuille:-webkit-full-screen > #cptAvert,
-#feuille:-webkit-full-screen > #sonBar, #feuille:-webkit-full-screen > #admin{display:none}
-#feuille:fullscreen canvas, #feuille:-webkit-full-screen canvas{
-  width:min(100vw, calc((100vh - 128px) * 2.0606));margin:0 auto}
-/* le journal se replie en deux lignes posees sur la scene */
+/* le journal : deux lignes posees sur la scene */
 #jrPlein{display:none;position:fixed;left:0;right:0;bottom:8px;text-align:center;
   font-family:"Shippori Mincho",serif;font-size:12px;color:var(--lavis);
   pointer-events:none;line-height:1.7;text-shadow:0 1px 0 var(--papier)}
-#feuille:fullscreen #jrPlein, #feuille:-webkit-full-screen #jrPlein{display:block}
 #jrPlein div:first-child{color:var(--encre)}
-#cptEtat.vu{color:var(--rouge);opacity:1}
 
 @media(prefers-reduced-motion:reduce){#viefill{transition:none}}
 
@@ -308,14 +216,12 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;
   -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #feuille{max-width:none;width:100%;height:100vh;height:100dvh;min-height:0;box-shadow:none;
   display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;position:relative}
-#feuille>header{display:none}
 #scene{position:relative;flex:none;margin:0 auto;width:100%}
 #scene>canvas{width:100%}
 #scene #passer{right:12px;top:auto;bottom:12px;margin:0}
 #scene #tuto{top:10px;margin:0}
 #scene #jrPlein{position:absolute;bottom:4px}
 #feuille>#barre,#feuille>#frapper,#feuille>#lieu{flex:none}
-#admin,#cpt,#cptAvert,#journal,#recTemoin,#pleinBtn,#recBtn{display:none!important}
 #jrPlein{display:block;z-index:30}
 #barre{padding:7px 16px;gap:10px 14px}
 #barre .val{font-size:17px}
@@ -348,7 +254,6 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;
 #sonBar{display:none;position:fixed;top:48px;right:8px;z-index:58;margin:0;padding:10px 12px;
   background:var(--papier);border:1px solid var(--encre);flex-direction:column;align-items:stretch;gap:8px}
 #sonBar.open{display:flex}
-#sonBar #recBtn{display:none}
 #scene[data-mode=atelier] #jrPlein,#scene[data-mode=intro] #jrPlein,#scene[data-mode=titre] #jrPlein{display:none}
 #frapper{margin-top:auto}
 @media(max-width:620px){
@@ -486,12 +391,6 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;
 <button id="cgLang" title="Langue" aria-label="Langue">🌐</button>
 <div id="langMenu"></div>
 <div id="feuille">
-  <header>
-    <h1>一刀</h1>
-    <div class="sous">chronique d'une lame</div>
-    <div id="sceau">侍</div>
-  </header>
-
   <div id="scene"><canvas id="cv" width="680" height="330" aria-label="Scène de combat à l'encre"></canvas>
   <div id="jrPlein"></div>
   <button id="passer">PASSER ›</button>
@@ -519,7 +418,6 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;
     <button id="voieBtn" title="La Voie — points à poser">道 VOIE</button>
     <button id="guideBtn" title="Guide — raccourci : G">導 GUIDE</button>
     <button id="ligBtn" title="La lignée">族 LIGNÉE</button>
-    <button id="pleinBtn" title="Plein écran — raccourci : F">⛶ PLEIN ÉCRAN</button>
   </div>
 
   <div id="lieu"><span id="lieuTxt"></span><b id="lieuNom"></b></div>
@@ -537,119 +435,10 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;
     <div id="ligListe"></div>
   </div>
 
-  <div id="admin">
-    <h3>MODE ADMIN</h3>
-    <p class="aide">Ctrl+Maj+A pour masquer · Ctrl+Maj+R pour basculer le rendu · #admin dans l'URL · triple-clic sur le sceau 侍</p>
-    <div class="arow"><span>Mon</span>
-      <button data-a="m3">+1 000</button><button data-a="m6">+1 M</button>
-      <button data-a="m9">+1 G</button><button data-a="mx">×10</button>
-      <button data-a="m0">à zéro</button></div>
-    <div class="arow"><span>Étape</span>
-      <button data-a="v-5">−5</button><button data-a="v1">+1</button>
-      <button data-a="v5">+5</button><button data-a="v25">+25</button>
-      <button data-a="v100">+100</button></div>
-    <div class="arow"><span>Rangs</span>
-      <button data-a="r1">+1 partout</button><button data-a="r10">+10 partout</button>
-      <button data-a="r50">+50 partout</button><button data-a="r0">tout à zéro</button></div>
-    <div class="arow"><span>Honneur</span>
-      <button data-a="h1">+1</button><button data-a="h10">+10</button>
-      <button data-a="h100">+100</button><button data-a="h0">à zéro</button></div>
-    <div class="arow"><span>Combat</span>
-      <button data-a="kill">tuer l'ennemi</button><button data-a="kill10">tuer 10×</button>
-      <button data-a="boss">forcer un oni</button>
-      <button data-a="vie100">garde 100 %</button>
-      <button data-a="vie10">garde 10 %</button>
-      <button data-a="tuemoi">me tuer</button></div>
-    <div class="arow"><span>Vitesse</span>
-      <button data-a="s1" class="on">×1</button><button data-a="s5">×5</button>
-      <button data-a="s25">×25</button>
-      <button data-a="auto">auto-frappe : non</button>
-      <button data-a="sauth">stations : on s'arrête</button></div>
-    <div class="arow"><span>Visuel</span>
-      <button data-a="planche">planche de poses</button>
-      <button data-a="plsuiv">personnage suivant</button>
-      <button data-a="nu">décor : oui</button>
-      <button data-a="shake">tester la secousse</button>
-      <button data-a="yokai">révéler les yōkai</button></div>
-    <div class="arow"><span>Mondes</span>
-      <button data-a="monde0">道 la route</button>
-      <button data-a="monde1">鬼界 pays des oni</button>
-      <button data-a="monde2">合戦 champ de bataille</button>
-      <button data-a="monde3">田 les rizières</button>
-      <button data-a="monde4">吹雪 le col</button>
-      <button data-a="monde5">祭 la nuit du festival</button>
-      <button data-a="mondeauto">auto : régions enchaînées</button></div>
-    <div class="arow"><span>Cinématiques</span>
-      <button data-a="succ">jouer la succession</button>
-      <button data-a="intro">rejouer l'intro</button>
-      <button data-a="fincine">couper la cinématique</button>
-      <button data-a="zone2">合戦 entrée en zone de guerre</button>
-      <button data-a="zone1">鬼界 entrée au pays des oni</button>
-      <button data-a="zone4">吹雪 entrée au col</button>
-      <button data-a="zone3">田 entrée aux rizières</button>
-      <button data-a="zone5">祭 entrée au festival</button>
-      <button data-a="zoneferme">飢 la famine, à la ferme</button></div>
-    <div class="arow"><span>Stations</span>
-      <button data-a="ha_sanctuaire">竹林 sanctuaire</button>
-      <button data-a="ha_rencontre">la rencontre</button>
-      <button data-a="ha_repos">halte de repos</button>
-      <button data-a="ha_marchand">colporteur</button>
-      <button data-a="ha_village">門 porte du village</button>
-      <button data-a="ha_appel">米 le bout du champ</button>
-      <button data-a="gd0">道 le Gardien du poste</button>
-      <button data-a="gd1">鬼界 le Porteur de lanternes</button>
-      <button data-a="gd2">合戦 le Général au faucon</button>
-      <button data-a="gd3">田 le Maître de la boue</button>
-      <button data-a="gd4">吹雪 le Maître du blizzard</button>
-      <button data-a="palier">破 pousser le gardien au palier</button>
-      <button data-a="mus">鼓 tambour : oui</button>
-      <button data-a="finzone">→ aller à la fin de la zone</button></div>
-    <div class="arow"><span>Divers</span>
-      <button data-a="raz">tout réinitialiser</button>
-      <button data-a="puits">recharger le puits</button>
-      <button data-a="test">試 mode d'essai : non</button>
-      <button data-a="neuf">九 gardien : normal</button>
-      <button data-a="rendu">墨 rendu : figure</button></div>
-    <div class="arow"><span>Équilibrage</span><span id="eqreg"></span>
-      <button data-a="eqraz">↺ valeurs d'origine</button>
-      <button data-a="auchamp">田 devant les champs</button>
-      <button data-a="lame-">刃 lame précédente</button>
-      <button data-a="lame+">刃 lame suivante</button>
-</div>
-    <div class="arow"><span>Didacticiel</span>
-      <button data-a="tu0">0 · frapper</button>
-      <button data-a="tu1">1 · vivre</button>
-      <button data-a="tu2">2 · au village</button>
-      <button data-a="tu3">3 · la forge</button>
-      <button data-a="tu4">4 · acheter</button>
-      <button data-a="tu5">5 · vers l'est</button>
-      <button data-a="tu6">✓ terminé</button></div>
-    <div id="eqMarche"></div>
-    <div id="adLog"></div>
-  </div>
-
-  <div id="journal"></div>
-  <div id="cpt">
-    <span class="k">記</span>
-    <select id="cptSel" title="compte courant"></select>
-    <button id="cptNew">nouveau</button>
-    <button id="cptSave">enregistrer</button>
-    <button id="cptDl">télécharger</button>
-    <button id="cptFic">ouvrir un fichier</button>
-    <button id="cptExp">copier le code</button>
-    <button id="cptImp">coller un code</button>
-    <button id="cptDel">effacer</button>
-    <input id="cptFicIn" type="file" accept=".json,.itto,application/json" hidden>
-    <span id="cptEtat"></span>
-  </div>
-  <div id="cptAvert"></div>
-  <div id="recTemoin"><span class="pt"></span><b id="recDuree">0:00</b></div>
   <div id="sonBar">
     <button id="sonBtn">♪ son</button>
-    <button id="recBtn" title="Enregistre la scène en vidéo — raccourci : R">● capturer</button>
     <label><span>nappe</span><input id="sonM" type="range" min="0" max="1" step=".05"></label>
     <label><span>bruitages</span><input id="sonB" type="range" min="0" max="1" step=".05"></label>
-  </div>
   </div>
 </div>
 
@@ -681,11 +470,6 @@ let PAPIER=PAPIER_J, INV=0;
    zero, on s'en approche seulement. */
 const NEUF={on:0};
 
-/* 試 · le mode d'essai. Il ne touche a rien d'autre qu'a la frappe et a la
-   garde : les paliers, la mesure, l'esquive et le butin marchent comme en
-   partie normale, donc ce qu'on observe sous ce mode reste vrai sans lui.
-   Il n'est jamais sauvegarde — il vit le temps de l'onglet. */
-const TEST={on:0, deg:15000};
 const ROUGE="#a8413a", OR="#b0872f";
 function lav(a){return INV?"rgba(226,216,192,"+a+")":"rgba(25,23,19,"+a+")"}
 
@@ -885,13 +669,6 @@ function sode(S,e){                   /* epaulieres qui debordent */
     const[q,d]=p;
     forme([[q[0]-d*2*e,q[1]-4*e],[q[0]+d*9*e,q[1]-2*e],
            [q[0]+d*10.5*e,q[1]+18*e],[q[0]-d*1*e,q[1]+16*e]],.9)})
-}
-function teteProfil(S,e,r){            /* profil : le contour porte le caractere */
-  const[x,y]=S.tete,k=(r||5.2)/5.2;
-  const P=(a,b)=>[x+a*k*e,y+b*k*e];
-  forme([P(0,-5.6),P(3.6,-4.9),P(5.1,-2.8),P(4.2,-1.4),P(7.6,.2),P(4.9,1.0),
-         P(5.9,2.1),P(5.2,3.8),P(1.4,5.0),P(-2.8,4.0),P(-5.0,1.2),P(-5.5,-2.2),
-         P(-3.0,-5.2)],.45)
 }
 function craneDos(S,e,r){              /* vu de dos : crane symetrique, mage vers le haut */
   const[x,y]=S.tete, R=r*e, P=(u,v)=>[x+u*R,y+v*R];
@@ -2859,95 +2636,6 @@ const POSES={
   pare:   {lean:-.95,plie:1.70,mains:{D:[6,-96],G:[-6,-74]},bras:-2.45}
 };
 
-function guerrier(x,y,type,pose,t,dir,echMul,vent,angArme){
-  const A=ARCH[type],p=POSES[pose]||POSES.garde;
-  const e=A.ech*(echMul||1);
-  const marche=pose==="marche", courir=pose==="course";
-  const resp=(pose==="garde"||pose==="souffle")?Math.sin(t*.42)*.9:0;
-  const ph=t*(courir?1.15:.85);           /* meme horloge pour bras et jambes */
-  let mains=p.mains;
-  if(marche||courir){                     /* bras opposes aux jambes */
-    const sw=-Math.cos(ph)*(courir?13:5);
-    mains={D:[p.mains.D[0]+sw,p.mains.D[1]-Math.abs(sw)*(courir?.30:.22)],
-           G:[p.mains.G[0]-sw,p.mains.G[1]-Math.abs(sw)*(courir?.30:.22)]}}
-  const S=squelette({ech:e,ep:A.ep,lean:p.lean+(courir?Math.sin(ph*2)*.18:0),
-                     plie:p.plie,bob:resp,
-                     marche:marche||courir,course:courir,coude:courir?8.5:4.5,
-                     phase:ph,mains:mains,ecart:(marche||courir)?2:7});
-  const NOTO=pose&&(pose.indexOf("noto")===0||pose.indexOf("tournoie")===0||pose==="priere");
-  const angA=(angArme!==undefined)?angArme:p.bras;
-  /* La lame est-elle dans la main ? C'est la seule question qui compte —
-     et la reponse est la longueur que le moteur va lui donner. Pendant le
-     noto elle vaut .66, .34, .10 puis 0 : le fourreau se remplit au fur
-     et a mesure, et la poignee ne reapparait qu'au dernier temps.
-     L'ancienne liste de poses disait le contraire : elle rangeait l'arme
-     a la ceinture des le premier temps du noto, pendant que la main en
-     tenait encore une. */
-  const lgLame=(A.arme==="katana"&&!courir)
-              ?(LAME_L[pose]!==undefined?LAME_L[pose]:1):0;
-  const degaine=lgLame>.02;
-  cx.save();cx.translate(x,y);if(dir<0)cx.scale(-1,1);
-  if(A.dos)A.dos(S,e,vent);                              /* tout au fond */
-  if(A.daisho)daisho(S,e,degaine);                       /* derriere le corps */
-  bras(S.artG,S.cdG,S.mainG,e,A.manche||1);
-  const lg=courir?A.jupe*.54:(marche?A.jupe*.74:A.jupe);
-  /* Certains n'ont plus de jambes du tout. Les dessiner puis les recouvrir
-     laissait toujours un bord qui depassait — et faisait payer deux fois
-     le meme pixel. On ne les dessine simplement pas. */
-  if(!A.sansJambes){
-    piedH(S.chG,e,S.paG);jambeH(S.hanche,S.gnG,S.chG,e,lg*.88,A.dech);
-    bassin(S,e);
-    if(A.ceinture)A.ceinture(S,e);
-    piedH(S.chD,e,S.paD);jambeH(S.hanche,S.gnD,S.chD,e,lg,A.dech);
-  }else if(A.ceinture)A.ceinture(S,e);
-  /* Point d'extension pour le BAS du corps : il tombe pile entre les
-     jambes et le torse, donc ce qu'on y dessine mange les jambes sans
-     toucher au buste. Deux des cinq gardiens ne sont plus des hommes qui
-     marchent — l'un sort d'une flaque, l'autre d'une tourmente — et rien
-     ne permettait de le montrer autrement qu'en leur laissant les memes
-     jambes de hakama que le fantassin du bord de route. */
-  if(A.bas)A.bas(S,e);
-  torse(S,e);
-  /* Point d'extension pour le BUSTE : entre le vetement et les
-     epaulieres, c'est-a-dire la ou se porte une cuirasse. Le mettre plus
-     loin dans la chaine la ferait passer par-dessus le bras, et une
-     cuirasse posee sur un avant-bras se voit tout de suite. */
-  if(A.buste)A.buste(S,e);
-  if(A.sode)sode(S,e);
-  bras(S.artD,S.cdD,S.mainD,e,A.manche||1);
-  if(A.arme==="katana"&&!courir){
-    if(pose==="frappe"){trainee(S.artD[0],S.artD[1],-1.9,.35,52*e,e);secousse(4)}
-    lame(S.mainD[0],S.mainD[1],angA,46*e*(LAME_L[pose]!==undefined?LAME_L[pose]:1),e,
-         type==="samourai"?laSkin():LAMES[0])
-  }else if(A.arme==="couperet")couperet(S,e,p.bras);
-  else if(A.arme==="arc")arc(S.mainG[0],S.mainG[1],0,e,pose==="tire"?1:.35);
-  else if(A.arme==="kanabo")kanabo(S.mainD[0],S.mainD[1],p.bras-.5,e);
-  else if(A.arme==="naginata")naginata(S,e,angA);
-  else if(A.arme==="odachi")odachi(S,e,angA);
-  else if(A.arme==="brisee")lameBrisee(S,e,angA);
-  /* Point d'extension : un archetype peut porter sa propre fonction d'arme
-     au lieu d'un nom a ajouter dans cette chaine. Les gardiens de region
-     s'en servent — sans quoi chaque nouvelle arme obligeait a rouvrir
-     guerrier(). */
-  else if(typeof A.armeF==="function")A.armeF(S,e,angA);
-  else if(A.arme==="baton")baton(S,e,p.bras);
-  else if(A.arme==="balluchon")balluchon(S,e,p.bras);
-  else if(A.arme==="marteau")marteau(S,e,p.bras);
-  else if(A.arme==="balai")balaiA(S,e,p.bras);
-  const rc=A.crane||5.4, DOS=pose&&pose.indexOf("dos")===0;
-  forme(tube([S.cou,[S.tete[0]-(DOS?0:.4)*e,S.tete[1]+rc*.72*e]],[3.5*e,2.8*e]),.55);
-  if(DOS)craneDos(S,e,rc);
-  else{nuque(S,e,rc);crane(S,e,rc,A.profil);(COIFFE[A.tete]||chonmage)(S,e,rc)}
-  if(A.meches&&!(pose&&pose.indexOf("dos")===0)){
-    const mc=courir?"vol":(FOUET[pose]?"coup":"attache");
-    meches(S,e,rc,t,vent,mc,pose)}
-  /* 面 · le masque, par-dessus le visage et les cheveux. C'est le seul
-     emplacement qui n'existait pas : un masque se met apres tout le
-     reste, et avant rien du tout. */
-  if(A.masque)A.masque(S,e,rc);
-  cx.restore();
-  return e
-}
 
 /* ---------- 竹林 · la forêt de bambous et son sanctuaire ---------- */
 
@@ -3050,8 +2738,6 @@ function zoneReste(e){let v=zoneRang(e);
   for(let i=0;i<ZONE_N;i++){if(v<zoneLong(i))return zoneLong(i)-v;v-=zoneLong(i)}return 1}
 /* la derniere etape de la terre qui contient e : celle du gardien */
 const zoneFin=e=>(e|0)+zoneReste(e)-1;
-/* combien de haltes tient cette terre — l'admin l'affiche */
-const HALTES_ZONE=Math.max(1,Math.floor(ZONE_1/ETP_HALTE));
 /* La croissance ralentit passe la vingtieme etape : lineaire jusqu'au
    bout, les dernieres regions demanderaient des centaines d'ennemis. */
 const etpAmpleur=e=>e<=20?e:20+Math.pow(e-20,.62);
@@ -3070,8 +2756,6 @@ function ouvrirEtape(e){
   troupeVider();bruit("etape")                          /* le groupe se leve a la prochaine ponte */
 }
 const etpReste=()=>Math.max(0,(S.etpN||1)-(S.etpI||0));
-/* le dernier homme d'une etape sur cinq porte le masque */
-const etpBoss=()=>S.voie%5===0&&etpReste()<=1;
 /* Le gardien ferme la region : dernier homme de la derniere etape. */
 const etpZoneBoss=()=>zoneReste(S.voie)===1&&etpReste()<=1;
 const iHalte=e=>Math.floor((e===undefined?S.voie:e)/ETP_HALTE);
@@ -3140,11 +2824,6 @@ const NOMS_HALTE={
              "L'écho du chemin","La lanterne seule"],
   village:["L'arche de cendre","Le mur des cent mains","La porte qui respire"]}
 };
-/* 素通り · traverser les stations sans s'y arreter.
-   De quoi laisser tourner une partie en x5 sans avoir a en sortir a la
-   main toutes les dix etapes. Volontairement NON sauvegarde : au
-   rechargement on rejoue normalement. */
-let SAUT_HA=0;
 const HALTE={wx:0,type:"",nom:"",fait:0,actif:0,ban:0};
 /* Le type est tire au sort, le nom vient du vivier de ce type : sans quoi
    « La foret de bambous » finirait par abriter un colporteur. */
@@ -3186,33 +2865,8 @@ function majHalte(){
      entrerHalte() alors qu'on venait tout juste de quitter la halte : on
      etait teleporte au village, puis rappele de force devant le grenier
      l'image suivante. On n'entre dans une halte que depuis la route. */
-  if(ex<214&&!HALTE.fait&&mode==="route"){
-    if(SAUT_HA){
-      /* On la traverse, mais on encaisse ce qu'elle donne : sans cela une
-         partie laissee en auto ne se soigne jamais et meurt en trois
-         etapes. effetHalte() existait deja et n'etait appele de nulle
-         part — c'est exactement ce qu'il lui fallait faire. */
-      HALTE.fait=1;effetHalte()}
-    else entrerHalte()}
+  if(ex<214&&!HALTE.fait&&mode==="route")entrerHalte();
   if(ex<-140)HALTE.actif=0
-}
-function effetHalte(){
-  if(HALTE.type==="repos"){
-    S.vie=gardeMax();S.alerte=0;
-    note(HALTE.nom+" — tu reprends ton souffle. Garde rétablie.")}
-  else if(HALTE.type==="marchand"){
-    if(S.armes>0){const g=S.armesVal,n=S.armes;
-      S.mon+=g;S.armes=0;S.armesVal=0;
-      note(HALTE.nom+" — un colporteur t'achète "+n+" lame"+(n>1?"s":"")+" pour "+num(g)+" 銭.")}
-    else note(HALTE.nom+" — le colporteur n'a rien pour toi aujourd'hui.")}
-  else if(HALTE.type==="sanctuaire"){
-    S.vie=gardeMax();S.alerte=0;S.benediction=dureeBeni();
-    note(HALTE.nom+" — tu t'inclines sous l'arche. La lame te semble plus légère.")}
-  else if(HALTE.type==="rencontre"){
-    S.affinite=(S.affinite||0)+1;RENC.t=tick;RENC.actif=1;
-    note(HALTE.nom+" — "+repliqueFemme())}
-  else note(HALTE.nom+".");
-  maj()
 }
 function borne(x,y,h,type){              /* poteau indicateur au bord du chemin */
   ligne([[x,y],[x,y-h]],3,.8);
@@ -3254,7 +2908,7 @@ const RZA=-520, RZB=1300;                  /* etendue du lieu, en offsets */
 /* --- palette --- */
 const R_CIEL_T="#7fb3c2", R_CIEL_M="#cfe0cf", R_CIEL_B="#f9e4b4", R_CIEL_H="#fff3d4";
 const R_SOL_H="#ffdf9c", R_SOL_C="#fffaea";
-const R_MONT3="#a6bccd", R_MONT2="#89ab9f", R_MONT1="#5f8f6d", R_BRUME="#eaf2e2";
+const R_MONT3="#a6bccd", R_MONT2="#89ab9f", R_MONT1="#5f8f6d";
 const R_EAU_L="#a9dcd0", R_EAU="#68b0ae", R_EAU_P="#417f8c", R_ECUME="#f4fdf2";
 const R_VLOIN="#86b45f", R_V1="#6fa04a", R_V2="#a3cb63", R_V3="#4d7a36",
       R_V4="#33552a", R_V5="#1f3b1c", R_VSEC="#c2b566";
@@ -4674,24 +4328,6 @@ function agirHalte(){
 }
 
 /* ---------- le lieu, dessine en coordonnees du monde ---------- */
-function abriHalte(x,y){
-  forme([[x-46,y],[x-46,y-30],[x+34,y-30],[x+34,y]],1.1);
-  cx.fillStyle=PAPIER;cx.fillRect(x-40,y-24,68,24);
-  forme([[x-58,y-28],[x+46,y-36],[x+46,y-27],[x-58,y-19]],1.3);
-  for(const d of[-1,1])ligne([[x+d*44,y-32],[x+d*46,y]],2.6,.7);
-  forme([[x-30,y],[x+6,y],[x+6,y-9],[x-30,y-9]],.9);
-  cx.globalAlpha=.5;
-  for(let i=0;i<4;i++){const p=((tick*.5+i*30)%120)/120;tache(x+22,y-40-p*36,2+p*4,1.2)}
-  cx.globalAlpha=1
-}
-function etalHalte(x,y){
-  forme([[x-40,y],[x+40,y],[x+40,y-26],[x-40,y-26]],1.1);
-  for(const d of[-1,1])ligne([[x+d*38,y-24],[x+d*32,y-74]],2.4,.7);
-  forme([[x-48,y-70],[x+44,y-78],[x+44,y-68],[x-48,y-60]],1.3);
-  for(let i=0;i<4;i++)tache(x-26+i*17,y-32,5.4,1.2);
-  ligne([[x-46,y-64],[x-52,y-30]],1.4,.9);
-  guerrier(x+2,y+2,"marchand","assis",tick,-1,.9,.3)
-}
 function autel(x,y){
   templeBois(x,y,1.15);
   forme([[x-150,y],[x-102,y],[x-102,y-16],[x-150,y-16]],1.1);
@@ -4790,12 +4426,6 @@ function pArche(x,y,e){                   /* l'arche de pierre : le seuil */
   cx.font='600 15px "Shippori Mincho",serif';
   cx.fillText("里",x,y-H+37);cx.textAlign="left"
 }
-/* Reserve pour une zone a venir : le meme lieu, mais en froid.
-   Gris de pierre, murs blancs, ciel bleu delave — rien de creme. */
-const FROID={ciel:["#c3ceda","#e7ecf0"],mont:["#b4c0cb","#9aa8b6"],
-             pierre:"#9aa1a6",pierreC:"#c2c8cc",pierreS:"#6e767d",
-             tuile:"#5d6870",tuileC:"#828e97",mur:"#f2f4f3",bleu:"#7d95ad"};
-
 function decorPorte(sx,complet,ouv){
   const b=sx(0), x0=sx(-300), x1=sx(760);
   cx.save();cx.beginPath();cx.rect(x0,0,x1-x0,H);cx.clip();
@@ -4898,7 +4528,7 @@ function dessinerEmbranchement(){
    ce qui pousse est a droite, et la grange est la charniere. */
 
 const AP_TERRE="#7d7361", AP_TERRE_S="#574f41";
-const AP_VERT="#8aa863", AP_VERT_S="#5e7a44", AP_VERT_C="#a9c47e";
+const AP_VERT="#8aa863", AP_VERT_S="#5e7a44";
 const AP_BOIS="#6b5540", AP_BOIS_S="#41331f";
 const AP_CHAUME="#c7a869", AP_CHAUME_S="#8e7440";
 const AP_MUR="#efe9d8", AP_OR="#d8b44a";
@@ -5951,7 +5581,7 @@ function libellulesRiz(al){
    Le rouge des bavoirs de pierre est la seule couleur qui tienne : c'est
    ce qu'on met sur les statues pour que les morts aient chaud. */
 
-const NG_HAUT="#c9d3dc", NG_BAS="#eef2f5", NG_OMBRE="#aebbc7";
+const NG_OMBRE="#aebbc7";
 const NG_CRETE=["#c4d0da","#d5dee5","#e6ecf0"];
 const NG_NEIGE="#f7fafb", NG_CREUX="#c3ceda", NG_BOIS="#4a4740";
 const NG_ROUGE="#b8453c";
@@ -6820,7 +6450,6 @@ creature("menki",menKi,1.35);
    ═══════════════════════════════════════════════════════════════════════ */
 
 const FIG={
-  on:1,
   cerne:.46,     /* largeur du liseré clair, en unites d'echelle */
   cerneMax:1.15,  /* ... plafonnee : au-dela, la figure se decoupe  */
   loin:.74,      /* valeur des membres qui sont derriere le corps  */
@@ -7089,13 +6718,10 @@ function brosse(x,y,e,fn){
   cx.restore()
 }
 
-/* ---------- 2. + assemblage : guerrier() repasse ici -------------------
-   Meme signature, meme squelette, memes poses. On n'a change que
-   l'ordre des valeurs et ce qu'on pose entre deux pieces. */
-const _guerrier=guerrier;
-
-guerrier=function(x,y,type,pose,t,dir,echMul,vent,angArme){
-  if(!FIG.on)return _guerrier(x,y,type,pose,t,dir,echMul,vent,angArme);
+/* ---------- 2. + assemblage : guerrier() -------------------------------
+   Toutes les figures humaines passent ici : squelette, poses et pieces de
+   costume viennent de figures/, l'ordre des valeurs et le cerne d'ici. */
+function guerrier(x,y,type,pose,t,dir,echMul,vent,angArme){
   const A=ARCH[type],p=POSES[pose]||POSES.garde;
   const e=A.ech*(echMul||1);
   const marche=pose==="marche", courir=pose==="course";
@@ -7136,14 +6762,8 @@ guerrier=function(x,y,type,pose,t,dir,echMul,vent,angArme){
   if(A.daisho)daisho(S2,e,degaine);
 
   /* --- le fond : bras et jambe de l'autre cote, dilues --- */
-  /* Ce rendu-ci est une SECONDE implementation de guerrier() : celle qui
-     tourne reellement en jeu (FIG.on vaut 1 par defaut), pendant que
-     l'originale, ligne ~2142, ne sert plus que de repli — et c'est elle
-     que le banc de montage extrait. Les points d'accroche ajoutes pour
-     les gardiens n'avaient donc ete poses que d'un cote : le maitre de la
-     boue apparaissait sans sa boue, celui du blizzard avec ses jambes au
-     milieu de sa tourmente, et l'armure du general ne se voyait pas. Ils
-     sont maintenant aux deux endroits, dans le meme ordre. */
+  /* Les points d'accroche des gardiens (A.bas, A.buste, A.armeF, A.masque)
+     suivent l'ordre de pose : fond, jambes, torse, buste, bras, arme, tete. */
   figPale(FIG.loin,function(){
     bras(S2.artG,S2.cdG,S2.mainG,e,A.manche||1);
     if(!A.sansJambes){
@@ -7228,7 +6848,7 @@ const _dessinerEtre=dessinerEtre;
 const VOLE={onibi:1,chochin:1};              /* ceux qui ne touchent pas le sol */
 dessinerEtre=function(x,y,type,pose,t,dir,echMul,vent,angArme){
   const C=CREA[type];
-  if(!C||!FIG.on)return _dessinerEtre(x,y,type,pose,t,dir,echMul,vent,angArme);
+  if(!C)return _dessinerEtre(x,y,type,pose,t,dir,echMul,vent,angArme);
   const e=C.ech*(echMul===undefined?1:echMul);
   const corps=function(){
     if(FIG.appui&&!VOLE[type]){
@@ -8325,9 +7945,7 @@ const YOKAI=[
  {id:"kitsune",nom:"Kitsune 狐",         x:1698,y:302,s:1.00,f:kitsune,
   ou:"assis devant le temple"}
 ];
-const YO={force:0,vu:{}};
 function voileYokai(k){                 /* il se materialise quand on approche */
-  if(YO.force)return 1;
   const d=Math.abs(PJ.x-k.x);
   if(d>215)return 0;
   if(d<95)return 1;
@@ -8336,7 +7954,6 @@ function voileYokai(k){                 /* il se materialise quand on approche *
 function dessinerYokai(k){
   const a=voileYokai(k);
   if(a<=0)return;
-  if(a>=1&&!YO.vu[k.id]){YO.vu[k.id]=1;0}
   cx.globalAlpha=a*.94;
   k.f(k.x,k.y,k.s,tick);
   cx.globalAlpha=1;
@@ -8577,7 +8194,6 @@ function CH_tuyauH(r,c){
   if(CH_terre[r][c]!==CH_TUYAU)return false;
   return CH_relie(r,c-1)||CH_relie(r,c+1)
 }
-const CH_LARG=.30;
 
 /* pousse : chaque case semee retient l'instant ou elle l'a ete */
 const CH_seme=[];
@@ -9347,11 +8963,11 @@ addEventListener("keydown",e=>{
   if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
   touches[e.key.toLowerCase()]=1;
   const k=e.key.toLowerCase();
-  
+
   if(k==="v"&&!e.repeat&&(mode==="village"||peutAllerVillage())){
     $("basc").click();return}
   if(k==="b"&&!e.repeat){$("bestBtn").click();return}
-  
+
   /* Un coup, un geste. Pas de repetition tant qu'on tient la barre : la
      lame n'est pas une gachette. */
   if(e.key===" "&&!e.repeat)frapperTouche();
@@ -9416,11 +9032,10 @@ function agir(){
   if(L.id==="teinturier"){atOuvrir("village",0,1);return}
   if(L.sec!==undefined){ouvrirBoutique(L.sec);return}
 }
-/* ---------- 記 · la sauvegarde ---------- */
-/* Tout est local au navigateur : plusieurs comptes sur la meme machine,
-   chacun son ardoise. Un compte ne suit pas d'un appareil a l'autre — pour
-   ca il faudrait un serveur, que ce jeu n'a pas. Le code a copier sert de
-   pont en attendant : c'est la partie entiere, en une chaine de texte. */
+/* ---------- 記 · la sauvegarde ----------
+   Une partie par navigateur, enregistree toute seule (LS : le stockage de
+   CrazyGames, ou localStorage). Le format garde la liste de « comptes »
+   des premieres versions : une ancienne partie se recharge telle quelle. */
 const SV_CLE="itto.v1", SV_VER=1;
 let SV_compte=null, SV_att=0;
 const SV_OK=(()=>{try{LS.setItem(SV_CLE+".t","1");
@@ -9434,19 +9049,15 @@ function svListe(l){
 /* Ce qui merite d'etre garde : l'etat du joueur, et le champ, qui vit
    dans ses propres tableaux et n'est donc pas dans S. */
 function svPaquet(){
-  const c=SV_compte?svComptes().find(x=>x.id===SV_compte):null;
+  const c=svComptes().find(x=>x.id===SV_compte);
   return{v:SV_VER,t:Date.now(),nom:c?c.nom:"",s:S,
          champ:{terre:CH_terre.map(r=>r.slice()),seme:CH_seme.map(r=>r.slice())}}}
 function svAppliquer(p){
-  if(!p||!p.s)return false;
   /* On fusionne au lieu de remplacer : une partie enregistree avant qu'une
-     cle n'existe garde la valeur par defaut de cette cle au lieu de la
-     perdre. C'est ce qui permet d'ajouter des choses au jeu sans casser
-     les sauvegardes de la veille. */
+     cle n'existe garde la valeur par defaut de cette cle. */
   Object.keys(p.s).forEach(k=>{if(k in S)S[k]=p.s[k]});
   if(typeof S.horloge!=="number")S.horloge=0;
-  /* 装 · une partie enregistree avant l'atelier n'a pas d'allure : on lui
-     rend celle d'origine plutot que de la laisser sans tete. */
+  /* 装 · une partie d'avant l'atelier n'a pas d'allure : on lui rend celle d'origine */
   if(!S.look||typeof S.look!=="object")S.look=lookParDefaut();
   ["tete","masque","buste","dos","bas"].forEach(k=>{
     if(typeof S.look[k]!=="string")S.look[k]=(k==="tete"?"chonmage":"")});
@@ -9458,89 +9069,38 @@ function svAppliquer(p){
       CH_terre[r][c]=(t===undefined?CH_VIDE:t);
       CH_seme[r][c]=(m===undefined?0:m)}
   AMEL.forEach(a=>{if(typeof S.niv[a.id]!=="number")S.niv[a.id]=0});
-  CH_calculerEau();
-  return true}
+  CH_calculerEau()}
 
-function svSauver(muet){
-  if(!SV_OK||!SV_compte)return false;
+function svSauver(){
+  if(!SV_OK||!SV_compte)return;
   try{
     LS.setItem(SV_CLE+".p."+SV_compte,JSON.stringify(svPaquet()));
     const l=svComptes(), c=l.find(x=>x.id===SV_compte);
-    if(c){c.vu=Date.now();c.voie=S.voie;c.record=S.record;svListe(l)}
-    if(!muet)note("Partie enregistrée.");
-    /* Le jeu s'enregistre tout seul, donc en silence — et l'on ne sait
-       jamais s'il l'a fait. Un mot d'une seconde suffit a le dire. */
-    SV_vu=1.2;
-    majComptes();return true}
-  catch(e){note("Impossible d'enregistrer : mémoire du navigateur pleine ou bloquée.");
-    return false}}
+    if(c){c.vu=Date.now();c.voie=S.voie;c.record=S.record;svListe(l)}}
+  catch(e){note("Impossible d'enregistrer : mémoire du navigateur pleine ou bloquée.")}}
 /* on n'ecrit pas a chaque geste : on note qu'il faudra le faire bientot */
 function svMarque(){if(SV_OK&&SV_compte)SV_att=Math.min(SV_att||9,1.5)}
-let SV_vu=0;
 function svHorloge(){
   S.horloge+=DT;
-  if(SV_att>0){SV_att-=DT;if(SV_att<=0){SV_att=0;svSauver(1)}}
-  recHorloge();
-  if(SV_vu>0){SV_vu-=DT;
-    const e=$("cptEtat");
-    if(e){if(SV_vu>0){e.textContent="enregistré";e.classList.add("vu")}
-          else{e.classList.remove("vu");majComptes()}}}}
+  if(SV_att>0){SV_att-=DT;if(SV_att<=0){SV_att=0;svSauver()}}}
 
-/* boot : au demarrage on restaure l'etat mais on ne touche pas a la scene.
-   L'ecran-titre reste, et c'est le lancement normal qui posera le decor —
-   sinon le joueur qui revient etait jete sur la route sans un mot. */
-function svCharger(id,boot){
+/* Au demarrage : la derniere partie se recharge, ou l'on en ouvre une.
+   On restaure l'etat sans toucher a la scene — c'est le lancement normal
+   (core/start.js) qui posera le decor. Rend vrai si une partie existait. */
+function svDemarrer(){
   if(!SV_OK)return false;
+  const l=svComptes();
+  const der=l.slice().sort((a,b)=>(b.vu||0)-(a.vu||0))[0];
   let p=null;
-  try{p=JSON.parse(LS.getItem(SV_CLE+".p."+id)||"null")}catch(e){}
-  if(!p)return false;
-  SV_compte=id;
-  svAppliquer(p);
-  if(boot){majComptes();return true}
-  /* TR.actif garde la distance a laquelle la transition a commence. Si
-     ROUTE.d repart de zero sans le desarmer, l'ecart ne repasse jamais
-     au-dessus de TR.len : majRegion() sort alors sur son premier test, a
-     chaque image, et plus aucune region ne change. allerMonde() et
-     finSuccession() le desarment deja ; les chargements l'oubliaient. */
-  TR.actif=0;
-  E=null;ROUTE.d=0;ROUTE.arret=false;DROP.length=0;FRAG.length=0;
-  allerMonde(S.monde|0);allerA("route");
-  if(!S.etpN)ouvrirEtape(S.voie||1);
-  S.station=iHalte();HALTE.actif=0;
-  pondre();maj();majComptes();
-  note("Compte chargé : étape "+S.voie+".");
-  return true}
-/* Date.now() seul ne suffit pas : deux comptes nes dans la meme
-   milliseconde recevaient le meme identifiant, et le second ecrasait le
-   premier. On ajoute du hasard, et on verifie. */
-function svIdNeuf(){
-  const pris=svComptes().map(x=>x.id);
-  let id;
+  if(der)try{p=JSON.parse(LS.getItem(SV_CLE+".p."+der.id)||"null")}catch(e){}
+  if(p&&p.s){SV_compte=der.id;svAppliquer(p);return true}
+  /* Date.now() seul ne suffit pas : deux ids nes dans la meme milliseconde */
+  const pris=l.map(x=>x.id);let id;
   do{id="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
   while(pris.indexOf(id)>=0);
-  return id}
-function svNouveau(nom){
-  if(!SV_OK){note("Ce navigateur n'autorise pas l'enregistrement.");return}
-  const id=svIdNeuf();
-  const l=svComptes();
-  l.push({id,nom:(nom||"sans nom").slice(0,18),cree:Date.now(),vu:Date.now(),
-          voie:S.voie,record:S.record});
-  svListe(l);SV_compte=id;svSauver(1);majComptes();
-  note("Compte « "+(nom||"sans nom")+" » créé. Tout est enregistré à partir de maintenant.")}
-function svSupprimer(id){
-  if(!SV_OK||!id)return;
-  try{LS.removeItem(SV_CLE+".p."+id)}catch(e){}
-  svListe(svComptes().filter(x=>x.id!==id));
-  if(SV_compte===id)SV_compte=null;
-  majComptes();note("Compte effacé.")}
-
-/* le pont vers un autre appareil, faute de serveur */
-function svCode(){
-  try{return btoa(unescape(encodeURIComponent(JSON.stringify(svPaquet()))))}
-  catch(e){return""}}
-function svLireCode(t){
-  try{return JSON.parse(decodeURIComponent(escape(atob((t||"").trim()))))}
-  catch(e){return null}}
+  l.push({id,nom:"Ronin",cree:Date.now(),vu:Date.now(),voie:S.voie,record:S.record});
+  svListe(l);SV_compte=id;svSauver();
+  return false}
 
 let mode="intro";
 let RETOUR="route";                      /* d'ou l'on vient quand on quitte le village */
@@ -9792,10 +9352,6 @@ function lancerSuccession(fin,gain){
   S.nom=SUCC.nom;
   SUCC.f=0;SUCC.part=[];SUCC.chib=0;
   mode="succession";majEcrans()
-}
-function rejouerIntro(){
-  INTRO.f=0;INTRO.camX=0;INTRO.camY=0;INTRO.traces=[];INTRO.morts=[0,0,0];INTRO.coupe=0;
-  mode="intro";majEcrans()
 }
 function finSuccession(){
   /* La bourse passe au suivant. Sans elle, chaque generation repartait de
@@ -10072,7 +9628,7 @@ function dessinerZoneOni(){
       pointsSuspension(W/2,44,3,f-ZO.points,3.4);
     if(f>=ZO.points2&&f<ZO.noir+6)
       pointsSuspension(262,PIED_S-116,3,f-ZO.points2,3);
-    if(!PL.nu)M.avant();
+    M.avant();
     poussiere(true)
   }
   /* ---------- le noir ---------- */
@@ -11576,32 +11132,6 @@ function tuAvancer(n){
   else if(n===TU_FIN)note("Tu sais ce qu'il faut savoir. Le reste s'apprend en marchant.");
   maj()
 }
-/* --- aller directement a une etape, pour la tester --- */
-/* Poser S.tuto ne suffit pas : chaque etape suppose un lieu. On deplace
-   donc le jeu d'abord, le didacticiel neutralise — sinon entrer au
-   village ou ouvrir le coffre declencherait tuAvancer en chemin et l'on
-   arriverait une etape trop loin. */
-function tutoAller(n){
-  n=Math.max(0,Math.min(TU_FIN,n));
-  if(BOU.ouvert)fermerBoutique();
-  if(ARB.ouvert)basculerVoie();
-  S.tuto=TU_FIN;                         /* le trajet ne doit rien declencher */
-  if(n>=TU_FIN){                         /* « terminé » ne deplace personne */
-    note("Didacticiel : terminé.");maj();return}
-  if(n<=TU_VILLAGE){
-    if(mode!=="route")allerA("route");
-  }else{
-    if(mode!=="village")allerA("village");
-    PJ.x=(n===TU_ACHAT?470:(n===TU_ROUTE?320:170));
-    PJ.y=294;PJ.tx=null;CAMV.x=0;PJ.pres=proche();
-    if(n===TU_ACHAT){BOU.ouvert=1;BOU.sec=0;BOU.surv=-1;ARB.ouvert=0}
-  }
-  S.tuto=n;
-  const L=TU_TXT[n];
-  note(n>=TU_FIN?"Didacticiel : terminé.":
-       ("Didacticiel : étape "+n+"/"+TU_FIN+" — "+(L?L[0]:"")));
-  maj()
-}
 /* --- le cartouche : une bande d'encre sous le canvas, en HTML --- */
 /* Il etait peint dans la scene, donc en noir sur du papier clair, et il
    se noyait dans le decor. En HTML il a un fond opaque : il reste lisible
@@ -12260,7 +11790,6 @@ function reduction(){let m=1;AMEL.forEach(a=>{if(a.red)m*=Math.pow(1-a.red,lvl(a
   return Math.max(.22,m)}
 function soinSec(){let x=0;AMEL.forEach(a=>{if(a.soin)x+=lvl(a.id)*a.soin});return x}
 function degClic(){
-  if(TEST.on)return TEST.deg;
   let d=1;AMEL.forEach(a=>{if(a.dc)d+=lvl(a.id)*a.dc});
   let m=cumul("mc");AMEL.forEach(a=>{if(a.mc)m*=(1+lvl(a.id)*a.mc)});return d*m*multGlobal()*usure()*beni()*(1+aRang("tranchant")*.25)}
 function dps(){let d=0;AMEL.forEach(a=>{if(a.dp)d+=lvl(a.id)*a.dp});return d*multGlobal()*cumul("mp")}
@@ -12691,7 +12220,6 @@ function sanctuaireB(L){
     tache(lx,by-11,1.5,.3,OR)}
 }
 
-const TYPES=[["Bandit","bandit"],["Rōnin déchu","ronin"],["Archer d'embuscade","archer"]];
 /* ---------- l'equilibre ---------- */
 /* Trois molettes, et rien d'autre a toucher pour durcir ou adoucir la
    route : ce que l'ennemi encaisse, ce qu'il rend, ce qu'on recupere. */
@@ -12730,13 +12258,6 @@ const EQ={
   frontDgt:.75, /* part de la frappe additionnee              */
   gardien:1     /* la garde des gardiens, d'un cran           */
 };
-const EQ_DEF={pvBase:14,pvPas:1.36,pvBoss:7,pvMonte:.55,
-              dgt:26,dgtBoss:48,dgtPas:.15,dgtMonte:0,
-              cad:2.1,cadBoss:1.55,rendMort:.20,rendEtape:.12,
-              frontDes:6,front2:0,front3:0,frontPv:1,frontDgt:.75,gardien:1};
-/* Ce que coute un masque, en petits hommes de la meme etape. C'est le
-   seul chiffre qui dit si la courbe monte ou si elle saute. */
-const eqMarche=()=>EQ.pvBoss*(EQ.dgtBoss/EQ.dgt)*(EQ.cad/EQ.cadBoss);
 /* Le premier coup ne doit pas arriver apres la fin du combat : un echange
    dure une seconde et demie, une garde levee a 2,2 s ne servait a rien. */
 const ATT_1=.30, ATT_1_BOSS=.25;
@@ -12957,7 +12478,6 @@ function frapperJoueur(fact){
   /* On arrete le coup avant qu'il ne retire quoi que ce soit : bloquer
      seulement mourir() laisserait la barre de garde tomber a zero et
      l'affichage mentirait sur ce qui se passe. */
-  if(TEST.on)return;
   const d=E.dgt*reduction()*(fact===undefined?1:fact);
   S.vie=Math.max(0,S.vie-d);
   E.atkT=5;coupEnnemi();bruit("garde");
@@ -12971,7 +12491,6 @@ function frapperJoueur(fact){
   if(S.vie<=0)mourir()
 }
 function mourir(){
-  if(TEST.on){S.vie=gardeMax();return}   /* dernier filet, si un coup passe ailleurs */
   /* Tomber vaut la moitie d'un retrait choisi — mais jamais rien : sans ce
      plancher, mourir tot ne laissait aucun honneur et la lignee tournait
      en rond, chaque generation refaisant exactement la precedente. */
@@ -13307,12 +12826,6 @@ function majMusique(){
     else if(q===2||q===6)shime(tt,.055);
     if(q===7){shime(tt+spb*.5,.075);taiko(tt+spb*.5,120,44,.18,.12)}
   }
-}
-/* la pulsation courante, 0 au temps, 1 juste avant le suivant */
-function musPhase(){
-  if(!MUS.ac||!MUS.depart)return (tick%30)/30;
-  const spb=60/MUS.bpm;
-  return ((MUS.ac.currentTime-MUS.depart)%spb)/spb
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -14501,115 +14014,8 @@ function echouer(){
   ouvrirEtape(Math.max(1,S.voie-1));
   E=null;maj()
 }
-/* ═══════════════════════════════════════════════════════════════════════
-   録 · LA CAPTURE
-   On n'enregistre pas l'ecran : on enregistre la toile. captureStream()
-   branche un flux video directement sur le canvas, ce qui evite la boite
-   de dialogue de partage d'ecran, ne filme ni la barre du navigateur ni
-   le reste de la page, et sort la scene a sa resolution reelle — 2040 px
-   de large en plein ecran, la ou une capture d'ecran donnerait la fenetre
-   entiere.
-   La bande sonore part avec, prise a la sortie du bus maitre : c'est le
-   meme son que celui qu'on entend, sans micro et sans fuite.
-   ═══════════════════════════════════════════════════════════════════════ */
-const REC={on:0, mr:null, bouts:[], t0:0, sortie:null, ext:"webm"};
-
-/* Les navigateurs ne s'accordent pas sur le format : Safari sait faire du
-   mp4, les autres du webm en vp9 puis vp8. On prend le premier qui passe. */
-const REC_FORMATS=[
-  ["video/mp4;codecs=avc1.42E01E","mp4"],
-  ["video/webm;codecs=vp9,opus","webm"],
-  ["video/webm;codecs=vp8,opus","webm"],
-  ["video/webm",                "webm"]
-];
-function recFormat(){
-  if(typeof MediaRecorder==="undefined")return null;
-  for(const f of REC_FORMATS)
-    if(!MediaRecorder.isTypeSupported||MediaRecorder.isTypeSupported(f[0]))return f;
-  return null
-}
-function recDemarrer(){
-  if(REC.on)return;
-  if(!cv.captureStream){note("Ce navigateur ne sait pas filmer une toile.");return}
-  const F=recFormat();
-  if(!F){note("Ce navigateur ne sait pas enregistrer de vidéo.");return}
-  RES.force=1;majResolution(1);          /* on filme en pleine finesse */
-  let flux;
-  try{flux=cv.captureStream(30)}
-  catch(e){RES.force=0;majResolution(1);note("La capture a été refusée.");return}
-  /* le son, s'il est reveille : on tire une prise sur le bus maitre */
-  try{
-    snReveiller();
-    if(SN.ac&&SN.maitre){
-      if(!REC.sortie){REC.sortie=SN.ac.createMediaStreamDestination();
-                      SN.maitre.connect(REC.sortie)}
-      REC.sortie.stream.getAudioTracks().forEach(t=>flux.addTrack(t))}
-  }catch(e){}
-  try{REC.mr=new MediaRecorder(flux,{mimeType:F[0],videoBitsPerSecond:12000000})}
-  catch(e){RES.force=0;majResolution(1);note("L'enregistrement n'a pas pu démarrer.");return}
-  REC.bouts=[];REC.ext=F[1];
-  REC.mr.ondataavailable=e=>{if(e.data&&e.data.size)REC.bouts.push(e.data)};
-  REC.mr.onstop=recEcrire;
-  REC.mr.start(1000);                    /* un morceau par seconde : rien ne se perd */
-  REC.on=1;REC.t0=Date.now();
-  recMaj();bruit("clic");
-  note("Capture en cours ("+cv.width+"×"+cv.height+"). Reclique sur ■ arrêter pour la terminer.")
-}
-function recArreter(){
-  if(!REC.on||!REC.mr)return;
-  REC.on=0;recMaj();
-  try{REC.mr.stop()}catch(e){}
-  RES.force=0;majResolution(1)           /* on rend a la toile sa taille */
-}
-/* Le fichier part dans les telechargements, comme n'importe quel autre. */
-function recEcrire(){
-  const b=new Blob(REC.bouts,{type:REC.mr?REC.mr.mimeType:"video/webm"});
-  REC.bouts=[];
-  if(!b.size){note("La capture est vide.");return}
-  const d=new Date(), p=n=>String(n).padStart(2,"0");
-  const nom="itto-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())
-           +"-"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+"."+(REC.ext||"webm");
-  const a=document.createElement("a");
-  a.href=URL.createObjectURL(b);a.download=nom;
-  document.body.appendChild(a);a.click();
-  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
-  note("Clip enregistré : "+nom+" ("+(b.size/1048576).toFixed(1)+" Mo).")
-}
-function recBasculer(){REC.on?recArreter():recDemarrer()}
-function recMaj(){
-  const b=$("recBtn"), t=$("recTemoin");
-  if(b){b.classList.toggle("rec",!!REC.on);
-        b.textContent=REC.on?"■ arrêter":"● capturer"}
-  if(t)t.classList.toggle("on",!!REC.on)
-}
-/* le chrono du temoin */
-function recHorloge(){
-  if(!REC.on)return;
-  const s=Math.floor((Date.now()-REC.t0)/1000);
-  const e=$("recDuree");
-  if(e)e.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")
-}
-
-/* ---------- 全 · le plein ecran ----------
-   Deux prefixes a couvrir : Safari n'a toujours que la version webkit. */
-function pleinEcran(){
-  const f=$("feuille");
-  const on=document.fullscreenElement||document.webkitFullscreenElement;
-  try{
-    if(on){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}
-    else{(f.requestFullscreen||f.webkitRequestFullscreen).call(f)}
-  }catch(e){note("Ce navigateur refuse le plein écran.")}
-}
-function majPlein(){
-  const on=!!(document.fullscreenElement||document.webkitFullscreenElement);
-  const b=$("pleinBtn");if(b)b.textContent=on?"⛶ QUITTER":"⛶ PLEIN ÉCRAN"
-}
-["fullscreenchange","webkitfullscreenchange"].forEach(ev=>
-  document.addEventListener(ev,majPlein));
-
 /* ---------- 音 · les reglages du son ----------
-   Trois commandes, gardees hors de l'admin : couper le son n'est pas un
-   outil de developpeur. Les valeurs suivent la partie, comme le reste. */
+   Les valeurs suivent la partie, comme le reste. */
 function sonMaj(){
   snVol();
   const b=$("sonBtn");if(b)b.classList.toggle("mute",!SN.on);
@@ -14629,14 +14035,10 @@ function sonLire(){
 ["pointerdown","keydown","touchstart"].forEach(ev=>
   window.addEventListener(ev,()=>snReveiller(),{passive:true}));
 
-function note(t){const j=document.getElementById("journal");
-  const d=document.createElement("div");d.textContent=t;j.prepend(d);
-  while(j.children.length>4)j.lastChild.remove();
-  /* En plein ecran le journal disparait avec le reste de la page : on en
-     garde les deux dernieres lignes, posees sur la scene. */
-  const p=document.getElementById("jrPlein");
-  if(p){const e=document.createElement("div");e.textContent=t;p.prepend(e);
-        while(p.children.length>2)p.lastChild.remove()}}
+/* 記 · le journal : les deux derniers messages, poses sur la scene */
+function note(t){const p=$("jrPlein");
+  const e=document.createElement("div");e.textContent=t;p.prepend(e);
+  while(p.children.length>2)p.lastChild.remove()}
 
 /* ---------- interface ---------- */
 
@@ -14698,9 +14100,7 @@ function maj(){
       ? "Chaque trait hérité s'ajoute à ceux des générations précédentes."
       : "";
   }
-  const F=$("frapper"), secs=document.querySelectorAll("main section");
-  document.querySelector('[data-a="planche"]')&&
-    document.querySelector('[data-a="planche"]').classList.toggle("on",mode==="planche");
+  const F=$("frapper");
   if(mode==="halte"){
     const p=HA.pres;
     $("lieu").style.display="flex";
@@ -14708,27 +14108,20 @@ function maj(){
     $("lieuNom").textContent=p?p.nom:HALTE.nom;
     F.textContent=p?p.act:"APPROCHE-TOI DE QUELQUE CHOSE";
     F.disabled=!p;
-    secs.forEach(x=>x.classList.remove("actif"))
   }else if(mode==="atelier"){
     F.textContent=AT.premiere?"此れでよし  PRENDRE LA ROUTE":"此れでよし  C'EST LUI";
     F.disabled=false;
-    secs.forEach(x=>x.classList.remove("actif"))
-  }else if(mode==="planche"){
-    F.textContent="PLANCHE DE POSES — "+TYPES_PL[PL.i].toUpperCase();F.disabled=true;
-    secs.forEach(x=>x.classList.remove("actif"))
   }else if(mode==="village"){
     const L=PJ.pres;
     $("lieuTxt").textContent=L?L.txt:(matchMedia("(pointer:coarse)").matches?"Touche la scène pour marcher, le bouton pour agir.":"Flèches, ZQSD ou clic pour marcher. E pour agir.");
     $("lieuNom").textContent=L?L.nom:"";
     F.textContent=L?L.kan+"  "+L.act:"APPROCHE-TOI D'UN LIEU";
     F.disabled=!L;
-    secs.forEach((s,i)=>s.classList.toggle("actif",!!L&&L.sec===i))
   }else{
     F.textContent="FRAPPER";F.disabled=false;
     /* on ne frappe plus quand la lecon est ailleurs : le bouton dit ou */
     if(tu()===TU_VILLAGE){F.textContent="里 RETOURNE AU VILLAGE";F.disabled=true}
     $("lieu").style.display="none";
-    secs.forEach(s=>s.classList.remove("actif"))
   }
   /* la porte du village ne s'allume qu'au moment ou il faut la franchir */
   $("basc").classList.toggle("guide",tu()===TU_VILLAGE&&mode!=="village");
@@ -14749,7 +14142,6 @@ $("basc").onclick=()=>{
 $("bestBtn").onclick=()=>{const b=$("bestiaire");
   b.classList.toggle("on");$("bestBtn").classList.toggle("on",b.classList.contains("on"));
   if(b.classList.contains("on")){majBestiaire();b.scrollIntoView({behavior:"smooth",block:"nearest"})}};
-$("frapper").addEventListener("keydown",e=>{if(e.key==="Enter"&&mode==="planche")e.preventDefault()});
 /* Le plan etait dessine mais muet : CH_poser() n'etait appelee de nulle
    part, donc on ne pouvait rien y tracer. Voici les trois mains qui
    manquaient — presser, glisser, relacher. */
@@ -14794,7 +14186,7 @@ cv.addEventListener("mousemove",e=>{
   cv.style.cursor=z?"pointer":"pointer"});
 cv.onclick=e=>{const [x,y]=cvPt(e);
   if(mode==="atelier"){atClic(x,y);return}
-  const cine=(mode==="intro"||mode==="titre"||mode==="succession"||mode==="zone"||mode==="planche");
+  const cine=(mode==="intro"||mode==="titre"||mode==="succession"||mode==="zone");
   if(!cine){
     if(BOU.ouvert){
       if(surFermerB(x,y)){fermerBoutique();return}
@@ -15277,7 +14669,6 @@ appliquerLook();
 
 /* ---------- boucle ---------- */
 const FPS=12, DT=1/FPS;
-function TICK(){pasBoucle()}
 let tick=0;
 function pasBoucle(){
   if(window.CG_PAUSE)return;
@@ -15292,7 +14683,7 @@ function pasBoucle(){
   if(mode==="atelier"){majCam();dessiner();return}
   if(mode==="halte"){
     bougerHalte();majCam();dessiner();
-    if(tick%2===0){maj();if(estAdmin())adRefresh()}
+    if(tick%2===0)maj();
     return
   }
   if(mode==="zone"){
@@ -15329,48 +14720,14 @@ function pasBoucle(){
     if(SUCC.f>=SA.fin){finSuccession();return}
     majCam();dessiner();return
   }
-  for(let i=0;i<VIT;i++){
-    majRituels();
-    if(!E)pondre();
-    else if(E.mort){E.mort--;if(!E.mort)pondre()}
-    else{
-      const ecart=E.wx-ROUTE.d;
-      majRegion();majButin();majHalte();
-      if(!E||mode!=="route")break;   /* on vient d entrer dans une station */
-      if(ecart>E.portee){                    /* voyage : le monde defile */
-        const vit=(ROUTE.v+ROUTE.boost)*(1+aRang("foulee")*.18);
-        ROUTE.d+=Math.min(vit,ecart-E.portee);
-        ROUTE.ph+=vit/FOULEE;                 /* la foulee suit la vitesse reelle */
-        ROUTE.boost=Math.max(0,ROUTE.boost-.55);
-        ROUTE.arret=false
-      }else{
-        ROUTE.boost=0;                                 /* rencontre : on s'arrete et on se bat */
-        ROUTE.arret=true;
-        const d=dps()*DT; if(d>0)frapper(true,d);
-        if(E.zone){majGardien();if(E.rupt>0)E.charge=0}
-        else if(mode==="route"&&S.voie>=ETAPE_DEGATS){
-          E.att-=DT;
-          /* le temps ou l'on voit venir : il vaut tout le reste, et il
-             est propre a chaque bete — une charge de taureau s'annonce
-             une seconde a l'avance, un loup a peine trois images */
-          const Ct=cbt(E.type), tel=Ct?Ct.tel:CHARGE;
-          E.charge=E.att<tel?1-Math.max(0,E.att)/tel:0;
-          if(E.att<=0){E.att=E.cad;E.charge=0;E.frap=9;attaqueEffet();
-            frapperJoueur()}
-        }else if(!E.zone)E.charge=0;
-        if(E.boss&&!E.zone){E.t-=DT;if(E.t<=0){echouer();break}}   /* echouer() vide E : sortir avant de le relire */
-      }
-      E.x=212+(E.wx-ROUTE.d)
-    }
-    if(AUTO&&mode==="route")frapper(false)
-  }
+  avancerRoute();
   if(mode==="champ"){bougerChamp();dessinerChamp();
     if(tick%2===0)maj();return}
   if(mode==="village"){if(!BOU.ouvert&&!ARB.ouvert)bougerPJ();
     if(PJ.tx!==null&&Math.abs(PJ.tx-PJ.x)>6)bruit("pas");
     if(puitsCD>0)puitsCD=Math.max(0,puitsCD-DT)}
   if(S.benediction>0)S.benediction--;
-  if(soinSec()>0&&S.vie<gardeMax())S.vie=Math.min(gardeMax(),S.vie+soinSec()*DT*VIT);
+  if(soinSec()>0&&S.vie<gardeMax())S.vie=Math.min(gardeMax(),S.vie+soinSec()*DT);
   if(poseF.length)pose=poseF.shift();
   else if(mode==="route"&&!ROUTE.arret)pose="course";
   else pose=(Math.floor(tick/17)%3===0)?"souffle":"garde";
@@ -15407,14 +14764,48 @@ function pasBoucle(){
   if(coupCD>0)coupCD--;
 
   dessiner();
-  if(tick%2===0){maj();if(estAdmin())adRefresh()}
+  if(tick%2===0)maj();
+}
+/* la route : l'ennemi approche, ou l'on se bat */
+function avancerRoute(){
+  majRituels();
+  if(!E)pondre();
+  else if(E.mort){E.mort--;if(!E.mort)pondre()}
+  else{
+    const ecart=E.wx-ROUTE.d;
+    majRegion();majButin();majHalte();
+    if(!E||mode!=="route")return;   /* on vient d entrer dans une station */
+    if(ecart>E.portee){                    /* voyage : le monde defile */
+      const vit=(ROUTE.v+ROUTE.boost)*(1+aRang("foulee")*.18);
+      ROUTE.d+=Math.min(vit,ecart-E.portee);
+      ROUTE.ph+=vit/FOULEE;                 /* la foulee suit la vitesse reelle */
+      ROUTE.boost=Math.max(0,ROUTE.boost-.55);
+      ROUTE.arret=false
+    }else{
+      ROUTE.boost=0;                                 /* rencontre : on s'arrete et on se bat */
+      ROUTE.arret=true;
+      const d=dps()*DT; if(d>0)frapper(true,d);
+      if(E.zone){majGardien();if(E.rupt>0)E.charge=0}
+      else if(mode==="route"&&S.voie>=ETAPE_DEGATS){
+        E.att-=DT;
+        /* le temps ou l'on voit venir : il vaut tout le reste, et il
+           est propre a chaque bete — une charge de taureau s'annonce
+           une seconde a l'avance, un loup a peine trois images */
+        const Ct=cbt(E.type), tel=Ct?Ct.tel:CHARGE;
+        E.charge=E.att<tel?1-Math.max(0,E.att)/tel:0;
+        if(E.att<=0){E.att=E.cad;E.charge=0;E.frap=9;attaqueEffet();
+          frapperJoueur()}
+      }else if(!E.zone)E.charge=0;
+      if(E.boss&&!E.zone){E.t-=DT;if(E.t<=0){echouer();return}}   /* echouer() vide E : sortir avant de le relire */
+    }
+    E.x=212+(E.wx-ROUTE.d)
+  }
 }
 setInterval(pasBoucle,1000/FPS);
 
 function dessiner(){
   dessinerScene();
-  if(mode!=="intro"&&mode!=="titre"&&mode!=="succession"&&mode!=="zone"
-     &&mode!=="planche"&&mode!=="atelier"){
+  if(mode!=="intro"&&mode!=="titre"&&mode!=="succession"&&mode!=="zone"&&mode!=="atelier"){
     majJauge();
     if(!ARB.ouvert&&!BOU.ouvert)dessinerJauge();
     medaillon();dessinerVoie();dessinerBoutique();
@@ -15426,12 +14817,10 @@ function dessinerScene(){
   cx.clearRect(0,0,W,H);
   majCam();
   if(mode!=="route"){INV=0;PAPIER=PAPIER_J;ENCRE=ENCRE_J;cx.drawImage(pap,0,0,W,H)}
-  else if(PL.nu){INV=0;PAPIER=PAPIER_J;ENCRE=ENCRE_J;cx.drawImage(pap,0,0,W,H)}
   if(mode==="halte"){dessinerHalte();return}
   if(mode==="zone"){dessinerZone();return}
   if(mode==="succession"){dessinerSuccession();return}
   if(mode==="intro"||mode==="titre"){dessinerIntro();return}
-  if(mode==="planche"){dessinerPlanche();return}
   if(mode==="atelier"){dessinerAtelier();return}
   if(mode==="village"){dessinerVillage();vignette();return}
   const v=VENT();
@@ -15443,7 +14832,7 @@ function dessinerScene(){
   cx.save();
   if(CIN.u>.01&&cinZoom()>0){const zo=1+CIN.u*cinZoom();
     cx.translate(CIN.x,CIN.y);cx.scale(zo,zo);cx.translate(-CIN.x,-CIN.y)}
-  if(!PL.nu)decorRoute();
+  decorRoute();
   ENCRE=ENCRE_J;                       /* les figures gardent l'encre noire */
   planFixe(()=>{
     const fente=pose==="frappe"?22:pose==="suivi"?13:pose==="arme"?-6:0;
@@ -15502,302 +14891,14 @@ function dessinerScene(){
       cx.fillText(d.mal?("−"+d.v+" %"):
         (d.or2?("刀 "+num(d.v)+" 銭"):((d.or?"+":"")+num(d.v)+(d.or?" 銭":""))),d.x,d.y)});
     cx.globalAlpha=1});
-  if(!PL.nu)avantPlanRoute();
+  avantPlanRoute();
   cx.restore();
   dessinerBarres();
   banniereStation();cartouche()
 }
-
-/* ---------- planche de poses ---------- */
-const PL={nu:0,i:0};
-const TYPES_PL=["samourai","musha","ronin","bandit","archer","oni"];
-const POSES_PL=["garde","souffle","marche","arme","frappe","suivi","menace","touche"];
-function dessinerPlanche(){
-  const T=TYPES_PL[PL.i], A=ARCH[T];
-  const mul=.95/A.ech;                 /* taille normalisee pour comparer le detail */
-  const cols=4, pas=W/cols, lignes=[150,300];
-  cx.textAlign="left";cx.fillStyle=ENCRE;
-  cx.font='600 15px "Shippori Mincho",serif';
-  cx.fillText(T,14,24);
-  cx.font='10px ui-monospace,Menlo,monospace';cx.globalAlpha=.55;
-  cx.fillText("echelle reelle "+A.ech+"   arme "+A.arme+"   tete "+A.tete
-             +"   ("+(PL.i+1)+"/"+TYPES_PL.length+")",14,38);
-  cx.globalAlpha=1;
-  POSES_PL.forEach((po,i)=>{
-    const base=lignes[Math.floor(i/cols)], x=pas*(i%cols+.5);
-    cx.globalAlpha=.18;ligne([[x-pas*.40,base],[x+pas*.40,base]],1,.4);cx.globalAlpha=1;
-    ombre(x,base,20*mul*A.ech,.15);
-    guerrier(x,base,T,po,tick,1,mul,VENT());
-    cx.textAlign="center";cx.fillStyle=ENCRE;cx.globalAlpha=.62;
-    cx.font='10px ui-monospace,Menlo,monospace';
-    cx.fillText(po,x,base+15);cx.globalAlpha=1})
-}
-
-/* ---------- 均 · les curseurs d'equilibrage ----------
-   Les memes valeurs que EQ, avec leur plage. On les bouge en jouant :
-   c'est la seule facon de savoir si la courbe monte ou si elle saute. */
-const EQ_REG=[
-  ["dgt",       "petit · frappe",  8, 80, 1],
-  ["cad",       "petit · cadence", 1.0, 3.5, .05],
-  ["pvBase",    "petit · garde",   6, 40, 1],
-  ["dgtPas",    "frappe · palier", 0, .40, .01],
-  ["dgtMonte",  "montée frappe",   0, 1.2, .05],
-  ["pvMonte",   "montée garde",    0, 1.5, .05],
-  ["dgtBoss",   "masque · frappe", 10, 120, 1],
-  ["pvBoss",    "masque · garde",  1.5, 12, .1],
-  ["rendMort",  "rendu par mort",  0, .30, .01],
-  ["rendEtape", "rendu par étape", 0, .40, .01],
-  ["front2",    "front à deux",    0, 1, .05],
-  ["front3",    "front à trois",   0, 1, .05],
-  ["frontPv",   "front · garde",   .4, 1.2, .05],
-  ["frontDgt",  "front · frappe",  .3, 1.2, .05],
-  ["gardien",   "gardien · garde", .3, 3, .05]
-];
-function eqMarcheTxte(){
-  const m=eqMarche();
-  const d=EQ_DEF.pvBoss*(EQ_DEF.dgtBoss/EQ_DEF.dgt)*(EQ_DEF.cad/EQ_DEF.cadBoss);
-  /* un front de trois dure frontPv×3 fois plus longtemps sous une frappe
-     frontDgt×3 : ce produit dit ce qu'il coute face aux memes hommes pris
-     un a un, et c'est le chiffre qui surprend. */
-  const f3=3*EQ.frontPv*3*EQ.frontDgt/3;
-  return "un masque coûte "+m.toFixed(1)+" petits hommes de la même étape"
-       + "  (à l'origine : "+d.toFixed(1)+")\n"
-       + "un front de trois coûte "+f3.toFixed(1)+" fois les mêmes hommes pris séparément"
-       + "  ·  une étape de 6 rend "+Math.round(EQ.rendMort*600)+" % de garde";
-}
-function eqRefresh(){
-  const e=$("eqMarche"); if(e)e.textContent=eqMarcheTxte();
-  EQ_REG.forEach(r=>{const i=$("eq_"+r[0]);
-    if(!i)return;
-    i.value=EQ[r[0]];
-    const b=i.nextElementSibling;
-    if(b)b.textContent=(+EQ[r[0]]).toFixed(r[4]<1?2:0)})
-}
-function eqCurseurs(){
-  const box=$("eqreg"); if(!box||box.dataset.fait)return; box.dataset.fait="1";
-  EQ_REG.forEach(r=>{
-    const l=document.createElement("label");
-    l.innerHTML='<span>'+r[1]+'</span><input id="eq_'+r[0]+'" type="range" min="'+r[2]
-      +'" max="'+r[3]+'" step="'+r[4]+'" value="'+EQ[r[0]]+'"><b></b>';
-    const inp=l.querySelector("input");
-    inp.oninput=()=>{EQ[r[0]]=+inp.value;eqRefresh();
-      /* l'ennemi en cours garde ses vieilles valeurs : on le repond pour
-         que le curseur se sente tout de suite */
-      if(E&&!E.mort&&!E.zone){const t=E.pv/E.pvMax;E=null;pondre();
-        if(E){E.pv=Math.max(1,Math.round(E.pvMax*t));maj()}}};
-    box.appendChild(l)});
-  eqRefresh()
-}
-
-/* ---------- admin ---------- */
-let VIT=1, AUTO=0;
-const estAdmin=()=>$("admin").classList.contains("on");
-function adminSet(on){return;$("admin").classList.toggle("on",on);
-  if(on){eqCurseurs();majBoutons();adRefresh()}}
-function majBoutons(){
-  ["s1","s5","s25"].forEach(k=>document.querySelector('[data-a="'+k+'"]')
-    .classList.toggle("on",+k.slice(1)===VIT));
-  [0,1,2,3,4].forEach(i=>{const b=document.querySelector('[data-a="monde'+i+'"]');
-    if(b)b.classList.toggle("on",(S.monde||0)===i)});
-  const ba=document.querySelector('[data-a="mondeauto"]');
-  if(ba){ba.classList.toggle("on",!!S.auto);
-    /* « tous les 50 » datait du temps ou la region etait une division du
-       compte de morts. Elle se compte en etapes depuis longtemps. */
-    ba.textContent=S.auto?"auto : régions enchaînées":"auto : régions FIGÉES"}
-  const bh=document.querySelector('[data-a="sauth"]');
-  if(bh){bh.classList.toggle("on",!!SAUT_HA);
-    bh.textContent="stations : "+(SAUT_HA?"traversées":"on s'arrête")}
-  document.querySelector('[data-a="auto"]').classList.toggle("on",!!AUTO);
-  document.querySelector('[data-a="auto"]').textContent="auto-frappe : "+(AUTO?"oui":"non")
-}
-function adRefresh(){
-  $("adLog").textContent=
-    "mon "+num(S.mon)+"   étape "+S.voie+" ("+(S.etpI||0)+"/"+(S.etpN||1)+")"+
-      "   tués "+S.tues+"   honneur "+S.honneur+
-    "\nhalte "+iHalte()+"   terre "+(zoneDe(S.voie)+1)+"/"+ZONE_N+
-      " de "+zoneLong(zoneDe(S.voie))+" étapes, gardien à "+zoneFin(S.voie)+
-      " (dans "+zoneReste(S.voie)+")"+
-    "\nfourchette "+etpMin(S.voie)+"-"+etpMax(S.voie)+
-    "\nfrappe "+num(degClic())+"   dps "+num(dps())+"   ×global "+multGlobal().toFixed(2)+
-    "\nmonde "+monde().nom+"   distance "+Math.round(ROUTE.d)+" px"+
-    "   region visee "+MONDES[regionCible()].kan+(TR.actif?"   TRANSITION":"")+
-    (TEST.on?"\n試 MODE D'ESSAI — frappe "+num(TEST.deg)+", garde inépuisable":"")+
-    "\ndidacticiel "+(tuActif()?("étape "+tu()+"/"+TU_FIN):"terminé")+
-    "\ngarde "+S.vie.toFixed(0)+" %   réduction "+Math.round((1-reduction())*100)+
-      " %   soin "+soinSec().toFixed(1)+" %/s"+
-    (E?"\nennemi "+E.nom+"   "+num(Math.max(0,E.pv))+" / "+num(E.pvMax)+
-       (E.boss?"   oni, "+Math.ceil(E.t)+" s":""):"")
-}
-function setVoie(v){ouvrirEtape(Math.max(1,v));S.station=iHalte();E=null}
-function tuerVite(){if(E&&!E.mort){tuer();E.mort=0;pondre()}}
-/* Le panneau ecoute les clics et lit data-a. On expose l'action pour
-   pouvoir l'appeler sans souris — les bancs d'essai en ont besoin. */
-function agirAdmin(a){
-  if(!a)return;
-  const tous=n=>AMEL.forEach(x=>S.niv[x.id]=Math.max(0,S.niv[x.id]+n));
-  if(a==="m3")S.mon+=1e3; else if(a==="m6")S.mon+=1e6; else if(a==="m9")S.mon+=1e9;
-  else if(a==="mx")S.mon=Math.max(10,S.mon*10); else if(a==="m0")S.mon=0;
-  else if(/^v-?\d+$/.test(a))setVoie(S.voie+ +a.slice(1));
-  else if(a==="r1")tous(1); else if(a==="r10")tous(10); else if(a==="r50")tous(50);
-  else if(a==="r0")AMEL.forEach(x=>S.niv[x.id]=0);
-  else if(a==="h0")S.honneur=0;
-  else if(/^h\d+$/.test(a))S.honneur+= +a.slice(1);
-  else if(a==="kill")tuerVite();
-  else if(a==="kill10"){for(let i=0;i<10;i++)tuerVite()}
-  else if(a==="boss"){S.tues=S.tues-(S.tues%10)+9;E=null}
-  else if(a==="vie100")S.vie=gardeMax();
-  else if(a==="vie10")S.vie=gardeMax()*.1;
-  else if(a==="tuemoi"){S.vie=0;mourir()}
-  else if(a==="s1"||a==="s5"||a==="s25"){VIT=+a.slice(1);majBoutons()}
-  else if(a==="auto"){AUTO^=1;majBoutons()}
-  else if(a==="sauth"){SAUT_HA^=1;majBoutons();
-    note(SAUT_HA?"Les stations sont traversées — leur effet s'applique au passage."
-                :"On s'arrête de nouveau aux stations.")}
-  else if(a==="puits"){puitsCD=0;note("Puits rechargé.")}
-  else if(a==="lame+"||a==="lame-"){
-    S.lame=(((S.lame|0)+(a==="lame+"?1:-1))+LAMES.length)%LAMES.length;
-    const K=laSkin();svMarque();
-    note(K.kan+" "+K.nom+" — "+K.txt)}
-  else if(a==="auchamp"){
-    /* on donne le plan au passage : sans lui la porte des champs reste
-       fermee, et un bouton de test qui bute sur un verrou ne sert a rien */
-    if(!S.dons)S.dons={};
-    if(!S.dons.parchemin){S.dons.parchemin=1;note("Plan 図 remis pour le test.")}
-    if(BOU.ouvert)fermerBoutique();
-    if(ARB.ouvert)basculerVoie();
-    const L=LIEUX.find(x=>x.id==="champs");
-    if(mode!=="village")allerA("village");
-    PJ.x=L.x-34;PJ.y=294;PJ.tx=null;PJ.dir=1;
-    CAMV.x=Math.max(0,Math.min(MONDE-W,PJ.x-W*.45));
-    PJ.pres=proche();
-    note("Devant les champs. E pour descendre.");maj()}
-  else if(a==="eqraz"){
-    for(const k in EQ_DEF)EQ[k]=EQ_DEF[k];
-    eqRefresh();
-    if(E&&!E.mort&&!E.zone){E=null;pondre()}
-    note("Équilibrage : valeurs d'origine rétablies.")}
-  else if(a==="rendu"){
-    FIG.on=FIG.on?0:1;
-    e.target.textContent="墨 rendu : "+(FIG.on?"figure":"brut");
-    note(FIG.on?"Rendu figure : cerne, valeurs, réserves, brosse."
-               :"Rendu brut : les aplats d'origine, sans aucune passe.")}
-  else if(a==="neuf"){
-    NEUF.on=!NEUF.on;
-    e.target.textContent="九 gardien : "+(NEUF.on?"un neuvième par clic":"normal");
-    note(NEUF.on?"Chaque clic retire un neuvième de la garde totale du gardien."
-                :"Les dégâts sur le gardien reviennent à la normale.")}
-  else if(a==="test"){
-    TEST.on=!TEST.on;
-    e.target.textContent="試 mode d'essai : "+(TEST.on?"oui":"non");
-    if(TEST.on)S.vie=gardeMax();
-    note(TEST.on?("Mode d'essai : frappe à "+num(TEST.deg)+", garde inépuisable.")
-                :"Mode d'essai coupé. La frappe et la garde reviennent à la normale.")}
-  else if(a.startsWith("tu")&&/^tu[0-6]$/.test(a))tutoAller(+a.slice(2));
-  else if(a==="planche"){
-    if(mode==="planche")allerA("route");
-    else{mode="planche";$("lieu").style.display="none";
-         document.querySelector('[data-a="planche"]').classList.add("on")}}
-  else if(a==="plsuiv"){PL.i=(PL.i+1)%TYPES_PL.length;if(mode!=="planche")mode="planche"}
-  else if(a==="nu"){PL.nu^=1;
-    document.querySelector('[data-a="nu"]').textContent="décor : "+(PL.nu?"non":"oui");
-    document.querySelector('[data-a="nu"]').classList.toggle("on",!!PL.nu)}
-  else if(a==="shake"){secousse(11)}
-  else if(a==="yokai"){YO.force=YO.force?0:1;
-    document.querySelector('[data-a="yokai"]').classList.toggle("on",!!YO.force);
-    note(YO.force?"Les yōkai ne se cachent plus.":"Les yōkai reprennent l'ombre.")}
-  else if(a==="mondeauto"){S.auto=S.auto?0:1;majBoutons();
-    note(S.auto?("Les régions s'enchaînent : "+[0,1,2,3,4,5].map(zoneLong).join("/")
-                 +" étapes. Prochaine terre à l'étape "+(zoneFin(S.voie)+1)+".")
-               :"Régions figées — plus aucun changement de terre.")}
-  else if(/^monde\d$/.test(a)){
-    /* Celui-ci desaligne vraiment S.monde de l'etape : on gele, sinon la
-       progression te ramene aussitot. Mais on le DIT — c'etait silencieux,
-       et c'est ce silence qui faisait passer le gel pour un bug. */
-    S.auto=0;allerMonde(+a.slice(5));majBoutons();
-    note("Monde forcé — progression gelée. « auto » pour la relancer.")}
-  else if(a==="succ"){lancerSuccession();note("Succession lancée depuis l'admin.")}
-  else if(a==="intro"){rejouerIntro()}
-  else if(a==="zone2"){allerMonde(2);lancerZone(2,0)}
-  else if(a==="zone1"){allerMonde(1);lancerZone(1,0)}
-  else if(a==="zone4"){allerMonde(4);lancerZone(4,0)}
-  /* Les rizieres en ont deux : le miroir d'eau au seuil, le montage de la
-     famine a la ferme. On peut appeler l'une ou l'autre. */
-  /* Ces six boutons ne font QUE jouer une cinematique. Ils coupaient
-     S.auto au passage — et comme S.auto est sauvegarde avec le reste de S,
-     il ne se rallumait plus jamais : apres une seance a tester les
-     entrees de region, plus aucune terre ne changeait, quel que soit le
-     nombre d'etapes franchies. La zone devenait infinie.
-     Si la region visee ne correspond plus a l'etape apres l'apercu, la
-     progression ramene tranquillement le joueur ou il doit etre. C'est le
-     comportement correct, pas quelque chose dont il faut se proteger. */
-  else if(a==="zone3"){allerMonde(3);lancerZone(3,2,"entree")}
-  else if(a==="zone5"){allerMonde(5);lancerZone(5,4)}
-  else if(a==="zoneferme"){allerMonde(3);lancerZone(3,2,"ferme")}
-  else if(/^gd[0-4]$/.test(a)){
-    /* on emmene le joueur dans la bonne region, au bout de sa derniere
-       etape, et l'on efface la marque : sinon le gardien reste couche */
-    const i=+a.slice(2), id=MONDES[i].id;
-    /* pas de S.auto=0 ici : ouvrirEtape(fin) plus bas pose l'etape du
-       gardien de cette terre, donc regionCible() tombe deja juste */
-    allerMonde(i);
-    if(S.gardiens)delete S.gardiens[id];
-    if(id==="route")S.dons={};
-    /* l'etape du gardien de cette terre-la, dans le premier cycle */
-    let fin=0;for(let k=0;k<=i;k++)fin+=zoneLong(k);
-    ouvrirEtape(fin);S.etpI=Math.max(0,S.etpN-1);S.station=iHalte();
-    HALTE.actif=0;E=null;ROUTE.arret=false;DROP.length=0;FRAG.length=0;
-    note((GARDIENS[id]?GARDIENS[id].tiers[0].nom:"Le gardien")+" t'attend au bout de la zone.")}
-  else if(a==="mus"){MUS.on=!MUS.on;e.target.textContent="鼓 tambour : "+(MUS.on?"oui":"non");
-    if(!MUS.on)musArreter();else if(E&&E.zone&&!E.mort)musDemarrer();
-    note("Tambour "+(MUS.on?"rallumé":"coupé")+".")}
-  else if(a==="palier"){
-    if(!E||!E.zone)note("Le gardien n'est pas là.");
-    else{const n=Math.min(G_SEUIL.length-1,E.tier+1);
-      E.pv=E.pvMax*G_SEUIL[n]+1;verifPalier();
-      note("Garde poussée au palier "+n+".")}}
-  else if(a==="finzone"){
-    /* on se pose juste avant la derniere halte de la region courante */
-    const cible=Math.max(1,zoneFin(S.voie)-ETP_HALTE+1);
-    ouvrirEtape(cible);S.station=iHalte();E=null;ROUTE.arret=false;
-    note("Fin de région : étape "+S.voie+", le gardien est à l'étape "+zoneFin(S.voie)+".")}
-  else if(a.indexOf("ha_")===0){
-    /* l ancienne table STATIONS n existe plus : on pioche dans le vivier
-       de noms du type demande, pour la region courante */
-    const t=a.slice(3);
-    const V=NOMS_HALTE[monde().id]||NOMS_HALTE.route;
-    const L=V[t];
-    S.station=iHalte();
-    HALTE.wx=ROUTE.d+660;HALTE.type=t;
-    HALTE.nom=t==="appel"?"La ferme du bas-village":(L?L[0]:t);
-    HALTE.fait=0;HALTE.actif=1;HALTE.ban=0;
-    note("Station forcée : "+HALTE.nom+".")}
-  else if(a==="fincine"){
-    if(mode==="zone")finZone();
-    else if(mode==="succession")finSuccession();
-    else if(mode==="intro"||mode==="titre"){INTRO.f=ACTE.titre;mode="titre";majEcrans()}}
-  else if(a==="raz"){S.mon=0;S.honneur=0;S.retraites=0;AMEL.forEach(x=>S.niv[x.id]=0);
-    setVoie(1);VIT=1;AUTO=0;majBoutons();note("Tout est remis à zéro.")}
-  maj();adRefresh()
-}
-$("admin").addEventListener("click",e=>{
-  const a=e.target.dataset&&e.target.dataset.a;
-  if(a)agirAdmin(a)});
-addEventListener("keydown",e=>{
-  if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==="a"){e.preventDefault();adminSet(!estAdmin())}
-  /* 墨 · bascule des deux rendus sans passer par le panneau : c'est en
-     plein combat qu'on voit lequel des deux tient. */
-  if(false){e.preventDefault();
-    FIG.on=FIG.on?0:1;
-    const b=document.querySelector('[data-a="rendu"]');
-    if(b)b.textContent="墨 rendu : "+(FIG.on?"figure":"brut");
-    note(FIG.on?"Rendu figure.":"Rendu brut.")}});
-let sc=0,st=0;
-$("sceau").style.cursor="pointer";
-$("sceau").title="Triple-clic : mode admin";
-$("sceau").onclick=()=>{const n=Date.now();if(n-st>700)sc=0;st=n;
-  if(++sc>=3){sc=0;adminSet(!estAdmin())}};
-if(/admin/i.test(location.hash+location.search))adminSet(true);
-
+/* ---------- 始 · le demarrage ----------
+   Dernier fichier du jeu : tout est defini, on branche les commandes,
+   on recharge la partie et l'on choisit le premier ecran. */
 $("passer").onclick=()=>{
   if(mode==="zone"){finZone();return}
   if(mode==="succession"){finSuccession();return}
@@ -15806,129 +14907,17 @@ $("passer").onclick=()=>{
    partie : Sekigahara ne se raconte qu'une fois par ronin. */
 function lancerJeu(){if(mode!=="titre")return;
   S.introVue=1;svMarque();
-  /* 装 · on ne part pas sans savoir qui part. Une fois l'allure arretee,
-     on ne repasse plus par ici : le bouton de la barre suffit. */
+  /* 装 · on ne part pas sans savoir qui part */
   if(!S.look||!S.look.fait){atOuvrir("route",1);return}
   allerA("route");majEcrans()}
 cv.addEventListener("click",lancerJeu);
-/* --- 記 · la barre des comptes --- */
-function majComptes(){
-  const sel=$("cptSel");if(!sel)return;
-  const l=svComptes();
-  sel.innerHTML="";
-  const o0=document.createElement("option");
-  o0.value="";o0.textContent=SV_OK?"— aucun compte —":"enregistrement indisponible";
-  sel.appendChild(o0);
-  l.forEach(c=>{const o=document.createElement("option");
-    o.value=c.id;o.textContent=c.nom+"  · étape "+(c.voie||1);
-    if(c.id===SV_compte)o.selected=true;sel.appendChild(o)});
-  $("cptEtat").textContent=SV_compte?"enregistré automatiquement":
-    (SV_OK?"rien n'est enregistré tant qu'aucun compte n'existe":"");
-}
-$("cptSel").onchange=e=>{const id=e.target.value;
-  if(!id){SV_compte=null;majComptes();return}
-  if(!svCharger(id))note("Ce compte est illisible.")};
-$("cptNew").onclick=()=>{
-  const n=prompt("Nom du compte :","");
-  if(n===null)return;svNouveau(n)};
-$("cptSave").onclick=()=>{
-  if(!SV_compte){note("Crée d'abord un compte.");return}svSauver()};
-$("cptDel").onclick=()=>{
-  if(!SV_compte){note("Aucun compte sélectionné.");return}
-  const c=svComptes().find(x=>x.id===SV_compte);
-  if(confirm("Effacer le compte « "+(c?c.nom:"?")+" » ? C'est définitif."))
-    svSupprimer(SV_compte)};
-$("cptExp").onclick=()=>{
-  const t=svCode();
-  if(!t){note("Rien à copier.");return}
-  if(navigator.clipboard&&navigator.clipboard.writeText)
-    navigator.clipboard.writeText(t).then(
-      ()=>note("Code copié : "+t.length+" caractères. Colle-le sur l'autre appareil."),
-      ()=>prompt("Copie ce code :",t));
-  else prompt("Copie ce code :",t)};
-/* Reprendre une partie venue d'ailleurs — d'un code ou d'un fichier.
-   Sans compte ouvert, on en cree un : sinon la partie importee vivait le
-   temps de l'onglet et disparaissait a la fermeture. C'etait le cas le
-   plus courant, puisqu'on importe justement quand on n'a rien ici. */
-function svReprendre(p,source){
-  if(!p||!p.s){note("Sauvegarde illisible.");return false}
-  if(SV_compte&&!confirm("Remplacer la partie en cours par celle-ci ?"))return false;
-  svAppliquer(p);
-  if(!SV_compte){
-    const nom=(p.nom||"").slice(0,18)||("reprise "+new Date().toLocaleDateString("fr-FR"));
-    const id=svIdNeuf();
-    const l=svComptes();
-    l.push({id,nom,cree:Date.now(),vu:Date.now(),voie:S.voie,record:S.record});
-    svListe(l);SV_compte=id}
-  /* TR.actif garde la distance a laquelle la transition a commence. Si
-     ROUTE.d repart de zero sans le desarmer, l'ecart ne repasse jamais
-     au-dessus de TR.len : majRegion() sort alors sur son premier test, a
-     chaque image, et plus aucune region ne change. allerMonde() et
-     finSuccession() le desarment deja ; les chargements l'oubliaient. */
-  TR.actif=0;
-  E=null;ROUTE.d=0;ROUTE.arret=false;DROP.length=0;FRAG.length=0;
-  allerMonde(S.monde|0);allerA("route");
-  if(!S.etpN)ouvrirEtape(S.voie||1);
-  S.station=iHalte();HALTE.actif=0;pondre();maj();
-  svSauver(1);majComptes();sonLire();
-  note("Partie reprise depuis "+source+" : étape "+S.voie+".");
-  return true}
 
-$("cptImp").onclick=()=>{
-  const t=prompt("Colle ici le code d'une partie :","");
-  if(!t)return;
-  svReprendre(svLireCode(t),"un code")};
+/* on n'enregistre pas a chaque geste, mais on n'en perd jamais un a la fermeture */
+addEventListener("beforeunload",()=>svSauver());
+addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")svSauver()});
+const SV_reprise=svDemarrer();
 
-/* Le fichier plutot que le code : le code d'une partie avancee depasse la
-   longueur qu'une boite de dialogue accepte, et se coupait en silence. */
-$("cptDl").onclick=()=>{
-  const c=SV_compte?svComptes().find(x=>x.id===SV_compte):null;
-  const nom=(c?c.nom:"partie").replace(/[^\w\-]+/g,"-").slice(0,18)||"partie";
-  const d=new Date(), p2=n=>String(n).padStart(2,"0");
-  const a=document.createElement("a");
-  const b=new Blob([JSON.stringify(svPaquet())],{type:"application/json"});
-  a.href=URL.createObjectURL(b);
-  a.download="itto-"+nom+"-"+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+".json";
-  document.body.appendChild(a);a.click();
-  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
-  note("Sauvegarde téléchargée. Garde ce fichier : il rouvre la partie n'importe où.")};
-
-$("cptFic").onclick=()=>$("cptFicIn").click();
-$("cptFicIn").onchange=e=>{
-  const f=e.target.files&&e.target.files[0];
-  e.target.value="";
-  if(!f)return;
-  const r=new FileReader();
-  r.onload=()=>{let p=null;
-    try{p=JSON.parse(r.result)}catch(err){p=svLireCode(r.result)}
-    svReprendre(p,"le fichier")};
-  r.onerror=()=>note("Ce fichier n'a pas pu être lu.");
-  r.readAsText(f)};
-/* on n'enregistre pas a chaque geste, mais on n'en perd jamais un a la
-   fermeture : la derniere ecriture se fait au moment ou l'on s'en va */
-addEventListener("beforeunload",()=>{if(SV_compte)svSauver(1)});
-addEventListener("visibilitychange",()=>{
-  if(document.visibilityState==="hidden"&&SV_compte)svSauver(1)});
-/* le dernier compte ouvert se recharge tout seul */
-let SV_reprise=0;
-(function(){
-  if(!SV_OK)return;
-  const l=svComptes();
-  if(!l.length)return;
-  const der=l.slice().sort((a,b)=>(b.vu||0)-(a.vu||0))[0];
-  if(der&&svCharger(der.id,1))SV_reprise=1})();
-if(SV_OK&&!SV_compte){
-  /* CrazyGames : pas de gestion de comptes à l'écran, la partie s'enregistre toute seule */
-  const l=svComptes(), id=svIdNeuf();
-  l.push({id,nom:"Ronin",cree:Date.now(),vu:Date.now(),voie:S.voie,record:S.record});
-  svListe(l);SV_compte=id;svSauver(1)}
-majComptes();
-$("pleinBtn").onclick=()=>{pleinEcran();bruit("clic")};
-$("recBtn").onclick=()=>recBasculer();
-recMaj();
-majPlein();
-/* Une premiere mesure une fois la page posee : avant la mise en page, la
-   toile n'a pas encore sa largeur d'affichage. */
+/* une premiere mesure une fois la page posee, puis au chargement complet */
 majResolution(1);
 addEventListener("load",()=>majResolution(1));
 
@@ -15937,60 +14926,20 @@ $("sonBtn").onclick=()=>{SN.on=SN.on?0:1;snReveiller();sonMaj();
 $("sonM").oninput=e=>{SN.volM=+e.target.value;snReveiller();sonMaj()};
 $("sonB").oninput=e=>{SN.volB=+e.target.value;snReveiller();sonMaj();bruit("clic")};
 $("sonM").value=SN.volM;$("sonB").value=SN.volB;
-
 sonLire();
 
-/* Ouvert par double-clic, le jeu tourne en file:// — et la, chaque fichier
-   a son propre coffre : itto_44.html ne voit pas les comptes crees dans
-   itto_43.html, ni la meme page rangee dans un autre dossier. Ce n'est pas
-   la sauvegarde qui casse, c'est l'adresse qui change. On le dit une bonne
-   fois, plutot que de laisser croire a une perte. */
-(function(){
-  const av=$("cptAvert");if(!av)return;
-  if(location.protocol!=="file:"){
-    if(!SV_OK){
-      av.innerHTML="<b>Ce navigateur refuse d'enregistrer.</b> "
-        +"Vérifie qu'il n'est pas en navigation privée, et que les cookies "
-        +"ne sont pas bloqués pour cette page.";
-      av.classList.add("on")}
-    return}
-  const n=svComptes().length;
-  av.innerHTML="<b>Cette page est ouverte depuis un fichier.</b> "
-    +"Les comptes sont alors attachés à ce fichier précis : le renommer, le déplacer, "
-    +"ou ouvrir une nouvelle version repart d'une ardoise vide. Les anciens comptes "
-    +"ne sont pas perdus — ils sont restés avec l'ancien fichier."
-    +"<br>Pour reprendre une partie ici : rouvre l'ancienne page, "
-    +"<b>télécharger</b>, puis reviens et <b>ouvrir un fichier</b>."
-    +(n?"":"<br>Pour n'avoir plus à le refaire : garde toujours le même nom de fichier "
-        +"au même endroit, et écrase-le à chaque mise à jour.");
-  av.classList.add("on")})();
-
-/* ---------- 続 · reprendre ----------
-   Le compte se rechargeait deja tout seul, mais on repartait quand meme
-   de l'introduction : la fuite de Sekigahara, puis le titre, puis un clic
-   — trois ecrans avant de retrouver une partie qu'on avait laissee a
-   l'etape quatre-vingt.
-   On ne rejoue plus ce qu'on a deja vu. Une partie neuve, elle, commence
-   toujours par le commencement : c'est la seule facon d'en comprendre la
-   premiere image.
-   Rien d'autre n'est saute — le didacticiel reprend a son etape, et les
-   cinematiques de region gardent leur propre memoire dans S.zones. */
+/* 続 · reprendre. Une partie neuve commence par l'introduction ; une
+   partie deja lancee repart directement sur la route — le didacticiel
+   reprend a son etape, les cinematiques de region gardent leur memoire. */
 if(SV_reprise&&S.introVue){
   INTRO.f=ACTE.titre;
   allerMonde(S.monde|0);
-  /* TR.actif garde la distance a laquelle la transition a commence. Si
-     ROUTE.d repart de zero sans le desarmer, l'ecart ne repasse jamais
-     au-dessus de TR.len : majRegion() sort alors sur son premier test, a
-     chaque image, et plus aucune region ne change. allerMonde() et
-     finSuccession() le desarment deja ; les chargements l'oubliaient. */
-  TR.actif=0;
+  TR.actif=0;            /* sinon majRegion() resterait bloquee sur l'ancienne transition */
   E=null;ROUTE.d=0;ROUTE.arret=false;DROP.length=0;FRAG.length=0;
   if(!S.etpN)ouvrirEtape(S.voie||1);
   S.station=iHalte();HALTE.actif=0;
   allerA("route");
   note("Tu reprends la route — étape "+S.voie+".")
-}else{
-  0
 }
 majEcrans();
 pondre();maj();
@@ -16220,7 +15169,7 @@ pondre();maj();
   }
   function start() { D.documentElement.lang = L; hook(); walk(D.body); }
   function set(code) {          // change de langue : on enregistre puis on recharge
-    try { if (typeof svSauver === "function") svSauver(1); } catch (e) {}
+    try { if (typeof svSauver === "function") svSauver(); } catch (e) {}
     try { W.LS.setItem("itto.lang", code); } catch (e) {}
     location.reload();
   }
@@ -16560,9 +15509,9 @@ function initGuide(){
     function placeJr(){var mob=innerWidth<=620;
       if(mob&&jr.parentNode!==fe)fe.insertBefore(jr,fr);
       else if(!mob&&jr.parentNode===fe)cvEl.appendChild(jr)}
-    setInterval(function(){placeJr();fit();
+    setInterval(function(){placeJr();fit();cvEl.dataset.mode=mode;fr.dataset.mode=mode},250);placeJr();fit();
     /* retour tactile : une vibration brève à chaque frappe */
-    fr.addEventListener("pointerdown",function(e){if(e.pointerType==="touch"&&navigator.vibrate)try{navigator.vibrate(8)}catch(_){}});cvEl.dataset.mode=mode;fr.dataset.mode=mode},250);placeJr();fit();
+    fr.addEventListener("pointerdown",function(e){if(e.pointerType==="touch"&&navigator.vibrate)try{navigator.vibrate(8)}catch(_){}});
     /* --- gameplayStart / Stop --- */
     var JEU={route:1,halte:1,champ:1,village:1};
     function wantPlay(){return !window.CG_PAUSE&&document.visibilityState==="visible"&&!!JEU[mode]}
@@ -16586,9 +15535,6 @@ function initGuide(){
     var _fz=finZone;finZone=function(){var r=_fz.apply(this,arguments);setTimeout(pub,1500);return r};
     var _ls=lancerSuccession;lancerSuccession=function(){
       var r=_ls.apply(this,arguments);try{if(SDK)SDK.game.happytime()}catch(e){}return r};
-    /* --- sauvegarde à la fermeture --- */
-    document.addEventListener("visibilitychange",function(){
-      if(document.visibilityState==="hidden"){try{if(SV_compte)svSauver(1)}catch(e){}}})
   }
 
   if(sdkOk()){

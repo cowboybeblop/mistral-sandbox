@@ -5,14 +5,12 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;
   -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #feuille{max-width:none;width:100%;height:100vh;height:100dvh;min-height:0;box-shadow:none;
   display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;position:relative}
-#feuille>header{display:none}
 #scene{position:relative;flex:none;margin:0 auto;width:100%}
 #scene>canvas{width:100%}
 #scene #passer{right:12px;top:auto;bottom:12px;margin:0}
 #scene #tuto{top:10px;margin:0}
 #scene #jrPlein{position:absolute;bottom:4px}
 #feuille>#barre,#feuille>#frapper,#feuille>#lieu{flex:none}
-#admin,#cpt,#cptAvert,#journal,#recTemoin,#pleinBtn,#recBtn{display:none!important}
 #jrPlein{display:block;z-index:30}
 #barre{padding:7px 16px;gap:10px 14px}
 #barre .val{font-size:17px}
@@ -45,7 +43,6 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;
 #sonBar{display:none;position:fixed;top:48px;right:8px;z-index:58;margin:0;padding:10px 12px;
   background:var(--papier);border:1px solid var(--encre);flex-direction:column;align-items:stretch;gap:8px}
 #sonBar.open{display:flex}
-#sonBar #recBtn{display:none}
 #scene[data-mode=atelier] #jrPlein,#scene[data-mode=intro] #jrPlein,#scene[data-mode=titre] #jrPlein{display:none}
 #frapper{margin-top:auto}
 @media(max-width:620px){

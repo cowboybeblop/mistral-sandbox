@@ -162,7 +162,6 @@ function reduction(){let m=1;AMEL.forEach(a=>{if(a.red)m*=Math.pow(1-a.red,lvl(a
   return Math.max(.22,m)}
 function soinSec(){let x=0;AMEL.forEach(a=>{if(a.soin)x+=lvl(a.id)*a.soin});return x}
 function degClic(){
-  if(TEST.on)return TEST.deg;
   let d=1;AMEL.forEach(a=>{if(a.dc)d+=lvl(a.id)*a.dc});
   let m=cumul("mc");AMEL.forEach(a=>{if(a.mc)m*=(1+lvl(a.id)*a.mc)});return d*m*multGlobal()*usure()*beni()*(1+aRang("tranchant")*.25)}
 function dps(){let d=0;AMEL.forEach(a=>{if(a.dp)d+=lvl(a.id)*a.dp});return d*multGlobal()*cumul("mp")}

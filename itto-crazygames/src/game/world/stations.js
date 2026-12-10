@@ -473,24 +473,6 @@ function agirHalte(){
 }
 
 /* ---------- le lieu, dessine en coordonnees du monde ---------- */
-function abriHalte(x,y){
-  forme([[x-46,y],[x-46,y-30],[x+34,y-30],[x+34,y]],1.1);
-  cx.fillStyle=PAPIER;cx.fillRect(x-40,y-24,68,24);
-  forme([[x-58,y-28],[x+46,y-36],[x+46,y-27],[x-58,y-19]],1.3);
-  for(const d of[-1,1])ligne([[x+d*44,y-32],[x+d*46,y]],2.6,.7);
-  forme([[x-30,y],[x+6,y],[x+6,y-9],[x-30,y-9]],.9);
-  cx.globalAlpha=.5;
-  for(let i=0;i<4;i++){const p=((tick*.5+i*30)%120)/120;tache(x+22,y-40-p*36,2+p*4,1.2)}
-  cx.globalAlpha=1
-}
-function etalHalte(x,y){
-  forme([[x-40,y],[x+40,y],[x+40,y-26],[x-40,y-26]],1.1);
-  for(const d of[-1,1])ligne([[x+d*38,y-24],[x+d*32,y-74]],2.4,.7);
-  forme([[x-48,y-70],[x+44,y-78],[x+44,y-68],[x-48,y-60]],1.3);
-  for(let i=0;i<4;i++)tache(x-26+i*17,y-32,5.4,1.2);
-  ligne([[x-46,y-64],[x-52,y-30]],1.4,.9);
-  guerrier(x+2,y+2,"marchand","assis",tick,-1,.9,.3)
-}
 function autel(x,y){
   templeBois(x,y,1.15);
   forme([[x-150,y],[x-102,y],[x-102,y-16],[x-150,y-16]],1.1);
@@ -589,12 +571,6 @@ function pArche(x,y,e){                   /* l'arche de pierre : le seuil */
   cx.font='600 15px "Shippori Mincho",serif';
   cx.fillText("里",x,y-H+37);cx.textAlign="left"
 }
-/* Reserve pour une zone a venir : le meme lieu, mais en froid.
-   Gris de pierre, murs blancs, ciel bleu delave — rien de creme. */
-const FROID={ciel:["#c3ceda","#e7ecf0"],mont:["#b4c0cb","#9aa8b6"],
-             pierre:"#9aa1a6",pierreC:"#c2c8cc",pierreS:"#6e767d",
-             tuile:"#5d6870",tuileC:"#828e97",mur:"#f2f4f3",bleu:"#7d95ad"};
-
 function decorPorte(sx,complet,ouv){
   const b=sx(0), x0=sx(-300), x1=sx(760);
   cx.save();cx.beginPath();cx.rect(x0,0,x1-x0,H);cx.clip();
