@@ -111,9 +111,9 @@
       var others=0, kids=fe.children;
       for(var i=0;i<kids.length;i++){var el=kids[i];if(el===cvEl)continue;
         var cs=getComputedStyle(el);if(cs.display==="none"||cs.position==="fixed"||cs.position==="absolute")continue;
-        others+=el.offsetHeight+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0)}
+        others+=el.offsetHeight}   /* sans les marges : celle de FRAPPER (auto) vaut la place libre, et la compter faisait ramper la scène */
       var vh=fe.clientHeight, vw=fe.clientWidth;
-      var h=Math.max(vh-others,vh*.5), w=Math.min(vw,h*680/330);
+      var h=Math.max(vh-others-2,vh*.5), w=Math.min(vw,h*680/330);
       var key=Math.round(w)+"|"+vw+"|"+vh;
       if(key===lastKey)return;lastKey=key;
       cvEl.style.width=Math.floor(w)+"px"}
