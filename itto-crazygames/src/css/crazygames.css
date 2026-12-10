@@ -1,0 +1,60 @@
+/* ================= CrazyGames : mise en page intégrée =================
+   Le jeu vit dans une iframe de taille imposée, sans défilement de page :
+   la scène prend toute la hauteur que lui laissent la barre et le bouton. */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#feuille{max-width:none;width:100%;height:100vh;height:100dvh;min-height:0;box-shadow:none;
+  display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;position:relative}
+#feuille>header{display:none}
+#scene{position:relative;flex:none;margin:0 auto;width:100%}
+#scene>canvas{width:100%}
+#scene #passer{right:12px;top:auto;bottom:12px;margin:0}
+#scene #tuto{top:10px;margin:0}
+#scene #jrPlein{position:absolute;bottom:4px}
+#feuille>#barre,#feuille>#frapper,#feuille>#lieu{flex:none}
+#admin,#cpt,#cptAvert,#journal,#recTemoin,#pleinBtn,#recBtn{display:none!important}
+#jrPlein{display:block;z-index:30}
+#barre{padding:7px 16px;gap:10px 14px}
+#barre .val{font-size:17px}
+/* bestiaire et lignée : panneaux plein cadre, ouverts à la demande */
+#bestiaire,#lignee{display:none;position:fixed;inset:0;z-index:55;overflow:auto;
+  background:var(--papier);padding:20px max(22px,calc(50% - 360px)) 70px;border:none}
+#bestiaire.on,#lignee.on{display:block}
+.cine #bestiaire,.cine #lignee{display:none}
+.ovx{position:sticky;top:0;float:right;z-index:2;padding:7px 14px;background:var(--papier);
+  border:1px solid var(--encre);color:var(--encre);cursor:pointer;
+  font-family:"Shippori Mincho",serif;font-size:12px;letter-spacing:.12em}
+.ovx:hover{background:var(--encre);color:var(--papier)}
+#ligBtn{padding:7px 14px;background:none;border:1px solid var(--encre);color:var(--encre);
+  font-family:"Shippori Mincho",serif;font-size:11px;letter-spacing:.14em;cursor:pointer}
+#ligBtn:hover{background:var(--encre);color:var(--papier)}
+/* son : une pastille en haut à droite, qui ouvre les deux curseurs */
+#cgSon{position:fixed;top:8px;right:8px;z-index:58;width:34px;height:34px;padding:0;
+  border:1px solid var(--encre);background:rgba(232,222,197,.86);color:var(--encre);
+  font-size:16px;cursor:pointer;border-radius:2px;line-height:1}
+#cgSon.mute{opacity:.55;text-decoration:line-through}
+#cgLang{position:fixed;top:8px;right:48px;z-index:58;width:34px;height:34px;padding:0;
+  border:1px solid var(--encre);background:rgba(232,222,197,.86);color:var(--encre);
+  font-size:16px;cursor:pointer;border-radius:2px;line-height:1}
+#langMenu{display:none;position:fixed;top:48px;right:8px;z-index:59;margin:0;padding:6px;max-height:80vh;overflow:auto;
+  background:var(--papier);border:1px solid var(--encre);flex-direction:column;gap:2px;min-width:160px}
+#langMenu.open{display:flex}
+#langMenu button{background:none;border:0;color:var(--encre);text-align:left;padding:8px 10px;font-size:13px;cursor:pointer;
+  font-family:system-ui,sans-serif;letter-spacing:.02em;border-radius:2px}
+#langMenu button:hover,#langMenu button.on{background:var(--encre);color:var(--papier)}
+#sonBar{display:none;position:fixed;top:48px;right:8px;z-index:58;margin:0;padding:10px 12px;
+  background:var(--papier);border:1px solid var(--encre);flex-direction:column;align-items:stretch;gap:8px}
+#sonBar.open{display:flex}
+#sonBar #recBtn{display:none}
+#scene[data-mode=atelier] #jrPlein,#scene[data-mode=intro] #jrPlein,#scene[data-mode=titre] #jrPlein{display:none}
+#frapper{margin-top:auto}
+@media(max-width:620px){
+  #barre{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 10px;padding:8px 10px}
+  #barre .stat{min-width:0}#vieboite,#gardeboite{grid-column:span 2;min-width:0}
+  #barre button{grid-column:span 2;margin:0;padding:8px 6px;font-size:10.5px;letter-spacing:.08em}
+  .val{font-size:15px}.lab{font-size:9px;letter-spacing:.1em}
+  #tuto .bande{padding:7px 14px 9px}#tuto .t1{font-size:13px}#tuto .t2{font-size:10px;letter-spacing:.08em;margin-top:3px}
+  #frapper{padding:18px}
+  #jrPlein{position:static!important;padding:8px 12px;line-height:1.6;color:var(--lavis)}}
+
+#voieBtn{display:none}

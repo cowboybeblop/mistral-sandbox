@@ -1,0 +1,78 @@
+/* ===== Mobile portrait : scène plein écran, commandes posées dessus =====
+   La scène est centrée (et zoomée pendant les combats) sur un fond d'encre ;
+   le HUD flotte en haut, le sceau FRAPPER sous le pouce en bas. */
+@media(max-width:620px) and (orientation:portrait){
+  html,body{background:#191713}
+  #feuille{display:block;position:fixed;inset:0;height:auto;overflow:hidden;background:#191713;color:var(--papier)}
+  #scene{position:absolute;left:0;right:0;margin:0;overflow:hidden;background:#191713}
+  #scene>canvas{max-width:none;-webkit-mask-image:linear-gradient(transparent,#000 13%,#000 87%,transparent);
+    mask-image:linear-gradient(transparent,#000 13%,#000 87%,transparent)}
+  #barre{position:absolute;top:0;left:0;right:0;z-index:30;pointer-events:none;border:none;color:var(--papier);
+    background:linear-gradient(#191713 62%,rgba(25,23,19,0));
+    padding:calc(8px + env(safe-area-inset-top)) 14px 30px;gap:6px 8px;
+    display:grid;grid-template-columns:repeat(4,1fr)}
+  #barre button,#barre input{pointer-events:auto}
+  #barre #vieboite{order:1;grid-column:1/-1}#barre #gardeboite{order:2;grid-column:1/-1}
+  #barre .stat{order:3;min-width:0}#barre #vieboite,#barre #gardeboite{min-width:0}
+  #barre .stat:not(#vieboite):not(#gardeboite){background:rgba(37,34,28,.85);border-radius:3px;padding:3px 8px;align-items:flex-start}
+  #barre button{order:4}
+  .lab{color:#a79d80;font-size:8.5px;letter-spacing:.1em}.val{color:var(--papier);font-size:14px}
+  #vienom,#gardenom,#etape{color:#c9bfa2;font-size:10px;margin:0 0 2px}#etape{margin:2px 0 0}#etape b{color:var(--papier)}
+  #chrono{color:#d9776e}
+  #vie{height:7px;background:rgba(53,49,42,.9);border-color:#8a8168}#viefill{background:var(--papier)}
+  #garde{height:7px;background:rgba(53,49,42,.9)}
+  #barre button{background:rgba(37,34,28,.88);color:var(--papier);border:1px solid #4a4538;border-radius:3px;
+    padding:8px 2px;font-size:clamp(8px,2.4vw,10px);letter-spacing:.02em;grid-column:span 1;white-space:nowrap;overflow:hidden;margin:0}
+  #barre button:active,#barre button.on{background:var(--papier);color:#191713}
+  #barre #basc{grid-column:1/-1;font-size:11px;letter-spacing:.14em;padding:9px;order:3}
+  #basc.guide{border-color:var(--rouge);color:#e0867d}
+  #scene[data-mode=village]~#barre #vieboite,#scene[data-mode=village]~#barre #gardeboite{display:none}
+  #lieu{position:absolute!important;left:12px;right:12px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:30;
+    background:rgba(37,34,28,.9);color:var(--papier);border:1px solid #4a4538;border-radius:3px;padding:7px 12px;font-size:11px}
+  #lieu b{color:var(--papier)}
+  #jrPlein{position:absolute!important;left:0;right:0;bottom:calc(112px + env(safe-area-inset-bottom));z-index:29;
+    color:#c9bfa2;font-size:11px;padding:0 16px;line-height:1.5;text-shadow:none;text-align:center;pointer-events:none}
+  #scene[data-mode=route]~#jrPlein{bottom:calc(190px + env(safe-area-inset-bottom))}
+  @media(max-height:700px){#jrPlein{display:none}}
+  #jrPlein div:first-child{color:var(--papier)}
+  #frapper{position:absolute!important;z-index:31;color:var(--papier);-webkit-touch-callout:none;
+    left:96px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;padding:16px;
+    background:rgba(37,34,28,.92);border:1px solid #8a8168;border-radius:3px;font-size:13px;letter-spacing:.14em}
+  #frapper:active,#frapper.tape{background:rgba(37,34,28,.92)}
+  #frapper[data-mode=route]{left:50%;right:auto;bottom:calc(20px + env(safe-area-inset-bottom));
+    width:min(38vw,150px);height:min(38vw,150px);padding:0;border-radius:50%;transform:translateX(-50%);
+    background:var(--rouge);border:4px solid #191713;font-size:14px;letter-spacing:.12em;
+    box-shadow:0 0 0 2px var(--rouge),0 0 34px rgba(168,65,58,.5);transition:filter .07s}
+  #frapper[data-mode=route]:active,#frapper[data-mode=route].tape{background:#c0534a;transform:translateX(-50%) scale(.93)}
+  #frapper:disabled{background:var(--lavis);box-shadow:none}
+  #scene #tuto{position:fixed;top:auto;bottom:calc(min(38vw,150px) + 34px + env(safe-area-inset-bottom));left:0;right:0;margin:0}
+  #scene:has(#tuto.on)~#jrPlein{display:none}
+  #cgSon{top:auto;bottom:calc(24px + env(safe-area-inset-bottom));left:14px;right:auto;
+    background:rgba(25,23,19,.72);color:var(--papier);border-color:#8a8168}
+  #sonBar{top:auto;bottom:calc(66px + env(safe-area-inset-bottom));left:14px;right:auto}
+  #cgLang{top:auto;bottom:calc(24px + env(safe-area-inset-bottom));left:54px;right:auto;
+    background:rgba(25,23,19,.72);color:var(--papier);border-color:#8a8168}
+  #langMenu{top:auto;bottom:calc(66px + env(safe-area-inset-bottom));left:14px;right:auto}
+}
+/* ===== Portrait : les cinématiques passent en plein écran, couchées =====
+   La scène est large (680x330) : en portrait elle ne peut remplir l'écran qu'en
+   tournant d'un quart de tour. Aucune interaction n'y dépend des coordonnées. */
+@media(max-width:620px) and (orientation:portrait){
+  #feuille.cine{background:#000}
+  #feuille.cine #scene{position:fixed!important;left:50%;top:50%;margin:0;z-index:20;
+    width:min(100vh,calc(100vw*2.0606))!important;
+    transform:translate(-50%,-50%) rotate(90deg);background:#000}
+  #feuille.cine #jrPlein{display:none!important}
+  #feuille.cine #passer{right:auto;left:12px;bottom:12px}
+  /* panneaux peints sur la toile (forge, voie, plan du champ) : plein écran, couchés, et cliquables */
+  #feuille.pano{background:#000}
+  #feuille.pano #scene{position:fixed!important;left:50%;top:50%;margin:0;z-index:35;
+    width:min(100vh,calc(100vw*2.0606))!important;
+    transform:translate(-50%,-50%) rotate(90deg);background:#000}
+  #feuille.pano #jrPlein{display:none!important}
+  #feuille.cine #scene>canvas,#feuille.pano #scene>canvas{-webkit-mask-image:none;mask-image:none}
+  #feuille.pano #barre,#feuille.pano #frapper,#feuille.pano #basc,#feuille.pano #lieu{visibility:hidden}
+  #feuille.pano #scene #tuto{top:auto;bottom:6px;left:8px;right:8px}
+  body:has(#feuille.pano) #cgSon,body:has(#feuille.pano) #cgLang{display:none!important}
+  #voieBtn{display:block}
+}

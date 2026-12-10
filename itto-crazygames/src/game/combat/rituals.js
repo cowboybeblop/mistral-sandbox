@@ -423,3 +423,5 @@ function sanctuaireB(L){
     forme([[lx-7,by-14],[lx+7,by-14],[lx,by-20]],.6);
     tache(lx,by-11,1.5,.3,OR)}
 }
+
+const TYPES=[["Bandit","bandit"],["Rōnin déchu","ronin"],["Archer d'embuscade","archer"]];

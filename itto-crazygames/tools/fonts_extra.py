@@ -2,7 +2,7 @@
 """Génère les sous-ensembles de polices « extra » (cyrillique, latin étendu, japonais)
 pour les traductions, sans toucher aux polices de base de dist/fonts/.
 
-Les fichiers produits (dist/fonts/x-*.woff2) sont déclarés dans tools/fonts_extra.css
+Les fichiers produits (dist/fonts/x-*.woff2) sont déclarés dans src/css/fonts-extra.css
 avec un unicode-range qui ne liste QUE les caractères absents de la police de base :
 le français et l'anglais ne déclenchent donc jamais leur téléchargement.
 
@@ -17,7 +17,7 @@ from fontTools.ttLib import TTFont
 from fontTools import subset
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-I18N = os.path.join(ROOT, "tools", "i18n")
+I18N = os.path.join(ROOT, "src", "i18n")
 FONTS = os.path.join(ROOT, "dist", "fonts")
 src_dir = sys.argv[1]
 
@@ -86,7 +86,7 @@ for s in chars.values():
 # caractères de l'interface française (absents des polices de base) : petits fichiers « ui »
 # à part, pour que le français/l'anglais ne téléchargent pas les gros fichiers japonais
 ui = set()
-for pth in [os.path.join(I18N, "fr.txt")] + glob.glob(os.path.join(ROOT, "tools", "*.js")) + [os.path.join(ROOT, "tools", "build.py")]:
+for pth in [os.path.join(I18N, "fr.txt"), os.path.join(I18N, "en.txt"), os.path.join(ROOT, "src", "index.html")] + glob.glob(os.path.join(ROOT, "src", "**", "*.js"), recursive=True):
     for ch in open(pth, encoding="utf8").read():
         if ord(ch) > 0x7F and ord(ch) not in (0xA0, 0x2019):
             ui.add(ord(ch))
@@ -130,5 +130,5 @@ for face, sources in FACES:
     miss = need - covered
     report.append("%s : %d car. sans police (%s)" % (face, len(miss), "".join(chr(c) for c in sorted(miss))[:60]))
 
-open(os.path.join(ROOT, "tools", "fonts_extra.css"), "w", encoding="utf8").write("\n".join(css) + "\n")
+open(os.path.join(ROOT, "src", "css", "fonts-extra.css"), "w", encoding="utf8").write("\n".join(css) + "\n")
 print("\n".join(report))
