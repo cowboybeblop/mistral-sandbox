@@ -271,7 +271,7 @@ const MONDES=[
    cx.globalAlpha=.9;
    [60,300,430,640].forEach((x,i)=>ligne([[x,H+10],[x+40,H-14-i*6]],3,1.6));
    cx.globalAlpha=1})},
- types:[["Ashigaru 足軽","ashigaru"],["Porte-nagamaki 長巻","nagamaki"],
+ types:[["Ashigaru 足軽","ashigaru"],["Nagamaki bearer 長巻","nagamaki"],
         ["Siege archer","archer"]],
  boss:[["Horo-musha 母衣","horomusha"],["Taishō 大将","musha"]]},
 

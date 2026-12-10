@@ -818,3 +818,5 @@
 0832|na razie bez efektu
 0833|Nie masz jeszcze broni na sprzedaż. Może znajdziesz jakąś na wielkim polu bitwy.
 0834|Oni festiwalu 祭鬼
+0827|{0} pkt
+0835|Wojownik z nagamaki 長巻

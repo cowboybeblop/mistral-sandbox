@@ -818,3 +818,5 @@
 0832|noch keine Wirkung
 0833|Du hast noch keine Waffen zu verkaufen. Vielleicht findest du welche auf einem großen Schlachtfeld.
 0834|Fest-Oni 祭鬼
+0827|{0} Pkt.
+0835|Nagamaki-Träger 長巻

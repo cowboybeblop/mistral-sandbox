@@ -818,3 +818,5 @@
 0832|belum ada efek
 0833|Kau belum punya senjata untuk dijual. Mungkin kau bisa menemukannya di medan perang besar.
 0834|Oni festival 祭鬼
+0827|{0} poin
+0835|Pembawa nagamaki 長巻

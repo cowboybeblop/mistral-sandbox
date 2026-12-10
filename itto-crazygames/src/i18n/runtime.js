@@ -123,8 +123,10 @@
       if (mw === undefined && r.length > 4) {
         var k = ctx.font + "|" + t, v = fitC.get(k);
         if (v === undefined) {
-          var w0 = oMT.call(ctx, t).width, w1 = oMT.call(ctx, r).width;
-          v = w1 > w0 * 1.18 + 8 ? w0 * 1.18 + 8 : 0;
+          // place permise : 1,4 × la largeur anglaise, et au moins ~6 caractères de plus (mots courts)
+          var w0 = oMT.call(ctx, t).width, w1 = oMT.call(ctx, r).width,
+            px = +(/(\d+(?:\.\d+)?)px/.exec(ctx.font) || [0, 12])[1], lim = Math.max(w0 * 1.4 + 8, w0 + px * 3.6);
+          v = w1 > lim ? lim : 0;
           if (fitC.size > 4000) fitC.clear();
           fitC.set(k, v);
         }

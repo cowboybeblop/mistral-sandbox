@@ -39,7 +39,7 @@ function dessinerJauge(){
                          :I18N.T("next point in {0} [0:stage|stages]",J.reste),x+13,y-2);
   cx.globalAlpha=o;
   cx.textAlign="right";cx.font='600 10px "Shippori Mincho",serif';
-  cx.fillText(J.pts+" pt"+(J.pts>1?"s":""),x+L,y-2);
+  cx.fillText(I18N.T("{0} [0:pt|pts]",J.pts),x+L,y-2);
   /* la barre : trois crans, un par etape */
   cx.textAlign="left";
   cx.globalAlpha=o*.24;

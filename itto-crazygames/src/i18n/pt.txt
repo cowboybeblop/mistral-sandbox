@@ -818,3 +818,5 @@
 0832|sem efeito por enquanto
 0833|Você ainda não tem armas para vender. Talvez encontre algumas num grande campo de batalha.
 0834|Oni do festival 祭鬼
+0827|{0} [0:pt|pts]
+0835|Portador de nagamaki 長巻

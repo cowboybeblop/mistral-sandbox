@@ -818,3 +818,5 @@
 0832|henüz etkisi yok
 0833|Henüz satacak silahın yok. Belki büyük bir savaş alanında bulursun.
 0834|Festival onisi 祭鬼
+0827|{0} puan
+0835|Nagamaki taşıyıcı 長巻

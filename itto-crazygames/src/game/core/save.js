@@ -21,7 +21,7 @@ function svPaquet(){
 /* Le bestiaire est indexe par le nom affiche. Avant le passage du jeu a
    l'anglais, ces noms-la etaient en francais : on les renomme au chargement. */
 const BEST_FR={"Rōnin déchu":"Fallen rōnin","Archer d'embuscade":"Ambush archer",
-  "Général en armure 武者":"Armored general 武者","Archer de siège":"Siege archer",
+  "Général en armure 武者":"Armored general 武者","Archer de siège":"Siege archer","Porte-nagamaki 長巻":"Nagamaki bearer 長巻",
   "Paysan 百姓":"Peasant 百姓","Archer des levées":"Levee archer",
   "Le chef de village 庄屋":"The village headman 庄屋","Maître artificier 火工":"Master pyrotechnist 火工",
   "Le démon aux visages 面鬼":"The demon of faces 面鬼","Le maître du festival 祭主":"The festival master 祭主",

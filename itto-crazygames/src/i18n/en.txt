@@ -820,3 +820,5 @@
 0832|no effect yet
 0833|You have no weapons to sell yet. You might find some on a great battlefield.
 0834|Festival oni 祭鬼
+0827|{0} [0:pt|pts]
+0835|Nagamaki bearer 長巻
