@@ -251,9 +251,7 @@
 0251|Depois. O ferreiro primeiro — é ele quem está com a sua lâmina.
 0252|Os monges o olham. Você não caminhou o bastante.
 0253|Esta terra não é de ninguém. Atenda ao chamado, na fazenda da vila baixa.
-0254|Jogo salvo.
 0255|Não foi possível salvar: memória do navegador cheia ou bloqueada.
-0256|salvo
 0257|道 SEGUIR O CAMINHO
 0258|里 PARA A ALDEIA
 0259|Mão firme
@@ -324,7 +322,6 @@
 0324|O ferreiro abre seu baú.
 0325|A lâmina morde melhor. A aldeia se estende ainda para o leste.
 0326|Você sabe o que é preciso saber. O resto se aprende andando.
-0327|Tutorial: concluído.
 0328|刃 · a lâmina
 0329|quebrada, ainda morde a ×0,45 em vez de ×0,15
 0330|魂 · a alma
@@ -543,11 +540,7 @@
 0543|A cabaça
 0544|As tassetes
 0545|O rosário
-0546|você retoma o fôlego. Guarda restabelecida.
-0547|um mascate compra {0} lâmina[0:|s] de você por {2} 銭.
-0548|o mascate não tem nada para você hoje.
-0549|você se inclina sob o arco. A lâmina parece mais leve.
-0550|Ele compra {0} lâmina[0:|s] de você por {2} 銭.
+0550|Ele compra {0} lâmina[0:|s] de você por {1} 銭.
 0551|O recolhimento lhe concede {0} de via
 0552|ele morrerá com você.
 0553|um ponto
@@ -555,7 +548,7 @@
 0555|O ferreiro quer {0} 銭. Você não os tem.
 0556|{0} abatido[0:|s]
 0557|encontro {0}
-0558|{0} fileira[0:|s] de {2}
+0558|{0} fileira[0:|s] de {1}
 0559|cresce ×{0}
 0560|{0} feixe[0:|s] por tanque
 0561|Você precisa de {0} feixes. Você tem {1}.
@@ -570,8 +563,7 @@
 0570|O balde sobe vazio. Mais {0} s.
 0571|Uma oferenda no fundo do balde: {0} 銭.
 0572|Você vende {0} feixes a {1} 銭 cada: {2} 銭.
-0573|Você vende {0} lâmina[0:|s] dourada[0:|s] por {3} 銭.
-0574|Conta carregada: etapa {0}.
+0573|Você vende {0} lâmina[0:|s] dourada[0:|s] por {1} 銭.
 0575|A via se abre — etapa {0} · {1} homens à sua frente
 0576|A via se abre — etapa {0} · {1} homem à sua frente
 0577|A lâmina passa para {0} · {1}.
@@ -597,12 +589,11 @@
 0597|nível {0}
 0598|{0} / {1} peças
 0599|próximo ponto em {0} etapa[0:|s]
-0600|um ponto a cada três etapas — melhor etapa {0}, ou seja {1} ponto[1:|s] permanente[1:|s] · {4} · {5} emprestado[5:|s] pela oração
+0600|um ponto a cada três etapas — melhor etapa {0}, ou seja {1} ponto[1:|s] permanente[1:|s] · {2} · {3} emprestado[3:|s] pela oração
 0601|{0} a colocar
 0602|bloqueados
 0603|no nível 1: {0}
 0604|R para pegar tudo de volta
-0605|Tutorial: passo {0}/{1}
 0606|{0} na etapa {1}, após {2} mortes
 0607|Faltam {0} 銭. Custa {1}.
 0608|Bloqueada. O tintureiro da aldeia a vende por {0} 銭.
@@ -624,8 +615,6 @@
 0624|道 VIA
 0625|導 GUIA
 0626|族 LINHAGEM
-0627|⛶ TELA CHEIA
-0628|⛶ SAIR
 0629|✕ FECHAR
 0630|Bestiário
 0631|O que o caminho colocou no seu caminho.
@@ -641,7 +630,6 @@
 0641|Mudar o visual
 0642|A Via — pontos a colocar
 0643|Guia — atalho: G
-0644|Tela cheia — atalho: F
 0645|Golpear — clique ou barra de espaço
 0646|Chuva de flechas
 0647|Uma fileira de arqueiros atira da crista: a salva cai sobre o inimigo.
@@ -712,7 +700,6 @@
 0712|鍛 A forja
 0713|— o que você mesmo carrega
 0714|quebrada: só morde a ×0,15
-0715|{0} lascas, dano −{1} %
 0716|宿 A estalagem
 0717|— os que golpeiam sem você
 0718|具 A armaria
@@ -766,7 +753,7 @@
 0766|Abertos. Desça a partir da aldeia (os campos, bem à direita).
 0767|Fechados: atenda ao chamado da fazenda (parada «chamado»), ou pegue o plano com o guardião do caminho.
 0768|Linhagem
-0769|{0} geraç[0:ão|ões], honra {2} (+{3} %)
+0769|{0} geraç[0:ão|ões], honra {1} (+{2} %)
 0770|Cada inimigo encontrado se inscreve ali — o botão BESTIÁRIO (ou a tecla B) mostra o que falta encontrar.
 0771|A aldeia
 0772|Entra-se no começo de um caminho (antes do primeiro inimigo), após uma sucessão, ou pela <em>porta da aldeia</em> de uma parada. Ande com as setas / ZQSD, ou toque na cena; <span class="gkey">E</span> (ou o botão) para agir.
@@ -824,7 +811,10 @@
 0824|fôlego
 0825|corrida
 0826|Esc ou E para sair
-0827|{0} pts
 0828|a lâmina
 0829|a alma
 0830|o caminho
+0831|Você retoma a estrada — etapa {0}.
+0832|sem efeito por enquanto
+0833|Você ainda não tem armas para vender. Talvez encontre algumas num grande campo de batalha.
+0834|Oni do festival 祭鬼

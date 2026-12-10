@@ -15,92 +15,92 @@
    ========================================================= */
 
 const COSM={
- tete:{kan:"冠",nom:"TÊTE",l:[
-  {id:"chonmage",  kan:"髷",nom:"Le mage",         v:"chonmage",
+ tete:{kan:"冠",nom:"HEAD",l:[
+  {id:"chonmage",  kan:"髷",nom:"The topknot",         v:"chonmage",
    txt:""},
-  {id:"hachimaki", kan:"鉢",nom:"Le bandeau",      v:"hachimaki",
+  {id:"hachimaki", kan:"鉢",nom:"The headband",      v:"hachimaki",
    txt:""},
-  {id:"maegami",   kan:"角",nom:"La mèche",        v:"maegami",
+  {id:"maegami",   kan:"角",nom:"The forelock",        v:"maegami",
    txt:""},
-  {id:"libre",     kan:"乱",nom:"Cheveux défaits", v:"chevelureLibre",
+  {id:"libre",     kan:"乱",nom:"Loose hair", v:"chevelureLibre",
    txt:""},
-  {id:"rase",      kan:"剃",nom:"Le crâne rasé",   v:"rase",
+  {id:"rase",      kan:"剃",nom:"The shaved head",   v:"rase",
    txt:""},
-  {id:"eboshi",    kan:"烏",nom:"L'eboshi",        v:"eboshi",
+  {id:"eboshi",    kan:"烏",nom:"The eboshi",        v:"eboshi",
    txt:""},
-  {id:"jingasa",   kan:"陣",nom:"Le jingasa",      v:"jingasa",
+  {id:"jingasa",   kan:"陣",nom:"The jingasa",      v:"jingasa",
    txt:""},
-  {id:"tenugui",   kan:"手",nom:"Le linge de tête",v:"tenugui",
+  {id:"tenugui",   kan:"手",nom:"The head cloth",v:"tenugui",
    txt:""},
-  {id:"kasa",      kan:"笠",nom:"Le kasa",         v:"kasa",
+  {id:"kasa",      kan:"笠",nom:"The kasa",         v:"kasa",
    txt:""},
-  {id:"amigasa",   kan:"編",nom:"L'amigasa",       v:"amigasa",
+  {id:"amigasa",   kan:"編",nom:"The amigasa",       v:"amigasa",
    txt:""},
-  {id:"zukin",     kan:"巾",nom:"La capuche",      v:"zukin",
+  {id:"zukin",     kan:"巾",nom:"The hood",      v:"zukin",
    txt:""},
-  {id:"tengai",    kan:"蓋",nom:"Le panier",       v:"tengai",
+  {id:"tengai",    kan:"蓋",nom:"The basket",       v:"tengai",
    txt:""},
-  {id:"kabuto",    kan:"兜",nom:"Le kabuto",       v:"kabuto",
+  {id:"kabuto",    kan:"兜",nom:"The kabuto",       v:"kabuto",
    txt:""}
  ]},
- masque:{kan:"面",nom:"MASQUE",l:[
-  {id:"",          kan:"素",nom:"Visage nu",       v:null,
+ masque:{kan:"面",nom:"MASK",l:[
+  {id:"",          kan:"素",nom:"Bare face",       v:null,
    txt:""},
-  {id:"hachigane", kan:"鉢",nom:"Le hachigane",    v:mHachigane,
+  {id:"hachigane", kan:"鉢",nom:"The hachigane",    v:mHachigane,
    txt:""},
-  {id:"sarashi",   kan:"晒",nom:"La bande de lin", v:mSarashi,
+  {id:"sarashi",   kan:"晒",nom:"The linen band", v:mSarashi,
    txt:""},
-  {id:"menpo",     kan:"頬",nom:"Le menpō",        v:mMenpo,
+  {id:"menpo",     kan:"頬",nom:"The menpō",        v:mMenpo,
    txt:""},
-  {id:"kitsune",   kan:"狐",nom:"Le renard",       v:mKitsune,
+  {id:"kitsune",   kan:"狐",nom:"The fox",       v:mKitsune,
    txt:""},
   {id:"hyottoko",  kan:"火",nom:"Hyottoko",        v:mHyottoko,
    txt:""},
   {id:"hannya",    kan:"般",nom:"Hannya",          v:mHannya,
    txt:""}
  ]},
- buste:{kan:"衣",nom:"VÊTEMENT",l:[
-  {id:"",          kan:"素",nom:"Le kataginu",     v:null,
+ buste:{kan:"衣",nom:"CLOTHING",l:[
+  {id:"",          kan:"素",nom:"The kataginu",     v:null,
    txt:""},
-  {id:"mon",       kan:"紋",nom:"Le blason",       v:mon,
+  {id:"mon",       kan:"紋",nom:"The crest",       v:mon,
    txt:""},
-  {id:"tasuki",    kan:"襷",nom:"Le tasuki",       v:tasuki,
+  {id:"tasuki",    kan:"襷",nom:"The tasuki",       v:tasuki,
    txt:""},
-  {id:"kusari",    kan:"鎖",nom:"La cotte",        v:kusari,
+  {id:"kusari",    kan:"鎖",nom:"The mail coat",        v:kusari,
    txt:""},
-  {id:"kesa",      kan:"袈",nom:"Le kesa",         v:kesa,
+  {id:"kesa",      kan:"袈",nom:"The kesa",         v:kesa,
    txt:""},
-  {id:"haori",     kan:"羽",nom:"Le haori",        v:haori,
+  {id:"haori",     kan:"羽",nom:"The haori",        v:haori,
    txt:""},
-  {id:"domaru",    kan:"胴",nom:"Le dō-maru",      v:doMaru,
+  {id:"domaru",    kan:"胴",nom:"The dō-maru",      v:doMaru,
    txt:""}
  ]},
- dos:{kan:"背",nom:"DOS",l:[
-  {id:"",          kan:"素",nom:"Rien dans le dos",v:null,
+ dos:{kan:"背",nom:"BACK",l:[
+  {id:"",          kan:"素",nom:"Nothing on the back",v:null,
    txt:""},
-  {id:"kasados",   kan:"笠",nom:"Le chapeau au dos",v:kasaDos,
+  {id:"kasados",   kan:"笠",nom:"The hat on the back",v:kasaDos,
    txt:""},
-  {id:"corbeau",   kan:"烏",nom:"Le corbeau",      v:corbeau,
+  {id:"corbeau",   kan:"烏",nom:"The crow",      v:corbeau,
    txt:""},
-  {id:"mino",      kan:"蓑",nom:"La cape de paille",v:mino,
+  {id:"mino",      kan:"蓑",nom:"The straw cape",v:mino,
    txt:""},
-  {id:"horo",      kan:"母",nom:"Le horo",         v:horo,
+  {id:"horo",      kan:"母",nom:"The horo",         v:horo,
    txt:""},
-  {id:"sashimono", kan:"指",nom:"La bannière",     v:sashimonoP,
+  {id:"sashimono", kan:"指",nom:"The banner",     v:sashimonoP,
    txt:""}
  ]},
- bas:{kan:"帯",nom:"CEINTURE",l:[
-  {id:"",          kan:"素",nom:"L'obi seul",      v:null,
+ bas:{kan:"帯",nom:"BELT",l:[
+  {id:"",          kan:"素",nom:"The obi alone",      v:null,
    txt:""},
-  {id:"tenuguiC",  kan:"手",nom:"Le linge",        v:tenuguiC,
+  {id:"tenuguiC",  kan:"手",nom:"The cloth",        v:tenuguiC,
    txt:""},
-  {id:"inro",      kan:"印",nom:"L'inrō",          v:inro,
+  {id:"inro",      kan:"印",nom:"The inrō",          v:inro,
    txt:""},
-  {id:"hyotan",    kan:"瓢",nom:"La gourde",       v:hyotan,
+  {id:"hyotan",    kan:"瓢",nom:"The gourd",       v:hyotan,
    txt:""},
-  {id:"kusazuri",  kan:"草",nom:"Les tassettes",   v:kusazuri,
+  {id:"kusazuri",  kan:"草",nom:"The tassets",   v:kusazuri,
    txt:""},
-  {id:"juzu",      kan:"数",nom:"Le chapelet",     v:juzu,
+  {id:"juzu",      kan:"数",nom:"The prayer beads",     v:juzu,
    txt:""}
  ]}
 };
@@ -162,6 +162,7 @@ function lookAuHasard(){
 const AT={retour:"route",premiere:0,marchand:0,p:0,slot:0,saisie:0,
           msg:null,zones:[],surv:null,
           poses:["garde","marche","frappe","souffle","course"]};
+const AT_POSE={garde:"guard",marche:"walk",frappe:"strike",souffle:"breath",course:"run"};
 /* la mise en page, en un seul endroit : deux colonnes a gauche,
    l'homme a droite, et rien au-dessous de la toile */
 const AT_XS=18,  AT_WS=126;              /* colonne des emplacements */
@@ -196,11 +197,11 @@ function atAcheter(slot,i){
   const it=COSM[slot].l[i], px=prixCosm(i);
   if(!AT.marchand){
     atDire({kan:"錠",nom:it.nom,
-      txt:"Verrouillée. Le teinturier du village la vend "+num(px)+" 銭."});
+      txt:I18N.T("Locked. The village dyer sells it for {0} 銭.",num(px))});
     bruit("refus");return}
   if(S.mon<px){
     atDire({kan:"銭",nom:it.nom,
-      txt:"Il te manque "+num(px-S.mon)+" 銭. Elle en coûte "+num(px)+"."});
+      txt:I18N.T("You are short {0} 銭. It costs {1}.",num(px-S.mon),num(px))});
     bruit("refus");return}
   S.mon-=px;S.cosm.push(cosmCle(slot,it.id));
   S.look[slot]=it.id;appliquerLook();svMarque();
@@ -243,9 +244,9 @@ function dessinerAtelier(){
   /* --- l'enseigne --- */
   cx.font='600 26px "Shippori Mincho",serif';cx.fillText("装",26,50);
   cx.font='600 13px "Shippori Mincho",serif';
-  cx.fillText(AT.marchand?"LE TEINTURIER":(AT.premiere?"CELUI QUI PREND LA LAME":"L'ALLURE"),60,38);
+  cx.fillText(AT.marchand?"THE DYER":(AT.premiere?"THE ONE WHO TAKES THE BLADE":"THE LOOK"),60,38);
   cx.globalAlpha=.62;cx.font='10.5px system-ui,sans-serif';
-  cx.fillText("Apparence seulement : aucun effet sur le combat.",60,52);
+  cx.fillText("Appearance only: no effect on combat.",60,52);
   cx.globalAlpha=1;
 
   /* --- la bourse, seulement quand elle sert --- */
@@ -253,7 +254,7 @@ function dessinerAtelier(){
     cx.textAlign="right";
     cx.font='600 15px "Shippori Mincho",serif';cx.fillText(num(S.mon)+" 銭",W-58,42);
     cx.globalAlpha=.5;cx.font='9.5px system-ui,sans-serif';
-    cx.fillText("en bourse",W-58,54);cx.globalAlpha=1}
+    cx.fillText("in purse",W-58,54);cx.globalAlpha=1}
   /* --- la croix : elle valide et elle sort, c'est le meme geste --- */
   const zF=atZone(W-48,18,W-16,48,{t:"sortir"});
   cx.globalAlpha=atMemeZone(AT.surv,zF)?1:.55;
@@ -299,10 +300,10 @@ function dessinerAtelier(){
     const caret=(AT.saisie&&Math.floor(tick/4)%2)?"|":"";
     cx.fillText((S.nom||"sans nom")+caret,AT_XS+7,y+15);
     cx.globalAlpha=.42;cx.font='8.5px system-ui,sans-serif';cx.textAlign="right";
-    cx.fillText(AT.saisie?"entrée":"nom",AT_XS+AT_WS-6,y+15);cx.globalAlpha=1;
+    cx.fillText(AT.saisie?"enter":"name",AT_XS+AT_WS-6,y+15);cx.globalAlpha=1;
 
     const y2=y+30;
-    [["籤 au hasard",{t:"hasard"}],["素 origine",{t:"defaut"}]].forEach((b,i)=>{
+    [["籤 random",{t:"hasard"}],["素 original",{t:"defaut"}]].forEach((b,i)=>{
       const x0=AT_XS+i*(AT_WS/2+1), w=AT_WS/2-2;
       const z2=atZone(x0,y2,x0+w,y2+18,b[1]);
       cx.globalAlpha=atMemeZone(AT.surv,z2)?.12:.05;
@@ -316,7 +317,7 @@ function dessinerAtelier(){
     const tot=COSM_SLOTS.reduce((n,s)=>n+COSM[s].l.length,0);
     cx.textAlign="left";cx.globalAlpha=.42;
     cx.font='9px system-ui,sans-serif';
-    cx.fillText(ouv+" / "+tot+" pièces",AT_XS,y2+34);
+    cx.fillText(I18N.T("{0} / {1} pieces",ouv,tot),AT_XS,y2+34);
     cx.globalAlpha=1
   }
 
@@ -352,7 +353,7 @@ function dessinerAtelier(){
       else if(mis){
         cx.textAlign="right";cx.globalAlpha=.5;
         cx.font='9px system-ui,sans-serif';
-        cx.fillText("porté",AT_XP+AT_WP-6,y+9);cx.globalAlpha=1}
+        cx.fillText("worn",AT_XP+AT_WP-6,y+9);cx.globalAlpha=1}
     })
   }
 
@@ -365,7 +366,7 @@ function dessinerAtelier(){
     cx.fillStyle=ENCRE_J;cx.fillRect(x0,H-26,w,18);cx.globalAlpha=1;
     cx.globalAlpha=on?.95:.5;cx.textAlign="center";cx.fillStyle=ENCRE_J;
     cx.font='9.5px ui-monospace,Menlo,monospace';
-    cx.fillText(p,x0+w/2,H-13);cx.globalAlpha=1});
+    cx.fillText(AT_POSE[p],x0+w/2,H-13);cx.globalAlpha=1});
 
   /* --- l'homme, en grand, et le meme a l'echelle ou on le verra --- */
   cx.globalAlpha=.14;ligne([[AT_HX-120,AT_HY],[W-30,AT_HY]],1,.4,ENCRE_J);
@@ -376,7 +377,7 @@ function dessinerAtelier(){
   guerrier(W-52,AT_HY,"samourai",AT.poses[AT.p],tick,1,1,v);
   cx.textAlign="center";cx.globalAlpha=.42;cx.fillStyle=ENCRE_J;
   cx.font='8.5px ui-monospace,Menlo,monospace';
-  cx.fillText("en jeu",W-52,AT_HY+12);cx.globalAlpha=1;
+  cx.fillText("equipped",W-52,AT_HY+12);cx.globalAlpha=1;
 
   /* --- ce que dit la piece qu'on regarde --- */
   {
@@ -394,8 +395,8 @@ function dessinerAtelier(){
   /* --- le pied --- */
   cx.textAlign="left";cx.globalAlpha=.5;cx.fillStyle=ENCRE_J;
   cx.font='9.5px system-ui,sans-serif';
-  cx.fillText(AT.premiere?"Clique une pièce  ·  la croix ou Échap pour prendre la route"
-                         :"Clique une pièce  ·  la croix ou Échap pour ressortir",
+  cx.fillText(AT.premiere?"Click a piece  ·  the cross or Esc to take the road"
+                         :"Click a piece  ·  the cross or Esc to step out",
               AT_XS,H-13);
   cx.globalAlpha=1;
   cx.restore();cx.textAlign="left";cx.textBaseline="alphabetic"

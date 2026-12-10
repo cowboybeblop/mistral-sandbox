@@ -24,48 +24,48 @@ function tiers(bpm,notes,esq,fen,kan,nom,dit,bP,bN,bS){
 const GARDIENS={
  route:{types:["sekimori","sekimori2","sekimori3"],mult:30,meca:"feinte",mecaDes:1,dgt:.16,dons:1,
   tiers:[
-   tiers(76,4,11,.40,"関","関守 le Gardien",
-     "Il tient encore le poste. Le fer est trop long pour toi.",4,1.5,3),
-   tiers(88,4,9,.58,"破","関守 · l'armure tombée",
-     "L'armure a sauté. Il prend un sabre — et il se rapproche.",4,1.4,2.5),
-   tiers(100,4,8,.72,"狂","関守 · le dernier souffle",
-     "Le casque roule dans la poussière. Il n'a plus qu'un tronçon.",3.5,1.3,2.5)]},
+   tiers(76,4,11,.40,"関","関守 the Warden",
+     "He still holds the post. The iron is too long for you.",4,1.5,3),
+   tiers(88,4,9,.58,"破","関守 · the fallen armor",
+     "The armor has burst. He takes a sword — and closes in.",4,1.4,2.5),
+   tiers(100,4,8,.72,"狂","関守 · the last breath",
+     "The helmet rolls in the dust. He has only a stump left.",3.5,1.3,2.5)]},
 
  oni:{types:["hozuki1","hozuki2","hozuki3"],mult:36,meca:"oscille",mecaDes:0,dgt:.19,
   tiers:[
-   tiers(84,4,10,.42,"灯","鬼灯 le Porteur de lanternes",
-     "Sept lanternes se balancent. Elles ne s'éteignent pas.",4,1.5,3),
-   tiers(96,4,8,.56,"焔","鬼灯 · le fléau",
-     "Quatre lanternes éclatent. Ce qui en sort ne redescend pas.",4,1.4,2.5),
-   tiers(108,4,7,.70,"灰","鬼灯 · les fils nus",
-     "La perche a cassé. Il lui reste trois fils et trois crânes.",3.5,1.3,2.5)]},
+   tiers(84,4,10,.42,"灯","鬼灯 the Lantern Bearer",
+     "Seven lanterns sway. They do not go out.",4,1.5,3),
+   tiers(96,4,8,.56,"焔","鬼灯 · the flail",
+     "Four lanterns burst. What comes out doesn't go back down.",4,1.4,2.5),
+   tiers(108,4,7,.70,"灰","鬼灯 · the bare strings",
+     "The pole has broken. He has three strings and three skulls left.",3.5,1.3,2.5)]},
 
  guerre:{types:["gunbai1","gunbai2","gunbai3"],mult:42,meca:"horschamp",mecaDes:0,dgt:.22,
   tiers:[
-   tiers(92,4,10,.44,"軍","軍配 le Général au faucon",
-     "Il ne frappe pas lui-même. Il fait signe, et le ciel tombe.",4,1.5,3),
-   tiers(104,4,8,.58,"刀","軍配 · le tachi",
-     "Le gunbai est fendu. Il dégaine — il a décidé de se battre.",3.5,1.4,2.5),
-   tiers(116,6,7,.72,"旗","軍配 · la hampe",
-     "Le faucon ne revient pas. Il arrache une bannière et la tient.",3,1.3,2.5)]},
+   tiers(92,4,10,.44,"軍","軍配 the General of the Hawk",
+     "He doesn't strike himself. He gives a sign, and the sky falls.",4,1.5,3),
+   tiers(104,4,8,.58,"刀","軍配 · the tachi",
+     "The gunbai is split. He draws — he has decided to fight.",3.5,1.4,2.5),
+   tiers(116,6,7,.72,"旗","軍配 · the shaft",
+     "The hawk does not return. He tears down a banner and holds it.",3,1.3,2.5)]},
 
  riz:{types:["doro1","doro2","doro3"],mult:48,meca:"plonge",mecaDes:0,dgt:.25,
   tiers:[
-   tiers(88,4,10,.44,"鎌","泥主 le Maître de la boue",
-     "La faucille part au bout de la chaîne. L'eau ne bouge pas.",4,1.5,3),
-   tiers(100,4,8,.58,"鎖","泥主 · la faucille",
-     "La chaîne casse. Il doit venir à toi — et l'eau monte.",3.5,1.4,2.5),
-   tiers(112,4,7,.72,"泥","泥主 · les mains nues",
-     "La faucille reste plantée dans la digue. L'eau t'arrive au mollet.",3,1.3,2.5)]},
+   tiers(88,4,10,.44,"鎌","泥主 the Master of Mud",
+     "The sickle flies at the end of the chain. The water doesn't move.",4,1.5,3),
+   tiers(100,4,8,.58,"鎖","泥主 · the sickle",
+     "The chain snaps. He has to come to you — and the water rises.",3.5,1.4,2.5),
+   tiers(112,4,7,.72,"泥","泥主 · bare hands",
+     "The sickle stays planted in the dyke. The water reaches your calf.",3,1.3,2.5)]},
 
  col:{types:["fubuki1","fubuki2","fubuki3"],mult:54,meca:"blanc",mecaDes:1,dgt:.28,
   tiers:[
-   tiers(100,4,10,.46,"風","吹雪主 le Maître du blizzard",
-     "Il souffle. On ne voit pas où il finit.",4,1.5,3),
-   tiers(112,4,8,.60,"氷","吹雪主 · les éclats",
-     "La glace du torse se fend. Ce qui était pris dedans s'envole.",3.5,1.4,2.5),
-   tiers(126,6,6,.74,"主","吹雪主 · l'homme dessous",
-     "La neige tombe de lui. C'est un vieillard, et il est très maigre.",3,1.3,2.5)]}
+   tiers(100,4,10,.46,"風","吹雪主 the Master of the Blizzard",
+     "He breathes. You can't see where he ends.",4,1.5,3),
+   tiers(112,4,8,.60,"氷","吹雪主 · the shards",
+     "The ice of his chest cracks. What was trapped inside flies free.",3.5,1.4,2.5),
+   tiers(126,6,6,.74,"主","吹雪主 · the man beneath",
+     "Snow falls from him. He is an old man, and very thin.",3,1.3,2.5)]}
 };
 /* le gardien de la region courante, ou rien si elle n'en a pas encore */
 const gardienIci=()=>GARDIENS[monde().id]||null;

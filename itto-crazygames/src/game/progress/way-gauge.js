@@ -35,8 +35,8 @@ function dessinerJauge(){
   cx.font='600 10px "Shippori Mincho",serif';
   cx.fillText("道",x-3,y-2);
   cx.globalAlpha=o*.62;cx.font='9px system-ui,sans-serif';
-  cx.fillText(J.reste===1?"un point à une étape d'ici"
-                         :"prochain point dans "+J.reste+" étapes",x+13,y-2);
+  cx.fillText(J.reste===1?"one point, one stage away"
+                         :I18N.T("next point in {0} [0:stage|stages]",J.reste),x+13,y-2);
   cx.globalAlpha=o;
   cx.textAlign="right";cx.font='600 10px "Shippori Mincho",serif';
   cx.fillText(J.pts+" pt"+(J.pts>1?"s":""),x+L,y-2);
@@ -99,10 +99,10 @@ function dessinerVoie(){
   /* le titre */
   cx.fillStyle=ENCRE_J;cx.textAlign="left";
   cx.font='600 26px "Shippori Mincho",serif';cx.fillText("道",26,48);
-  cx.font='600 13px "Shippori Mincho",serif';cx.fillText("LA VOIE",60,36);
+  cx.font='600 13px "Shippori Mincho",serif';cx.fillText("THE WAY",60,36);
   cx.font='10.5px system-ui,sans-serif';cx.globalAlpha=.62;
-  cx.fillText(I18N.T("un point toutes les trois étapes — meilleure étape {0}, soit {1} point{2} permanent{3} · {4} · {5} prêté{6} par la prière",
-              S.record,ptsPerm(),ptsPerm()>1?"s":"",ptsPerm()>1?"s":"",ouv?I18N.T("{0} à poser",pl):I18N.T("verrouillés"),tl,tl>1?"s":""),60,50);
+  cx.fillText(I18N.T("one point every three stages — best stage {0}, i.e. {1} permanent [1:point|points] · {2} · {3} lent by prayer",
+              S.record,ptsPerm(),ouv?I18N.T("{0} to place",pl):"locked",tl),60,50);
   cx.globalAlpha=1;
   /* fermer */
   cx.globalAlpha=surFermer(ARB.mx||0,ARB.my||0)?1:.55;
@@ -151,15 +151,15 @@ function dessinerVoie(){
     cx.font='600 12px "Shippori Mincho",serif';
     cx.fillText(q.kan+"  "+q.nom+"   "+r+" / "+q.max,26,306);
     cx.globalAlpha=.66;cx.font='10.5px system-ui,sans-serif';
-    cx.fillText(r?q.eff(r):"aucun effet pour l'instant"+
-      (q.max?" — au premier rang : "+q.eff(1):""),26,321);
+    cx.fillText(r?q.eff(r):"no effect yet"+
+      (q.max?" — "+I18N.T("at rank 1: {0}",q.eff(1)):""),26,321);
     cx.globalAlpha=1
   }else{
     cx.globalAlpha=.55;cx.font='10.5px system-ui,sans-serif';
     cx.fillText(ouv
-      ? "Clique un nœud pour y poser un point. Chaque nœud demande le précédent."
-      : "Les points permanents se répartissent avant de reprendre la route. La prière, elle, prête à tout moment.",26,306);
-    cx.fillText("Échap ou le soleil pour refermer"+(poses(1)>0||(ouv&&poses(0)>0)?"  ·  R pour tout reprendre":""),26,321);
+      ? "Click a node to place a point. Each node requires the previous one."
+      : "Permanent points are spent before you take the road again. Prayer lends them at any time.",26,306);
+    cx.fillText("Esc or the sun to close"+(poses(1)>0||(ouv&&poses(0)>0)?"  ·  R to take everything back":""),26,321);
     cx.globalAlpha=1}
   cx.restore();cx.textAlign="left";cx.textBaseline="alphabetic"
 }

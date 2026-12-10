@@ -6,21 +6,21 @@ const ZA={course:0,dezoom:34,montee:104,carte:146,texte:186,sortie:302,fin:324};
 const ZONE={f:0,monde:2};
 
 const ZTITRE={
- 2:{kan:"関ヶ原の戦い",nom:"Bataille de Sekigahara",date:"le 21 octobre 1600",
+ 2:{kan:"関ヶ原の戦い",nom:"Battle of Sekigahara",date:"October 21, 1600",
     lieu:[302,150],
-    recit:["Deux cent mille hommes se font face dans une vallée du Mino,",
-           "noyée de brume, à l'aube du 21 octobre 1600.",
+    recit:["Two hundred thousand men face each other in a valley of Mino,",
+           "drowned in mist, at dawn on October 21, 1600.",
            "",
-           "En six heures tout est joué. L'armée de l'Est l'emporte,",
-           "Tokugawa Ieyasu devient maître du Japon,",
-           "et les guerres du pays en armes s'achèvent.",
+           "In six hours it is all decided. The Eastern army prevails,",
+           "Tokugawa Ieyasu becomes master of Japan,",
+           "and the wars of the armed country come to an end.",
            "",
-           "Avec elles disparaît l'emploi de dizaines de milliers",
-           "de guerriers. Ils n'ont plus de seigneur, plus de solde,",
-           "plus rien que leur lame."],
-    fin:["C'est ainsi que notre héros partit en quête",
-         "de gloire et de richesse.",
-         "Il est arrivé ici pour y trouver sa destinée…"]}
+           "With them vanishes the livelihood of tens of thousands",
+           "of warriors. They have no lord, no pay,",
+           "nothing left but their blade."],
+    fin:["And so our hero set out in search",
+         "of glory and fortune.",
+         "He came here to find his destiny…"]}
 };
 
 /* --- carte du Japon feodal, silhouettes stylisees --- */
@@ -295,7 +295,7 @@ function dessinerZoneOni(){
       cx.textAlign="center";cx.globalAlpha=a*.95;cx.fillStyle=ENCRE_N;
       cx.font='600 34px "Shippori Mincho",serif';cx.fillText("鬼界",W/2,60);
       cx.font='13px "Shippori Mincho",serif';cx.globalAlpha=a*.7;
-      cx.fillText("le pays des oni",W/2,84);
+      cx.fillText("the land of the oni",W/2,84);
       cx.globalAlpha=1}
   }
   if(f>=ZO.fin-14){
@@ -439,10 +439,10 @@ function dessinerZoneCol(){
     cx.fillText("吹雪",W/2,116);
     cx.globalAlpha=Math.min(u,s)*.66;
     cx.font='600 15px "Shippori Mincho",serif';
-    cx.fillText("LE COL",W/2,142);
+    cx.fillText("THE PASS",W/2,142);
     cx.globalAlpha=Math.min(u,s)*.5;
     cx.font='11px system-ui,sans-serif';
-    cx.fillText("On n'y voit rien. On suit la corde, et les pierres.",W/2,164);
+    cx.fillText("You see nothing here. You follow the rope, and the stones.",W/2,164);
     cx.globalAlpha=1;cx.textAlign="left"
   }
 }
@@ -472,21 +472,21 @@ const zrDouce=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
 
 /* Le recit va par couplets : un plan, deux lignes, et l'on passe. */
 const ZR_RECIT=[
- [ZR.p1, ZR.p2, ["Trois étés sans pluie, puis un été de trop.",
-                 "Le riz a levé, jauni, et n'a rien donné."]],
- [ZR.p2, ZR.vil, ["On a mangé les semences de l'an prochain,",
-                  "puis les racines, puis l'écorce des mûriers."]],
- [ZR.vil, ZR.p3, ["Les greniers du daimyō sont partis vers la ville.",
-                  "Le village s'est vidé, porte après porte."]],
- [ZR.p3, ZR.p4, ["Ceux qui sont restés marchent encore un peu.",
-                 "Puis ils ne marchent plus."]],
- [ZR.p4, ZR.ferme, ["Sur les levées, plus personne ne repique.",
-                    "On ramasse ce qui tombe, et on compte les jours."]]
+ [ZR.p1, ZR.p2, ["Three summers without rain, then one summer too many.",
+                 "The rice sprouted, yellowed, and gave nothing."]],
+ [ZR.p2, ZR.vil, ["They ate next year's seed,",
+                  "then the roots, then the bark of the mulberries."]],
+ [ZR.vil, ZR.p3, ["The daimyō's granaries have gone to the city.",
+                  "The village emptied, door after door."]],
+ [ZR.p3, ZR.p4, ["Those who stayed still walk a little.",
+                 "Then they walk no more."]],
+ [ZR.p4, ZR.ferme, ["On the levees, no one transplants anymore.",
+                    "They gather what falls, and count the days."]]
 ];
 const ZR_APPEL=[
- "« À tout homme d'armes qui passe :",
- "la terre manque de bras, non de sabres.",
- "Fais halte. Récolte. Tu mangeras. »"
+ "\"To any man-at-arms passing by:",
+ "the land lacks hands, not swords.",
+ "Stop. Harvest. You will eat.\""
 ];
 
 /* --- le sol : un lavis, pas une barre. Le papier doit rester dessous. --- */
@@ -775,10 +775,10 @@ function dessinerZoneRiz(){
     cx.font='600 44px "Shippori Mincho",serif';cx.fillText("田",W/2,132);
     cx.globalAlpha=Math.min(u,s)*.66;
     cx.font='600 15px "Shippori Mincho",serif';
-    cx.fillText("LES RIZIÈRES",W/2,158);
+    cx.fillText("THE RICE FIELDS",W/2,158);
     cx.globalAlpha=Math.min(u,s)*.5;
     cx.font='11px system-ui,sans-serif';
-    cx.fillText("La terre manque de bras. Ta lame coupera les gerbes.",W/2,180);
+    cx.fillText("The land lacks hands. Your blade will cut the sheaves.",W/2,180);
     cx.globalAlpha=1}
 
   cx.textAlign="left";
@@ -1057,9 +1057,9 @@ function dessinerZoneRizEntree(){
     cx.globalAlpha=a*.94;cx.fillStyle=ENCRE_J;
     cx.font='600 44px "Shippori Mincho",serif';cx.fillText("田",W/2,68);
     cx.globalAlpha=a*.62;
-    cx.font='600 15px "Shippori Mincho",serif';cx.fillText("LES RIZIÈRES",W/2,94);
+    cx.font='600 15px "Shippori Mincho",serif';cx.fillText("THE RICE FIELDS",W/2,94);
     cx.globalAlpha=a*.60;cx.fillStyle=PAPIER_J;
-    const ph="Ici la guerre est finie. Personne ne l'a dit aux paysans.";
+    const ph="The war is over here. No one told the peasants.";
     cx.font='11px system-ui,sans-serif';
     const lw=cx.measureText(ph).width;
     cx.fillRect(W/2-lw/2-12,H-38,lw+24,20);
@@ -1435,10 +1435,10 @@ function dessinerZoneFete(){
     cx.globalAlpha=a*.95;cx.fillStyle="#e8dec5";
     cx.font='600 44px "Shippori Mincho",serif';cx.fillText("祭",W/2,150);
     cx.globalAlpha=a*.72;
-    cx.font='600 15px "Shippori Mincho",serif';cx.fillText("LA NUIT DU FESTIVAL",W/2,176);
+    cx.font='600 15px "Shippori Mincho",serif';cx.fillText("THE FESTIVAL NIGHT",W/2,176);
     cx.globalAlpha=a*.58;
     cx.font='11px system-ui,sans-serif';
-    cx.fillText("On y danse jusqu'au matin. Certains ne sont pas venus danser.",W/2,202);
+    cx.fillText("They dance here until morning. Some didn't come to dance.",W/2,202);
     cx.globalAlpha=1;cx.textAlign="left"}
   vignette()
 }

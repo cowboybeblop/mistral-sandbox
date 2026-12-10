@@ -21,9 +21,7 @@ mises en page 320–1280 px et paysage). **0 erreur JavaScript** au cours des te
 - **Rizières** : aucun but au-delà de vendre les gerbes — voulu.
 - **Alliés et Bannière** (col. 1) sont remis à 0 à chaque succession ; la bourse, elle, passe à l'héritier. Le guide l'explique.
 - `alerte`, `appelDit`, `avert70` sont utilisés mais absents de l'état initial de `S` : non restaurés au rechargement, sans conséquence (un avertissement peut se redire).
-- Mode admin : `agirAdmin` utilise `e` non défini (4 `no-undef`) ; sans effet car l'admin est désactivé dans le build.
-- 5 `no-func-assign` (`forme`, `ligne`, `tache`, `guerrier`, `dessinerEtre`) : enveloppes volontaires.
-- ~44 variables/fonctions mortes (`teteProfil`, `abriHalte`, `etalHalte`, `musPhase`, `TICK`, `HALTES_ZONE`, `etpBoss`, `NG_HAUT/NG_BAS`, `RETOUR_CH`, `CH_LARG`, `FROID`, `R_BRUME`, `NOTO`, `TYPES`…) : inoffensives.
+- Refonte : le mode admin, les comptes cachés, la capture vidéo, la planche de poses et le code mort ont été retirés (aucune déclaration de haut niveau inutilisée ne reste).
 
 ## Non testé
 Le vrai SDK CrazyGames et de vrais téléphones (voir `LISEZ-MOI.md`).

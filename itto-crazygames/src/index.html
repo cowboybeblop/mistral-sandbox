@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="description" content="一刀 — chronique d'une lame. Un ronin, un sabre, une route d'encre : frappe, forge, transmets ta lame de génération en génération.">
+<meta name="description" content="一刀 — chronicle of a blade. A ronin, a sword, a road of ink: strike, forge, and hand your blade down from generation to generation.">
 <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
-<title>一刀 · chronique d'une lame</title>
+<title>一刀 · chronicle of a blade</title>
 <style>
 
 @@include css/fonts.css
@@ -20,58 +20,58 @@
 <body>
 
 <div id="voile"></div>
-<button id="cgSon" title="Son" aria-label="Son">♪</button>
-<button id="cgLang" title="Langue" aria-label="Langue">🌐</button>
+<button id="cgSon" title="Sound" aria-label="Sound">♪</button>
+<button id="cgLang" title="Language" aria-label="Language">🌐</button>
 <div id="langMenu"></div>
 <div id="feuille">
-  <div id="scene"><canvas id="cv" width="680" height="330" aria-label="Scène de combat à l'encre"></canvas>
+  <div id="scene"><canvas id="cv" width="680" height="330" aria-label="Ink-wash combat scene"></canvas>
   <div id="jrPlein"></div>
-  <button id="passer">PASSER ›</button>
+  <button id="passer">SKIP ›</button>
   <div id="tuto"><span class="bande"><span class="t1"></span><span class="t2"></span></span></div></div>
 
   <div id="barre">
     <div class="stat"><span class="lab">Mon</span><span class="val" id="vMon">0</span></div>
-    <div class="stat"><span class="lab">Voie</span><span class="val" id="vVoie">1</span></div>
+    <div class="stat"><span class="lab">Way</span><span class="val" id="vVoie">1</span></div>
     <div class="stat" id="vieboite">
       <div id="vienom"><span id="vNom">Bandit</span><span id="chrono"></span></div>
       <div id="vie"><div id="viefill"></div></div>
     </div>
     <div class="stat" id="gardeboite">
-      <div id="gardenom"><span>Garde</span><span id="vGarde">100 %</span></div>
+      <div id="gardenom"><span>Guard</span><span id="vGarde">100 %</span></div>
       <div id="garde"><div id="gardefill"></div></div>
-      <div id="etape"><span>Étape <b id="vEtape">1</b></span><span id="vEtapePos">1 / 1</span></div>
+      <div id="etape"><span>Stage <b id="vEtape">1</b></span><span id="vEtapePos">1 / 1</span></div>
     </div>
-    <div class="stat" id="brBoite"><span class="lab">刃こぼれ</span><span class="val" id="vBr">0</span></div>
-    <div class="stat" id="armesBoite"><span class="lab">Lames dorées</span><span class="val" id="vArmes">0</span></div>
-    <div class="stat"><span class="lab">Par frappe</span><span class="val" id="vClic">1</span></div>
-    <div class="stat"><span class="lab">Par seconde</span><span class="val" id="vDps">0</span></div>
-    <button id="basc" title="Raccourci : V">里 AU VILLAGE</button>
-    <button id="bestBtn" title="Raccourci : B">獣 BESTIAIRE</button>
-    <button id="lookBtn" title="Changer d'allure">装 APPARENCE</button>
-    <button id="voieBtn" title="La Voie — points à poser">道 VOIE</button>
-    <button id="guideBtn" title="Guide — raccourci : G">導 GUIDE</button>
-    <button id="ligBtn" title="La lignée">族 LIGNÉE</button>
+    <div class="stat" id="brBoite"><span class="lab">Nicks</span><span class="val" id="vBr">0</span></div>
+    <div class="stat" id="armesBoite"><span class="lab">Gilded blades</span><span class="val" id="vArmes">0</span></div>
+    <div class="stat"><span class="lab">Per strike</span><span class="val" id="vClic">1</span></div>
+    <div class="stat"><span class="lab">Per second</span><span class="val" id="vDps">0</span></div>
+    <button id="basc" title="Shortcut: V">里 TO THE VILLAGE</button>
+    <button id="bestBtn" title="Shortcut: B">獣 BESTIARY</button>
+    <button id="lookBtn" title="Change look">装 LOOK</button>
+    <button id="voieBtn" title="The Way — points to place">道 WAY</button>
+    <button id="guideBtn" title="Guide — shortcut: G">導 GUIDE</button>
+    <button id="ligBtn" title="The lineage">族 LINEAGE</button>
   </div>
 
   <div id="lieu"><span id="lieuTxt"></span><b id="lieuNom"></b></div>
-  <button id="frapper" title="Frapper — clic ou barre d'espace">FRAPPER</button>
+  <button id="frapper" title="Strike — click or space bar">STRIKE</button>
 
   <div id="bestiaire">
-    <h2>Bestiaire</h2>
-    <p class="chapo">Ce que la route a mis sur ton chemin.</p>
+    <h2>Bestiary</h2>
+    <p class="chapo">What the road has put in your path.</p>
     <div id="bestListe"></div>
   </div>
 
   <div id="lignee">
-    <h2>La lignée</h2>
+    <h2>The lineage</h2>
     <p class="chapo" id="ligTxt"></p>
     <div id="ligListe"></div>
   </div>
 
   <div id="sonBar">
-    <button id="sonBtn">♪ son</button>
-    <label><span>nappe</span><input id="sonM" type="range" min="0" max="1" step=".05"></label>
-    <label><span>bruitages</span><input id="sonB" type="range" min="0" max="1" step=".05"></label>
+    <button id="sonBtn">♪ sound</button>
+    <label><span>ambience</span><input id="sonM" type="range" min="0" max="1" step=".05"></label>
+    <label><span>effects</span><input id="sonB" type="range" min="0" max="1" step=".05"></label>
   </div>
 </div>
 

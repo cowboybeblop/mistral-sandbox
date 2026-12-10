@@ -93,27 +93,27 @@ function agir(){
   if(mode!=="village"||!PJ.pres)return;
   const L=PJ.pres;
   if(tu()===TU_FORGE&&L.id!=="forge"){
-    note("Plus tard. Le forgeron d'abord — c'est lui qui tient ta lame.");return}
+    note("Later. The blacksmith first — he's the one holding your blade.");return}
   if(L.id==="torii"){allerA("route");return}
   if(L.id==="puits"){
-    if(puitsCD>0){note("Le seau remonte vide. Encore "+Math.ceil(puitsCD)+" s.");return}
+    if(puitsCD>0){note(I18N.T("The bucket comes up empty. {0} s more.",Math.ceil(puitsCD)));return}
     const g=Math.ceil(dps()*12+22*S.voie);
-    S.mon+=g;puitsCD=30;note("Une offrande au fond du seau : "+num(g)+" 銭.");maj();return}
+    S.mon+=g;puitsCD=30;note(I18N.T("An offering at the bottom of the bucket: {0} 銭.",num(g)));maj();return}
   if(L.id==="boutique"){
     /* le riz se vend ici : c'est la seule passerelle entre la ferme et la
        bourse du sabre, et elle ne va que dans ce sens */
     if(S.riz>0){
       const px=frPrix(), n=S.riz, g=n*px;
       S.mon+=g;S.riz=0;svMarque();
-      note("Tu vends "+num(n)+" gerbes à "+px+" 銭 pièce : "+num(g)+" 銭.");
+      note(I18N.T("You sell {0} sheaves at {1} 銭 each: {2} 銭.",num(n),px,num(g)));
       maj();return}
-    if(S.armes<1){note("Tu n'as pas encore d'armes à vendre. Tu pourrais peut-être en trouver sur un grand champ de bataille.");return}
+    if(S.armes<1){note("You have no weapons to sell yet. You might find some on a great battlefield.");return}
     const g=S.armesVal, n=S.armes;
     S.mon+=g;S.armes=0;S.armesVal=0;
-    note("Tu vends "+n+" lame"+(n>1?"s":"")+" dorée"+(n>1?"s":"")+" pour "+num(g)+" 銭.");
+    note(I18N.T("You sell {0} gilded [0:blade|blades] for {1} 銭.",n,num(g)));
     maj();return}
   if(L.id==="temple"){
-    if(gainRetraite()<1){note("Les moines te regardent. Tu n'as pas assez marché.");return}
+    if(gainRetraite()<1){note("The monks look at you. You haven't walked enough.");return}
     lancerSuccession();return}
   if(L.id==="champs"){
     /* Deux facons d'y avoir droit : le plan pris au gardien de la
@@ -121,7 +121,7 @@ function agir(){
        la voie normale depuis que la ferme existe — exiger le plan alors
        qu'on vient d'accepter de moissonner n'avait plus de sens. */
     if(!S.appelFait&&(!S.dons||!S.dons.parchemin)){
-      note("Cette terre n'est celle de personne. Réponds à l'appel, à la ferme du bas-village.");return}
+      note("This land belongs to no one. Answer the call, at the lower village farm.");return}
     RETOUR_CH=mode;allerA("champ");
     0;return}
   if(L.id==="teinturier"){atOuvrir("village",0,1);return}

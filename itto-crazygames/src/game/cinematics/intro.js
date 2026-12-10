@@ -184,13 +184,13 @@ function introTitre(){
   cx.fillStyle=ENCRE;cx.font='600 76px "Shippori Mincho",serif';
   cx.fillText("一刀",W/2,150);
   cx.font='17px "Shippori Mincho",serif';cx.globalAlpha=.66;
-  cx.fillText("chronique d'une lame",W/2,186);
+  cx.fillText("chronicle of a blade",W/2,186);
   cx.globalAlpha=1;
   tache(W/2,232,17,1.6,"#a8413a");
   cx.fillStyle=PAPIER;cx.font='600 14px "Shippori Mincho",serif';
   cx.fillText("始",W/2,238);
   cx.fillStyle=ENCRE;cx.font='13px "Shippori Mincho",serif';cx.globalAlpha=.7;
-  cx.fillText("COMMENCER",W/2,274);cx.globalAlpha=1
+  cx.fillText("BEGIN",W/2,274);cx.globalAlpha=1
 }
 function majIntro(){
   const f=INTRO.f;

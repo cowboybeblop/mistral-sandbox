@@ -51,65 +51,65 @@ const iHalte=e=>Math.floor((e===undefined?S.voie:e)/ETP_HALTE);
    partager six noms. */
 const NOMS_HALTE={
  route:{
-  simple:["Le col de Suzuka","La borne des trois provinces","Le relais vide",
-          "Le tournant du pin","La descente aux corbeaux","Le champ de mûriers"],
-  repos:["Le bac de la rivière","La source tiède","L'abri du passeur",
-         "La halte aux glycines","Le puits du chemin"],
-  sanctuaire:["La forêt de bambous","Le petit torii","L'autel de mousse",
-              "Le bois des offrandes","La clairière aux cordes"],
-  marchand:["La croisée des chemins","Le pont brûlé","L'étal sous les cèdres",
-            "Le carrefour aux pierres","La halte du colporteur"],
-  rencontre:["Le saule penché","Le gué de sable","La barrière ouverte",
-             "Le banc de pierre","Le détour aux lanternes"],
-  village:["La porte du village","Le mur de terre","Le seuil des toits"]},
+  simple:["Suzuka Pass","Three-Province Marker","The empty relay",
+          "The pine bend","Crow Descent","The mulberry field"],
+  repos:["The river ferry","The warm spring","The ferryman's shelter",
+         "The wisteria rest","The roadside well"],
+  sanctuaire:["The bamboo forest","The little torii","The mossy altar",
+              "The offering grove","The clearing of ropes"],
+  marchand:["The crossroads","The burnt bridge","The stall under the cedars",
+            "The stone crossing","The peddler's rest"],
+  rencontre:["The leaning willow","The sand ford","The open gate",
+             "The stone bench","The lantern detour"],
+  village:["The village gate","The mud wall","The threshold of roofs"]},
  guerre:{
-  simple:["Le charnier","La colline aux bannières","Le fossé comblé",
-          "Le champ de piques","La redoute basse","Les chevaux sans maître"],
-  repos:["Le camp abandonné","La tente du chirurgien","Le feu mourant",
-         "L'abri de boucliers","Le carré des blessés"],
-  sanctuaire:["L'autel de campagne","Les stèles hâtives","Le brasier des morts",
-              "La corde tendue","Le tertre aux offrandes"],
-  marchand:["Le gué rouge","Le pilleur de champs","L'étal de fer",
-            "Le convoi renversé","Le marché des dépouilles"],
-  rencontre:["La porte enfoncée","Le chariot brisé","La bannière au sol",
-             "Le pont de planches","Le talus aux flèches"],
-  village:["Le mur de pierres grises","Le hameau épargné","La porte close"]},
+  simple:["The charnel","Banner Hill","The filled ditch",
+          "The field of pikes","The low redoubt","The masterless horses"],
+  repos:["The abandoned camp","The surgeon's tent","The dying fire",
+         "The shield shelter","The wounded square"],
+  sanctuaire:["The field altar","The hasty steles","The brazier of the dead",
+              "The stretched rope","The offering mound"],
+  marchand:["The red ford","The field plunderer","The iron stall",
+            "The overturned convoy","The spoils market"],
+  rencontre:["The broken-in gate","The shattered cart","The banner on the ground",
+             "The plank bridge","The arrow bank"],
+  village:["The grey stone wall","The spared hamlet","The closed gate"]},
  riz:{
-  simple:["La digue longue","Le carré d'eau","La levée basse",
-          "Le champ inondé","Le sentier entre deux eaux","La borne de terre"],
-  repos:["La cabane du garde-eau","L'ombre du grand cèdre","Le seuil de la vanne",
-         "La halte des repiqueurs","Le banc sous l'auvent"],
-  sanctuaire:["L'inari des rizières","Les renards de pierre","Le petit autel d'eau",
-              "La corde sur le bassin","Le tertre aux offrandes"],
-  marchand:["Le pont de planches","Le grenier à riz","L'étal du batelier",
-            "Le troc de la moisson","La croisée des digues"],
-  rencontre:["Le héron immobile","La barque échouée","Le miroir vert",
-             "Le passage à gué","La roue à eau"],
-  village:["La porte des rizières","Le mur de boue séchée","Le seuil de la vallée"]},
+  simple:["The long dyke","The square of water","The low levee",
+          "The flooded field","The path between two waters","The earthen marker"],
+  repos:["The water-warden's hut","The shade of the great cedar","The sluice threshold",
+         "The transplanters' rest","The bench under the eaves"],
+  sanctuaire:["The rice-field inari","The stone foxes","The little water altar",
+              "The rope over the basin","The offering mound"],
+  marchand:["The plank bridge","The rice granary","The boatman's stall",
+            "The harvest barter","The dyke crossing"],
+  rencontre:["The still heron","The stranded boat","The green mirror",
+             "The ford crossing","The water wheel"],
+  village:["The rice-field gate","The dried-mud wall","The valley threshold"]},
  col:{
-  simple:["La borne ensevelie","Le vent debout","La corniche",
-          "Le passage étroit","Les pierres blanches","Le dos de l'âne"],
-  repos:["L'abri de pierre sèche","Le creux sous le rocher","La cabane du guetteur",
-         "Le feu qu'on rallume","Le refuge à moitié pris"],
-  sanctuaire:["Les six jizō","Le torii enfoui","L'autel sous la glace",
-              "La corde tendue au col","La pierre qui n'a pas froid"],
-  marchand:["Le portage","Le colporteur en raquettes","Le troc du sel",
-            "La halte des porteurs","L'étal sous l'auvent"],
-  rencontre:["L'empreinte fraîche","La silhouette dans le blanc","Le pas croisé",
-             "L'ombre au bord de la corde","Le souffle visible"],
-  village:["La porte basse","Le mur contre le vent","Le seuil de la vallée"]},
+  simple:["The buried marker","The headwind","The ledge",
+          "The narrow pass","The white stones","The donkey's back"],
+  repos:["The dry-stone shelter","The hollow under the rock","The lookout's hut",
+         "The fire being relit","The half-taken refuge"],
+  sanctuaire:["The six jizō","The buried torii","The altar under the ice",
+              "The rope across the pass","The stone that isn't cold"],
+  marchand:["The portage","The snowshoe peddler","The salt barter",
+            "The porters' rest","The stall under the eaves"],
+  rencontre:["The fresh footprint","The figure in the white","The crossed step",
+             "The shadow at the rope's edge","The visible breath"],
+  village:["The low door","The wall against the wind","The valley threshold"]},
  oni:{
-  simple:["La bouche de pierre","Le seuil","Le champ de braise",
-          "La faille tiède","Le gué de cendre","Les colonnes noires"],
-  repos:["Le pont des cris","L'œil du calme","La grotte sèche",
-         "Le cercle de sel","Le rocher creux"],
-  sanctuaire:["L'autel renversé","La corde rompue","Le torii fendu",
-              "La pierre qui chante","Le puits sans fond"],
-  marchand:["La caverne","L'écailleur d'âmes","Le troc des ombres",
-            "L'étal sans visage","Le comptoir de suie"],
-  rencontre:["Le miroir d'eau noire","La silhouette assise","Le pas dans la cendre",
-             "L'écho du chemin","La lanterne seule"],
-  village:["L'arche de cendre","Le mur des cent mains","La porte qui respire"]}
+  simple:["The stone mouth","The threshold","The field of embers",
+          "The warm fissure","The ash ford","The black columns"],
+  repos:["The bridge of cries","The eye of calm","The dry cave",
+         "The salt circle","The hollow rock"],
+  sanctuaire:["The overturned altar","The broken rope","The split torii",
+              "The singing stone","The bottomless well"],
+  marchand:["The cavern","The soul-scaler","The shadow barter",
+            "The faceless stall","The soot counter"],
+  rencontre:["The black-water mirror","The seated figure","The step in the ash",
+             "The echo of the road","The lone lantern"],
+  village:["The ash arch","The wall of a hundred hands","The breathing gate"]}
 };
 const HALTE={wx:0,type:"",nom:"",fait:0,actif:0,ban:0};
 /* Le type est tire au sort, le nom vient du vivier de ce type : sans quoi
@@ -132,7 +132,7 @@ function stationCourante(){
      Elle etait posee au bout du champ de bataille, mais c'est ici que le
      riz pousse, et c'est d'ici que le village manque de bras. */
   if(monde().id==="riz"&&i>0&&iHalte(zoneFin(S.voie))===i)
-    return ["La ferme du bas-village","appel"];
+    return ["The lower village farm","appel"];
   const t=(i%10===0&&i>0)?"village":TYPES_HALTE[g%TYPES_HALTE.length];
   const L=V[t]||V.simple;
   return [L[melange(g)%L.length],t]
@@ -176,9 +176,9 @@ function banniereStation(){
   cx.textAlign="center";cx.globalAlpha=a*.9;cx.fillStyle=ENCRE_J;
   cx.font='600 17px "Shippori Mincho",serif';cx.fillText(HALTE.nom,W/2,40);
   cx.globalAlpha=a*.55;cx.font='11px "Shippori Mincho",serif';
-  cx.fillText({repos:"halte",marchand:"colporteur",rencontre:"une rencontre",
-               sanctuaire:"un lieu de recueillement",
-               simple:"tu passes"}[HALTE.type],W/2,58);
+  cx.fillText({repos:"rest stop",marchand:"peddler",rencontre:"an encounter",
+               sanctuaire:"a place of reflection",
+               simple:"passing through"}[HALTE.type],W/2,58);
   cx.globalAlpha=a*.4;ligne([[W/2-52,66],[W/2+52,66]],1,.6,ENCRE_J);cx.globalAlpha=1
 }
 

@@ -3,11 +3,11 @@ const PEAU="#f2e6d6", KIMONO="#5d7a89", KIM2="#46606e", OBI="#b23a2e",
       MOTIF="#dccdb0", LEVRE="#a8392f", CHEVEUX="#17140f";
 const RENC={actif:0,t:0};
 const REPLIQUES=[
- "une femme s'écarte pour te laisser passer. Elle ne baisse pas les yeux.",
- "elle est là encore. Elle te regarde plus longtemps qu'il ne faudrait.",
- "elle t'attendait, cette fois. Elle ne dit rien, mais elle sourit.",
- "elle te tend une gourde d'eau sans un mot.",
- "elle marche un moment à ton côté, puis s'arrête. « Reviens. »"
+ "a woman steps aside to let you pass. She doesn't lower her eyes.",
+ "she's there again. She looks at you longer than she should.",
+ "she was waiting for you this time. She says nothing, but she smiles.",
+ "she hands you a flask of water without a word.",
+ "she walks a while beside you, then stops. \"Come back.\""
 ];
 function repliqueFemme(){
   const i=Math.min(REPLIQUES.length-1,(S.affinite||1)-1);
@@ -100,7 +100,7 @@ function cartouche(){                    /* le portrait s'ouvre a droite pendant
   portraitFemme(W-124,H-104,1.05,tick);
   cx.globalAlpha=a*.8;cx.textAlign="left";cx.fillStyle=ENCRE_J;
   cx.font='11px "Shippori Mincho",serif';
-  cx.fillText("rencontre "+(S.affinite||1),W-224,H-190);
+  cx.fillText(I18N.T("encounter {0}",S.affinite||1),W-224,H-190);
   cx.restore();cx.globalAlpha=1
 }
 

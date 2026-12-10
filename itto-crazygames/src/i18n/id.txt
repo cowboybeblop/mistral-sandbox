@@ -251,9 +251,7 @@
 0251|Nanti. Pandai besi dulu — dialah yang memegang bilahmu.
 0252|Para biksu menatapmu. Kau belum berjalan cukup jauh.
 0253|Tanah ini bukan milik siapa-siapa. Penuhi panggilan di pertanian desa bawah.
-0254|Permainan tersimpan.
 0255|Gagal menyimpan: memori peramban penuh atau diblokir.
-0256|tersimpan
 0257|道 IKUTI JALAN
 0258|里 KE DESA
 0259|Tangan mantap
@@ -324,7 +322,6 @@
 0324|Pandai besi membuka petinya.
 0325|Bilah menggigit lebih baik. Desa masih membentang ke timur.
 0326|Kau tahu yang perlu diketahui. Sisanya dipelajari sambil berjalan.
-0327|Tutorial: selesai.
 0328|刃 · bilah
 0329|patah pun masih menggigit ×0,45 alih-alih ×0,15
 0330|魂 · jiwa
@@ -543,11 +540,7 @@
 0543|Labu
 0544|Tasset
 0545|Tasbih
-0546|kau menarik napas. Jaga pulih.
-0547|seorang pedagang keliling membeli {0} bilah darimu seharga {2} 銭.
-0548|pedagang keliling tak punya apa-apa untukmu hari ini.
-0549|kau membungkuk di bawah lengkungan. Bilahnya terasa lebih ringan.
-0550|Ia membeli {0} bilah darimu seharga {2} 銭.
+0550|Ia membeli {0} bilah darimu seharga {1} 銭.
 0551|Menyepi memberimu {0} jalan
 0552|ia akan mati bersamamu.
 0553|satu poin
@@ -555,7 +548,7 @@
 0555|Pandai besi minta {0} 銭. Kau tak punya.
 0556|{0} dirobohkan
 0557|perjumpaan {0}
-0558|{0} baris {2}
+0558|{0} baris {1}
 0559|tumbuh ×{0}
 0560|{0} berkas per kolam
 0561|Kau butuh {0} berkas. Kau punya {1}.
@@ -570,8 +563,7 @@
 0570|Timba naik kosong. {0} dtk lagi.
 0571|Sebuah persembahan di dasar timba: {0} 銭.
 0572|Kau menjual {0} berkas @{1} 銭: {2} 銭.
-0573|Kau menjual {0} bilah emas seharga {3} 銭.
-0574|Akun dimuat: tahap {0}.
+0573|Kau menjual {0} bilah emas seharga {1} 銭.
 0575|Jalan terbuka — tahap {0} · {1} orang di depanmu
 0576|Jalan terbuka — tahap {0} · {1} orang di depanmu
 0577|Bilah berpindah ke {0} · {1}.
@@ -597,12 +589,11 @@
 0597|level {0}
 0598|{0} / {1} potong
 0599|poin berikutnya dalam {0} tahap
-0600|satu poin tiap tiga tahap — tahap terbaik {0}, yaitu {1} poin permanen · {4} · {5} dipinjam dari doa
+0600|satu poin tiap tiga tahap — tahap terbaik {0}, yaitu {1} poin permanen · {2} · {3} dipinjam dari doa
 0601|{0} untuk ditempatkan
 0602|terkunci
 0603|di level 1: {0}
 0604|R untuk mengambil semuanya kembali
-0605|Tutorial: langkah {0}/{1}
 0606|{0} di tahap {1}, setelah {2} kematian
 0607|Kurang {0} 銭. Harganya {1}.
 0608|Terkunci. Pencelup desa menjualnya seharga {0} 銭.
@@ -624,8 +615,6 @@
 0624|道 JALAN
 0625|導 PANDUAN
 0626|族 GARIS KETURUNAN
-0627|⛶ LAYAR PENUH
-0628|⛶ KELUAR
 0629|✕ TUTUP
 0630|Bestiari
 0631|Apa yang ditempatkan jalan di jalanmu.
@@ -641,7 +630,6 @@
 0641|Ubah penampilan
 0642|Sang Jalan — poin untuk ditempatkan
 0643|Panduan — pintasan: G
-0644|Layar penuh — pintasan: F
 0645|Pukul — klik atau spasi
 0646|Hujan panah
 0647|Barisan pemanah menembak dari punggung bukit: tembakan serentak jatuh menimpa musuh.
@@ -712,7 +700,6 @@
 0712|鍛 Tempa
 0713|— yang kaubawa sendiri
 0714|patah: hanya menggigit ×0,15
-0715|{0} gerigi, kerusakan −{1} %
 0716|宿 Penginapan
 0717|— mereka yang memukul tanpamu
 0718|具 Gudang zirah
@@ -766,7 +753,7 @@
 0766|Terbuka. Turunlah dari desa (ladang, paling kanan).
 0767|Tertutup: penuhi panggilan pertanian (perhentian «panggilan»), atau ambil rencana dari penjaga jalan.
 0768|Garis keturunan
-0769|{0} generasi, kehormatan {2} (+{3} %)
+0769|{0} generasi, kehormatan {1} (+{2} %)
 0770|Setiap musuh yang ditemui tercatat di sana — tombol BESTIARI (atau tombol B) menunjukkan apa yang masih harus ditemui.
 0771|Desa
 0772|Kau memasukinya di awal jalan (sebelum musuh pertama), setelah suksesi, atau lewat <em>pintu desa</em> sebuah perhentian. Berjalanlah dengan panah / ZQSD, atau sentuh adegan; <span class="gkey">E</span> (atau tombol) untuk bertindak.
@@ -824,7 +811,10 @@
 0824|napas
 0825|lari
 0826|Esc atau E untuk keluar
-0827|{0} poin
 0828|bilah
 0829|jiwa
 0830|jalan
+0831|Kau kembali ke jalan — tahap {0}.
+0832|belum ada efek
+0833|Kau belum punya senjata untuk dijual. Mungkin kau bisa menemukannya di medan perang besar.
+0834|Oni festival 祭鬼

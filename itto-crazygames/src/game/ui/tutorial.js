@@ -9,24 +9,24 @@ const TU_FRAPPE=0, TU_VIVRE=1, TU_VILLAGE=2, TU_FORGE=3, TU_ACHAT=4,
 const tu=()=>S.tuto|0;
 const tuActif=()=>tu()<TU_FIN;
 const TU_TXT={
-  0:["La lame ne sort pas seule.","Frappe : clique, ou appuie sur la barre d'espace."],
-  1:["Marche tant que la garde tient.","Elle ne tiendra pas."],
-  2:["Une lame nue ne vaut rien.","Retourne au village."],
-  3:["Le forgeron t'attend.","Suis le chemin jusqu'à la forge."],
-  4:["Ce qu'on donne à la lame, la lame le rend.","Achète de quoi affûter."],
+  0:["The blade doesn't leave by itself.","Strike: click, or press the space bar."],
+  1:["Walk as long as your guard holds.","It won't hold."],
+  2:["A bare blade is worth nothing.","Go back to the village."],
+  3:["The blacksmith is waiting.","Follow the path to the forge."],
+  4:["What you give the blade, the blade returns.","Buy something to sharpen with."],
   /* La derniere etape ne montre rien et ne bloque rien : elle dit qu'il y
      a plus loin, et laisse le joueur decider d'aller voir ou non. */
-  5:["Le village ne se finit pas ici.","Il continue sur la droite. Va voir, puis reprends la route."]
+  5:["The village doesn't end here.","It goes on to the right. Take a look, then take the road again."]
 };
 function tuAvancer(n){
   if(tu()!==n-1)return;                  /* on ne saute jamais une etape */
   S.tuto=n;
-  if(n===TU_VIVRE)note("Le premier est tombé. Continue — la route est longue.");
-  else if(n===TU_VILLAGE)note("Tu es mort ignorant. Le village, cette fois.");
-  else if(n===TU_FORGE)note("Le village. La forge est au bout du chemin.");
-  else if(n===TU_ACHAT)note("Le forgeron ouvre son coffre.");
-  else if(n===TU_ROUTE)note("La lame mord mieux. Le village s'étend encore vers l'est.");
-  else if(n===TU_FIN)note("Tu sais ce qu'il faut savoir. Le reste s'apprend en marchant.");
+  if(n===TU_VIVRE)note("The first one has fallen. Keep going — the road is long.");
+  else if(n===TU_VILLAGE)note("You died ignorant. The village, this time.");
+  else if(n===TU_FORGE)note("The village. The forge is at the end of the path.");
+  else if(n===TU_ACHAT)note("The blacksmith opens his chest.");
+  else if(n===TU_ROUTE)note("The blade bites better. The village stretches further east.");
+  else if(n===TU_FIN)note("You know what you need to know. The rest is learned on the road.");
   maj()
 }
 /* --- le cartouche : une bande d'encre sous le canvas, en HTML --- */

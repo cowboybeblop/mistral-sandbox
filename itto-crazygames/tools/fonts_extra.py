@@ -83,10 +83,12 @@ allneeded = set()
 for s in chars.values():
     allneeded |= s
 
-# caractères de l'interface française (absents des polices de base) : petits fichiers « ui »
-# à part, pour que le français/l'anglais ne téléchargent pas les gros fichiers japonais
+# caractères de l'interface anglaise et française (absents des polices de base) : petits
+# fichiers « ui » à part, pour que ces deux langues ne téléchargent pas les gros fichiers
+# japonais. Le moteur de traduction (noms des langues, en police système) n'en fait pas partie.
 ui = set()
-for pth in [os.path.join(I18N, "fr.txt"), os.path.join(I18N, "en.txt"), os.path.join(ROOT, "src", "index.html")] + glob.glob(os.path.join(ROOT, "src", "**", "*.js"), recursive=True):
+jeu = [p for p in glob.glob(os.path.join(ROOT, "src", "**", "*.js"), recursive=True) if os.sep + "i18n" + os.sep not in p]
+for pth in [os.path.join(I18N, "fr.txt"), os.path.join(I18N, "en.txt"), os.path.join(ROOT, "src", "index.html")] + jeu:
     for ch in open(pth, encoding="utf8").read():
         if ord(ch) > 0x7F and ord(ch) not in (0xA0, 0x2019):
             ui.add(ord(ch))

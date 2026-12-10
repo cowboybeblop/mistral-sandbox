@@ -1,26 +1,26 @@
 /* ---------- 言 · traduction à l'exécution ----------
-   Le jeu est écrit en français : chaque phrase y sert de clé. Ce module est
+   Le jeu est écrit en anglais : chaque phrase y sert de clé. Ce module est
    chargé AVANT le jeu et intercepte tout ce qui devient visible :
      - le dessin sur la toile (fillText / strokeText / measureText) ;
      - le DOM (textContent, innerText, innerHTML, title, aria-label) ;
      - les appels explicites I18N.T(clé, …) du guide et des arts.
-   Une clé contenant {0}, {1}… est un gabarit : « Il te manque {0} 銭. » reconnaît
-   « Il te manque 12 銭. » et recompose la phrase traduite. Dans une traduction :
-     {0}              → la valeur captée (traduite à son tour)
-     [0:un|deux|cinq] → forme plurielle selon le nombre capté 0 (règles de la langue)
-     [0?oui|non]      → « oui » si la capture 0 n'est pas vide (ex. le « s » du pluriel français)
-   Rien n'est traduit si la langue est le français : le jeu reste intact. */
+   Les phrases variables passent par I18N.T(clé, a0, a1…) : la clé est le
+   gabarit anglais, les valeurs sont traduites à leur tour. Dans une clé
+   comme dans une traduction :
+     {0}              → la valeur n° 0
+     [0:un|deux|cinq] → forme plurielle selon le nombre n° 0 (règles de la langue)
+     [0?oui|non]      → « oui » si la valeur n° 0 n'est pas vide (ex. le « s » du pluriel)
+   Rien n'est traduit si la langue est l'anglais : le jeu reste intact. */
 (function () {
   "use strict";
   var W = window, D = document;
-  var LANGS = [["fr", "Français"], ["en", "English"], ["es", "Español"], ["pt", "Português"], ["ru", "Русский"],
+  var SRC = "en";
+  var LANGS = [["en", "English"], ["fr", "Français"], ["es", "Español"], ["pt", "Português"], ["ru", "Русский"],
                ["de", "Deutsch"], ["tr", "Türkçe"], ["pl", "Polski"], ["it", "Italiano"], ["id", "Bahasa Indonesia"], ["ja", "日本語"]];
   var KEYS = /*KEYS*/[];
-  var L = "fr", exact = Object.create(null), tpls = [], cache = new Map(), inSplit = 0, outs = new Set();
-  var LOG = /[?&]i18n=log/.test(location.search), MISS = Object.create(null);
+  var L = SRC, exact = Object.create(null), cache = new Map(), inSplit = 0, outs = new Set();
+  var LOG = /[?&]i18n=log/.test(location.search), MISS = Object.create(null), srcOf = new Map();
   var DOT = { en: 1, ja: 1 };           // séparateur décimal « . » (les autres gardent « , »)
-
-  function esc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
 
   /* ---- pluriels : 0 = singulier, 1 = « quelques » (ru/pl), 2 = « beaucoup » ---- */
   function pidx(n) {
@@ -28,7 +28,7 @@
     var a = n % 10, b = n % 100;
     if (L === "ru") return a === 1 && b !== 11 ? 0 : (a >= 2 && a <= 4 && (b < 12 || b > 14)) ? 1 : 2;
     if (L === "pl") return n === 1 ? 0 : (a >= 2 && a <= 4 && (b < 12 || b > 14)) ? 1 : 2;
-    if (L === "pt") return n < 2 ? 0 : 1;
+    if (L === "pt" || L === "fr") return n < 2 ? 0 : 1;
     return n === 1 ? 0 : 1;
   }
   function fill(t, caps, raw) {
@@ -45,23 +45,8 @@
 
   /* ---- chargement d'un paquet : tableau de traductions aligné sur KEYS ---- */
   function load(code, arr) {
-    L = code; exact = Object.create(null); tpls = []; cache.clear(); outs.clear();
-    for (var i = 0; i < KEYS.length; i++) {
-      var k = KEYS[i], t = arr[i];
-      if (!t) continue;
-      exact[k] = t;
-      if (/\{\d+#?\}/.test(k)) {
-        var re = "^", last = 0, idx = [], lit = 0, m, g = /\{(\d+)(#?)\}/g;
-        while ((m = g.exec(k))) {
-          re += esc(k.slice(last, m.index)); lit += m.index - last;
-          re += m[2] ? "([+\\-−]?\\d[\\d\\s.,]*[kMGTP]?)" : "(.*?)";
-          idx.push(+m[1]); last = m.index + m[0].length;
-        }
-        re += esc(k.slice(last)) + "$"; lit += k.length - last;
-        tpls.push({ re: new RegExp(re), idx: idx, t: t, lit: lit });
-      }
-    }
-    tpls.sort(function (a, b) { return b.lit - a.lit; });
+    L = code; exact = Object.create(null); cache.clear(); outs.clear();
+    for (var i = 0; i < KEYS.length; i++) if (arr[i]) exact[KEYS[i]] = arr[i];
   }
 
   var SEP = /(\n|\s{2,}|\s[·—]\s)/;
@@ -75,14 +60,6 @@
     }
     var pm = /^([\s\S]*[^\s.!?…])([.!?…]+)$/.exec(s);       // « Le col de Suzuka. »
     if (pm && exact[pm[1]] !== undefined) return exact[pm[1]] + pm[2];
-    for (var i = 0; i < tpls.length; i++) {
-      var mm = tpls[i].re.exec(s);
-      if (mm) {
-        var raw = [], caps = [];
-        for (var q = 0; q < tpls[i].idx.length; q++) { raw[tpls[i].idx[q]] = mm[q + 1]; caps[tpls[i].idx[q]] = tr(mm[q + 1]); }
-        return fill(tpls[i].t, caps, raw);
-      }
-    }
     if (!inSplit && SEP.test(s)) {            // « nom — description », lignes multiples
       inSplit = 1;
       var parts = s.split(SEP), ch = 0;
@@ -96,7 +73,7 @@
     return s;
   }
   function tr(s) {
-    if (L === "fr" || typeof s !== "string" || s.length < 2 || s.length > 1600) return s;
+    if (L === SRC || typeof s !== "string" || s.length < 2 || s.length > 1600) return s;
     var c = cache.get(s);
     if (c !== undefined) return c;
     if (outs.has(s)) return s;                // déjà traduit : on ne retraduit pas
@@ -107,19 +84,25 @@
     cache.set(s, r);
     return r;
   }
-  /* appel explicite : la clé est le gabarit français ; les valeurs ne sont pas traduites */
+  /* appel explicite : la clé est le gabarit anglais, chaque valeur est traduite à son tour */
   function T(key) {
-    var raw = Array.prototype.slice.call(arguments, 1), t = L === "fr" ? undefined : exact[key];
+    var raw = Array.prototype.slice.call(arguments, 1).map(function (x) { return x === undefined ? "" : String(x); });
+    var caps = raw.map(tr), t = L === SRC ? key : exact[key];
     if (t === undefined) {
-      if (LOG && L !== "fr" && !MISS[key]) { MISS[key] = 1; (W.I18N_MISS = W.I18N_MISS || []).push(key); }
+      if (LOG && !MISS[key]) { MISS[key] = 1; (W.I18N_MISS = W.I18N_MISS || []).push(key); }
       t = key;
-      if (L === "fr") return t.replace(/\{(\d+)#?\}/g, function (_, i) { return raw[i] !== undefined ? raw[i] : ""; });
     }
-    return fill(t, raw.map(function (x) { return x === undefined ? "" : String(x); }), raw);
+    var r = fill(t, caps, raw);
+    if (L !== SRC) {                          // la toile ajuste sa largeur sur la phrase anglaise
+      outs.add(r);
+      if (srcOf.size > 4000) srcOf.clear();
+      var L0 = L; L = SRC; srcOf.set(r, fill(key, raw, raw)); L = L0;
+    }
+    return r;
   }
   /* du HTML dont seuls les textes entre balises sont traduits */
   function trHtml(h) {
-    if (L === "fr" || typeof h !== "string") return h;
+    if (L === SRC || typeof h !== "string") return h;
     return h.replace(/(^|>)([^<>]{2,})(?=<|$)/g, function (m, a, t) {
       var d = t.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
       var r = tr(d);
@@ -136,7 +119,7 @@
     var fitC = new Map();
     function fit(ctx, t, mw) {          // renvoie [texte traduit, largeur max]
       var r = tr(t);
-      if (r === t) return [t, mw];
+      if (r === t) { if (!srcOf.has(t)) return [t, mw]; t = srcOf.get(t); }
       if (mw === undefined && r.length > 4) {
         var k = ctx.font + "|" + t, v = fitC.get(k);
         if (v === undefined) {
@@ -177,7 +160,7 @@
   }
   /* le HTML déjà là (titres, boutons, légendes) */
   function walk(root) {
-    if (L === "fr") return;
+    if (L === SRC) return;
     var tw = D.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, list = [];
     while ((n = tw.nextNode())) { if (!/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName) && /\S/.test(n.nodeValue)) list.push(n); }
     list.forEach(function (t) { var r = tr(t.nodeValue); if (r !== t.nodeValue) t.nodeValue = r; });
@@ -210,14 +193,14 @@
   function pack(code, arr) { W.__i18nPack = { code: code, arr: arr }; }
   function fetchPack(code) {
     return new Promise(function (ok) {
-      if (code === "fr") return ok("fr");
+      if (code === SRC) return ok(SRC);
       var s = D.createElement("script"), done = 0;
       function fin(r) { if (!done) { done = 1; ok(r); } }
       s.src = "lang/" + code + ".js"; s.async = true;
-      s.onload = function () { var p = W.__i18nPack; if (p && p.code === code) { load(code, p.arr); fin(code); } else fin("fr"); };
-      s.onerror = function () { fin("fr"); };
+      s.onload = function () { var p = W.__i18nPack; if (p && p.code === code) { load(code, p.arr); fin(code); } else fin(SRC); };
+      s.onerror = function () { fin(SRC); };
       D.head.appendChild(s);
-      setTimeout(function () { fin("fr"); }, 4000);
+      setTimeout(function () { fin(SRC); }, 4000);
     });
   }
   function start() { D.documentElement.lang = L; hook(); walk(D.body); }

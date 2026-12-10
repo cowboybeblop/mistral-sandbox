@@ -165,21 +165,21 @@ const frPousse=()=>CH_POUSSE/(1+FR().engrais*.28);
 const frGerbes=()=>1+FR().faucille;
 const frOuvert=r=>r<frRangs();
 const FR_AMEL=[
- {id:"rangs",   kan:"畝",nom:"Ouvrir un rang",  base:8, g:2.4,max:CH_RANG,
-  eff:n=>n+" rang"+(n>1?"s":"")+" sur "+CH_RANG},
- {id:"engrais", kan:"肥",nom:"Fumure",          base:6, g:1.9,max:6,
-  eff:n=>"pousse ×"+(1+n*.28).toFixed(2)},
- {id:"faucille",kan:"鎌",nom:"Meilleure faucille",base:10,g:2.1,max:5,
-  eff:n=>(1+n)+" gerbe"+(n?"s":"")+" par bassin"}
+ {id:"rangs",   kan:"畝",nom:"Open a row",  base:8, g:2.4,max:CH_RANG,
+  eff:n=>I18N.T("{0} [0:row|rows] of {1}",n,CH_RANG)},
+ {id:"engrais", kan:"肥",nom:"Manure",          base:6, g:1.9,max:6,
+  eff:n=>I18N.T("grows ×{0}",(1+n*.28).toFixed(2))},
+ {id:"faucille",kan:"鎌",nom:"Better sickle",base:10,g:2.1,max:5,
+  eff:n=>I18N.T("{0} [0:sheaf|sheaves] per basin",1+n)}
 ];
 const frNiv=a=>a.id==="rangs"?FR().rangs:(FR()[a.id]|0);
 const frCout=a=>Math.ceil(a.base*Math.pow(a.g,
   a.id==="rangs"?(FR().rangs-3):frNiv(a)));
 function frAcheter(i){
   const a=FR_AMEL[i];if(!a)return;
-  if(frNiv(a)>=a.max){note("C'est déjà au bout.");return}
+  if(frNiv(a)>=a.max){note("It's already at the end.");return}
   const c=frCout(a);
-  if(S.riz<c){note("Il te faut "+c+" gerbes. Tu en as "+S.riz+".");return}
+  if(S.riz<c){note(I18N.T("You need {0} sheaves. You have {1}.",c,S.riz));return}
   S.riz-=c;
   if(a.id==="rangs")FR().rangs++;else FR()[a.id]=(FR()[a.id]|0)+1;
   note(a.nom+" — "+a.eff(frNiv(a))+".");
@@ -196,7 +196,7 @@ function frFaucher(col){
   if(!n)return 0;
   S.riz+=g;S.rizTotal+=g;
   CH_calculerEau();svMarque();maj();
-  note("Tu fauches "+n+" bassin"+(n>1?"s":"")+" — "+g+" gerbe"+(g>1?"s":"")+".");
+  note(I18N.T("You reap {0} [0:basin|basins]",n)+" — "+I18N.T("{0} [0:sheaf|sheaves]",g)+".");
   return g
 }
 /* le prix d'une gerbe au village : il suit l'etape, comme tout le reste */
@@ -433,11 +433,11 @@ function CH_dessinerTerrain(){
    ========================================================= */
 let CH_planOuvert=0, CH_outil=CH_CREUSE, CH_peint=0, CH_dernier=null;
 const CH_OUTILS=[
-  {id:CH_VANNE, kan:"水口",nom:"Vanne",  aide:"au fond, sur la rivière"},
-  {id:CH_CREUSE,kan:"鍬", nom:"Creuser", aide:"l'eau passe d'un bassin à l'autre"},
-  {id:CH_TUYAU, kan:"樋", nom:"Conduit", aide:"franchir ce qui n'est pas creusé"},
-  {id:CH_SEME,  kan:"苗", nom:"Semer",   aide:"dans un bassin en eau"},
-  {id:CH_VIDE,  kan:"消", nom:"Effacer", aide:"laisser en friche"}
+  {id:CH_VANNE, kan:"水口",nom:"Sluice",  aide:"at the far end, on the river"},
+  {id:CH_CREUSE,kan:"鍬", nom:"Dig", aide:"water passes from one basin to the next"},
+  {id:CH_TUYAU, kan:"樋", nom:"Pipe", aide:"cross what isn't dug"},
+  {id:CH_SEME,  kan:"苗", nom:"Sow",   aide:"in a flooded basin"},
+  {id:CH_VIDE,  kan:"消", nom:"Erase", aide:"leave fallow"}
 ];
 const CH_PL={x:52,y:74,w:576,h:150};
 const CH_cellW=()=>CH_PL.w/CH_COL, CH_cellH=()=>CH_PL.h/CH_RANG;
@@ -463,14 +463,14 @@ function CH_outilSous(mx,my){
 }
 function CH_poser(r,c){
   if(!frOuvert(r)){
-    note("Ce rang n'est pas encore ouvert. Il se gagne au piquet, en gerbes.");return}
+    note("This row isn't open yet. It's earned at the stake, in sheaves.");return}
   if(CH_outil===CH_VANNE&&r!==0){
-    note("La vanne se perce dans la levée du fond, contre la rivière.");return}
+    note("The sluice is cut into the far levee, against the river.");return}
   if(CH_outil===CH_SEME){
     if(CH_terre[r][c]!==CH_CREUSE&&CH_terre[r][c]!==CH_SEME){
-      note("Il faut d'abord retourner la terre.");return}
+      note("The earth must be turned first.");return}
     if(!CH_alim[r][c]){
-      note("Ce bassin est à sec. Amène-lui l'eau, elle passera d'elle-même aux voisins.");return}
+      note("This basin is dry. Bring it water; it will flow on to its neighbors by itself.");return}
     if(CH_terre[r][c]!==CH_SEME){CH_terre[r][c]=CH_SEME;CH_seme[r][c]=S.horloge;
       bruit("semis");svMarque()}
     return}
@@ -491,9 +491,9 @@ function CH_dessinerPlan(){
   /* le titre */
   cx.fillStyle=ENCRE;cx.textAlign="left";
   cx.font='600 24px "Shippori Mincho",serif';cx.fillText("絵図",24,44);
-  cx.font='600 12px "Shippori Mincho",serif';cx.fillText("LE PLAN DE LA PARCELLE",62,34);
+  cx.font='600 12px "Shippori Mincho",serif';cx.fillText("THE PLOT PLAN",62,34);
   cx.globalAlpha=.6;cx.font='10px system-ui,sans-serif';
-  cx.fillText("le haut de la feuille est le fond du champ · la rivière court en haut",62,48);
+  cx.fillText("the top of the sheet is the far end of the field · the river runs along the top",62,48);
   cx.globalAlpha=1;
   /* la croix pour refermer */
   cx.globalAlpha=.6;
@@ -506,7 +506,7 @@ function CH_dessinerPlan(){
         1.2,"#8aa39c");
   cx.globalAlpha=1;
   cx.globalAlpha=.55;cx.font='9px system-ui,sans-serif';
-  cx.fillStyle=ENCRE;cx.fillText("la rivière",CH_PL.x,CH_PL.y-19);cx.globalAlpha=1;
+  cx.fillStyle=ENCRE;cx.fillText("the river",CH_PL.x,CH_PL.y-19);cx.globalAlpha=1;
 
   const cw=CH_cellW(), ch=CH_cellH();
   /* les cases */
@@ -583,7 +583,7 @@ function CH_dessinerPlan(){
          [CH_PL.x+cc*cw+cw*.5,CH_PL.y+CH_PL.h-3]],.6,ROUGE);
   cx.globalAlpha=1;
   cx.globalAlpha=.5;cx.font='9px system-ui,sans-serif';cx.fillStyle=ENCRE;
-  cx.fillText("tu es ici",CH_PL.x+cc*cw+cw*.5-16,CH_PL.y+CH_PL.h+16);cx.globalAlpha=1;
+  cx.fillText("you are here",CH_PL.x+cc*cw+cw*.5-16,CH_PL.y+CH_PL.h+16);cx.globalAlpha=1;
 
   /* les outils */
   CH_OUTILS.forEach((o,i)=>{
@@ -615,14 +615,14 @@ function CH_dessinerPlan(){
     cx.font='600 12px "Shippori Mincho",serif';cx.fillText(a.kan,bx+6,by+18);
     cx.font='600 9px "Shippori Mincho",serif';cx.fillText(a.nom,bx+26,by+11);
     cx.font='7.5px system-ui,sans-serif';
-    cx.fillText(au?"au bout":a.eff(frNiv(a)+1),bx+26,by+21);
+    cx.fillText(au?"at the end":a.eff(frNiv(a)+1),bx+26,by+21);
     cx.textAlign="right";cx.font='600 9.5px system-ui,sans-serif';
     cx.fillText(au?"—":c+" 米",bx+150,by+17);cx.textAlign="left";
     cx.globalAlpha=1});
   cx.globalAlpha=.62;cx.fillStyle=ENCRE;cx.font='10px system-ui,sans-serif';
-  cx.fillText((n[CH_VANNE]?n[CH_VANNE]+" vanne"+(n[CH_VANNE]>1?"s":""):"aucune vanne")+
-              "   ·   bassins "+(n[CH_CREUSE]+n[CH_SEME])+" dont "+enEau+" en eau"+
-              "   ·   semé "+n[CH_SEME]+" dont "+pousse+" qui pousse",CH_PL.x,CH_PL.y+CH_PL.h+66);
+  cx.fillText((n[CH_VANNE]?I18N.T("{0} [0:sluice|sluices]",n[CH_VANNE]):"no sluice")+
+              "   ·   "+I18N.T("basins {0} of which {1} flooded",n[CH_CREUSE]+n[CH_SEME],enEau)+
+              "   ·   "+I18N.T("sown {0} of which {1} growing",n[CH_SEME],pousse),CH_PL.x,CH_PL.y+CH_PL.h+66);
   cx.globalAlpha=1
 }
 
@@ -643,7 +643,7 @@ function dessinerChamp(){
       cx.globalAlpha=.55+.45*Math.sin(tick*.14);
       cx.textAlign="center";cx.fillStyle=ROUGE;
       cx.font='600 12px "Shippori Mincho",serif';
-      cx.fillText("E · dérouler le plan",px,PIED_S-62);
+      cx.fillText("E · unroll the plan",px,PIED_S-62);
       cx.textAlign="left";cx.globalAlpha=1}}
   /* la sortie, a gauche : on remonte au village */
   const sx0=-30-CH_camX;
@@ -654,7 +654,7 @@ function dessinerChamp(){
       cx.globalAlpha=.5+.4*Math.sin(tick*.12);
       cx.textAlign="center";cx.fillStyle=ROUGE;
       cx.font='600 11px "Shippori Mincho",serif';
-      cx.fillText("E · remonter au village",sx0+40,PIED_S-56);
+      cx.fillText("E · go back up to the village",sx0+40,PIED_S-56);
       cx.textAlign="left";cx.globalAlpha=1}}
   /* 稔 · les colonnes mures : une marque doree au sol, visible de loin */
   for(let c=0;c<CH_COL;c++){
@@ -670,7 +670,7 @@ function dessinerChamp(){
     cx.globalAlpha=.55+.45*Math.sin(tick*.14);
     cx.textAlign="center";cx.fillStyle=ROUGE;
     cx.font='600 12px "Shippori Mincho",serif';
-    cx.fillText("E · faucher",CH_pjX-CH_camX,PIED_S-104);
+    cx.fillText("E · reap",CH_pjX-CH_camX,PIED_S-104);
     cx.textAlign="left";cx.globalAlpha=1}
   /* le grenier, en haut a droite : on doit voir ce qu'on a */
   /* le grenier, en bas a gauche : en haut a droite il passait sous le
@@ -679,7 +679,7 @@ function dessinerChamp(){
   cx.font='600 13px "Shippori Mincho",serif';
   cx.fillText("米 "+num(S.riz),16,H-24);
   cx.globalAlpha=.5;cx.font='9px system-ui,sans-serif';
-  cx.fillText("gerbes · "+frRangs()+" rang"+(frRangs()>1?"s":"")+" ouverts",16,H-11);
+  cx.fillText("sheaves · "+I18N.T("{0} [0:row|rows] open",frRangs()),16,H-11);
   cx.globalAlpha=1;
   ombre(CH_pjX-CH_camX,PIED_S,24,.18);
   guerrier(CH_pjX-CH_camX,PIED_S,"samourai",
@@ -707,7 +707,7 @@ function agirChamp(){
   const col=Math.max(0,Math.min(CH_COL-1,Math.floor(CH_pjX/CH_PAS)));
   if(frFaucher(col))return;
   const att=frColMure(col)===0&&frColSemee(col)>0;
-  note(att?"Ce n'est pas encore mûr.":"Rien à faucher ici.")
+  note(att?"It isn't ripe yet.":"Nothing to reap here.")
 }
 const frColMure=c=>{let n=0;for(let r=0;r<frRangs();r++)if(CH_mur(r,c))n++;return n};
 const frColSemee=c=>{let n=0;for(let r=0;r<frRangs();r++)if(CH_terre[r][c]===CH_SEME)n++;return n};
@@ -807,7 +807,7 @@ function panneauEst(){
   cx.font='600 10px "Shippori Mincho",serif';
   cx.fillText("東",x0+7,y0+11);
   cx.globalAlpha=o*.55;cx.font='9px system-ui,sans-serif';
-  cx.fillText("le village continue",x0+21,y0+11);
+  cx.fillText("the village continues",x0+21,y0+11);
   /* un batiment par ligne, le plus proche en pleine encre */
   L.forEach((l,i)=>{
     const y=y0+22+i*h;

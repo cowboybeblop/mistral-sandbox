@@ -200,7 +200,7 @@ function finSuccession(){
   PEINT.length=0;eclabs.length=0;degats.length=0;
   E=null;
   allerA("route");
-  note("La lame passe à "+SUCC.rang+" · "+SUCC.nom+".");
+  note(I18N.T("The blade passes to {0} · {1}.",SUCC.rang,SUCC.nom));
   /* L'heritier reprend l'allure du precedent, et on ne lui redemande
      rien : un ecran de creation qui revient a chaque mort se lit comme
      un bug, meme quand c'en est pas un. Qui veut changer va chez le

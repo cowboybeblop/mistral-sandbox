@@ -251,9 +251,7 @@
 0251|Dopo. Prima il fabbro — è lui ad avere la tua lama.
 0252|I monaci ti guardano. Non hai camminato abbastanza.
 0253|Questa terra non è di nessuno. Rispondi alla chiamata, alla fattoria del villaggio basso.
-0254|Partita salvata.
 0255|Impossibile salvare: memoria del browser piena o bloccata.
-0256|salvato
 0257|道 SEGUI LA VIA
 0258|里 AL VILLAGGIO
 0259|Mano ferma
@@ -324,7 +322,6 @@
 0324|Il fabbro apre il suo baule.
 0325|La lama morde meglio. Il villaggio si estende ancora verso est.
 0326|Sai ciò che c'è da sapere. Il resto si impara camminando.
-0327|Tutorial: completato.
 0328|刃 · la lama
 0329|spezzata, morde ancora a ×0,45 invece di ×0,15
 0330|魂 · l'anima
@@ -543,11 +540,7 @@
 0543|La zucca
 0544|Le tasse
 0545|Il rosario
-0546|riprendi fiato. Guardia ripristinata.
-0547|un venditore ambulante ti compra {0} lam[0:a|e] per {2} 銭.
-0548|il venditore ambulante oggi non ha nulla per te.
-0549|ti inchini sotto l'arco. La lama sembra più leggera.
-0550|Ti compra {0} lam[0:a|e] per {2} 銭.
+0550|Ti compra {0} lam[0:a|e] per {1} 銭.
 0551|Il raccoglimento ti concede {0} di via
 0552|morirà con te.
 0553|un punto
@@ -555,7 +548,7 @@
 0555|Il fabbro vuole {0} 銭. Non li hai.
 0556|{0} abbattut[0:o|i]
 0557|incontro {0}
-0558|{0} fil[0:a|e] di {2}
+0558|{0} fil[0:a|e] di {1}
 0559|cresce ×{0}
 0560|{0} covon[0:e|i] per vasca
 0561|Ti servono {0} covoni. Ne hai {1}.
@@ -570,8 +563,7 @@
 0570|Il secchio risale vuoto. Ancora {0} s.
 0571|Un'offerta in fondo al secchio: {0} 銭.
 0572|Vendi {0} covoni a {1} 銭 l'uno: {2} 銭.
-0573|Vendi {0} lam[0:a|e] dorat[0:a|e] per {3} 銭.
-0574|Conto caricato: tappa {0}.
+0573|Vendi {0} lam[0:a|e] dorat[0:a|e] per {1} 銭.
 0575|La via si apre — tappa {0} · {1} uomini davanti a te
 0576|La via si apre — tappa {0} · {1} uomo davanti a te
 0577|La lama passa a {0} · {1}.
@@ -597,12 +589,11 @@
 0597|livello {0}
 0598|{0} / {1} pezzi
 0599|prossimo punto tra {0} tapp[0:a|e]
-0600|un punto ogni tre tappe — miglior tappa {0}, cioè {1} punt[1:o|i] permanent[1:e|i] · {4} · {5} prestat[5:o|i] dalla preghiera
+0600|un punto ogni tre tappe — miglior tappa {0}, cioè {1} punt[1:o|i] permanent[1:e|i] · {2} · {3} prestat[3:o|i] dalla preghiera
 0601|{0} da assegnare
 0602|bloccati
 0603|al livello 1: {0}
 0604|R per riprendere tutto
-0605|Tutorial: passo {0}/{1}
 0606|{0} alla tappa {1}, dopo {2} morti
 0607|Ti mancano {0} 銭. Costa {1}.
 0608|Bloccato. Il tintore del villaggio lo vende per {0} 銭.
@@ -624,8 +615,6 @@
 0624|道 VIA
 0625|導 GUIDA
 0626|族 STIRPE
-0627|⛶ SCHERMO INTERO
-0628|⛶ ESCI
 0629|✕ CHIUDI
 0630|Bestiario
 0631|Ciò che la strada ha messo sul tuo cammino.
@@ -641,7 +630,6 @@
 0641|Cambia aspetto
 0642|La Via — punti da assegnare
 0643|Guida — scorciatoia: G
-0644|Schermo intero — scorciatoia: F
 0645|Colpisci — clic o barra spaziatrice
 0646|Pioggia di frecce
 0647|Una fila di arcieri tira dalla cresta: la salva cade sul nemico.
@@ -712,7 +700,6 @@
 0712|鍛 La forgia
 0713|— ciò che porti tu stesso
 0714|spezzata: morde solo a ×0,15
-0715|{0} scheggiature, danni −{1} %
 0716|宿 La locanda
 0717|— quelli che colpiscono senza di te
 0718|具 L'armeria
@@ -766,7 +753,7 @@
 0766|Aperti. Scendi dal villaggio (i campi, tutto a destra).
 0767|Chiusi: rispondi alla chiamata della fattoria (sosta «chiamata»), o prendi il piano dal guardiano della strada.
 0768|Stirpe
-0769|{0} generazion[0:e|i], onore {2} (+{3} %)
+0769|{0} generazion[0:e|i], onore {1} (+{2} %)
 0770|Ogni nemico incontrato vi si iscrive — il pulsante BESTIARIO (o il tasto B) mostra cosa resta da incontrare.
 0771|Il villaggio
 0772|Ci si entra all'inizio di una strada (prima del primo nemico), dopo una successione, o dalla <em>porta del villaggio</em> di una sosta. Cammina con le frecce / ZQSD, o tocca la scena; <span class="gkey">E</span> (o il pulsante) per agire.
@@ -824,7 +811,10 @@
 0824|respiro
 0825|corsa
 0826|Esc o E per uscire
-0827|{0} pt
 0828|la lama
 0829|l'anima
 0830|la strada
+0831|Riprendi la strada — tappa {0}.
+0832|nessun effetto per ora
+0833|Non hai ancora armi da vendere. Forse ne troverai su un grande campo di battaglia.
+0834|Oni della festa 祭鬼

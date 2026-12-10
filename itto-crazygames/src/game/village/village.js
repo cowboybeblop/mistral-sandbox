@@ -5,24 +5,24 @@ const MONDE=1800, SOLV=196, HAUT=218, BAS=314;
 const CAMV={x:0};
 
 const LIEUX=[
- {id:"torii",  kan:"鳥",nom:"Le torii",   x:96,  by:296,w:52,h:66,act:"REPRENDRE LA ROUTE",
-  txt:"Au-delà, la route et ce qu'elle traîne."},
- {id:"forge",  kan:"鍛",nom:"La forge",   x:470, by:256,w:36,h:60,act:"AFFÛTER",  sec:0,
-  txt:"Le forgeron reconnaît une lame bien tenue."},
- {id:"puits",  kan:"井",nom:"Le puits",   x:690, by:288,w:34,h:24,act:"PUISER",
-  txt:"L'eau est fraîche. Les villageois y laissent des offrandes."},
- {id:"auberge",kan:"宿",nom:"L'auberge",  x:940, by:250,w:42,h:78,act:"RECRUTER", sec:1,
-  txt:"On y boit, et on y trouve des bras à louer."},
- {id:"temple", kan:"寺",nom:"Le temple",  x:1610,by:246,w:52,h:88,act:"SE RETIRER",
-  txt:"Les moines n'ont rien à te vendre. Seulement à te reprendre."},
- {id:"boutique",kan:"店",nom:"Le brocanteur",x:1256,by:268,w:38,h:62,act:"VENDRE",
-  txt:"Il achète tout ce qui brille, sans jamais demander d'où ça vient."},
- {id:"teinturier",kan:"装",nom:"Le teinturier",x:1038,by:266,w:34,h:56,act:"SE CHANGER",
-  txt:"Il teint, il coupe, il rhabille."},
- {id:"armurerie",kan:"具",nom:"L'armurerie",x:1480,by:264,w:38,h:64,act:"S'ÉQUIPER", sec:2,
-  txt:"L'armurier lace, rive et rembourre. Il ne te demandera pas où tu vas."},
- {id:"champs", kan:"田",nom:"Les champs",  x:1762,by:280,w:64,h:40,act:"DESCENDRE AUX CHAMPS",
-  txt:"Le village s'arrête là. En contrebas, l'eau et la terre nue."}
+ {id:"torii",  kan:"鳥",nom:"The torii",   x:96,  by:296,w:52,h:66,act:"TAKE THE ROAD",
+  txt:"Beyond: the road, and what it drags along."},
+ {id:"forge",  kan:"鍛",nom:"The forge",   x:470, by:256,w:36,h:60,act:"SHARPEN",  sec:0,
+  txt:"The blacksmith recognizes a well-kept blade."},
+ {id:"puits",  kan:"井",nom:"The well",   x:690, by:288,w:34,h:24,act:"DRAW WATER",
+  txt:"The water is cool. Villagers leave offerings here."},
+ {id:"auberge",kan:"宿",nom:"The inn",  x:940, by:250,w:42,h:78,act:"RECRUIT", sec:1,
+  txt:"You drink here, and find hands for hire."},
+ {id:"temple", kan:"寺",nom:"The temple",  x:1610,by:246,w:52,h:88,act:"RETIRE",
+  txt:"The monks have nothing to sell you. Only to take back."},
+ {id:"boutique",kan:"店",nom:"The junk dealer",x:1256,by:268,w:38,h:62,act:"SELL",
+  txt:"He buys anything that shines, never asking where it came from."},
+ {id:"teinturier",kan:"装",nom:"The dyer",x:1038,by:266,w:34,h:56,act:"CHANGE LOOK",
+  txt:"He dyes, cuts, retailors."},
+ {id:"armurerie",kan:"具",nom:"The armory",x:1480,by:264,w:38,h:64,act:"GEAR UP", sec:2,
+  txt:"The armorer laces, rivets and pads. He won't ask where you're going."},
+ {id:"champs", kan:"田",nom:"The fields",  x:1762,by:280,w:64,h:40,act:"GO DOWN TO THE FIELDS",
+  txt:"The village ends here. Below: water and bare earth."}
 ];
 /* batiments sans interaction, pour remplir le village */
 const MAISONS=[
@@ -597,15 +597,15 @@ function rokurokubi(x,y,s,t){
 
 const YOKAI=[
  {id:"kappa",  nom:"Kappa 河童",         x:648, y:290,s:1.00,f:kappa,
-  ou:"accroupi sur la margelle du puits"},
+  ou:"crouched on the well's rim"},
  {id:"tanuki", nom:"Tanuki 狸",          x:1014,y:304,s:1.00,f:tanuki,
-  ou:"adossé à l'auberge, la gourde à la main"},
+  ou:"leaning on the inn, gourd in hand"},
  {id:"rokuro", nom:"Rokurokubi ろくろ首",x:1130,y:252,s:0.90,f:rokurokubi,
-  ou:"le cou tendu au-dessus d'un toit"},
+  ou:"neck stretched above a roof"},
  {id:"karakasa",nom:"Karakasa 唐傘",     x:1304,y:308,s:0.95,f:karakasa,
-  ou:"sautillant entre les étals"},
+  ou:"hopping between the stalls"},
  {id:"kitsune",nom:"Kitsune 狐",         x:1698,y:302,s:1.00,f:kitsune,
-  ou:"assis devant le temple"}
+  ou:"sitting in front of the temple"}
 ];
 function voileYokai(k){                 /* il se materialise quand on approche */
   const d=Math.abs(PJ.x-k.x);

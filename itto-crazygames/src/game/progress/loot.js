@@ -5,12 +5,12 @@
    memes. Le heros les ramasse en avancant. C'est le materiel du champ. */
 
 const DONS=[
-  {id:"pinceau", kan:"筆",nom:"Le pinceau",
-   txt:"Un pinceau à hampe de bambou. La soie du bout est encore raide."},
-  {id:"encre",   kan:"墨",nom:"L'encre de la route",
-   txt:"Un bâton d'encre pressé de la terre d'ici. Chaque région a la sienne."},
-  {id:"parchemin",kan:"図",nom:"Le plan vierge",
-   txt:"Un rouleau de papier fort, quadrillé au fil. Une parcelle, pas encore tracée."}
+  {id:"pinceau", kan:"筆",nom:"The brush",
+   txt:"A brush with a bamboo shaft. The silk at the tip is still stiff."},
+  {id:"encre",   kan:"墨",nom:"Road ink",
+   txt:"An ink stick pressed from the earth of this place. Every region has its own."},
+  {id:"parchemin",kan:"図",nom:"The blank plan",
+   txt:"A roll of heavy paper, ruled with thread. A plot, not yet drawn."}
 ];
 function aDon(id){return !!(S.dons&&S.dons[id])}
 
@@ -188,20 +188,20 @@ function beni(){return S.benediction>0?1.6:1}
 function gagnerPriere(){
   const g=1+aRang("zen");
   S.ptsTemp+=g;
-  note("Le recueillement t'accorde "+(g>1?g+" points":"un point")+" de voie — il mourra avec toi.")
+  note(I18N.T("Reflection earns you {0} of Way",g>1?I18N.T("{0} points",g):"one point")+" — it will die with you.")
 }
 function ebrecher(){
   if(S.breches>=100)return;
   if(Math.random()<Math.max(.06,.34-aRang("fil")*.08))S.breches++;
-  if(S.breches===100)note("Ta lame se brise. Il faut la refaire forger.");
-  else if(S.breches===70&&!S.avert70){S.avert70=1;note("Le fil de ta lame s'émousse.")}
+  if(S.breches===100)note("Your blade breaks. It must be reforged.");
+  else if(S.breches===70&&!S.avert70){S.avert70=1;note("The edge of your blade is dulling.")}
 }
 function coutReparation(){return Math.ceil(180*S.breches*(1+S.voie*.35))}
 function reparer(){
-  if(S.breches<1){note("Ta lame est intacte.");return}
+  if(S.breches<1){note("Your blade is intact.");return}
   const c=coutReparation();
-  if(S.mon<c){note("Le forgeron veut "+num(c)+" 銭. Tu ne les as pas.");return}
+  if(S.mon<c){note(I18N.T("The blacksmith wants {0} 銭. You don't have it.",num(c)));return}
   S.mon-=c;S.breches=0;S.avert70=0;bruit("marteau");
-  note("La lame est reforgée. Le fil est net.");maj()
+  note("The blade is reforged. The edge is clean.");maj()
 }
 

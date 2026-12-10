@@ -251,9 +251,7 @@
 0251|Plus tard. Le forgeron d'abord — c'est lui qui tient ta lame.
 0252|Les moines te regardent. Tu n'as pas assez marché.
 0253|Cette terre n'est celle de personne. Réponds à l'appel, à la ferme du bas-village.
-0254|Partie enregistrée.
 0255|Impossible d'enregistrer : mémoire du navigateur pleine ou bloquée.
-0256|enregistré
 0257|道 REPRENDRE LA ROUTE
 0258|里 AU VILLAGE
 0259|Main sûre
@@ -324,7 +322,6 @@
 0324|Le forgeron ouvre son coffre.
 0325|La lame mord mieux. Le village s'étend encore vers l'est.
 0326|Tu sais ce qu'il faut savoir. Le reste s'apprend en marchant.
-0327|Didacticiel : terminé.
 0328|刃 · la lame
 0329|brisée, elle mord encore à ×0,45 au lieu de ×0,15
 0330|魂 · l'âme
@@ -543,35 +540,30 @@
 0543|La gourde
 0544|Les tassettes
 0545|Le chapelet
-0546|tu reprends ton souffle. Garde rétablie.
-0547|un colporteur t'achète {0#} lame{1} pour {2#} 銭.
-0548|le colporteur n'a rien pour toi aujourd'hui.
-0549|tu t'inclines sous l'arche. La lame te semble plus légère.
-0550|Il t'achète {0#} lame{1} pour {2#} 銭.
+0550|Il t'achète {0} [0:lame|lames] pour {1} 銭.
 0551|Le recueillement t'accorde {0} de voie
 0552|il mourra avec toi.
 0553|un point
 0554|{0#} points
 0555|Le forgeron veut {0#} 銭. Tu ne les as pas.
-0556|{0#} tué{1}
+0556|{0} [0:tué|tués]
 0557|rencontre {0#}
-0558|{0#} rang{1} sur {2#}
+0558|{0} [0:rang|rangs] sur {1}
 0559|pousse ×{0#}
-0560|{0#} gerbe{1} par bassin
+0560|{0} [0:gerbe|gerbes] par bassin
 0561|Il te faut {0#} gerbes. Tu en as {1#}.
-0562|Tu fauches {0#} bassin{1}
-0563|{0#} gerbe{1}
+0562|Tu fauches {0} [0:bassin|bassins]
+0563|{0} [0:gerbe|gerbes]
 0564|aucune vanne
-0565|{0#} vanne{1}
+0565|{0} [0:vanne|vannes]
 0566|bassins {0#} dont {1#} en eau
 0567|semé {0#} dont {1#} qui pousse
 0568|gerbes
-0569|{0#} rang{1} ouverts
+0569|{0} [0:rang ouvert|rangs ouverts]
 0570|Le seau remonte vide. Encore {0#} s.
 0571|Une offrande au fond du seau : {0#} 銭.
 0572|Tu vends {0#} gerbes à {1#} 銭 pièce : {2#} 銭.
-0573|Tu vends {0#} lame{1} dorée{2} pour {3#} 銭.
-0574|Compte chargé : étape {0#}.
+0573|Tu vends {0} [0:lame dorée|lames dorées] pour {1} 銭.
 0575|La voie s'ouvre — étape {0#} · {1#} hommes devant toi
 0576|La voie s'ouvre — étape {0#} · {1#} homme devant toi
 0577|La lame passe à {0} · {1}.
@@ -597,12 +589,11 @@
 0597|rang {0#}
 0598|{0#} / {1#} pièces
 0599|prochain point dans {0#} étapes
-0600|un point toutes les trois étapes — meilleure étape {0}, soit {1} point{2} permanent{3} · {4} · {5} prêté{6} par la prière
+0600|un point toutes les trois étapes — meilleure étape {0}, soit {1} [1:point permanent|points permanents] · {2} · {3} [3:prêté|prêtés] par la prière
 0601|{0} à poser
 0602|verrouillés
 0603|au premier rang : {0}
 0604|R pour tout reprendre
-0605|Didacticiel : étape {0#}/{1#}
 0606|{0} à l'étape {1#}, après {2#} morts
 0607|Il te manque {0#} 銭. Elle en coûte {1#}.
 0608|Verrouillée. Le teinturier du village la vend {0#} 銭.
@@ -624,8 +615,6 @@
 0624|道 VOIE
 0625|導 GUIDE
 0626|族 LIGNÉE
-0627|⛶ PLEIN ÉCRAN
-0628|⛶ QUITTER
 0629|✕ FERMER
 0630|Bestiaire
 0631|Ce que la route a mis sur ton chemin.
@@ -641,7 +630,6 @@
 0641|Changer d'allure
 0642|La Voie — points à poser
 0643|Guide — raccourci : G
-0644|Plein écran — raccourci : F
 0645|Frapper — clic ou barre d'espace
 0646|Pluie de flèches
 0647|Une rangée d'archers tire depuis la crête : la volée retombe sur l'ennemi.
@@ -670,7 +658,7 @@
 0670|garde rendue / seconde
 0671|multiplicateur global
 0672|Tu n'as encore aucun allié : <em>l'auberge</em> (au village) loue le premier Rōnin pour {0} 銭. C'est le premier pas vers un jeu qui avance seul.
-0673|Une frappe vaut {0} seconde{1} de tes alliés.
+0673|Une frappe vaut {0} [0:seconde|secondes] de tes alliés.
 0674|Investis dans l'auberge : taper n'est plus ta meilleure source de dégâts.
 0675|Ton armée est déjà plus régulière que ton bras.
 0676|Les alliés — des dégâts par seconde
@@ -712,7 +700,6 @@
 0712|鍛 La forge
 0713|— ce que tu portes toi-même
 0714|brisée : elle ne mord plus qu'à ×0,15
-0715|{0} brèches, dégâts −{1} %
 0716|宿 L'auberge
 0717|— ceux qui frappent sans toi
 0718|具 L'armurerie
@@ -744,7 +731,7 @@
 0744|Région : {0}
 0745|étape {0}
 0746|son gardien est tombé
-0747|gardien <em>{0}</em> dans {1} étape{2}
+0747|gardien <em>{0}</em> dans {1} [1:étape|étapes]
 0748|pas de gardien ici pour l'instant
 0749|étapes {0} à {1}
 0750|gardien {0}
@@ -766,7 +753,7 @@
 0766|Ouvertes. Descends depuis le village (les champs, tout à droite).
 0767|Fermées : réponds à l'appel de la ferme (halte « appel »), ou prends le plan sur le gardien de la route.
 0768|Lignée
-0769|{0} génération{1}, honneur {2} (+{3} %)
+0769|{0} [0:génération|générations], honneur {1} (+{2} %)
 0770|Chaque ennemi rencontré s'y inscrit — le bouton BESTIAIRE (ou la touche B) montre ce qu'il reste à croiser.
 0771|Le village
 0772|On y entre au tout début d'une route (avant le premier ennemi), après une succession, ou par la <em>porte du village</em> d'une halte. Marche avec les flèches / ZQSD, ou touche la scène ; <span class="gkey">E</span> (ou le bouton) pour agir.
@@ -824,7 +811,10 @@
 0824|souffle
 0825|course
 0826|Échap ou E pour ressortir
-0827|{0#} pts
 0828|la lame
 0829|l'âme
 0830|la route
+0831|Tu reprends la route — étape {0}.
+0832|aucun effet pour l'instant
+0833|Tu n'as pas encore d'armes à vendre. Tu pourrais peut-être en trouver sur un grand champ de bataille.
+0834|Oni du festival 祭鬼

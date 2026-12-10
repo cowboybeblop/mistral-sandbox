@@ -370,26 +370,26 @@ function ouvertureHalte(){               /* 0 loin, 1 sur place : pilote tout le
 }
 function propsHalte(){
   const t=HALTE.type, P=[];
-  if(t==="sanctuaire")P.push({id:"temple",o:OFFSETS.temple,nom:"L'autel",act:"PRIER",
-    txt:"Une pierre creusée d'eau, une corde, une cloche. Personne."});
-  else if(t==="repos")P.push({id:"repos",o:OFFSETS.abri,nom:"L'abri de la halte",act:"SE REPOSER",
-    txt:"Un banc, un toit de chaume, un feu qui fume encore."});
-  else if(t==="marchand")P.push({id:"marchand",o:OFFSETS.etal,nom:"Le colporteur",act:"VENDRE",
-    txt:"Il a fait dix lieues aujourd'hui et il en fera dix demain."});
-  else if(t==="rencontre")P.push({id:"elle",o:OFFSETS.elle,nom:"Elle",act:"LUI PARLER",
-    txt:"Elle s'est arrêtée au bord du chemin. Elle ne semble pas pressée."});
+  if(t==="sanctuaire")P.push({id:"temple",o:OFFSETS.temple,nom:"The altar",act:"PRAY",
+    txt:"A water-hollowed stone, a rope, a bell. No one."});
+  else if(t==="repos")P.push({id:"repos",o:OFFSETS.abri,nom:"The rest-stop shelter",act:"REST",
+    txt:"A bench, a thatched roof, a fire still smoking."});
+  else if(t==="marchand")P.push({id:"marchand",o:OFFSETS.etal,nom:"The peddler",act:"SELL",
+    txt:"He walked ten leagues today and will walk ten more tomorrow."});
+  else if(t==="rencontre")P.push({id:"elle",o:OFFSETS.elle,nom:"She",act:"TALK TO HER",
+    txt:"She stopped at the roadside. She doesn't seem in a hurry."});
   else if(t==="appel"){
-    P.push({id:"panneau",o:90,nom:"Le panneau",act:"LIRE",
-      txt:"Une planche fraîchement peinte, à l'entrée d'un champ qu'on n'a pas piétiné."});
-    P.push({id:"recruteur",o:196,nom:"Le recruteur",act:"L'ÉCOUTER",
-      txt:"Un homme assis sur une botte de paille. Il n'a pas d'arme."});
-    P.push({id:"grange",o:320,nom:"Le grenier",act:"RÉPONDRE À L'APPEL",
-      txt:"Le toit déborde de partout. Dessous, du grain, et de la place."})}
-  else if(t==="village")P.push({id:"porte",o:OFFSETS.porte,nom:"La porte",
-    act:"ENTRER AU VILLAGE",
-    txt:"Le muret, l'arche, et derrière : des toits que tu connais."});
-  P.push({id:"sortie",o:sortieHalte(),nom:"La route",act:"REPRENDRE LA ROUTE",
-    txt:"Le chemin continue vers l'est."});
+    P.push({id:"panneau",o:90,nom:"The signboard",act:"READ",
+      txt:"A freshly painted board at the edge of a field no one has trampled."});
+    P.push({id:"recruteur",o:196,nom:"The recruiter",act:"LISTEN",
+      txt:"A man sitting on a straw bale. He carries no weapon."});
+    P.push({id:"grange",o:320,nom:"The granary",act:"ANSWER THE CALL",
+      txt:"The roof overhangs everywhere. Underneath: grain, and room."})}
+  else if(t==="village")P.push({id:"porte",o:OFFSETS.porte,nom:"The gate",
+    act:"ENTER THE VILLAGE",
+    txt:"The low wall, the arch, and beyond: rooftops you know."});
+  P.push({id:"sortie",o:sortieHalte(),nom:"The road",act:"TAKE THE ROAD",
+    txt:"The road continues east."});
   return P
 }
 function procheHalte(){
@@ -404,7 +404,7 @@ function bougerHalte(){
     HA.prier--;HA.pas=0;
     if(HA.prier===0){
       S.vie=gardeMax();S.alerte=0;S.benediction=dureeBeni();gagnerPriere();
-      note("La cloche s'éteint. La lame te semble plus légère.");maj()}
+      note("The bell fades. Your blade feels lighter.");maj()}
     return
   }
   let dx=0,dy=0;
@@ -429,17 +429,17 @@ function agirHalte(){
   if(p.id==="sortie"){sortirHalte();return}
   if(p.id==="porte"){RETOUR="halte";allerA("village");return}
   if(p.id==="panneau"){
-    note("« Vagabond, homme et soldat en tout genre, venez découvrir la culture du riz au village ! »");
+    note("\"Drifters, men and soldiers of every kind, come and learn rice farming at the village!\"");
     return}
   if(p.id==="recruteur"){
     /* Il raconte. La premiere fois c'est automatique en arrivant ; ici on
        la lui redemande, et il la redit volontiers. */
     if(!HA.fait.recit){HA.fait.recit=1;lancerZone(3,S.monde|0,"ferme");
-      note("« Assieds-toi. Je vais te dire pourquoi on t'appelle. »");return}
-    const R=["« La guerre est finie, tu sais. Personne ne te l'a dit ? »",
-             "« On manque de bras. On ne demande pas d'où tu viens. »",
-             "« Ta lame ne sert plus à rien ici. Elle coupera bien les gerbes. »",
-             "« Trois repas, un toit. C'est plus que ce que t'a laissé ton seigneur. »"];
+      note("\"Sit down. I'll tell you why they're calling you.\"");return}
+    const R=["\"The war is over, you know. Didn't anyone tell you?\"",
+             "\"We're short of hands. We don't ask where you come from.\"",
+             "\"Your blade is no use here. It'll cut sheaves nicely.\"",
+             "\"Three meals, a roof. That's more than your lord left you.\""];
     S.appelDit=((S.appelDit||0)+1)%R.length;
     note(R[S.appelDit]);return}
   if(p.id==="grange"){
@@ -449,24 +449,24 @@ function agirHalte(){
     const C=LIEUX.find(l=>l.id==="champs");
     VILLAGE_X=C?C.x-52:170;
     if(!S.appelFait){S.appelFait=1;
-      note("Tu poses ton barda sous l'auvent. Pour la première fois depuis Sekigahara, personne ne te regarde la main.")}
-    else note("Le sentier de la ferme redescend au bas du village.");
+      note("You set your pack down under the eaves. For the first time since Sekigahara, no one is watching your hand.")}
+    else note("The farm path leads back down to the lower village.");
     RETOUR="halte";allerA("village");return}
   if(p.id==="temple"){
-    if(HA.fait.temple){note("Tu t'es déjà recueilli ici.");return}
+    if(HA.fait.temple){note("You have already prayed here.");return}
     HA.fait.temple=1;HA.prier=52;HA.tx=null;
-    note("Tu t'agenouilles devant l'autel.");maj();return}
-  if(HA.fait[p.id]&&p.id!=="elle"){note("Il n'y a plus rien à faire ici.");return}
+    note("You kneel before the altar.");maj();return}
+  if(HA.fait[p.id]&&p.id!=="elle"){note("There is nothing left to do here.");return}
   HA.fait[p.id]=1;
   if(p.id==="repos"){
     S.vie=gardeMax();S.alerte=0;
     if(S.breches>0){S.breches=Math.max(0,S.breches-6);
-      note("Tu reprends ton souffle et repasses le fil. Garde rétablie.")}
-    else note("Tu reprends ton souffle. Garde rétablie.")}
+      note("You catch your breath and rewind the edge. Guard restored.")}
+    else note("You catch your breath. Guard restored.")}
   else if(p.id==="marchand"){
     if(S.armes>0){const g=S.armesVal,n=S.armes;S.mon+=g;S.armes=0;S.armesVal=0;
-      note("Il t'achète "+n+" lame"+(n>1?"s":"")+" pour "+num(g)+" 銭.")}
-    else note("« Reviens quand tu auras trouvé quelque chose qui brille. »")}
+      note(I18N.T("He buys {0} [0:blade|blades] from you for {1} 銭.",n,num(g)))}
+    else note("\"Come back when you've found something that shines.\"")}
   else if(p.id==="elle"){
     S.affinite=(S.affinite||0)+1;RENC.t=tick;RENC.actif=1;note(repliqueFemme())}
   maj()
@@ -655,7 +655,7 @@ function dessinerEmbranchement(){
   cx.globalAlpha=1;
   cx.restore();
   if(EMB.surv){                          /* l'infobulle garde sa taille */
-    const t="vers le village", w=78;
+    const t="to the village", w=78;
     const tx=X+22*e, ty=y-38*e;
     cx.globalAlpha=.93;
     forme([[tx,ty-14],[tx+w,ty-14],[tx+w,ty],[tx,ty]],.7,PAPIER);

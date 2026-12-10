@@ -41,7 +41,7 @@ if(SV_reprise&&S.introVue){
   if(!S.etpN)ouvrirEtape(S.voie||1);
   S.station=iHalte();HALTE.actif=0;
   allerA("route");
-  note("Tu reprends la route — étape "+S.voie+".")
+  note(I18N.T("You take the road again — stage {0}.",S.voie))
 }
 majEcrans();
 pondre();maj();

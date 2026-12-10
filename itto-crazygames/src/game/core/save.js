@@ -18,6 +18,14 @@ function svPaquet(){
   const c=svComptes().find(x=>x.id===SV_compte);
   return{v:SV_VER,t:Date.now(),nom:c?c.nom:"",s:S,
          champ:{terre:CH_terre.map(r=>r.slice()),seme:CH_seme.map(r=>r.slice())}}}
+/* Le bestiaire est indexe par le nom affiche. Avant le passage du jeu a
+   l'anglais, ces noms-la etaient en francais : on les renomme au chargement. */
+const BEST_FR={"Rōnin déchu":"Fallen rōnin","Archer d'embuscade":"Ambush archer",
+  "Général en armure 武者":"Armored general 武者","Archer de siège":"Siege archer",
+  "Paysan 百姓":"Peasant 百姓","Archer des levées":"Levee archer",
+  "Le chef de village 庄屋":"The village headman 庄屋","Maître artificier 火工":"Master pyrotechnist 火工",
+  "Le démon aux visages 面鬼":"The demon of faces 面鬼","Le maître du festival 祭主":"The festival master 祭主",
+  "Oni du festival 祭鬼":"Festival oni 祭鬼"};
 function svAppliquer(p){
   /* On fusionne au lieu de remplacer : une partie enregistree avant qu'une
      cle n'existe garde la valeur par defaut de cette cle. */
@@ -28,6 +36,10 @@ function svAppliquer(p){
   ["tete","masque","buste","dos","bas"].forEach(k=>{
     if(typeof S.look[k]!=="string")S.look[k]=(k==="tete"?"chonmage":"")});
   if(!Array.isArray(S.cosm))S.cosm=[];
+  for(const vieux in BEST_FR){const b=S.bestiaire[vieux], n=BEST_FR[vieux];
+    if(!b)continue;
+    delete S.bestiaire[vieux];
+    if(S.bestiaire[n])S.bestiaire[n].n+=b.n;else S.bestiaire[n]=b}
   appliquerLook();
   if(p.champ&&p.champ.terre)
     for(let r=0;r<CH_RANG;r++)for(let c=0;c<CH_COL;c++){
@@ -43,7 +55,7 @@ function svSauver(){
     LS.setItem(SV_CLE+".p."+SV_compte,JSON.stringify(svPaquet()));
     const l=svComptes(), c=l.find(x=>x.id===SV_compte);
     if(c){c.vu=Date.now();c.voie=S.voie;c.record=S.record;svListe(l)}}
-  catch(e){note("Impossible d'enregistrer : mémoire du navigateur pleine ou bloquée.")}}
+  catch(e){note("Can't save: browser storage is full or blocked.")}}
 /* on n'ecrit pas a chaque geste : on note qu'il faudra le faire bientot */
 function svMarque(){if(SV_OK&&SV_compte)SV_att=Math.min(SV_att||9,1.5)}
 function svHorloge(){
@@ -90,7 +102,7 @@ function allerA(m){
   const v=m==="village";
   $("basc").style.display=(v||peutAllerVillage())?"":"none";
   $("lieu").style.display=v?"flex":"none";
-  $("basc").textContent=v?"道 REPRENDRE LA ROUTE":"里 AU VILLAGE";
+  $("basc").textContent=v?"道 TAKE THE ROAD":"里 TO THE VILLAGE";
   cv.style.cursor=(v||mode==="halte")?"pointer":"crosshair";
   /* On entre au village par le torii, sauf quand on arrive d'ailleurs :
      la ferme depose au bout du village, devant les champs. */
@@ -111,11 +123,11 @@ const NOMS=["Shirō","Genzō","Tadao","Hyōe","Kanbei","Rokurō","Sanjūrō","It
 const RANGS=["初代","二代","三代","四代","五代","六代","七代","八代","九代","十代",
              "十一代","十二代","十三代","十四代","十五代"];
 const TRAITS=[
- {id:"main",   nom:"Main sûre",     eff:"frappe ×1,12", mc:.12},
- {id:"souffle",nom:"Souffle long",  eff:"alliés ×1,12", mp:.12},
- {id:"oeil",   nom:"Œil affûté",    eff:"mon ×1,15",    mo:.15},
- {id:"calme",  nom:"Cœur immobile", eff:"oni +7 s",     tb:7},
- {id:"fer",    nom:"Poigne de fer", eff:"tout ×1,07",   mg:.07}
+ {id:"main",   nom:"Steady hand",     eff:"strike ×1.12", mc:.12},
+ {id:"souffle",nom:"Long breath",  eff:"allies ×1.12", mp:.12},
+ {id:"oeil",   nom:"Sharp eye",    eff:"mon ×1.15",    mo:.15},
+ {id:"calme",  nom:"Still heart", eff:"oni +7 s",     tb:7},
+ {id:"fer",    nom:"Iron grip", eff:"all ×1.07",   mg:.07}
 ];
 const rang=i=>RANGS[i]||((i+1)+"e");
 function nomGen(i){return NOMS[(i*7+3)%NOMS.length]}

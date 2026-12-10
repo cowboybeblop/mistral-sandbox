@@ -12,8 +12,8 @@ function majBestiaire(){
     const e=S.bestiaire[nom];
     return '<div class="bete"><span class="bk">'+e.monde+'</span>'+
       '<span class="bn">'+nom+'</span>'+
-      '<span class="bd">'+(e.boss?"chef de bande":"troupe")+'</span>'+
-      '<span class="bc">'+e.n+' tué'+(e.n>1?'s':'')+'</span></div>'}).join("")
-    : '<p class="chapo">Tu n\'as encore croisé personne.</p>'
+      '<span class="bd">'+(e.boss?"gang leader":"troupe")+'</span>'+
+      '<span class="bc">'+I18N.T("{0} slain",e.n)+'</span></div>'}).join("")
+    : '<p class="chapo">You haven\'t met anyone yet.</p>'
 }
 

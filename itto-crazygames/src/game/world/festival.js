@@ -193,7 +193,7 @@ function feToits(y,ech,al){
 
 
 const MONDES=[
-{id:"route",nom:"La route",kan:"道",
+{id:"route",nom:"The road",kan:"道",
  ciel(){planFixe(()=>{tache(556,86,44,2.2,"rgba(168,65,58,.80)");
    cx.globalAlpha=.16;tache(556,86,58,3.4,"#a8413a");cx.globalAlpha=1})},
  fond(){bande(.06,680,()=>crete(CRETE1,.085,SOL));
@@ -207,10 +207,10 @@ const MONDES=[
    ligne([[10+i*18,y],[130+i*26,y-1],[250+i*12,y]],1+i*.14,.5,
          "rgba(25,23,19,"+(.09+i*.02)+")")}})},
  avant(){bande(1.55,680,()=>HERBES_AV.forEach(([x,y,h])=>touffe(x%680,y,h,.88,2.4)))},
- types:[["Bandit","bandit"],["Rōnin déchu","ronin"],["Archer d'embuscade","archer"]],
- boss:[["Oni 鬼","oni"],["Général en armure 武者","musha"]]},
+ types:[["Bandit","bandit"],["Fallen rōnin","ronin"],["Ambush archer","archer"]],
+ boss:[["Oni 鬼","oni"],["Armored general 武者","musha"]]},
 
-{id:"oni",nom:"Le pays des oni",kan:"鬼界",inverse:1,
+{id:"oni",nom:"The land of the oni",kan:"鬼界",inverse:1,
  ciel(){planFixe(()=>{
    cx.globalAlpha=.20;tache(470,104,86,5,"#a8413a");cx.globalAlpha=1;
    tache(470,104,62,3.2,"rgba(168,65,58,.86)");
@@ -243,7 +243,7 @@ const MONDES=[
  types:[["Ko-oni 小鬼","kooni"],["Gaki 餓鬼","gaki"],["Onibi 鬼火","onibi"]],
  boss:[["Ushi-oni 牛鬼","ushioni"],["Ō-oni 大鬼","oni"]]},
 
-{id:"guerre",nom:"Le champ de bataille",kan:"合戦",
+{id:"guerre",nom:"The battlefield",kan:"合戦",
  ciel(){planFixe(()=>{
    cx.globalAlpha=.26;tache(520,92,50,3,"#8a7d5e");cx.globalAlpha=1;
    corbeaux()})},
@@ -272,10 +272,10 @@ const MONDES=[
    [60,300,430,640].forEach((x,i)=>ligne([[x,H+10],[x+40,H-14-i*6]],3,1.6));
    cx.globalAlpha=1})},
  types:[["Ashigaru 足軽","ashigaru"],["Porte-nagamaki 長巻","nagamaki"],
-        ["Archer de siège","archer"]],
+        ["Siege archer","archer"]],
  boss:[["Horo-musha 母衣","horomusha"],["Taishō 大将","musha"]]},
 
-{id:"riz",nom:"Les rizières",kan:"田",
+{id:"riz",nom:"The rice fields",kan:"田",
  ciel(){planFixe(()=>{
    /* un ciel lave, presque blanc : c'est le vert d'en bas qui doit porter */
    const g=cx.createLinearGradient(0,0,0,SOL+6);
@@ -326,11 +326,11 @@ const MONDES=[
      for(let x=-60;x<750;x+=8)plantRiz(x+((r%2)*4),y,16+((x*3)%6),
        ((x/8|0)%3)?RIZ_V3:RIZ_V4,Math.sin(tick*.05+r)*.9)}
    cx.globalAlpha=1})},
- types:[["Paysan 百姓","paysan"],["Nobushi 野伏","nobushi"],
-        ["Archer des levées","archer"]],
- boss:[["L'homme au mino 蓑","minoOtoko"],["Le chef de village 庄屋","musha"]]},
+ types:[["Peasant 百姓","paysan"],["Nobushi 野伏","nobushi"],
+        ["Levee archer","archer"]],
+ boss:[["The man in the mino 蓑","minoOtoko"],["The village headman 庄屋","musha"]]},
 
-{id:"col",nom:"Le col",kan:"吹雪",
+{id:"col",nom:"The pass",kan:"吹雪",
  ciel(){planFixe(()=>{
    /* pas de soleil : une lueur sourde, et le ciel qui pese */
    const g=cx.createLinearGradient(0,0,0,SOL+10);
@@ -376,7 +376,7 @@ const MONDES=[
         ["Yuki-ōkami 雪狼","yukiOkami"]],
  boss:[["Hyō-oni 氷鬼","hyoOni"],["Yuki-onna 雪女","oni"]]},
 
-{id:"fete",nom:"La nuit du festival",kan:"祭",inverse:1,
+{id:"fete",nom:"The festival night",kan:"祭",inverse:1,
  ciel(){planFixe(()=>{
    /* la nuit bleue : c'est elle qui fait tout, le noir du papier inverse
       serait trop dur et mangerait la lumiere des lanternes */
@@ -423,9 +423,9 @@ const MONDES=[
    bande(1.5,680,()=>{
      [110,520].forEach((x,i)=>feDanseur(x,H+34,1.75,i*2.7))});
    bande(1,680,()=>feEtincelles(22,.9,.75,2))},
- types:[["Chōchin-obake 提灯","chochin"],["Maître artificier 火工","kakou"],
-        ["Oni du festival 祭鬼","matsuoni"]],
- boss:[["Le démon aux visages 面鬼","menki"],["Le maître du festival 祭主","saishu"]]}
+ types:[["Chōchin-obake 提灯","chochin"],["Master pyrotechnist 火工","kakou"],
+        ["Festival oni 祭鬼","matsuoni"]],
+ boss:[["The demon of faces 面鬼","menki"],["The festival master 祭主","saishu"]]}
 ];
 function monde(){return MONDES[S.monde||0]}
 const TR={actif:0,de:0,vers:0,d0:0,len:1100};
@@ -450,7 +450,7 @@ function majRegion(){
   const c=regionCible();
   if(c!==(S.monde||0)&&!ROUTE.arret){
     TR.actif=1;TR.de=S.monde||0;TR.vers=c;TR.d0=ROUTE.d;
-    note("Une autre terre s'annonce.")
+    note("Another land looms.")
   }
 }
 function banniereRegion(){

@@ -1,3 +1,5 @@
+# Catalogue des phrases du jeu : la clé est le texte anglais exact du code.
+# id|texte  (\n = retour à la ligne ; {0} une valeur ; [0:un|plusieurs] un pluriel)
 0001|Raw iron
 0002|Plain forge iron, no visible temper. It cuts, that's all.
 0003|Black lacquer
@@ -251,9 +253,7 @@
 0251|Later. The blacksmith first — he's the one holding your blade.
 0252|The monks look at you. You haven't walked enough.
 0253|This land belongs to no one. Answer the call, at the lower village farm.
-0254|Game saved.
 0255|Can't save: browser storage is full or blocked.
-0256|saved
 0257|道 TAKE THE ROAD
 0258|里 TO THE VILLAGE
 0259|Steady hand
@@ -324,7 +324,6 @@
 0324|The blacksmith opens his chest.
 0325|The blade bites better. The village stretches further east.
 0326|You know what you need to know. The rest is learned on the road.
-0327|Tutorial: complete.
 0328|刃 · the blade
 0329|broken, it still bites at ×0.45 instead of ×0.15
 0330|魂 · the soul
@@ -543,11 +542,7 @@
 0543|The gourd
 0544|The tassets
 0545|The prayer beads
-0546|you catch your breath. Guard restored.
-0547|a peddler buys {0} blade[0:|s] from you for {2} 銭.
-0548|the peddler has nothing for you today.
-0549|you bow beneath the arch. Your blade feels lighter.
-0550|He buys {0} blade[0:|s] from you for {2} 銭.
+0550|He buys {0} [0:blade|blades] from you for {1} 銭.
 0551|Reflection earns you {0} of Way
 0552|it will die with you.
 0553|one point
@@ -555,23 +550,22 @@
 0555|The blacksmith wants {0} 銭. You don't have it.
 0556|{0} slain
 0557|encounter {0}
-0558|{0} row[0:|s] of {2}
+0558|{0} [0:row|rows] of {1}
 0559|grows ×{0}
-0560|{0} sheaf[0:|ves] per basin
+0560|{0} [0:sheaf|sheaves] per basin
 0561|You need {0} sheaves. You have {1}.
-0562|You reap {0} basin[0:|s]
-0563|{0} sheaf[0:|ves]
+0562|You reap {0} [0:basin|basins]
+0563|{0} [0:sheaf|sheaves]
 0564|no sluice
-0565|{0} sluice[0:|s]
+0565|{0} [0:sluice|sluices]
 0566|basins {0} of which {1} flooded
 0567|sown {0} of which {1} growing
 0568|sheaves
-0569|{0} row[0:|s] open
+0569|{0} [0:row|rows] open
 0570|The bucket comes up empty. {0} s more.
 0571|An offering at the bottom of the bucket: {0} 銭.
 0572|You sell {0} sheaves at {1} 銭 each: {2} 銭.
-0573|You sell {0} gilded blade[0:|s] for {3} 銭.
-0574|Account loaded: stage {0}.
+0573|You sell {0} gilded [0:blade|blades] for {1} 銭.
 0575|The Way opens — stage {0} · {1} men ahead of you
 0576|The Way opens — stage {0} · {1} man ahead of you
 0577|The blade passes to {0} · {1}.
@@ -596,13 +590,12 @@
 0596|{0} nicks, damage −{1} %
 0597|rank {0}
 0598|{0} / {1} pieces
-0599|next point in {0} stage[0:|s]
-0600|one point every three stages — best stage {0}, i.e. {1} permanent point[1:|s] · {4} · {5} lent by prayer
+0599|next point in {0} [0:stage|stages]
+0600|one point every three stages — best stage {0}, i.e. {1} permanent [1:point|points] · {2} · {3} lent by prayer
 0601|{0} to place
 0602|locked
 0603|at rank 1: {0}
 0604|R to take everything back
-0605|Tutorial: step {0}/{1}
 0606|{0} at stage {1}, after {2} deaths
 0607|You are short {0} 銭. It costs {1}.
 0608|Locked. The village dyer sells it for {0} 銭.
@@ -624,8 +617,6 @@
 0624|道 WAY
 0625|導 GUIDE
 0626|族 LINEAGE
-0627|⛶ FULLSCREEN
-0628|⛶ EXIT
 0629|✕ CLOSE
 0630|Bestiary
 0631|What the road has put in your path.
@@ -641,7 +632,6 @@
 0641|Change look
 0642|The Way — points to place
 0643|Guide — shortcut: G
-0644|Fullscreen — shortcut: F
 0645|Strike — click or space bar
 0646|Arrow Rain
 0647|A row of archers fires from the ridge: the volley falls on the enemy.
@@ -670,7 +660,7 @@
 0670|guard restored / second
 0671|global multiplier
 0672|You have no ally yet: <em>the inn</em> (in the village) hires the first Rōnin for {0} 銭. It's the first step toward a game that moves on its own.
-0673|One strike is worth {0} second[0:|s] of your allies.
+0673|One strike is worth {0} [0:second|seconds] of your allies.
 0674|Invest in the inn: tapping is no longer your best source of damage.
 0675|Your army is already steadier than your arm.
 0676|Allies — damage per second
@@ -712,7 +702,6 @@
 0712|鍛 The forge
 0713|— what you carry yourself
 0714|broken: it only bites at ×0.15
-0715|{0} nicks, damage −{1} %
 0716|宿 The inn
 0717|— those who strike without you
 0718|具 The armory
@@ -744,7 +733,7 @@
 0744|Region: {0}
 0745|stage {0}
 0746|its guardian has fallen
-0747|guardian <em>{0}</em> in {1} stage[1:|s]
+0747|guardian <em>{0}</em> in {1} [1:stage|stages]
 0748|no guardian here for now
 0749|stages {0} to {1}
 0750|guardian {0}
@@ -759,14 +748,14 @@
 0759|ready
 0760|Next Way point
 0761|at stage {0} of your best run (record: {1})
-0762|{0} stage[0:|s]
+0762|{0} [0:stage|stages]
 0763|Points to place
 0764|You have <em>{0}</em> unplaced point(s) — touch the sun at the top right.
 0765|to place
 0766|Open. Go down from the village (the fields, far right).
 0767|Closed: answer the farm's call (rest stop "call"), or take the plan from the road's guardian.
 0768|Lineage
-0769|{0} generation[0:|s], honor {2} (+{3} %)
+0769|{0} [0:generation|generations], honor {1} (+{2} %)
 0770|Every enemy you meet is recorded there — the BESTIARY button (or the B key) shows what's left to meet.
 0771|The village
 0772|You enter at the very start of a road (before the first enemy), after a succession, or through the <em>village gate</em> of a rest stop. Walk with the arrow keys / WASD, or touch the scene; <span class="gkey">E</span> (or the button) to act.
@@ -824,7 +813,10 @@
 0824|breath
 0825|run
 0826|Esc or E to step out
-0827|{0} pts
 0828|the blade
 0829|the soul
 0830|the road
+0831|You take the road again — stage {0}.
+0832|no effect yet
+0833|You have no weapons to sell yet. You might find some on a great battlefield.
+0834|Festival oni 祭鬼

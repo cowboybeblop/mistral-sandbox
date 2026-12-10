@@ -42,8 +42,8 @@ def once(text, old, new, label):
     return text.replace(old, new)
 
 
-# ---- traduction : la langue source donne les clés, les autres sont des paquets alignés
-SOURCE = "fr"
+# ---- traduction : l'anglais donne les clés (en.txt), les autres langues sont des paquets alignés
+SOURCE = "en"
 KEYS = read_catalogue(I18N / f"{SOURCE}.txt")
 IDS = list(KEYS)
 langs = {f.stem: read_catalogue(f) for f in sorted(I18N.glob("??.txt")) if f.stem != SOURCE}
@@ -69,8 +69,8 @@ for code, tr in langs.items():
     if unknown:
         sys.exit(f"[build] {code} : numéros inconnus {unknown[:5]}")
     for k, t in tr.items():
-        have = set(re.findall(r"\{\d+", KEYS[k]))
-        used = set(re.findall(r"\{\d+", t)) | {"{" + n for n in re.findall(r"\[(\d+)[:?]", t)}
+        refs = lambda s: set(re.findall(r"[{\[](\d+)[#}:?]", s))   # {0} {0#} [0:…] [0?…]
+        have, used = refs(KEYS[k]), refs(t)
         if not used <= have:
             sys.exit(f"[build] {code} #{k} : variables {sorted(used)} absentes de la clé ({KEYS[k][:50]})")
         if tags(KEYS[k]) != tags(t):

@@ -6,33 +6,33 @@
    celui qui les a obtenus. Comme les permanents sont tous places avant le
    depart, les temporaires sont forcement au-dessus : rien a demeler. */
 const ARBRE=[
- {voie:"刃 · la lame", n:[
-  {id:"tranchant", kan:"断",nom:"Tranchant",       max:3,
-   eff:n=>"frappe ×"+(1+n*.25).toFixed(2)},
-  {id:"fil",       kan:"研",nom:"Fil constant",    max:3,
-   eff:n=>"s'ébrèche "+Math.round(n*8)+" points de chance en moins"},
-  {id:"sang",      kan:"閃",nom:"Premier sang",    max:2,
-   eff:n=>"le premier coup porté à chaque ennemi ×"+(1+n*.7).toFixed(1)},
-  {id:"inflexible",kan:"不",nom:"Lame inflexible", max:1,
-   eff:n=>"brisée, elle mord encore à ×0,45 au lieu de ×0,15"}]},
- {voie:"魂 · l'âme", n:[
-  {id:"coeur",     kan:"静",nom:"Cœur immobile",   max:3,
-   eff:n=>"garde maximale portée à "+(100+n*15)},
-  {id:"kago",      kan:"護",nom:"Grâce longue",    max:2,
-   eff:n=>"la bénédiction dure "+Math.round(30*(1+n*.5))+" s"},
-  {id:"zen",       kan:"禅",nom:"Recueillement",   max:1,
-   eff:n=>"prier rapporte deux points au lieu d'un"},
-  {id:"volonte",   kan:"遺",nom:"Volonté",         max:2,
-   eff:n=>"honneur de succession ×"+(1+n*.25).toFixed(2)}]},
- {voie:"歩 · la route", n:[
-  {id:"foulee",    kan:"韋",nom:"Foulée",          max:3,
-   eff:n=>"course ×"+(1+n*.18).toFixed(2)},
-  {id:"pillard",   kan:"眼",nom:"Œil du pillard",  max:3,
-   eff:n=>"mon ramassés ×"+(1+n*.2).toFixed(2)},
-  {id:"glaneur",   kan:"拾",nom:"Glaneur",         max:2,
-   eff:n=>"lames dorées +"+(n*6)+" points de chance"},
+ {voie:"刃 · the blade", n:[
+  {id:"tranchant", kan:"断",nom:"Edge",       max:3,
+   eff:n=>I18N.T("strike ×{0}",(1+n*.25).toFixed(2))},
+  {id:"fil",       kan:"研",nom:"Steady edge",    max:3,
+   eff:n=>I18N.T("chips {0} luck points less",Math.round(n*8))},
+  {id:"sang",      kan:"閃",nom:"First blood",    max:2,
+   eff:n=>I18N.T("the first blow struck on each enemy ×{0}",(1+n*.7).toFixed(1))},
+  {id:"inflexible",kan:"不",nom:"Unbending blade", max:1,
+   eff:n=>"broken, it still bites at ×0.45 instead of ×0.15"}]},
+ {voie:"魂 · the soul", n:[
+  {id:"coeur",     kan:"静",nom:"Still heart",   max:3,
+   eff:n=>I18N.T("maximum guard raised to {0}",100+n*15)},
+  {id:"kago",      kan:"護",nom:"Long grace",    max:2,
+   eff:n=>I18N.T("the blessing lasts {0} s",Math.round(30*(1+n*.5)))},
+  {id:"zen",       kan:"禅",nom:"Reflection",   max:1,
+   eff:n=>"praying earns two points instead of one"},
+  {id:"volonte",   kan:"遺",nom:"Will",         max:2,
+   eff:n=>I18N.T("succession honor ×{0}",(1+n*.25).toFixed(2))}]},
+ {voie:"歩 · the road", n:[
+  {id:"foulee",    kan:"韋",nom:"Stride",          max:3,
+   eff:n=>I18N.T("run ×{0}",(1+n*.18).toFixed(2))},
+  {id:"pillard",   kan:"眼",nom:"Looter's eye",  max:3,
+   eff:n=>I18N.T("mon collected ×{0}",(1+n*.2).toFixed(2))},
+  {id:"glaneur",   kan:"拾",nom:"Gleaner",         max:2,
+   eff:n=>I18N.T("gilded blades +{0} luck points",n*6)},
   {id:"fortune",   kan:"運",nom:"Fortune",         max:2,
-   eff:n=>(n*8)+" % de chance de frapper deux fois"}]}
+   eff:n=>I18N.T("{0} % chance to strike twice",n*8)}]}
 ];
 const TEMP={};                           /* ce qui meurt avec la generation */
 const NOEUD=id=>{for(const v of ARBRE){const x=v.n.find(y=>y.id===id);if(x)return x}};
@@ -56,12 +56,12 @@ function prereq(id){                     /* chaque voie est une chaine : il faut
 }
 function poserPoint(id){
   const q=NOEUD(id);if(!q)return;
-  if(!prereq(id)){note("Il faut d'abord ouvrir le nœud précédent.");return}
-  if(aRang(id)>=q.max){note("Ce nœud est au maximum.");return}
+  if(!prereq(id)){note("Open the previous node first.");return}
+  if(aRang(id)>=q.max){note("This node is maxed out.");return}
   if(voieOuverte()&&permLibres()>0){S.arbre[id]=aPerm(id)+1}
   else if(tempLibres()>0){TEMP[id]=aTemp(id)+1}
-  else if(permLibres()>0){note("Tes points permanents se placent avant de reprendre la route.");return}
-  else{note("Aucun point disponible.");return}
+  else if(permLibres()>0){note("Your permanent points are placed before you take the road again.");return}
+  else{note("No points available.");return}
   maj()
 }
 function repriseVoie(){

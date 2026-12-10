@@ -145,9 +145,9 @@ function panneauAppel(x,y,e){
   /* le texte */
   cx.save();cx.textAlign="center";cx.fillStyle="#3b3227";
   cx.font='600 '+(9*s).toFixed(1)+'px "Shippori Mincho",serif';
-  cx.fillText("Vagabond, homme et soldat",x,y-80*s);
-  cx.fillText("en tout genre, venez découvrir",x,y-70*s);
-  cx.fillText("la culture du riz au village !",x,y-60*s);
+  cx.fillText("Drifters, men and soldiers",x,y-80*s);
+  cx.fillText("of every kind, come and learn",x,y-70*s);
+  cx.fillText("rice farming at the village!",x,y-60*s);
   cx.restore();cx.textAlign="left";
   /* le sceau rouge, en bas a droite */
   cx.globalAlpha=.8;

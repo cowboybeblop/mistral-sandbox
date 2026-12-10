@@ -23,7 +23,7 @@ function maj(){
   $("vClic").textContent=num(degClic());
   $("vDps").textContent=num(dps());
   $("brBoite").style.display=S.breches?"flex":"none";
-  $("vBr").textContent=S.breches>=100?"brisée":(S.breches+" / 100");
+  $("vBr").textContent=S.breches>=100?"broken":(S.breches+" / 100");
   $("vBr").style.color=S.breches>=100?"var(--rouge)":"";
   $("armesBoite").style.display=S.armes?"flex":"none";
   $("vArmes").textContent=S.armes;
@@ -35,9 +35,8 @@ function maj(){
      demande combien d'hommes restent avant la prochaine halte. */
   $("vEtape").textContent=S.voie;
   $("vEtapePos").textContent=
-    Math.min((S.etpI||0)+1,S.etpN||1)+" / "+(S.etpN||1)
-    +((S.etpN||1)>1?" hommes":" homme");
-  if(E){$("vNom").textContent=E.nom+(E.compte>1?" 〈"+E.compte+"〉":"");
+    I18N.T((S.etpN||1)>1?"{0} / {1} men":"{0} / {1} man",Math.min((S.etpI||0)+1,S.etpN||1),S.etpN||1);
+  if(E){$("vNom").textContent=E.compte>1?I18N.T("{0} 〈{1}〉",E.nom,E.compte):E.nom;
     $("viefill").style.width=Math.max(0,E.pv/E.pvMax*100)+"%";
     const c=$("chrono");
     if(E.boss){c.style.display="";c.textContent=Math.ceil(E.t)+" s"}else c.style.display="none"}
@@ -50,35 +49,35 @@ function maj(){
       const t=TRAITS.find(x=>x.id===g.trait);
       return '<div class="gen"><span class="r">'+g.rang+'</span>'+
         '<span class="n">'+g.nom+'</span>'+
-        '<span class="d">'+(g.fin==="combat"?"tombé au combat":"s\'est retiré")+
-         ' à l\'étape '+g.voie+', après '+g.tues+' morts</span>'+
+        '<span class="d">'+I18N.T("{0} at stage {1}, after {2} deaths",
+           g.fin==="combat"?"fell in battle":"retired",g.voie,g.tues)+'</span>'+
         '<span class="t">'+(t?t.nom:"")+'</span></div>'}).join("")
-      || '<p class="chapo">Aucune génération avant toi. Tu es le premier à porter cette lame.</p>';
+      || '<p class="chapo">No generation before you. You are the first to carry this blade.</p>';
     $("ligTxt").textContent=S.lignee.length
-      ? "Chaque trait hérité s'ajoute à ceux des générations précédentes."
+      ? "Each inherited trait adds to those of earlier generations."
       : "";
   }
   const F=$("frapper");
   if(mode==="halte"){
     const p=HA.pres;
     $("lieu").style.display="flex";
-    $("lieuTxt").textContent=p?p.txt:(matchMedia("(pointer:coarse)").matches?"Touche la scène pour marcher, le bouton pour agir.":"Flèches, ZQSD ou clic pour marcher. E pour agir.");
+    $("lieuTxt").textContent=p?p.txt:(matchMedia("(pointer:coarse)").matches?"Touch the scene to walk, the button to act.":"Arrow keys, WASD or click to walk. E to act.");
     $("lieuNom").textContent=p?p.nom:HALTE.nom;
-    F.textContent=p?p.act:"APPROCHE-TOI DE QUELQUE CHOSE";
+    F.textContent=p?p.act:"APPROACH SOMETHING";
     F.disabled=!p;
   }else if(mode==="atelier"){
-    F.textContent=AT.premiere?"此れでよし  PRENDRE LA ROUTE":"此れでよし  C'EST LUI";
+    F.textContent=AT.premiere?"此れでよし  TAKE THE ROAD":"此れでよし  THIS ONE";
     F.disabled=false;
   }else if(mode==="village"){
     const L=PJ.pres;
-    $("lieuTxt").textContent=L?L.txt:(matchMedia("(pointer:coarse)").matches?"Touche la scène pour marcher, le bouton pour agir.":"Flèches, ZQSD ou clic pour marcher. E pour agir.");
+    $("lieuTxt").textContent=L?L.txt:(matchMedia("(pointer:coarse)").matches?"Touch the scene to walk, the button to act.":"Arrow keys, WASD or click to walk. E to act.");
     $("lieuNom").textContent=L?L.nom:"";
-    F.textContent=L?L.kan+"  "+L.act:"APPROCHE-TOI D'UN LIEU";
+    F.textContent=L?L.kan+"  "+L.act:"APPROACH A PLACE";
     F.disabled=!L;
   }else{
-    F.textContent="FRAPPER";F.disabled=false;
+    F.textContent="STRIKE";F.disabled=false;
     /* on ne frappe plus quand la lecon est ailleurs : le bouton dit ou */
-    if(tu()===TU_VILLAGE){F.textContent="里 RETOURNE AU VILLAGE";F.disabled=true}
+    if(tu()===TU_VILLAGE){F.textContent="里 BACK TO THE VILLAGE";F.disabled=true}
     $("lieu").style.display="none";
   }
   /* la porte du village ne s'allume qu'au moment ou il faut la franchir */
@@ -94,7 +93,7 @@ $("frapper").onclick=()=>{if(BOU.ouvert){fermerBoutique();return}
 
 $("basc").onclick=()=>{
   if(mode==="village"){allerA(RETOUR==="halte"&&HALTE.actif?"halte":"route");RETOUR="route";return}
-  if(!peutAllerVillage()){note("La route ne revient pas en arrière. Le village a sa porte.");return}
+  if(!peutAllerVillage()){note("The road doesn't go back. The village has its gate.");return}
   RETOUR="route";allerA("village")
 };
 $("bestBtn").onclick=()=>{const b=$("bestiaire");

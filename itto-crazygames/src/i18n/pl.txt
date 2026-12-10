@@ -251,9 +251,7 @@
 0251|Potem. Najpierw kowal — to on ma twoją klingę.
 0252|Mnisi na ciebie patrzą. Nie zaszedłeś dość daleko.
 0253|Ta ziemia jest niczyja. Odpowiedz na wezwanie w gospodarstwie dolnej wsi.
-0254|Gra zapisana.
 0255|Nie udało się zapisać: pamięć przeglądarki pełna lub zablokowana.
-0256|zapisano
 0257|道 IDŹ ŚCIEŻKĄ
 0258|里 DO WSI
 0259|Pewna ręka
@@ -324,7 +322,6 @@
 0324|Kowal otwiera swoją skrzynię.
 0325|Klinga lepiej gryzie. Wieś ciągnie się jeszcze na wschód.
 0326|Wiesz, co wiedzieć trzeba. Reszty uczy się w drodze.
-0327|Samouczek: ukończony.
 0328|刃 · klinga
 0329|złamana wciąż gryzie ×0,45 zamiast ×0,15
 0330|魂 · dusza
@@ -543,11 +540,7 @@
 0543|Tykwa
 0544|Taseta
 0545|Różaniec
-0546|łapiesz oddech. Garda odnowiona.
-0547|domokrążca kupuje od ciebie {0} [0:klingę|klingi|kling] za {2} 銭.
-0548|domokrążca nie ma dziś dla ciebie nic.
-0549|kłaniasz się pod łukiem. Klinga wydaje się lżejsza.
-0550|Kupuje od ciebie {0} [0:klingę|klingi|kling] za {2} 銭.
+0550|Kupuje od ciebie {0} [0:klingę|klingi|kling] za {1} 銭.
 0551|Odosobnienie daje ci {0} szlaku
 0552|umrze razem z tobą.
 0553|jeden punkt
@@ -555,7 +548,7 @@
 0555|Kowal chce {0} 銭. Nie masz ich.
 0556|upolowano: {0}
 0557|spotkanie {0}
-0558|{0} [0:rząd|rzędy|rzędów] {2}
+0558|{0} [0:rząd|rzędy|rzędów] {1}
 0559|rośnie ×{0}
 0560|{0} [0:snop|snopy|snopów] na zbiornik
 0561|Potrzebujesz {0} [0:snop|snopy|snopów]. Masz {1}.
@@ -570,8 +563,7 @@
 0570|Wiadro wychodzi puste. Jeszcze {0} s.
 0571|Ofiara na dnie wiadra: {0} 銭.
 0572|Sprzedajesz {0} [0:snop|snopy|snopów] po {1} 銭: {2} 銭.
-0573|Sprzedajesz {0} [0:złotą klingę|złote klingi|złotych kling] za {3} 銭.
-0574|Konto wczytane: etap {0}.
+0573|Sprzedajesz {0} [0:złotą klingę|złote klingi|złotych kling] za {1} 銭.
 0575|Szlak się otwiera — etap {0} · {1} wojowników przed tobą
 0576|Szlak się otwiera — etap {0} · {1} wojownik przed tobą
 0577|Klinga przechodzi do {0} · {1}.
@@ -597,12 +589,11 @@
 0597|poziom {0}
 0598|{0} / {1} elementów
 0599|następny punkt za {0} [0:etap|etapy|etapów]
-0600|punkt co trzy etapy — najlepszy etap {0}, czyli {1} [1:stały punkt|stałe punkty|stałych punktów] · {4} · {5} pożyczone z modlitwy
+0600|punkt co trzy etapy — najlepszy etap {0}, czyli {1} [1:stały punkt|stałe punkty|stałych punktów] · {2} · {3} pożyczone z modlitwy
 0601|{0} do rozdania
 0602|zablokowane
 0603|na poziomie 1: {0}
 0604|R, by zabrać wszystko z powrotem
-0605|Samouczek: krok {0}/{1}
 0606|{0} na etapie {1}, po {2} śmierciach
 0607|Brakuje {0} 銭. Kosztuje {1}.
 0608|Zablokowane. Farbiarz we wsi sprzedaje to za {0} 銭.
@@ -624,8 +615,6 @@
 0624|道 SZLAK
 0625|導 PRZEWODNIK
 0626|族 RÓD
-0627|⛶ PEŁNY EKRAN
-0628|⛶ WYJDŹ
 0629|✕ ZAMKNIJ
 0630|Bestiariusz
 0631|Co droga postawiła na twojej drodze.
@@ -641,7 +630,6 @@
 0641|Zmień wygląd
 0642|Szlak — punkty do rozdania
 0643|Przewodnik — skrót: G
-0644|Pełny ekran — skrót: F
 0645|Uderz — klik lub spacja
 0646|Deszcz strzał
 0647|Rząd łuczników strzela z grani: salwa spada na wroga.
@@ -712,7 +700,6 @@
 0712|鍛 Kuźnia
 0713|— to, co sam nosisz
 0714|złamana: gryzie tylko ×0,15
-0715|szczerb: {0}, obrażenia −{1} %
 0716|宿 Gospoda
 0717|— ci, którzy biją bez ciebie
 0718|具 Zbrojownia
@@ -766,7 +753,7 @@
 0766|Otwarte. Zejdź ze wsi (pola, skrajnie po prawej).
 0767|Zamknięte: odpowiedz na wezwanie gospodarstwa (popas «wezwanie») lub weź plan od strażnika drogi.
 0768|Ród
-0769|{0} [0:pokolenie|pokolenia|pokoleń], honor {2} (+{3} %)
+0769|{0} [0:pokolenie|pokolenia|pokoleń], honor {1} (+{2} %)
 0770|Każdy napotkany wróg zapisuje się tam — przycisk BESTIARIUSZ (lub klawisz B) pokazuje, kogo jeszcze nie spotkałeś.
 0771|Wieś
 0772|Wchodzi się na początku drogi (przed pierwszym wrogiem), po sukcesji lub przez <em>drzwi wsi</em> popasu. Idź strzałkami / ZQSD lub dotknij sceny; <span class="gkey">E</span> (lub przycisk), by działać.
@@ -824,7 +811,10 @@
 0824|oddech
 0825|bieg
 0826|Esc lub E, by wyjść
-0827|{0} pkt
 0828|klinga
 0829|dusza
 0830|szlak
+0831|Wracasz na drogę — etap {0}.
+0832|na razie bez efektu
+0833|Nie masz jeszcze broni na sprzedaż. Może znajdziesz jakąś na wielkim polu bitwy.
+0834|Oni festiwalu 祭鬼

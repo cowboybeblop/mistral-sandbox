@@ -58,7 +58,7 @@
     /* --- bestiaire / lignée en panneaux --- */
     ["bestiaire","lignee"].forEach(function(id){
       var p=document.getElementById(id), b=document.createElement("button");
-      b.className="ovx";b.textContent="✕ FERMER";
+      b.className="ovx";b.textContent="✕ CLOSE";
       b.onclick=function(){p.classList.remove("on");
         var bb=document.getElementById(id==="bestiaire"?"bestBtn":"ligBtn");if(bb)bb.classList.remove("on")};
       p.insertBefore(b,p.firstChild)});
@@ -101,7 +101,7 @@
     var vb=document.getElementById("voieBtn");
     vb.onclick=function(){if(typeof BOU==="undefined"||BOU.ouvert||ARB.ouvert)return;
       if({route:1,village:1,halte:1}[mode])try{basculerVoie()}catch(e){}};
-    setInterval(function(){try{var n=permLibres()+tempLibres();vb.textContent="道 VOIE"+(n>0?" · "+n:"");vb.classList.toggle("nouveau",n>0)}catch(e){}},500);
+    setInterval(function(){try{var n=permLibres()+tempLibres();vb.textContent="道 WAY"+(n>0?" · "+n:"");vb.classList.toggle("nouveau",n>0)}catch(e){}},500);
     function fit(){
       if(mqP.matches){fitPortrait();return}
       if(zoomEtat){zoomEtat="";cvEl.style.height=cvEl.style.top="";cvCanvas.style.width=cvCanvas.style.marginLeft="";lastKey=""}

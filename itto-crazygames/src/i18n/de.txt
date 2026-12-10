@@ -251,9 +251,7 @@
 0251|Später. Zuerst der Schmied — er hat deine Klinge.
 0252|Die Mönche sehen dich an. Du bist noch nicht weit genug gegangen.
 0253|Dieses Land gehört niemandem. Folge dem Ruf, im Hof des Unterdorfs.
-0254|Spiel gespeichert.
 0255|Speichern nicht möglich: Browserspeicher voll oder gesperrt.
-0256|gespeichert
 0257|道 DEM WEG FOLGEN
 0258|里 INS DORF
 0259|Feste Hand
@@ -324,7 +322,6 @@
 0324|Der Schmied öffnet seine Truhe.
 0325|Die Klinge beißt besser. Das Dorf erstreckt sich noch weiter nach Osten.
 0326|Du weißt, was man wissen muss. Der Rest lernt sich im Gehen.
-0327|Tutorial: abgeschlossen.
 0328|刃 · die Klinge
 0329|zerbrochen beißt sie noch mit ×0,45 statt ×0,15
 0330|魂 · die Seele
@@ -543,11 +540,7 @@
 0543|Der Kürbis
 0544|Die Hüftkacheln
 0545|Der Rosenkranz
-0546|du holst Luft. Deckung wiederhergestellt.
-0547|ein Hausierer kauft dir {0} Klinge[0:|n] für {2} 銭 ab.
-0548|der Hausierer hat heute nichts für dich.
-0549|du verneigst dich unter dem Bogen. Die Klinge scheint leichter.
-0550|Er kauft dir {0} Klinge[0:|n] für {2} 銭 ab.
+0550|Er kauft dir {0} Klinge[0:|n] für {1} 銭 ab.
 0551|Die Einkehr schenkt dir {0} Weg
 0552|er wird mit dir sterben.
 0553|ein Punkt
@@ -555,7 +548,7 @@
 0555|Der Schmied verlangt {0} 銭. Du hast sie nicht.
 0556|{0} erlegt
 0557|Begegnung {0}
-0558|{0} Reihe[0:|n] {2}
+0558|{0} Reihe[0:|n] {1}
 0559|wächst ×{0}
 0560|{0} Garbe[0:|n] pro Becken
 0561|Du brauchst {0} Garben. Du hast {1}.
@@ -570,8 +563,7 @@
 0570|Der Eimer kommt leer hoch. Noch {0} s.
 0571|Eine Opfergabe auf dem Eimergrund: {0} 銭.
 0572|Du verkaufst {0} Garben zu je {1} 銭: {2} 銭.
-0573|Du verkaufst {0} goldene Klinge[0:|n] für {3} 銭.
-0574|Konto geladen: Etappe {0}.
+0573|Du verkaufst {0} goldene Klinge[0:|n] für {1} 銭.
 0575|Der Weg öffnet sich — Etappe {0} · {1} Männer vor dir
 0576|Der Weg öffnet sich — Etappe {0} · {1} Mann vor dir
 0577|Die Klinge geht über an {0} · {1}.
@@ -597,12 +589,11 @@
 0597|Stufe {0}
 0598|{0} / {1} Teile
 0599|nächster Punkt in {0} Etappe[0:|n]
-0600|ein Punkt alle drei Etappen — beste Etappe {0}, also {1} dauerhafte[1:r|] Punkt[1:|e] · {4} · {5} per Gebet geliehen
+0600|ein Punkt alle drei Etappen — beste Etappe {0}, also {1} dauerhafte[1:r|] Punkt[1:|e] · {2} · {3} per Gebet geliehen
 0601|{0} zu setzen
 0602|gesperrt
 0603|auf Stufe 1: {0}
 0604|R, um alles zurückzunehmen
-0605|Tutorial: Schritt {0}/{1}
 0606|{0} in Etappe {1}, nach {2} Toden
 0607|Dir fehlen {0} 銭. Es kostet {1}.
 0608|Gesperrt. Der Färber des Dorfes verkauft sie für {0} 銭.
@@ -624,8 +615,6 @@
 0624|道 WEG
 0625|導 FÜHRER
 0626|族 AHNENLINIE
-0627|⛶ VOLLBILD
-0628|⛶ VERLASSEN
 0629|✕ SCHLIESSEN
 0630|Bestiarium
 0631|Was der Weg dir in den Weg gestellt hat.
@@ -641,7 +630,6 @@
 0641|Das Aussehen ändern
 0642|Der Weg — Punkte zu setzen
 0643|Führer — Kürzel: G
-0644|Vollbild — Kürzel: F
 0645|Schlagen — Klick oder Leertaste
 0646|Pfeilregen
 0647|Eine Schützenreihe schießt vom Grat: die Salve fällt auf den Gegner.
@@ -712,7 +700,6 @@
 0712|鍛 Die Schmiede
 0713|— was du selbst trägst
 0714|zerbrochen: beißt nur mit ×0,15
-0715|{0} Scharten, Schaden −{1} %
 0716|宿 Die Herberge
 0717|— die, die ohne dich zuschlagen
 0718|具 Das Rüsthaus
@@ -766,7 +753,7 @@
 0766|Offen. Steig vom Dorf hinab (die Felder, ganz rechts).
 0767|Geschlossen: folge dem Ruf des Hofs (Rast «Ruf») oder nimm den Plan vom Wächter des Weges.
 0768|Ahnenlinie
-0769|{0} Generation[0:|en], Ehre {2} (+{3} %)
+0769|{0} Generation[0:|en], Ehre {1} (+{2} %)
 0770|Jeder getroffene Gegner trägt sich dort ein — die Taste BESTIARIUM (oder B) zeigt, was noch zu treffen ist.
 0771|Das Dorf
 0772|Man betritt es am Anfang eines Weges (vor dem ersten Gegner), nach einer Nachfolge oder durch die <em>Dorftür</em> einer Rast. Geh mit den Pfeilen / ZQSD oder tippe auf die Szene; <span class="gkey">E</span> (oder die Taste) zum Handeln.
@@ -824,7 +811,10 @@
 0824|Atem
 0825|Lauf
 0826|Esc oder E zum Verlassen
-0827|{0} Pkt.
 0828|die Klinge
 0829|die Seele
 0830|der Weg
+0831|Du nimmst den Weg wieder auf — Etappe {0}.
+0832|noch keine Wirkung
+0833|Du hast noch keine Waffen zu verkaufen. Vielleicht findest du welche auf einem großen Schlachtfeld.
+0834|Fest-Oni 祭鬼

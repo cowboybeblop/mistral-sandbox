@@ -251,9 +251,7 @@
 0251|Sonra. Önce demirci — kılıcın onda.
 0252|Keşişler sana bakıyor. Yeterince yürümedin.
 0253|Bu toprak kimsenin değil. Aşağı köyün çiftliğinde çağrıya uy.
-0254|Oyun kaydedildi.
 0255|Kaydedilemedi: tarayıcı belleği dolu ya da engelli.
-0256|kaydedildi
 0257|道 YOLU İZLE
 0258|里 KÖYE
 0259|Sabit el
@@ -324,7 +322,6 @@
 0324|Demirci sandığını açıyor.
 0325|Kılıç daha iyi ısırıyor. Köy hâlâ doğuya uzanıyor.
 0326|Bilmen gerekeni biliyorsun. Gerisi yürürken öğrenilir.
-0327|Eğitim: tamamlandı.
 0328|刃 · kılıç
 0329|kırık hâlde bile ×0,15 yerine ×0,45 ısırır
 0330|魂 · ruh
@@ -543,11 +540,7 @@
 0543|Matara
 0544|Kalça zırhı
 0545|Tespih
-0546|nefes alıyorsun. Koruma yenilendi.
-0547|bir seyyar satıcı senden {0} kılıcı {2} 銭'ye alıyor.
-0548|seyyar satıcının bugün sana verecek bir şeyi yok.
-0549|kemerin altında eğiliyorsun. Kılıç daha hafif geliyor.
-0550|Senden {0} kılıcı {2} 銭'ye alıyor.
+0550|Senden {0} kılıcı {1} 銭'ye alıyor.
 0551|İnzivaya çekilme sana {0} yol veriyor
 0552|seninle birlikte ölecek.
 0553|bir puan
@@ -555,7 +548,7 @@
 0555|Demirci {0} 銭 istiyor. Sende yok.
 0556|{0} öldürüldü
 0557|karşılaşma {0}
-0558|{0} sıra {2}
+0558|{0} sıra {1}
 0559|büyür ×{0}
 0560|havuz başına {0} demet
 0561|{0} demete ihtiyacın var. Sende {1} var.
@@ -570,8 +563,7 @@
 0570|Kova boş çıkıyor. {0} sn daha.
 0571|Kovanın dibinde bir adak: {0} 銭.
 0572|{0} demeti tanesi {1} 銭'den satıyorsun: {2} 銭.
-0573|{0} altın kılıcı {3} 銭'ye satıyorsun.
-0574|Hesap yüklendi: etap {0}.
+0573|{0} altın kılıcı {1} 銭'ye satıyorsun.
 0575|Yol açılıyor — etap {0} · önünde {1} adam
 0576|Yol açılıyor — etap {0} · önünde {1} adam
 0577|Kılıç {0} · {1} kişisine geçiyor.
@@ -597,12 +589,11 @@
 0597|seviye {0}
 0598|{0} / {1} parça
 0599|sonraki puan {0} etap sonra
-0600|her üç etapta bir puan — en iyi etap {0}, yani {1} kalıcı puan · {4} · {5} duadan ödünç
+0600|her üç etapta bir puan — en iyi etap {0}, yani {1} kalıcı puan · {2} · {3} duadan ödünç
 0601|{0} yerleştirilecek
 0602|kilitli
 0603|seviye 1'de: {0}
 0604|Hepsini geri almak için R
-0605|Eğitim: adım {0}/{1}
 0606|{0} etap {1}'de, {2} ölümden sonra
 0607|{0} 銭 eksik. Bedeli {1}.
 0608|Kilitli. Köyün boyacısı bunu {0} 銭'ye satıyor.
@@ -624,8 +615,6 @@
 0624|道 YOL
 0625|導 REHBER
 0626|族 SOY
-0627|⛶ TAM EKRAN
-0628|⛶ ÇIK
 0629|✕ KAPAT
 0630|Bestiyari
 0631|Yolun karşına çıkardıkları.
@@ -641,7 +630,6 @@
 0641|Görünümü değiştir
 0642|Yol — yerleştirilecek puanlar
 0643|Rehber — kısayol: G
-0644|Tam ekran — kısayol: F
 0645|Vur — tıkla ya da boşluk tuşu
 0646|Ok yağmuru
 0647|Bir okçu sırası sırttan ateş ediyor: yaylım düşmanın üstüne iniyor.
@@ -712,7 +700,6 @@
 0712|鍛 Demirhane
 0713|— kendi taşıdığın
 0714|kırık: yalnızca ×0,15 ısırır
-0715|{0} çentik, hasar −%{1}
 0716|宿 Han
 0717|— sensiz vuranlar
 0718|具 Zırhhane
@@ -766,7 +753,7 @@
 0766|Açık. Köyden in (tarlalar, en sağda).
 0767|Kapalı: çiftliğin çağrısına uy (mola «çağrı») ya da planı yolun bekçisinden al.
 0768|Soy
-0769|{0} kuşak, onur {2} (+%{3})
+0769|{0} kuşak, onur {1} (+%{2})
 0770|Karşılaşılan her düşman oraya yazılır — BESTİYARİ düğmesi (ya da B tuşu) karşılaşılacakları gösterir.
 0771|Köy
 0772|Bir yolun başında (ilk düşmandan önce), bir halefiyetten sonra ya da bir molanın <em>köy kapısından</em> girilir. Oklar / ZQSD ile yürü ya da sahneye dokun; eylem için <span class="gkey">E</span> (ya da düğme).
@@ -824,7 +811,10 @@
 0824|nefes
 0825|koşu
 0826|Çıkmak için Esc ya da E
-0827|{0} puan
 0828|kılıç
 0829|ruh
 0830|yol
+0831|Yola geri dönüyorsun — etap {0}.
+0832|henüz etkisi yok
+0833|Henüz satacak silahın yok. Belki büyük bir savaş alanında bulursun.
+0834|Festival onisi 祭鬼

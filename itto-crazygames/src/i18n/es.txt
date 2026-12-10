@@ -251,9 +251,7 @@
 0251|Luego. Primero el herrero — él tiene tu hoja.
 0252|Los monjes te miran. No has caminado lo suficiente.
 0253|Esta tierra no es de nadie. Acude a la llamada, en la granja del barrio bajo.
-0254|Partida guardada.
 0255|No se puede guardar: memoria del navegador llena o bloqueada.
-0256|guardado
 0257|道 TOMAR EL CAMINO
 0258|里 A LA ALDEA
 0259|Mano firme
@@ -324,7 +322,6 @@
 0324|El herrero abre su cofre.
 0325|La hoja muerde mejor. La aldea se extiende aún hacia el este.
 0326|Sabes lo que hay que saber. Lo demás se aprende caminando.
-0327|Tutorial: terminado.
 0328|刃 · la hoja
 0329|rota, aún muerde a ×0,45 en vez de ×0,15
 0330|魂 · el alma
@@ -543,11 +540,7 @@
 0543|La calabaza
 0544|Las escarcelas
 0545|El rosario
-0546|recobras el aliento. Guardia restablecida.
-0547|un buhonero te compra {0} hoja[0:|s] por {2} 銭.
-0548|el buhonero no tiene nada para ti hoy.
-0549|te inclinas bajo el arco. La hoja te parece más ligera.
-0550|Te compra {0} hoja[0:|s] por {2} 銭.
+0550|Te compra {0} hoja[0:|s] por {1} 銭.
 0551|El recogimiento te concede {0} de vía
 0552|morirá contigo.
 0553|un punto
@@ -555,7 +548,7 @@
 0555|El herrero quiere {0} 銭. No los tienes.
 0556|{0} abatido[0:|s]
 0557|encuentro {0}
-0558|{0} hilera[0:|s] de {2}
+0558|{0} hilera[0:|s] de {1}
 0559|crece ×{0}
 0560|{0} gavilla[0:|s] por balsa
 0561|Necesitas {0} gavillas. Tienes {1}.
@@ -570,8 +563,7 @@
 0570|El cubo sube vacío. Aún {0} s.
 0571|Una ofrenda en el fondo del cubo: {0} 銭.
 0572|Vendes {0} gavillas a {1} 銭 la pieza: {2} 銭.
-0573|Vendes {0} hoja[0:|s] dorada[0:|s] por {3} 銭.
-0574|Cuenta cargada: etapa {0}.
+0573|Vendes {0} hoja[0:|s] dorada[0:|s] por {1} 銭.
 0575|La vía se abre — etapa {0} · {1} hombres ante ti
 0576|La vía se abre — etapa {0} · {1} hombre ante ti
 0577|La hoja pasa a {0} · {1}.
@@ -597,12 +589,11 @@
 0597|rango {0}
 0598|{0} / {1} piezas
 0599|próximo punto en {0} etapa[0:|s]
-0600|un punto cada tres etapas — mejor etapa {0}, es decir {1} punto[1:|s] permanente[1:|s] · {4} · {5} prestado[5:|s] por la oración
+0600|un punto cada tres etapas — mejor etapa {0}, es decir {1} punto[1:|s] permanente[1:|s] · {2} · {3} prestado[3:|s] por la oración
 0601|{0} por colocar
 0602|bloqueados
 0603|en el primer rango: {0}
 0604|R para recuperarlo todo
-0605|Tutorial: paso {0}/{1}
 0606|{0} en la etapa {1}, tras {2} muertes
 0607|Te faltan {0} 銭. Cuesta {1}.
 0608|Bloqueada. El tintorero de la aldea la vende por {0} 銭.
@@ -624,8 +615,6 @@
 0624|道 VÍA
 0625|導 GUÍA
 0626|族 LINAJE
-0627|⛶ PANTALLA COMPLETA
-0628|⛶ SALIR
 0629|✕ CERRAR
 0630|Bestiario
 0631|Lo que el camino ha puesto en tu senda.
@@ -641,7 +630,6 @@
 0641|Cambiar de aspecto
 0642|La Vía — puntos por colocar
 0643|Guía — atajo: G
-0644|Pantalla completa — atajo: F
 0645|Golpear — clic o barra espaciadora
 0646|Lluvia de flechas
 0647|Una fila de arqueros dispara desde la cresta: la salva cae sobre el enemigo.
@@ -712,7 +700,6 @@
 0712|鍛 La fragua
 0713|— lo que llevas tú mismo
 0714|rota: solo muerde a ×0,15
-0715|{0} mellas, daño −{1} %
 0716|宿 La posada
 0717|— los que golpean sin ti
 0718|具 La armería
@@ -766,7 +753,7 @@
 0766|Abiertos. Baja desde la aldea (los campos, todo a la derecha).
 0767|Cerrados: acude a la llamada de la granja (parada «llamada»), o toma el plano del guardián del camino.
 0768|Linaje
-0769|{0} generación[0:|es], honor {2} (+{3} %)
+0769|{0} generación[0:|es], honor {1} (+{2} %)
 0770|Cada enemigo que encuentras se inscribe ahí — el botón BESTIARIO (o la tecla B) muestra lo que te queda por encontrar.
 0771|La aldea
 0772|Se entra al principio de un camino (antes del primer enemigo), tras una sucesión, o por la <em>puerta de la aldea</em> de una parada. Camina con las flechas / ZQSD, o toca la escena; <span class="gkey">E</span> (o el botón) para actuar.
@@ -824,7 +811,10 @@
 0824|aliento
 0825|carrera
 0826|Esc o E para salir
-0827|{0} pts
 0828|la hoja
 0829|el alma
 0830|el camino
+0831|Vuelves al camino — etapa {0}.
+0832|sin efecto por ahora
+0833|Aún no tienes armas que vender. Quizá encuentres algunas en un gran campo de batalla.
+0834|Oni del festival 祭鬼

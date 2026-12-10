@@ -11,26 +11,26 @@
    Ce module est injecté par tools/build.py : il n'est pas dans le source. */
 
 const ARTS=[
- {id:"fleches",kan:"矢",nom:"Pluie de flèches", T:8, k:.14,base:2600,   g:1.34,dur:36,
-  txt:"Une rangée d'archers tire depuis la crête : la volée retombe sur l'ennemi."},
- {id:"dragon", kan:"龍",nom:"Souffle du dragon",T:15,k:.30,base:24000,  g:1.38,dur:46,
-  txt:"Un dragon d'encre descend du ciel et souffle sa flamme sur l'ennemi."},
- {id:"foudre", kan:"雷",nom:"Foudre de Raijin", T:12,k:.24,base:110000, g:1.40,dur:34,
-  txt:"Raijin bat ses tambours : trois éclairs, tombés l'un après l'autre."},
- {id:"tengu",  kan:"風",nom:"Lames du tengu",   T:10,k:.20,base:420000, g:1.42,dur:30,
-  txt:"Un tengu plonge du ciel et tranche l'air : cinq lames de vent."},
- {id:"lune",   kan:"月",nom:"Lune écarlate",    T:30,k:.70,base:1800000,g:1.50,dur:60,
-  txt:"La lune se lève rouge : les âmes des vaincus reviennent mordre."}
+ {id:"fleches",kan:"矢",nom:"Arrow Rain", T:8, k:.14,base:2600,   g:1.34,dur:36,
+  txt:"A row of archers fires from the ridge: the volley falls on the enemy."},
+ {id:"dragon", kan:"龍",nom:"Dragon's Breath",T:15,k:.30,base:24000,  g:1.38,dur:46,
+  txt:"An ink dragon descends from the sky and breathes its flame on the enemy."},
+ {id:"foudre", kan:"雷",nom:"Raijin's Lightning", T:12,k:.24,base:110000, g:1.40,dur:34,
+  txt:"Raijin beats his drums: three bolts, falling one after another."},
+ {id:"tengu",  kan:"風",nom:"Tengu Blades",   T:10,k:.20,base:420000, g:1.42,dur:30,
+  txt:"A tengu dives from the sky and slices the air: five blades of wind."},
+ {id:"lune",   kan:"月",nom:"Scarlet Moon",    T:30,k:.70,base:1800000,g:1.50,dur:60,
+  txt:"The moon rises red: the souls of the vanquished come back to bite."}
 ];
 const RIT={cd:{},fx:[],son:0};
 function puissance(){return dps()+degClic()*3}
 function artTotal(a){return puissance()*a.T*a.k*lvl(a.id)}
 ARTS.forEach(a=>AMEL.push({id:a.id,col:3,kan:a.kan,nom:a.nom,base:a.base,g:a.g,art:1,
-  eff:n=>"toutes les "+a.T+" s · +"+Math.round(Math.max(1,n)*a.k*100)+" % de ta puissance"}));
+  eff:n=>I18N.T("every {0} s · +{1} % of your power",a.T,Math.round(Math.max(1,n)*a.k*100))}));
 ARTS.forEach(a=>{if(typeof S.niv[a.id]!=="number")S.niv[a.id]=0});   /* l'init de S.niv est déjà passée */
 /* le sanctuaire : un lieu de plus au village, entre le torii et la forge */
-LIEUX.push({id:"sanctuaire",kan:"社",nom:"Le sanctuaire",x:372,by:266,w:34,h:60,act:"S'AGENOUILLER",sec:3,
-  txt:"Un autel, une cloche. Ce qu'on y apprend frappe à ta place, de loin en loin."});
+LIEUX.push({id:"sanctuaire",kan:"社",nom:"The shrine",x:372,by:266,w:34,h:60,act:"KNEEL",sec:3,
+  txt:"An altar, a bell. What is learned here strikes for you, from afar, now and then."});
 
 function artSons(){
   if(RIT.son)return;RIT.son=1;

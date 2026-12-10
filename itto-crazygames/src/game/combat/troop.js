@@ -88,7 +88,7 @@ function pondre(){
        cad:99,att:99,dgt:dgt,atkT:0,charge:0};
     E.x=212+(E.wx-ROUTE.d);ROUTE.arret=false;
     E.ry=null;E.esq=null;SAUT.t=0;musDemarrer();troupeVider();
-    note("La route ne va pas plus loin. Quelqu'un tient encore le poste.");
+    note("The road goes no further. Someone still holds the post.");
     maj();return
   }
   if(troupePerimee())troupeLever();
@@ -119,7 +119,7 @@ function pondre(){
     E.front=G.slice(1).map((a,j)=>({type:a.type,nom:a.nom,
       ech:a.ech*(1-j*.02), dx:30+j*30, dy:(j%2)?5:-4,
       ph:Math.floor(Math.random()*97)}));
-    E.nom=(k===3?"Trois":"Deux")+" de front";
+    E.nom=k===3?"Three abreast":"Two abreast";
   }
   /* le profil de la bete prime sur les valeurs communes */
   const C=cbt(A.type);
@@ -189,7 +189,7 @@ function frapperJoueur(fact){
   for(let i=0;i<6&&eclabs.length<80;i++)
     eclabs.push({x:236+jx(16),y:PIED_S-70+jx(26),vx:jx(3.4),vy:-1.2+jx(2.2),
                  r:1.2+Math.random()*2.4,t:1});
-  if(S.vie<=gardeMax()*.25&&S.vie>0&&!S.alerte){S.alerte=1;note("Ta garde cède.")}
+  if(S.vie<=gardeMax()*.25&&S.vie>0&&!S.alerte){S.alerte=1;note("Your guard gives way.")}
   if(S.vie>gardeMax()*.5)S.alerte=0;
   if(S.vie<=0)mourir()
 }
@@ -200,6 +200,6 @@ function mourir(){
   const g=Math.max(S.voie>=4?1:0,Math.floor(gainRetraite()/2));
   bruit("chute");svMarque();
   if(tu()===TU_VIVRE)tuAvancer(TU_VILLAGE);
-  note("Tu tombes à l'étape "+S.voie+". La lame te survit.");
+  note(I18N.T("You fall at stage {0}. The blade outlives you.",S.voie));
   lancerSuccession("combat",g)
 }

@@ -363,7 +363,7 @@ function tenterEsquive(){
     eclabs.push({x:236+jx(18),y:PIED_S-40+jx(30),vx:-2+jx(3),vy:-1.4+jx(2.4),
                  r:.9+Math.random()*2,t:1,col:OR});
   shime(MUS.ac?MUS.ac.currentTime:0,.13);
-  note("Tu passes au-dessus de l'onde.");
+  note("You pass over the wave.");
   return true
 }
 const SAUT={t:0};                        /* le bond du heros, en images */
@@ -391,7 +391,7 @@ function majGardien(){
     if(meca()==="plonge"&&!E.plonge&&E.pt<dPoste()*.55){
       E.plonge=1;E.sub=Math.round((E.tier>=2?1:2)*60/gt().bpm*60);
       E.remous=[jx(90),jx(90),jx(90)];
-      note("Il disparaît sous l'eau. Écoute le tambour.")}
+      note("He vanishes under the water. Listen to the drum.")}
     if(E.sub>0){
       E.sub--;
       if(E.sub===0){                       /* il ressort, ailleurs */
@@ -419,14 +419,14 @@ function majGardien(){
       E.rupt=G_RUPT;E.phase="rupture";secousse(17);
       if(ok>=tot&&tot){
         E.ouvert=1;eclairEncre();
-        note("一閃 — tu as tenu le passage. Son armure part avec sa garde.")
+        note("一閃 — you held the pass. His armor goes with his guard.")
       }else if(ok>=tot*.55){
         E.ouvert=0;
-        note("L'armure cède. Tu n'as pas tout pris, mais il recule.")
+        note("The armor gives. You didn't take it all, but he steps back.")
       }else{
         E.ouvert=0;
         if(S.voie>=ETAPE_DEGATS)frapperJoueur(1.1-ok/Math.max(1,tot)*.6);
-        note("Elle cède quand même — sur toi.")}}
+        note("It gives anyway — on you.")}}
   }else if(E.phase==="leve"){
     E.charge=1-Math.max(0,E.pt)/dLeve();   /* le croissant rouge se remplit */
     if(!E.ry)ouvrirRythme();
@@ -446,15 +446,15 @@ function majGardien(){
         E.phase="suki";E.pt=dSuki()*1.9;E.pare=1;E.rec=-30;
         eclairEncre();secousse(13);
         poseF=["frappe","frappe","suivi","suivi","garde"];
-        note(etaitGros?"一閃 — le passage est tenu d'un bout à l'autre."
-                      :"一閃 — la mesure est tenue. Le fer repart d'où il vient.")
+        note(etaitGros?"一閃 — the pass is held from end to end."
+                      :"一閃 — the beat is held. The iron goes back where it came from.")
       }else if(ok>0){
         /* mesure entamee : la fauche part, mais amortie */
         E.phase="nagi";E.pt=dNagi();E.pare=0;
         secousse(6);
         trainee(E.x-26,PIED_E-52*E.ech,-.55,.75,74*E.ech,E.ech);
         if(S.voie>=ETAPE_DEGATS)frapperJoueur(1-ok/tot*.7);
-        note("Tu n'as pris que la moitié du temps. Le fer passe quand même.")
+        note("You only took half the time. The iron gets through anyway.")
       }else{
         E.phase="nagi";E.pt=dNagi();E.pare=0;
         secousse(7);
@@ -463,7 +463,7 @@ function majGardien(){
   }else if(E.phase==="nagi"){
     if(E.pt<=0){E.phase="suki";E.pt=dSuki();E.pare=0;
       if(E.attend){E.attend=0;verifPalier();return}
-      note("Le fer est passé. Il se rattrape — c'est maintenant.")}
+      note("The iron has passed. He recovers — it's now.")}
   }else{                                  /* suki : il est decouvert */
     if(E.attend){E.attend=0;verifPalier();return}
     if(E.pt<=0){E.phase="poste";E.pt=dPoste();E.pare=0}
@@ -495,8 +495,8 @@ function verifPalier(){
   E.phase="fissure";E.ry=null;E.esq=null;E.pare=0;E.charge=0;
   E.gros=1;E.pt=dLeve();E.fis=0;
   secousse(11);
-  note(n===1?"Quelque chose a cédé sous le fer. Il se bloque — c'est maintenant."
-            :"Il n'a plus rien à perdre. Il se bloque — c'est maintenant.")
+  note(n===1?"Something gave way under the iron. He braces — it's now."
+            :"He has nothing left to lose. He braces — it's now.")
 }
 function majRupture(){
   E.rupt--;
@@ -779,7 +779,7 @@ function dessinerEsquive(){
   cx.font='600 17px "Shippori Mincho",serif';
   cx.fillText("跳",hx,hy-R0-20);
   cx.font='600 10px system-ui,sans-serif';
-  cx.fillText("ESPACE",hx,hy-R0-6);
+  cx.fillText("SPACE",hx,hy-R0-6);
   cx.textAlign="left";cx.globalAlpha=1
 }
 /* --- sa chute : il plie le genou, puis bascule et part en encre --- */
@@ -815,7 +815,7 @@ function majButin(){
     const ex=212+(b.wx-ROUTE.d);
     if(ex<200&&!b.pris){                /* le heros le ramasse en passant */
       b.pris=1;S.armes++;S.armesVal+=b.val;
-      note("Tu ramasses une lame dorée.");
+      note("You pick up a gilded blade.");
       degats.push({x:236,y:PIED_S-118,v:b.val,t:1,or2:1});maj()}
     if(ex<-60)BUTIN.splice(i,1)}
 }
@@ -851,7 +851,7 @@ function tuer(){
     /* Il ne s'ecroule pas d'un coup : il plie le genou, et ce qu'il gardait
        depuis des annees lui part de la poitrine. */
     E.mort=G_CHUTE;secousse(13);musArreter();
-    note("Le gardien plie le genou. Personne ne viendra le relever.");
+    note("The guardian bends his knee. No one will come to lift him.");
     if(!S.gardiens)S.gardiens={};
     S.gardiens[E.reg||"route"]=1;        /* il ne se relevera pas non plus */
     svMarque();
@@ -865,13 +865,13 @@ function tuer(){
   if(S.etpI>=S.etpN){
     S.vie=Math.min(gardeMax(),S.vie+gardeMax()*EQ.rendEtape);
     ouvrirEtape(S.voie+1);
-    note("La voie s'ouvre — étape "+S.voie+" · "+S.etpN+
-         (S.etpN>1?" hommes devant toi":" homme devant toi"))}
-  else if(E.boss)note("L'oni tombe.");
+    note(I18N.T(S.etpN>1?"The Way opens — stage {0} · {1} men ahead of you"
+                        :"The Way opens — stage {0} · {1} man ahead of you",S.voie,S.etpN))}
+  else if(E.boss)note("The oni falls.");
   E.mort=7;maj()
 }
 function echouer(){
-  note("L'oni te repousse. Tu recules d'une étape.");
+  note("The oni pushes you back. You fall back one stage.");
   ROUTE.arret=false;
   ouvrirEtape(Math.max(1,S.voie-1));
   E=null;maj()
