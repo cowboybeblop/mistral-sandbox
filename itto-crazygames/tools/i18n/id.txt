@@ -1,0 +1,830 @@
+0001|Besi mentah
+0002|Besi tempa tanpa sepuhan yang terlihat. Memotong, itu saja.
+0003|Pernis hitam
+0004|Dipernis hitam agar tidak memantulkan apa pun. Kau melihatnya datang terlalu terlambat.
+0005|Bilah berkarat
+0006|Termakan sampai ke jiwanya. Pernah tidur di lumbung.
+0007|Menyeret sedikit malam di belakangnya. Tak seorang pun tahu asalnya.
+0008|Dipahat dari sepotong batu gilingan. Berat, jujur, tanpa kilau.
+0009|Tulang panjang yang digosok tangan. Tidak berkarat, tapi retak.
+0010|Besi yang digosok hingga butir terakhir. Garis sepuhannya terbaca seperti tulang rusuk.
+0011|Bilah putih
+0012|Putih di atas kertas: hanya terlihat dari kekosongan yang ditinggalkannya.
+0013|Bilah upacara yang akhirnya dipakai juga. Memercikkan bunga api.
+0014|Cahaya
+0015|Kau tak lagi memandang bilahnya, kau memandang apa yang disinarinya.
+0016|Celah Suzuka
+0017|Batu perbatasan tiga provinsi
+0018|Stasiun kosong
+0019|Tikungan pinus
+0020|Turunan gagak
+0021|Ladang murbei
+0022|Rakit sungai
+0023|Mata air hangat
+0024|Tempat berteduh tukang perahu
+0025|Perhentian wisteria
+0026|Sumur di jalan
+0027|Hutan bambu
+0028|Torii kecil
+0029|Altar berlumut
+0030|Rimba persembahan
+0031|Tanah lapang tali
+0032|Persimpangan
+0033|Jembatan hangus
+0034|Lapak di bawah sedar
+0035|Persimpangan batu
+0036|Perhentian pedagang keliling
+0037|Pohon dedalu miring
+0038|Arung pasir
+0039|Pintu pagar terbuka
+0040|Bangku batu
+0041|Jalan memutar lentera
+0042|Gerbang desa
+0043|Tembok tanah
+0044|Ambang atap
+0045|Bukit panji
+0046|Parit yang ditimbun
+0047|Ladang tombak
+0048|Benteng rendah
+0049|Kuda-kuda tanpa tuan
+0050|Perkemahan terbengkalai
+0051|Tenda ahli bedah
+0052|Api yang sekarat
+0053|Perlindungan perisai
+0054|Barisan persegi para yang terluka
+0055|Altar medan perang
+0056|Prasasti yang terburu-buru
+0057|Anglo para mati
+0058|Tali yang terentang
+0059|Bukit persembahan
+0060|Arung merah
+0061|Penjarah ladang
+0062|Lapak besi
+0063|Iring-iringan terbalik
+0064|Pasar rampasan
+0065|Gerbang yang didobrak
+0066|Gerobak patah
+0067|Panji di tanah
+0068|Jembatan papan
+0069|Tanggul panah
+0070|Tembok batu abu-abu
+0071|Desa yang terselamatkan
+0072|Gerbang tertutup
+0073|Tanggul panjang
+0074|Persegi air
+0075|Gundukan rendah
+0076|Ladang tergenang
+0077|Jalan setapak di antara dua air
+0078|Batu tanah
+0079|Gubuk penjaga air
+0080|Bayang-bayang sedar besar
+0081|Ambang pintu air
+0082|Perhentian para penuai
+0083|Bangku di bawah atap
+0084|Inari sawah
+0085|Rubah-rubah batu
+0086|Altar air kecil
+0087|Tali di atas kolam
+0088|Lumbung padi
+0089|Lapak tukang perahu
+0090|Tukar hasil panen
+0091|Persimpangan tanggul
+0092|Bangau yang diam
+0093|Tongkang kandas
+0094|Cermin hijau
+0095|Lintasan arung
+0096|Kincir air
+0097|Gerbang sawah
+0098|Tembok tanah kering
+0099|Ambang lembah
+0100|Batu terkubur
+0101|Angin sakal
+0102|Celah sempit
+0103|Batu-batu putih
+0104|Punggung keledai
+0105|Tempat berlindung batu tumpuk
+0106|Gua di bawah batu karang
+0107|Gubuk penjaga
+0108|Api yang dinyalakan kembali
+0109|Tempat perlindungan yang setengah direbut
+0110|Enam jizō
+0111|Torii yang terkubur
+0112|Altar di bawah es
+0113|Tali yang terentang di celah
+0114|Batu yang tidak kedinginan
+0115|Penjual sepatu salju
+0116|Tukar garam
+0117|Perhentian para pengangkut
+0118|Lapak di bawah atap
+0119|Jejak baru
+0120|Siluet di tengah putih
+0121|Langkah bersilang
+0122|Bayangan di tepi tali
+0123|Embusan napas yang terlihat
+0124|Pintu rendah
+0125|Tembok penahan angin
+0126|Mulut batu
+0127|Ladang bara
+0128|Celah hangat
+0129|Arung abu
+0130|Pilar-pilar hitam
+0131|Jembatan jeritan
+0132|Mata keheningan
+0133|Gua kering
+0134|Lingkaran garam
+0135|Batu karang berongga
+0136|Altar yang roboh
+0137|Tali yang putus
+0138|Torii yang retak
+0139|Batu yang bernyanyi
+0140|Sumur tanpa dasar
+0141|Pengerik jiwa
+0142|Tukar bayangan
+0143|Lapak tanpa wajah
+0144|Meja jelaga
+0145|Cermin air hitam
+0146|Siluet yang duduk
+0147|Langkah di abu
+0148|Gema jalan
+0149|Lentera yang sendirian
+0150|Lengkung abu
+0151|Tembok seratus tangan
+0152|Pintu yang bernapas
+0153|Pertanian desa bawah
+0154|tempat menyepi
+0155|Sebuah batu yang dilubangi air, seutas tali, sebuah lonceng. Tak ada siapa-siapa.
+0156|Tempat berteduh perhentian
+0157|Sebuah bangku, atap jerami, api yang masih berasap.
+0158|Hari ini ia berjalan sepuluh ri dan besok ia berjalan sepuluh lagi.
+0159|Ia berhenti di tepi jalan. Tampaknya ia tidak terburu-buru.
+0160|Sebilah papan yang baru dicat, di pintu masuk ladang yang belum diinjak siapa pun.
+0161|DENGARKAN DIA
+0162|Seorang pria duduk di atas seikat jerami. Ia tak bersenjata.
+0163|PENUHI PANGGILAN
+0164|Atapnya terbentang ke mana-mana. Di bawahnya: biji-bijian, dan ruang.
+0165|Tembok rendah, lengkungan, dan di baliknya: atap-atap yang kau kenal.
+0166|Jalan terus ke timur.
+0167|Lonceng meredup. Bilahnya terasa lebih ringan.
+0168|"Para gelandangan, para lelaki dan prajurit dari segala jenis, datanglah mengenal budi daya padi di desa!"
+0169|"Duduklah. Akan kukatakan mengapa kau dipanggil."
+0170|"Perang sudah usai, tahu tidak? Tak ada yang memberitahumu?"
+0171|"Kami kekurangan tangan. Kami tak bertanya dari mana asalmu."
+0172|"Pedangmu tak berguna di sini. Ia akan memotong berkas-berkas padi dengan baik."
+0173|"Tiga kali makan, sebuah atap. Lebih dari yang ditinggalkan tuanmu."
+0174|Kau meletakkan buntalanmu di bawah atap. Untuk pertama kalinya sejak Sekigahara, tak ada yang memandang tanganmu.
+0175|Jalan setapak pertanian turun ke desa bawah.
+0176|Kau sudah menyepi di sini.
+0177|Kau berlutut di depan altar.
+0178|Tak ada lagi yang bisa dilakukan di sini.
+0179|Kau menarik napas dan memeriksa lagi mata bilahmu. Jaga pulih.
+0180|Kau menarik napas. Jaga pulih.
+0181|"Kembalilah kalau sudah menemukan sesuatu yang berkilau."
+0182|ke desa
+0183|Para gelandangan, para lelaki dan prajurit
+0184|dari segala jenis, datanglah mengenal
+0185|budi daya padi di desa!
+0186|Sebuah kuas bergagang bambu. Sutra di ujungnya masih kaku.
+0187|Tinta jalan
+0188|Batang tinta yang dipres dengan tanah di sini. Setiap daerah punya miliknya.
+0189|Rencana kosong
+0190|Segulung kertas tebal berpetak halus. Sebidang tanah, belum digambar.
+0191|Bilahmu patah. Ia harus ditempa ulang.
+0192|Mata bilahmu menumpul.
+0193|Bilahmu utuh.
+0194|Bilah telah ditempa ulang. Matanya bersih.
+0195|pemimpin gerombolan
+0196|seorang perempuan menepi untuk membiarkanmu lewat. Ia tidak menunduk.
+0197|ia ada di sini lagi. Ia menatapmu lebih lama dari semestinya.
+0198|kali ini ia menunggumu. Tak berkata apa-apa, tapi tersenyum.
+0199|ia mengulurkan labu berisi air tanpa sepatah kata.
+0200|ia berjalan sejenak di sisimu, lalu berhenti. "Kembalilah."
+0201|Rōnin yang gugur
+0202|Jenderal berzirah 武者
+0203|Negeri oni
+0204|Medan perang
+0205|Pemanah pengepungan
+0206|Sawah-sawah
+0207|Petani 百姓
+0208|Pemanah tanggul
+0209|Pria bermino 蓑
+0210|Kepala desa 庄屋
+0211|Malam festival
+0212|Ahli kembang api 火工
+0213|Iblis wajah 面鬼
+0214|Tuan festival 祭主
+0215|Negeri lain mengabarkan dirinya.
+0216|Di luar sana, jalan dan apa yang diseretnya.
+0217|Sang pandai besi mengenali bilah yang terawat.
+0218|Airnya segar. Warga meninggalkan persembahan.
+0219|Di sini orang minum, dan menemukan tangan untuk disewa.
+0220|Para biksu tak punya apa pun untuk dijual padamu. Hanya untuk diambil darimu.
+0221|Ia membeli semua yang berkilau, tak pernah bertanya dari mana asalnya.
+0222|Ia mencelup, memotong, membuat ulang.
+0223|BERPERLENGKAPAN
+0224|Pembuat zirah mengikat, memaku, dan melapisi. Ia tak akan bertanya ke mana kau pergi.
+0225|Desa berakhir di sini. Di bawah sana: air dan tanah gundul.
+0226|jongkok di tepi sumur
+0227|bersandar di penginapan, labu di tangan
+0228|lehernya terjulur di atas atap
+0229|melompat-lompat di antara lapak
+0230|duduk di depan kuil
+0231|Buka satu barisan
+0232|Sudah maksimum.
+0233|di belakang, di sungai
+0234|air mengalir dari satu kolam ke kolam lain
+0235|menyeberangi yang belum digali
+0236|ke kolam yang berair
+0237|biarkan bera
+0238|Barisan ini belum dibuka. Ia didapat di tiang, dengan berkas padi.
+0239|Pintu air terbuka di tanggul belakang, dekat sungai.
+0240|Tanah harus dibalik dulu.
+0241|Kolam ini kering. Bawakan air, ia akan mengalir sendiri ke kolam sebelah.
+0242|bagian atas lembaran adalah dasar ladang · sungai mengalir di atas
+0243|sungai
+0244|kau di sini
+0245|E · gelar rencana
+0246|E · kembali ke desa
+0247|E · menuai
+0248|Belum matang.
+0249|Tak ada yang dituai di sini.
+0250|desa berlanjut
+0251|Nanti. Pandai besi dulu — dialah yang memegang bilahmu.
+0252|Para biksu menatapmu. Kau belum berjalan cukup jauh.
+0253|Tanah ini bukan milik siapa-siapa. Penuhi panggilan di pertanian desa bawah.
+0254|Permainan tersimpan.
+0255|Gagal menyimpan: memori peramban penuh atau diblokir.
+0256|tersimpan
+0257|道 IKUTI JALAN
+0258|里 KE DESA
+0259|Tangan mantap
+0260|pukulan ×1,12
+0261|sekutu ×1,12
+0262|Mata tajam
+0263|mon ×1,15
+0264|Hati yang diam
+0265|oni +7 dtk
+0266|Kepalan besi
+0267|semua ×1,07
+0268|Pertempuran Sekigahara
+0269|21 Oktober 1600
+0270|Dua ratus ribu orang berhadapan di sebuah lembah di Mino,
+0271|diselimuti kabut, pada fajar 21 Oktober 1600.
+0272|Dalam enam jam semuanya diputuskan. Pasukan Timur menang,
+0273|Tokugawa Ieyasu menjadi penguasa Jepang,
+0274|dan perang negeri bersenjata itu berakhir.
+0275|Bersamanya lenyap pekerjaan puluhan ribu
+0276|prajurit. Mereka tak punya tuan maupun gaji,
+0277|tak ada selain bilah mereka.
+0278|Begitulah pahlawan kita berangkat mencari
+0279|kejayaan dan kekayaan.
+0280|Ia tiba di sini untuk menemui takdirnya…
+0281|negeri oni
+0282|Di sini tak ada yang terlihat. Kau mengikuti tali dan batu.
+0283|Tiga musim panas tanpa hujan, lalu satu musim panas yang terlalu banyak.
+0284|Padi bertunas, menguning, dan tak menghasilkan apa-apa.
+0285|Mereka memakan benih tahun depan,
+0286|lalu akar, lalu kulit pohon murbei.
+0287|Lumbung-lumbung daimyō berangkat ke kota.
+0288|Desa mengosong, pintu demi pintu.
+0289|Yang tersisa masih berjalan sedikit.
+0290|Lalu tak lagi berjalan.
+0291|Di tanggul, tak ada lagi yang memukul.
+0292|Orang memungut yang jatuh, dan menghitung hari.
+0293|"Kepada setiap pria bersenjata yang lewat:
+0294|tanah kekurangan tangan, bukan pedang.
+0295|Berhentilah. Menuailah. Kau akan makan."
+0296|SAWAH-SAWAH
+0297|Tanah kekurangan tangan. Bilahmu akan memotong berkas-berkas padi.
+0298|Di sini perang sudah usai. Tak ada yang memberi tahu para petani.
+0299|Di sini orang menari sampai pagi. Sebagian datang bukan untuk menari.
+0300|Asah bilah
+0301|Kata si dedalu
+0302|Zirah kulit
+0303|Biksu sōhei
+0304|Panji klan
+0305|Dō besi
+0306|Kote dan suneate
+0307|Kabuto bertengkuk
+0308|Jinbaori klan
+0309|Bilah tak keluar sendiri.
+0310|Pukul: klik, atau tekan spasi.
+0311|Berjalanlah selama jaga masih bertahan.
+0312|Ia tak akan bertahan.
+0313|Bilah telanjang tak ada harganya.
+0314|Kembali ke desa.
+0315|Pandai besi menunggumu.
+0316|Ikuti jalan sampai ke tempa.
+0317|Apa yang kauberikan pada bilah, bilah mengembalikannya.
+0318|Belilah sesuatu untuk diasah.
+0319|Desa tidak berakhir di sini.
+0320|Ia berlanjut ke kanan. Lihatlah, lalu lanjutkan jalan.
+0321|Yang pertama tumbang. Teruskan — jalannya panjang.
+0322|Kau mati tanpa tahu. Desa, kali ini.
+0323|Desa. Tempa ada di ujung jalan.
+0324|Pandai besi membuka petinya.
+0325|Bilah menggigit lebih baik. Desa masih membentang ke timur.
+0326|Kau tahu yang perlu diketahui. Sisanya dipelajari sambil berjalan.
+0327|Tutorial: selesai.
+0328|刃 · bilah
+0329|patah pun masih menggigit ×0,45 alih-alih ×0,15
+0330|魂 · jiwa
+0331|Rahmat panjang
+0332|berdoa memberi dua poin, bukan satu
+0333|Kehendak
+0334|歩 · jalan
+0335|Langkah
+0336|Mata penjarah
+0337|Simpul sebelumnya harus dibuka dulu.
+0338|Simpul ini sudah maksimum.
+0339|Poin permanenmu ditempatkan sebelum melanjutkan jalan.
+0340|Tak ada poin tersedia.
+0341|Apa yang kaubawa sendiri.
+0342|Mereka yang memukul tanpamu.
+0343|Apa yang menjagamu tetap berdiri.
+0344|Tempa ulang bilah
+0345|bilah patah — hanya menggigit ×0,15
+0346|Klik sebuah baris untuk membeli  ·  Esc atau E untuk keluar
+0347|satu poin di tahap berikutnya
+0348|Klik sebuah simpul untuk menaruh poin. Setiap simpul membutuhkan yang sebelumnya.
+0349|Poin permanen ditempatkan sebelum melanjutkan jalan. Doa, sebaliknya, meminjamkannya kapan saja.
+0350|Esc atau matahari untuk menutup
+0351|Jalan tak berlanjut lebih jauh. Seseorang masih menjaga pos.
+0352|Jagamu goyah.
+0353|関守 Sang Penjaga
+0354|Ia masih menjaga pos. Besinya terlalu panjang untukmu.
+0355|関守 · zirah yang jatuh
+0356|Zirahnya terlepas. Ia meraih pedang — dan mendekat.
+0357|関守 · napas terakhir
+0358|Helm menggelinding di debu. Tinggal sebuah tunggul padanya.
+0359|鬼灯 Pembawa lentera
+0360|Tujuh lentera bergoyang. Mereka tak padam.
+0361|鬼灯 · gada berantai
+0362|Empat lentera meletus. Apa yang keluar dari sana tak turun lagi.
+0363|鬼灯 · benang telanjang
+0364|Tiangnya patah. Tersisa tiga benang dan tiga tengkorak.
+0365|軍配 Jenderal Elang
+0366|Ia sendiri tak memukul. Ia memberi isyarat, dan langit runtuh.
+0367|軍配 · tachi
+0368|Gunbai retak. Ia menghunus — sudah memutuskan bertarung.
+0369|軍配 · tongkat
+0370|Elang tak kembali. Ia merenggut sebuah panji dan memegangnya.
+0371|泥主 Tuan Lumpur
+0372|Sabit melesat di ujung rantai. Air tak bergerak.
+0373|泥主 · sabit
+0374|Rantai putus. Ia harus datang kepadamu — dan air naik.
+0375|泥主 · tangan kosong
+0376|Sabit tertancap di tanggul. Air setinggi betisnya.
+0377|吹雪主 Tuan Badai Salju
+0378|Ia meniup. Tak terlihat di mana berakhirnya.
+0379|吹雪主 · serpihan
+0380|Es di batangnya retak. Apa yang terkurung di dalamnya beterbangan.
+0381|吹雪主 · pria di baliknya
+0382|Salju berjatuhan darinya. Ia seorang tua, sangat kurus.
+0383|Kau melompati ombak.
+0384|Ia menghilang di bawah air. Dengarkan genderang.
+0385|一閃 — kau menahan celah. Zirahnya pergi bersama jaganya.
+0386|Zirah menyerah. Kau tak mengambil segalanya, tapi ia mundur.
+0387|Tetap menyerah — menimpamu.
+0388|一閃 — celah ditahan dari ujung ke ujung.
+0389|一閃 — irama terjaga. Besi kembali ke asalnya.
+0390|Kau hanya mengambil separuh waktu. Besi tetap lewat.
+0391|Besi telah lewat. Ia memulihkan diri — sekarang.
+0392|Sesuatu menyerah di bawah besi. Ia terkunci — sekarang.
+0393|Ia tak punya apa-apa lagi untuk hilang. Ia terkunci — sekarang.
+0394|Kau memungut bilah emas.
+0395|Sang penjaga berlutut. Tak ada yang akan membangunkannya.
+0396|Oni mendorongmu. Kau mundur satu tahap.
+0397|patah
+0398|gugur dalam pertempuran
+0399|mengundurkan diri
+0400|Setiap ciri warisan bertambah pada ciri generasi sebelumnya.
+0401|Panah, ZQSD atau klik untuk berjalan. E untuk bertindak.
+0402|此れでよし  IKUTI JALAN
+0403|此れでよし  INI DIA
+0404|里 KEMBALI KE DESA
+0405|Jalan tak kembali ke belakang. Desa punya pintunya sendiri.
+0406|pintu masuk
+0407|籤 acak
+0408|素 asli
+0409|dipakai
+0410|Klik sebuah item  ·  tanda silang atau Esc untuk mengikuti jalan
+0411|Klik sebuah item  ·  tanda silang atau Esc untuk keluar
+0412|Bayangan
+0413|Batu
+0414|Perak
+0415|Ossuarium
+0416|Cornice
+0417|Pengangkutan
+0418|Ambang
+0419|Gua
+0420|sebuah perjumpaan
+0421|singgah
+0422|perhentian
+0423|pedagang keliling
+0424|Altar
+0425|BERDOA
+0426|BERISTIRAHAT
+0427|Pedagang keliling
+0428|JUAL
+0429|Dia
+0430|BICARA DENGANNYA
+0431|Papan
+0432|BACA
+0433|Perekrut
+0434|Lumbung
+0435|Pintu
+0436|MASUK DESA
+0437|Jalan
+0438|IKUTI JALAN
+0439|Kuas
+0440|Kau belum bertemu siapa pun.
+0441|Bandit
+0442|Pemanah penyergap
+0443|Celah
+0444|Torii
+0445|Tempa
+0446|ASAH
+0447|Sumur
+0448|TIMBA AIR
+0449|Penginapan
+0450|REKRUT
+0451|Kuil
+0452|PENSIUN
+0453|Tukang loak
+0454|Pencelup
+0455|UBAH PENAMPILAN
+0456|Gudang zirah
+0457|Ladang
+0458|TURUN KE LADANG
+0459|Pupuk
+0460|Sabit lebih baik
+0461|Pintu air
+0462|Gali
+0463|Pipa
+0464|Tanam
+0465|Hapus
+0466|RENCANA PETAK
+0467|maksimum
+0468|Napas panjang
+0469|CELAH
+0470|MALAM FESTIVAL
+0471|kronik sebilah pedang
+0472|MULAI
+0473|Roh yang diam
+0474|Salep
+0475|Pemanah
+0476|Mata bilah
+0477|Mata bilah tetap
+0478|Darah pertama
+0479|Bilah tak tertekuk
+0480|Menyepi
+0481|Pemungut bulir
+0482|Keberuntungan
+0483|TEMPA
+0484|PENGINAPAN
+0485|GUDANG ZIRAH
+0486|di kantong
+0487|JALAN
+0488|Oni tumbang.
+0489|Tak ada generasi sebelum dirimu. Kaulah yang pertama memegang bilah ini.
+0490|DEKATI SESUATU
+0491|DEKATI SEBUAH TEMPAT
+0492|PUKUL
+0493|SPASI
+0494|dipakai
+0495|Sang penjaga
+0496|PENCELUP
+0497|YANG MEMBAWA BILAH
+0498|PENAMPILAN
+0499|Tiga dari depan
+0500|Dua dari depan
+0501|Sentuh adegan untuk berjalan, tombol untuk bertindak.
+0502|KEPALA
+0503|Sanggul
+0504|Ikat kepala
+0505|Poni
+0506|Rambut terurai
+0507|Kepala dicukur
+0508|Eboshi
+0509|Jingasa
+0510|Kain kepala
+0511|Kasa
+0512|Amigasa
+0513|Tudung
+0514|Keranjang
+0515|Kabuto
+0516|TOPENG
+0517|Wajah polos
+0518|Hachigane
+0519|Pita linen
+0520|Menpō
+0521|Rubah
+0522|Hyottoko
+0523|Hannya
+0524|PAKAIAN
+0525|Kataginu
+0526|Lambang
+0527|Tasuki
+0528|Baju rantai
+0529|Kesa
+0530|Haori
+0531|Dō-maru
+0532|PUNGGUNG
+0533|Tak ada di punggung
+0534|Topi di punggung
+0535|Gagak
+0536|Jas hujan jerami
+0537|Horo
+0538|Panji
+0539|SABUK
+0540|Obi saja
+0541|Kain
+0542|Inrō
+0543|Labu
+0544|Tasset
+0545|Tasbih
+0546|kau menarik napas. Jaga pulih.
+0547|seorang pedagang keliling membeli {0} bilah darimu seharga {2} 銭.
+0548|pedagang keliling tak punya apa-apa untukmu hari ini.
+0549|kau membungkuk di bawah lengkungan. Bilahnya terasa lebih ringan.
+0550|Ia membeli {0} bilah darimu seharga {2} 銭.
+0551|Menyepi memberimu {0} jalan
+0552|ia akan mati bersamamu.
+0553|satu poin
+0554|{0} poin
+0555|Pandai besi minta {0} 銭. Kau tak punya.
+0556|{0} dirobohkan
+0557|perjumpaan {0}
+0558|{0} baris {2}
+0559|tumbuh ×{0}
+0560|{0} berkas per kolam
+0561|Kau butuh {0} berkas. Kau punya {1}.
+0562|Kau menuai {0} kolam
+0563|{0} berkas
+0564|tanpa pintu air
+0565|{0} pintu air
+0566|kolam {0} dengan {1} berair
+0567|tertanam {0} dengan {1} tumbuh
+0568|berkas
+0569|{0} baris terbuka
+0570|Timba naik kosong. {0} dtk lagi.
+0571|Sebuah persembahan di dasar timba: {0} 銭.
+0572|Kau menjual {0} berkas @{1} 銭: {2} 銭.
+0573|Kau menjual {0} bilah emas seharga {3} 銭.
+0574|Akun dimuat: tahap {0}.
+0575|Jalan terbuka — tahap {0} · {1} orang di depanmu
+0576|Jalan terbuka — tahap {0} · {1} orang di depanmu
+0577|Bilah berpindah ke {0} · {1}.
+0578|Kau tumbang di tahap {0}. Bilah hidup lebih lama darimu.
+0579|+{0} per pukulan
+0580|pukulan ×{0}
+0581|kerusakan diterima −{0} %
+0582|+{0} % jaga per detik
+0583|{0} per detik
+0584|semua ×{0}
+0585|+{0} jaga
+0586|jaga ×{0}
+0587|menggerigi {0} poin keberuntungan lebih sedikit
+0588|pukulan pertama pada tiap musuh ×{0}
+0589|jaga maksimum dinaikkan menjadi {0}
+0590|berkat bertahan {0} dtk
+0591|kehormatan suksesi ×{0}
+0592|lari ×{0}
+0593|mon terkumpul ×{0}
+0594|bilah emas +{0} poin keberuntungan
+0595|{0} % peluang memukul dua kali
+0596|{0} gerigi, kerusakan −{1} %
+0597|level {0}
+0598|{0} / {1} potong
+0599|poin berikutnya dalam {0} tahap
+0600|satu poin tiap tiga tahap — tahap terbaik {0}, yaitu {1} poin permanen · {4} · {5} dipinjam dari doa
+0601|{0} untuk ditempatkan
+0602|terkunci
+0603|di level 1: {0}
+0604|R untuk mengambil semuanya kembali
+0605|Tutorial: langkah {0}/{1}
+0606|{0} di tahap {1}, setelah {2} kematian
+0607|Kurang {0} 銭. Harganya {1}.
+0608|Terkunci. Pencelup desa menjualnya seharga {0} 銭.
+0609|Kurang {0} 銭.
+0610|LEWATI ›
+0611|Mon
+0612|Jalan
+0613|Jaga
+0614|Tahap
+0615|{0} / {1} orang
+0616|{0} / {1} orang
+0617|{0} 〈{1}〉
+0618|Gerigi
+0619|Bilah emas
+0620|Per pukulan
+0621|Per detik
+0622|獣 BESTIARI
+0623|装 PENAMPILAN
+0624|道 JALAN
+0625|導 PANDUAN
+0626|族 GARIS KETURUNAN
+0627|⛶ LAYAR PENUH
+0628|⛶ KELUAR
+0629|✕ TUTUP
+0630|Bestiari
+0631|Apa yang ditempatkan jalan di jalanmu.
+0632|Garis keturunan
+0633|♪ suara
+0634|suasana
+0635|efek
+0636|Suara
+0637|Bahasa
+0638|Adegan pertarungan tinta
+0639|Pintasan: V
+0640|Pintasan: B
+0641|Ubah penampilan
+0642|Sang Jalan — poin untuk ditempatkan
+0643|Panduan — pintasan: G
+0644|Layar penuh — pintasan: F
+0645|Pukul — klik atau spasi
+0646|Hujan panah
+0647|Barisan pemanah menembak dari punggung bukit: tembakan serentak jatuh menimpa musuh.
+0648|Embusan naga
+0649|Naga tinta turun dari langit dan menyemburkan apinya ke musuh.
+0650|Petir Raijin
+0651|Raijin memukul genderangnya: tiga sambaran petir, jatuh berurutan.
+0652|Bilah tengu
+0653|Seekor tengu menukik dari langit dan membelah udara: lima bilah angin.
+0654|Bulan merah
+0655|Bulan terbit merah: jiwa-jiwa yang kalah kembali menggigit.
+0656|tiap {0} dtk · +{1} % kekuatanmu
+0657|Kuil pemujaan
+0658|BERLUTUT
+0659|Sebuah altar, sebuah lonceng. Apa yang dipelajari di sini memukul menggantikanmu, sesekali.
+0660|KUIL PEMUJAAN
+0661|Yang memukul menggantikanmu.
+0662|導 Panduan
+0663|Semua yang bisa kaulakukan, semua yang bisa kaubeli — dan yang berjalan tanpamu.
+0664|kurang {0} 銭
+0665|✓ terjangkau
+0666|Apa yang dilakukan bilahmu sendiri
+0667|Kau tak perlu menghantam: <em>sekutumu memukul musuh tiap detik</em>, begitu kau menjangkaunya, bahkan saat tanganmu bebas. Makin banyak kau membayar mereka, makin banyak permainan berjalan tanpamu — itulah inti progresi.
+0668|kerusakan otomatis / detik
+0669|kerusakan per pukulan
+0670|jaga pulih / detik
+0671|pengali global
+0672|Kau belum punya sekutu: <em>penginapan</em> (di desa) merekrut Rōnin pertama seharga {0} 銭. Itu langkah pertama menuju permainan yang maju sendiri.
+0673|Satu pukulan bernilai {0} detik sekutumu.
+0674|Berinvestasilah di penginapan: memukul bukan lagi sumber kerusakan terbaikmu.
+0675|Pasukanmu sudah lebih konsisten daripada lenganmu.
+0676|Para sekutu — kerusakan per detik
+0677|level {0} · {1} kerusakan/dtk sekarang
+0678|belum direkrut
+0679|+{0}/dtk per level
+0680|★ nilai terbaik
+0681|{0} 銭 per kerusakan/dtk
+0682|mengalikan <em>semuanya</em>: pukulan dan sekutu.
+0683|level {0} → ×{1}
+0684|belum dibeli
+0685|tiap level menambah +{0} %
+0686|術 Seni kuil pemujaan
+0687|— peristiwa yang berulang
+0688|Di <em>kuil pemujaan</em> (desa, di kiri tempa), kau mempelajari seni: tiap 8 sampai 30 detik, <em>sesuatu turun dari langit</em> — panah, naga, petir, tengu, bulan — dan memukul musuh menggantikanmu. Tiap level sebuah seni menambah <em>persentase kekuatanmu</em> (kerusakan otomatis + 3 pukulan per detik): ia menua dengan baik, karena tumbuh bersama yang lain. Aktif begitu kau menjangkau musuh, <em>diwariskan ke pewaris</em>, tetapi diam selama celah penjaga.
+0689|tiap {0} dtk
+0690|+{0} % kekuatanmu (≈ {1} kerusakan per tembakan{2})
+0691|, berikutnya dalam {0} dtk
+0692|, siap
+0693|Mekanisme otomatis lainnya
+0694|Barisan berbaris
+0695|Sang pahlawan maju sendiri dari musuh ke musuh. Memukul mempercepat lari sampai kau menjangkau musuh{0}.
+0696|(langkah ×{0})
+0697|Mengembalikan jaga terus-menerus, bahkan di tengah pertarungan. {0}
+0698|Hari ini: {0} % per detik.
+0699|Belum dibeli (tempa).
+0700|Sebuah persembahan tiap 30 dtk: <em>{0} 銭</em> sekarang. Tumbuh bersama kerusakan otomatismu — sumur adalah pendapatan pasif.
+0701|Air mengalir dari kolam ke kolam dan padi tumbuh sendiri ({0} dtk). Tinggal menuai dan menjual: <em>{1} 銭 per berkas</em> di tukang loak. Pupuk, baris, dan sabit mempercepat semuanya.
+0702|terbuka
+0703|tertutup
+0704|Tiap suksesi meninggalkan kehormatan (+6 % kerusakan untuk semuanya, seumur hidup) dan sebuah ciri yang menumpuk: sekutu, pukulan, rampasan, atau pewaktu oni. Kantong, tempa, dan gudang zirahmu diwariskan ke pewaris — tetapi <em>perkemahan bubar</em>: sekutu dan Panji kembali ke nol, kau harus merekrut mereka lagi.
+0705|Celah
+0706|Selama celah penjaga, batang-batang ditampilkan: sekutumu dan pukulanmu tak dihitung, hanya pukulan celah yang lolos. Itulah satu-satunya saat tangan mengambil alih komando lagi.
+0707|<b>Perhatian:</b> tiap suksesi (pensiun atau tumbang), <em>sekutu dan Panjimu kembali ke nol</em> dan poin jalan sementara terhapus. Tempa, gudang zirah, kantong, kehormatan, dan poin permanen tetap ada.
+0708|<b>Strategi:</b> 1) rekrut Rōnin sejak awal, 2) beralih ke pemanah lalu ke biksu begitu rasio 銭 / kerusakan membaik, 3) Panji mengalikan semuanya — belilah saat sekutumu lebih berbobot daripada pukulanmu, 4) seni kuil pemujaan sepadan begitu kekuatanmu mantap: itu investasi terbaik yang tersisa untuk pewaris, 5) biarkan sumur dan sawah memperkaya dirimu selagi kau maju.
+0709|level {0}: {1} →
+0710|level {0}: {1}
+0711|Kantongmu: <em>{0} 銭</em>. Tiap level lebih mahal dari yang sebelumnya (×1,14 sampai ×2,6 tergantung item).
+0712|鍛 Tempa
+0713|— yang kaubawa sendiri
+0714|patah: hanya menggigit ×0,15
+0715|{0} gerigi, kerusakan −{1} %
+0716|宿 Penginapan
+0717|— mereka yang memukul tanpamu
+0718|具 Gudang zirah
+0719|— yang menjagamu tetap berdiri
+0720|術 Kuil pemujaan
+0721|— peristiwa yang berulang (tetap bersama pewaris)
+0722|装 Pencelup — penampilan
+0723|{0} potong pakaian
+0724|Kepala, topeng, pakaian, punggung, sabuk. Murni estetika: tak mengubah angka pertarungan apa pun. Harga naik di tiap potong.
+0725|sepanjang permainan
+0726|道 Pohon jalan — poin, bukan 銭
+0727|Poin permanen
+0728|1 poin tiap 3 tahap dari lintasan terbaikmu ({0} → {1} poin). Bebas: <em>{2}</em>. Ditempatkan sebelum melanjutkan jalan.
+0729|Poin sementara
+0730|Didapat dengan berdoa di altar perhentian (2 dengan Menyepi) dan mati bersama sang pahlawan. Bebas: <em>{0}</em>.
+0731|12 simpul di 3 jalur — <b>bilah</b> (pukulan, gerigi, darah pertama), <b>jiwa</b> (jaga, berkat, kehormatan), <b>jalan</b> (lari, rampasan, pukulan ganda). Buka pohon dengan menyentuh <em>matahari 日 di kanan atas adegan</em>.
+0732|米 Pertanian — berkas, bukan 銭
+0733|maksimum
+0734|maks
+0735|kurang {0} berkas
+0736|Berkas di lumbung: <em>{0}</em>. Tukang loak membelinya kembali seharga {1} 銭 per berkas — satu-satunya jembatan dari pertanian ke kantong.
+0737|店 Yang dijual kembali
+0738|{0} di tangan, bernilai {1} 銭 (tukang loak atau pedagang keliling perhentian)
+0739|Tak ada di tangan. Kadang ditemukan di medan perang.
+0740|Pembelian berikutmu
+0741|Belum terbuka di para pedagang
+0742|{0} (level 1)
+0743|Jalan di depanmu
+0744|Wilayah: {0}
+0745|tahap {0}
+0746|penjagamu tumbang
+0747|penjaga <em>{0}</em> dalam {1} tahap
+0748|belum ada penjaga di sini
+0749|tahap {0} sampai {1}
+0750|penjaga {0}
+0751|tanpa penjaga
+0752|terlihat
+0753|untuk ditemukan
+0754|Satu perhentian tiap 10 tahap: istirahat (jaga penuh, bilah diperbaiki 6 gerigi), altar (poin jalan + berkat), pedagang keliling (membeli kembali bilah emasmu), perjumpaan, dan <em>pintu desa</em> — satu-satunya cara kembali untuk berbelanja.
+0755|Tujuan progresi
+0756|Pensiun di kuil
+0757|Sekarang: <em>+{0} kehormatan</em> (+{1} % kerusakan permanen), seorang pewaris mengambil bilahmu. Tumbang dalam pertempuran memberi separuhnya.
+0758|Mungkin sejak tahap <em>{0}</em> (kau di {1}). Tumbang lebih awal memberi lebih sedikit, tetapi tak pernah nol setelah tahap 4.
+0759|siap
+0760|Poin jalan berikutnya
+0761|di tahap {0} lintasan terbaikmu (rekor: {1})
+0762|{0} tahap
+0763|Poin untuk ditempatkan
+0764|Kau punya <em>{0}</em> poin yang belum ditempatkan — sentuh matahari di kanan atas.
+0765|untuk ditempatkan
+0766|Terbuka. Turunlah dari desa (ladang, paling kanan).
+0767|Tertutup: penuhi panggilan pertanian (perhentian «panggilan»), atau ambil rencana dari penjaga jalan.
+0768|Garis keturunan
+0769|{0} generasi, kehormatan {2} (+{3} %)
+0770|Setiap musuh yang ditemui tercatat di sana — tombol BESTIARI (atau tombol B) menunjukkan apa yang masih harus ditemui.
+0771|Desa
+0772|Kau memasukinya di awal jalan (sebelum musuh pertama), setelah suksesi, atau lewat <em>pintu desa</em> sebuah perhentian. Berjalanlah dengan panah / ZQSD, atau sentuh adegan; <span class="gkey">E</span> (atau tombol) untuk bertindak.
+0773|Melanjutkan jalan.
+0774|Mengasah bilah, kata, napas, roh, zirah, salep; menempa ulang jika bergerigi.
+0775|Merekrut Rōnin, pemanah, biksu, onmyōji — dan Panji klan.
+0776|Jaga: dō, kote, kabuto, jinbaori.
+0777|Mempelajari seni: hujan panah, embusan naga, petir, bilah tengu, bulan merah.
+0778|Mengubah penampilan (35 potong, tanpa efek di pertarungan).
+0779|Menjual berkas padi, lalu bilah emas.
+0780|Sebuah persembahan 銭 tiap 30 dtk (tumbuh bersama kerusakan otomatismu).
+0781|Pensiun: suksesi, kehormatan, pahlawan baru.
+0782|Pertanian: menggali, menghubungkan, menanam, menuai, menjual.
+0783|Perhentian
+0784|Istirahat
+0785|Jaga penuh, 6 gerigi diperbaiki.
+0786|Altar
+0787|Doa: jaga penuh, berkat (pukulan ×1,6), 1 poin jalan sementara.
+0788|Pedagang keliling
+0789|Membeli kembali bilah emasmu.
+0790|Perjumpaan
+0791|Seorang perempuan di tepi jalan. Ia mengingatmu.
+0792|Pintu desa
+0793|Kembali ke desa.
+0794|Panggilan
+0795|Pertanian menunggumu (sawah).
+0796|Tombol
+0797|<span class="gkey">Spasi</span> memukul / menangkis · <span class="gkey">E</span> bertindak · <span class="gkey">V</span> desa · <span class="gkey">B</span> bestiari · <span class="gkey">G</span> panduan · <span class="gkey">Esc</span> menutup. Di ponsel: segel merah besar memukul, sentuh adegan untuk berjalan di desa.
+0798|Sebuah permainan
+0799|Kau seorang rōnin di sebuah jalan. Tiap <em>tahap</em> adalah seorang musuh: selama belum kaujangkau, <b>memukul membuat berlari</b>; saat bersentuhan, ia melukai. Kematianmu meninggalkan 銭 (dan kadang bilah emas). Sebuah <em>perhentian</em> tiap 10 tahap; di akhir tiap wilayah, seorang <em>penjaga</em> yang dilawan mengikuti irama genderang (menangkis dengan spasi).
+0800|Jagamu
+0801|Itulah nyawamu. Ia turun saat musuh mengenaimu (mulai tahap 2), dan naik di perhentian, dengan salep atau berkat. Di nol, kau tumbang: seorang pewaris mengambil bilahmu, dan kau mendapat sedikit kehormatan.
+0802|Bilah itu aus
+0803|Tiap musuh yang dirobohkan bisa menggerigi bilahnya (sampai 100 gerigi: nyaris tak menggigit lagi). Perbaiki di tempa atau dengan beristirahat.
+0804|Empat koin
+0805|Mon (銭)
+0806|Rampasan, bilah emas, sumur, padi yang terjual. Membeli semua yang di atas.
+0807|Berkas
+0808|Hanya dari pertanian. Membeli baris, pupuk, sabit; dijual seharga 銭.
+0809|Poin jalan
+0810|Permanen (rekor ÷ 3) dan sementara (doa). Pohon jalan.
+0811|Kehormatan
+0812|Suksesi atau tumbang. +6 % kerusakan untuk semuanya, selamanya.
+0813|Panduan tak bisa membaca permainan ({0}).
+0814|自動 Otomatisasi
+0815|銭 Membeli
+0816|次 Tahap berikutnya
+0817|里 Ke mana pergi
+0818|基 Dasar-dasar
+0819|Hanya tampilan: tanpa efek di pertarungan.
+0820|nama
+0821|jaga
+0822|barisan
+0823|pukulan
+0824|napas
+0825|lari
+0826|Esc atau E untuk keluar
+0827|{0} poin
+0828|bilah
+0829|jiwa
+0830|jalan

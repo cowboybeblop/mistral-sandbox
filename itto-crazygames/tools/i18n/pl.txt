@@ -1,0 +1,830 @@
+0001|Surowe żelazo
+0002|Kute żelazo bez widocznego hartowania. Tnie i tyle.
+0003|Czarny lakier
+0004|Pomalowana na czarno, by niczego nie odbijać. Widzisz ją za późno.
+0005|Zardzewiała klinga
+0006|Wyżarta aż do duszy. Spała w stodole.
+0007|Ciągnie za sobą odrobinę nocy. Nikt nie wie, skąd jest.
+0008|Wyciosana z kawałka kamienia młyńskiego. Ciężka, szczera, bez połysku.
+0009|Długa kość wypolerowana dłońmi. Nie rdzewieje, pęka.
+0010|Żelazo wypolerowane do ostatniego ziarna. Linię hartowania czyta się jak żebro.
+0011|Biała klinga
+0012|Biała na papierze: widać ją tylko po pustce, którą zostawia.
+0013|Paradna klinga, której ostatecznie użyto. Sypie iskrami.
+0014|Światło
+0015|Nie patrzysz już na klingę, patrzysz na to, co oświetla.
+0016|Przełęcz Suzuka
+0017|Kamień graniczny trzech prowincji
+0018|Pusta stacja
+0019|Zakręt przy sośnie
+0020|Zejście kruków
+0021|Pole morwowe
+0022|Prom na rzece
+0023|Letnie źródło
+0024|Schronienie przewoźnika
+0025|Popas pod glicynią
+0026|Studnia przy drodze
+0027|Bambusowy las
+0028|Małe torii
+0029|Omszały ołtarz
+0030|Gaj ofiar
+0031|Polana lin
+0032|Rozstaje
+0033|Spalony most
+0034|Kram pod cedrami
+0035|Kamienne skrzyżowanie
+0036|Popas domokrążcy
+0037|Pochylona wierzba
+0038|Piaszczysty bród
+0039|Otwarta furtka
+0040|Kamienna ławka
+0041|Objazd latarń
+0042|Brama wsi
+0043|Gliniany mur
+0044|Próg dachów
+0045|Wzgórze sztandarów
+0046|Zasypany rów
+0047|Pole pik
+0048|Niski szaniec
+0049|Konie bez pana
+0050|Opuszczony obóz
+0051|Namiot chirurga
+0052|Gasnące ognisko
+0053|Schron z tarcz
+0054|Czworobok rannych
+0055|Polowy ołtarz
+0056|Pospiesznie wzniesione steli
+0057|Kocioł umarłych
+0058|Napięta lina
+0059|Pagórek ofiar
+0060|Czerwony bród
+0061|Szabrownik pól
+0062|Żelazny kram
+0063|Przewrócony tabor
+0064|Targ łupów
+0065|Wyłamana brama
+0066|Połamany wóz
+0067|Sztandar na ziemi
+0068|Most z desek
+0069|Skarpa ze strzałami
+0070|Mur z szarych kamieni
+0071|Oszczędzona wieś
+0072|Zamknięta brama
+0073|Długa grobla
+0074|Wodny kwadrat
+0075|Niska skiba
+0076|Zalane pole
+0077|Ścieżka między dwiema wodami
+0078|Kamień ziemi
+0079|Chata strażnika wód
+0080|Cień wielkiego cedru
+0081|Próg śluzy
+0082|Popas żniwiarzy
+0083|Ławka pod okapem
+0084|Inari pól ryżowych
+0085|Kamienne lisy
+0086|Mały ołtarz wody
+0087|Lina nad zbiornikiem
+0088|Spichlerz ryżu
+0089|Kram przewoźnika
+0090|Wymiana plonów
+0091|Skrzyżowanie grobli
+0092|Nieruchoma czapla
+0093|Osiadła na mieliźnie barka
+0094|Zielone lustro
+0095|Przejście w bród
+0096|Koło wodne
+0097|Brama pól ryżowych
+0098|Suchy gliniany mur
+0099|Próg doliny
+0100|Zatopiony kamień
+0101|Wiatr w twarz
+0102|Wąskie przejście
+0103|Białe kamienie
+0104|Grzbiet osła
+0105|Schron z suchego kamienia
+0106|Jaskinia pod skałą
+0107|Chata wartownika
+0108|Ogień rozpalany na nowo
+0109|Do połowy zajęta kryjówka
+0110|Sześć jizō
+0111|Zasypane torii
+0112|Ołtarz pod lodem
+0113|Lina rozpięta w przełęczy
+0114|Kamień, któremu nie jest zimno
+0115|Sprzedawca rakiet śnieżnych
+0116|Wymiana soli
+0117|Popas tragarzy
+0118|Kram pod okapem
+0119|Świeży ślad
+0120|Sylwetka w bieli
+0121|Skrzyżowany krok
+0122|Cień na skraju liny
+0123|Widoczny oddech
+0124|Niskie drzwi
+0125|Mur przeciw wiatrowi
+0126|Kamienna paszcza
+0127|Pole żaru
+0128|Letnia szczelina
+0129|Popielny bród
+0130|Czarne kolumny
+0131|Most krzyków
+0132|Oko ciszy
+0133|Sucha grota
+0134|Krąg soli
+0135|Pusta skała
+0136|Obalony ołtarz
+0137|Zerwana lina
+0138|Pęknięte torii
+0139|Śpiewający kamień
+0140|Bezdenna studnia
+0141|Skrobacz dusz
+0142|Wymiana cieni
+0143|Kram bez twarzy
+0144|Sadzowa lada
+0145|Lustro czarnej wody
+0146|Siedząca sylwetka
+0147|Krok w popiele
+0148|Echo drogi
+0149|Samotna latarnia
+0150|Łuk z popiołu
+0151|Mur stu rąk
+0152|Oddychające drzwi
+0153|Gospodarstwo dolnej wsi
+0154|miejsce odosobnienia
+0155|Kamień wydrążony przez wodę, lina, dzwon. Nikogo.
+0156|Schronienie popasu
+0157|Ławka, słomiany dach, ogień, który jeszcze dymi.
+0158|Dziś przeszedł dziesięć ri, a jutro przejdzie dziesięć.
+0159|Zatrzymała się przy drodze. Zdaje się nie spieszyć.
+0160|Świeżo malowana deska przy wejściu na pole, na które nikt nie wszedł.
+0161|WYSŁUCHAJ GO
+0162|Mężczyzna siedzi na beli słomy. Nie ma broni.
+0163|ODPOWIEDZ NA WEZWANIE
+0164|Dach ciągnie się wszędzie. Pod nim: ziarno i miejsce.
+0165|Niski mur, łuk, a za nimi: dachy, które znasz.
+0166|Droga biegnie dalej na wschód.
+0167|Dzwon cichnie. Klinga wydaje się lżejsza.
+0168|„Włóczędzy, ludzie i żołnierze wszelkiego autoramentu, przybywajcie poznać uprawę ryżu we wsi!”
+0169|„Siadaj. Powiem ci, dlaczego cię wzywają.”
+0170|„Wojna się skończyła, wiesz? Nikt ci nie powiedział?”
+0171|„Brakuje rąk. Nie pytamy, skąd jesteś.”
+0172|„Twój miecz nic tu nie da. Snopy utnie dobrze.”
+0173|„Trzy posiłki, dach nad głową. Więcej, niż zostawił ci twój pan.”
+0174|Kładziesz zawiniątko pod okapem. Pierwszy raz od Sekigahary nikt nie patrzy ci na rękę.
+0175|Ścieżka od gospodarstwa schodzi do dolnej wsi.
+0176|Już się tu wyciszyłeś.
+0177|Klękasz przed ołtarzem.
+0178|Nie ma tu już nic do zrobienia.
+0179|Łapiesz oddech i jeszcze raz sprawdzasz ostrze. Garda odnowiona.
+0180|Łapiesz oddech. Garda odnowiona.
+0181|„Wróć, gdy znajdziesz coś, co błyszczy.”
+0182|do wsi
+0183|Włóczędzy, ludzie i żołnierze
+0184|wszelkiego autoramentu, przybywajcie
+0185|poznać uprawę ryżu we wsi!
+0186|Pędzel z bambusową rączką. Jedwab na końcu wciąż jest sztywny.
+0187|Tusz drogi
+0188|Sztabka tuszu sprasowana z tutejszą ziemią. Każdy kraj ma swoją.
+0189|Czysty plan
+0190|Zwój grubego papieru, drobno w kratkę. Parcela, jeszcze nie wytyczona.
+0191|Twoja klinga pęka. Trzeba ją przekuć.
+0192|Ostrze twojej klingi tępieje.
+0193|Twoja klinga jest cała.
+0194|Klinga została przekuta. Ostrze jest czyste.
+0195|herszt bandy
+0196|kobieta odsuwa się, by cię przepuścić. Nie spuszcza oczu.
+0197|jest tu znowu. Patrzy na ciebie dłużej, niż powinna.
+0198|tym razem na ciebie czekała. Nic nie mówi, ale się uśmiecha.
+0199|bez słowa podaje ci tykwę z wodą.
+0200|idzie chwilę obok ciebie, potem staje. „Wróć.”
+0201|Poległy rōnin
+0202|Generał w zbroi 武者
+0203|Kraina oni
+0204|Pole bitwy
+0205|Łucznik oblężniczy
+0206|Pola ryżowe
+0207|Chłop 百姓
+0208|Łucznik grobli
+0209|Człowiek w mino 蓑
+0210|Wójt wsi 庄屋
+0211|Noc święta
+0212|Mistrz sztucznych ogni 火工
+0213|Demon twarzy 面鬼
+0214|Mistrz święta 祭主
+0215|Zapowiada się inna kraina.
+0216|Dalej droga i to, co za sobą ciągnie.
+0217|Kowal rozpoznaje zadbaną klingę.
+0218|Woda jest świeża. Wieśniacy zostawiają ofiary.
+0219|Tu się pije i znajduje ręce do wynajęcia.
+0220|Mnisi nie mają ci nic do sprzedania. Tylko do zabrania.
+0221|Kupuje wszystko, co błyszczy, i nigdy nie pyta skąd.
+0222|Farbuje, kroi, szyje na nowo.
+0223|WYPOSAŻ SIĘ
+0224|Płatnerz sznuruje, nituje i wyściela. Nie zapyta, dokąd idziesz.
+0225|Tu kończy się wieś. Niżej: woda i naga ziemia.
+0226|przysiadły na brzegu studni
+0227|oparty o gospodę, z tykwą w ręku
+0228|wyciągnął szyję nad dachem
+0229|podskakuje między kramami
+0230|siedzi przed świątynią
+0231|Otwórz rząd
+0232|Już na maksimum.
+0233|w głębi, nad rzeką
+0234|woda płynie z jednego zbiornika do drugiego
+0235|przejdź przez to, co niewykopane
+0236|do zbiornika z wodą
+0237|zostaw odłogiem
+0238|Ten rząd nie jest jeszcze otwarty. Zdobywa się go przy palu, snopami.
+0239|Śluza otwiera się w tylnej grobli, przy rzece.
+0240|Najpierw trzeba przekopać ziemię.
+0241|Ten zbiornik jest suchy. Przynieś mu wody, sama przepłynie do sąsiadów.
+0242|góra kartki to dno pola · rzeka płynie u góry
+0243|rzeka
+0244|jesteś tutaj
+0245|E · rozwiń plan
+0246|E · wróć do wsi
+0247|E · żnij
+0248|Jeszcze nie dojrzało.
+0249|Nie ma tu czego żąć.
+0250|wieś trwa dalej
+0251|Potem. Najpierw kowal — to on ma twoją klingę.
+0252|Mnisi na ciebie patrzą. Nie zaszedłeś dość daleko.
+0253|Ta ziemia jest niczyja. Odpowiedz na wezwanie w gospodarstwie dolnej wsi.
+0254|Gra zapisana.
+0255|Nie udało się zapisać: pamięć przeglądarki pełna lub zablokowana.
+0256|zapisano
+0257|道 IDŹ ŚCIEŻKĄ
+0258|里 DO WSI
+0259|Pewna ręka
+0260|cios ×1,12
+0261|sojusznicy ×1,12
+0262|Bystre oko
+0263|mon ×1,15
+0264|Nieruchome serce
+0265|oni +7 s
+0266|Żelazna pięść
+0267|wszystko ×1,07
+0268|Bitwa pod Sekigaharą
+0269|21 października 1600
+0270|Dwieście tysięcy ludzi staje naprzeciw siebie w dolinie Mino,
+0271|spowitej mgłą, o świcie 21 października 1600 roku.
+0272|W sześć godzin wszystko jest rozstrzygnięte. Armia Wschodu zwycięża,
+0273|Tokugawa Ieyasu zostaje panem Japonii,
+0274|a wojny kraju pod bronią dobiegają końca.
+0275|Wraz z nimi znika rzemiosło dziesiątek tysięcy
+0276|wojowników. Nie mają pana ani żołdu,
+0277|nic poza swoją klingą.
+0278|Tak nasz bohater wyruszył w poszukiwaniu
+0279|chwały i bogactwa.
+0280|Przybył tu, by odnaleźć swój los…
+0281|kraina oni
+0282|Tu nic nie widać. Idzie się za liną i kamieniami.
+0283|Trzy lata bez deszczu, potem jedno lato za dużo.
+0284|Ryż wykiełkował, zżółkł i nic nie dał.
+0285|Zjedli ziarno na przyszły rok,
+0286|potem korzenie, potem korę morw.
+0287|Spichlerze daimyō odjechały do miasta.
+0288|Wieś opustoszała, drzwi po drzwiach.
+0289|Ci, którzy zostali, jeszcze trochę chodzą.
+0290|Potem już nie chodzą.
+0291|Na groblach nikt już nie uderza.
+0292|Zbiera się to, co spadnie, i liczy dni.
+0293|„Do każdego zbrojnego, który tędy przejdzie:
+0294|ziemi brakuje rąk, nie mieczy.
+0295|Zatrzymaj się. Żnij. Będziesz jadł.”
+0296|POLA RYŻOWE
+0297|Ziemi brakuje rąk. Twoja klinga będzie ciąć snopy.
+0298|Tu wojna się skończyła. Nikt nie powiedział chłopom.
+0299|Tu tańczy się do rana. Niektórzy nie przyszli tańczyć.
+0300|Naostrz klingę
+0301|Kata wierzby
+0302|Skórzana zbroja
+0303|Mnisi sōhei
+0304|Sztandar klanu
+0305|Żelazne dō
+0306|Kote i suneate
+0307|Kabuto z karkówką
+0308|Jinbaori klanu
+0309|Klinga nie wychodzi sama.
+0310|Uderz: kliknij albo naciśnij spację.
+0311|Idź, dopóki garda wytrzymuje.
+0312|Nie wytrzyma.
+0313|Naga klinga nic nie jest warta.
+0314|Wróć do wsi.
+0315|Kowal na ciebie czeka.
+0316|Idź drogą aż do kuźni.
+0317|Co dajesz klindze, klinga zwraca.
+0318|Kup coś do ostrzenia.
+0319|Wieś na tym się nie kończy.
+0320|Ciągnie się w prawo. Zobacz, potem wróć na ścieżkę.
+0321|Pierwszy padł. Idź dalej — droga jest długa.
+0322|Umarłeś, nie wiedząc. Wieś, tym razem.
+0323|Wieś. Kuźnia jest na końcu drogi.
+0324|Kowal otwiera swoją skrzynię.
+0325|Klinga lepiej gryzie. Wieś ciągnie się jeszcze na wschód.
+0326|Wiesz, co wiedzieć trzeba. Reszty uczy się w drodze.
+0327|Samouczek: ukończony.
+0328|刃 · klinga
+0329|złamana wciąż gryzie ×0,45 zamiast ×0,15
+0330|魂 · dusza
+0331|Długa łaska
+0332|modlitwa daje dwa punkty zamiast jednego
+0333|Wola
+0334|歩 · szlak
+0335|Krok
+0336|Oko szabrownika
+0337|Najpierw trzeba otworzyć poprzedni węzeł.
+0338|Ten węzeł jest na maksimum.
+0339|Twoje stałe punkty rozdziela się przed powrotem na ścieżkę.
+0340|Brak dostępnych punktów.
+0341|To, co sam nosisz.
+0342|Ci, którzy biją bez ciebie.
+0343|To, co trzyma cię na nogach.
+0344|Przekuć klingę
+0345|klinga jest złamana — gryzie tylko ×0,15
+0346|Kliknij wiersz, by kupić  ·  Esc lub E, by wyjść
+0347|punkt za jeden etap
+0348|Kliknij węzeł, by położyć punkt. Każdy węzeł wymaga poprzedniego.
+0349|Stałe punkty rozdziela się przed powrotem na ścieżkę. Modlitwa natomiast pożycza je w każdej chwili.
+0350|Esc lub słońce, by zamknąć
+0351|Droga nie prowadzi dalej. Ktoś wciąż strzeże posterunku.
+0352|Twoja garda ustępuje.
+0353|関守 Strażnik
+0354|Wciąż strzeże posterunku. Żelazo jest dla ciebie za długie.
+0355|関守 · opadła zbroja
+0356|Zbroja odskakuje. Chwyta szablę — i podchodzi.
+0357|関守 · ostatnie tchnienie
+0358|Hełm toczy się w pył. Zostaje mu tylko kikut.
+0359|鬼灯 Nosiciel latarń
+0360|Siedem latarń się kołysze. Nie gasną.
+0361|鬼灯 · morgenstern
+0362|Cztery latarnie pękają. To, co z nich wychodzi, nie schodzi z powrotem.
+0363|鬼灯 · nagie nici
+0364|Drąg pękł. Zostały mu trzy nici i trzy czaszki.
+0365|軍配 Generał sokoła
+0366|Sam nie uderza. Daje znak i niebo spada.
+0367|軍配 · tachi
+0368|Gunbai pękł. Dobywa miecza — postanowił walczyć.
+0369|軍配 · drzewce
+0370|Sokół nie wraca. Zrywa sztandar i trzyma go.
+0371|泥主 Mistrz błota
+0372|Sierp leci na końcu łańcucha. Woda się nie rusza.
+0373|泥主 · sierp
+0374|Łańcuch pęka. Musi podejść do ciebie — a woda rośnie.
+0375|泥主 · gołe ręce
+0376|Sierp tkwi w grobli. Woda sięga mu do łydek.
+0377|吹雪主 Mistrz zamieci
+0378|Dmie. Nie widać, gdzie się to kończy.
+0379|吹雪主 · odłamki
+0380|Lód na tułowiu pęka. To, co w nim tkwiło, odlatuje.
+0381|吹雪主 · człowiek pod spodem
+0382|Śnieg z niego opada. To starzec, bardzo chudy.
+0383|Przeskakujesz falę.
+0384|Znika pod wodą. Nasłuchuj bębna.
+0385|一閃 — utrzymałeś przełęcz. Jego zbroja odchodzi razem z gardą.
+0386|Zbroja ustępuje. Nie zabrałeś wszystkiego, ale się cofa.
+0387|Mimo to ustępuje — na ciebie.
+0388|一閃 — przełęcz utrzymana od końca do końca.
+0389|一閃 — takt utrzymany. Żelazo wraca, skąd przyszło.
+0390|Wziąłeś tylko połowę czasu. Żelazo i tak przechodzi.
+0391|Żelazo przeszło. Zbiera się — teraz.
+0392|Pod żelazem coś ustąpiło. Zastyga — teraz.
+0393|Nie ma już nic do stracenia. Zastyga — teraz.
+0394|Podnosisz złotą klingę.
+0395|Strażnik klęka na jedno kolano. Nikt go nie podniesie.
+0396|Oni cię odpycha. Cofasz się o etap.
+0397|złamana
+0398|poległ w boju
+0399|wycofał się
+0400|Każda odziedziczona cecha dodaje się do cech poprzednich pokoleń.
+0401|Strzałki, ZQSD lub klik, by iść. E, by działać.
+0402|此れでよし  IDŹ ŚCIEŻKĄ
+0403|此れでよし  TEN
+0404|里 WRÓĆ DO WSI
+0405|Droga nie prowadzi wstecz. Wieś ma swoje drzwi.
+0406|wejście
+0407|籤 losowo
+0408|素 oryginał
+0409|używane
+0410|Kliknij element  ·  krzyżyk lub Esc, by iść ścieżką
+0411|Kliknij element  ·  krzyżyk lub Esc, by wyjść
+0412|Cień
+0413|Kamień
+0414|Srebro
+0415|Kostnica
+0416|Gzyms
+0417|Transport
+0418|Próg
+0419|Jaskinia
+0420|spotkanie
+0421|w przejeździe
+0422|popas
+0423|domokrążca
+0424|Ołtarz
+0425|MÓDL SIĘ
+0426|ODPOCZNIJ
+0427|Domokrążca
+0428|SPRZEDAJ
+0429|Ona
+0430|POROZMAWIAJ Z NIĄ
+0431|Tablica
+0432|CZYTAJ
+0433|Werbownik
+0434|Spichlerz
+0435|Drzwi
+0436|WEJDŹ DO WSI
+0437|Droga
+0438|IDŹ DROGĄ
+0439|Pędzel
+0440|Jeszcze nikogo nie spotkałeś.
+0441|Bandyta
+0442|Łucznik z zasadzki
+0443|Przełęcz
+0444|Torii
+0445|Kuźnia
+0446|OSTRZ
+0447|Studnia
+0448|CZERPIEJ WODĘ
+0449|Gospoda
+0450|WERBUJ
+0451|Świątynia
+0452|ODEJDŹ W SPOCZYNEK
+0453|Handlarz starzyzną
+0454|Farbiarz
+0455|ZMIEŃ WYGLĄD
+0456|Zbrojownia
+0457|Pola
+0458|ZEJDŹ NA POLA
+0459|Nawóz
+0460|Lepszy sierp
+0461|Śluza
+0462|Kop
+0463|Rura
+0464|Siej
+0465|Wymaż
+0466|PLAN PARCELI
+0467|na maksimum
+0468|Długi oddech
+0469|PRZEŁĘCZ
+0470|NOC ŚWIĘTA
+0471|kronika jednej klingi
+0472|ZACZNIJ
+0473|Nieruchomy duch
+0474|Maść
+0475|Łucznicy
+0476|Ostrze
+0477|Stałe ostrze
+0478|Pierwsza krew
+0479|Niezłomna klinga
+0480|Odosobnienie
+0481|Zbieracz kłosów
+0482|Fortuna
+0483|KUŹNIA
+0484|GOSPODA
+0485|ZBROJOWNIA
+0486|w sakiewce
+0487|SZLAK
+0488|Oni pada.
+0489|Żadnego pokolenia przed tobą. Jesteś pierwszym, który dzierży tę klingę.
+0490|PODEJDŹ DO CZEGOŚ
+0491|PODEJDŹ DO MIEJSCA
+0492|UDERZ
+0493|SPACJA
+0494|używane
+0495|Strażnik
+0496|FARBIARZ
+0497|TEN, KTÓRY NOSI KLINGĘ
+0498|WYGLĄD
+0499|Trzy z przodu
+0500|Dwa z przodu
+0501|Dotknij sceny, by iść, przycisku, by działać.
+0502|GŁOWA
+0503|Kok
+0504|Opaska
+0505|Grzywka
+0506|Rozpuszczone włosy
+0507|Ogolona głowa
+0508|Eboshi
+0509|Jingasa
+0510|Chusta na głowie
+0511|Kasa
+0512|Amigasa
+0513|Kaptur
+0514|Kosz
+0515|Kabuto
+0516|MASKA
+0517|Gołe oblicze
+0518|Hachigane
+0519|Lniana opaska
+0520|Menpō
+0521|Lis
+0522|Hyottoko
+0523|Hannya
+0524|STRÓJ
+0525|Kataginu
+0526|Herb
+0527|Tasuki
+0528|Kolczuga
+0529|Kesa
+0530|Haori
+0531|Dō-maru
+0532|PLECY
+0533|Nic na plecach
+0534|Kapelusz na plecach
+0535|Kruk
+0536|Słomiany płaszcz
+0537|Horo
+0538|Sztandar
+0539|PAS
+0540|Samo obi
+0541|Tkanina
+0542|Inrō
+0543|Tykwa
+0544|Taseta
+0545|Różaniec
+0546|łapiesz oddech. Garda odnowiona.
+0547|domokrążca kupuje od ciebie {0} [0:klingę|klingi|kling] za {2} 銭.
+0548|domokrążca nie ma dziś dla ciebie nic.
+0549|kłaniasz się pod łukiem. Klinga wydaje się lżejsza.
+0550|Kupuje od ciebie {0} [0:klingę|klingi|kling] za {2} 銭.
+0551|Odosobnienie daje ci {0} szlaku
+0552|umrze razem z tobą.
+0553|jeden punkt
+0554|{0} [0:punkt|punkty|punktów]
+0555|Kowal chce {0} 銭. Nie masz ich.
+0556|upolowano: {0}
+0557|spotkanie {0}
+0558|{0} [0:rząd|rzędy|rzędów] {2}
+0559|rośnie ×{0}
+0560|{0} [0:snop|snopy|snopów] na zbiornik
+0561|Potrzebujesz {0} [0:snop|snopy|snopów]. Masz {1}.
+0562|Żniesz zbiorników: {0}
+0563|{0} [0:snop|snopy|snopów]
+0564|brak śluz
+0565|{0} [0:śluza|śluzy|śluz]
+0566|zbiorników {0}, z czego z wodą {1}
+0567|zasiano {0}, z czego rośnie {1}
+0568|snopy
+0569|otwarte rzędy: {0}
+0570|Wiadro wychodzi puste. Jeszcze {0} s.
+0571|Ofiara na dnie wiadra: {0} 銭.
+0572|Sprzedajesz {0} [0:snop|snopy|snopów] po {1} 銭: {2} 銭.
+0573|Sprzedajesz {0} [0:złotą klingę|złote klingi|złotych kling] za {3} 銭.
+0574|Konto wczytane: etap {0}.
+0575|Szlak się otwiera — etap {0} · {1} wojowników przed tobą
+0576|Szlak się otwiera — etap {0} · {1} wojownik przed tobą
+0577|Klinga przechodzi do {0} · {1}.
+0578|Padasz na etapie {0}. Klinga cię przeżywa.
+0579|+{0} za cios
+0580|cios ×{0}
+0581|otrzymywane obrażenia −{0} %
+0582|+{0} % gardy na sekundę
+0583|{0} na sekundę
+0584|wszystko ×{0}
+0585|+{0} gardy
+0586|garda ×{0}
+0587|wyszczerbia o {0} punktów szczęścia mniej
+0588|pierwszy cios w każdego wroga ×{0}
+0589|maksymalna garda podniesiona do {0}
+0590|błogosławieństwo trwa {0} s
+0591|honor sukcesji ×{0}
+0592|bieg ×{0}
+0593|zbierane mon ×{0}
+0594|złote klingi +{0} punktów szczęścia
+0595|{0} % szans na dwukrotne uderzenie
+0596|szczerb: {0}, obrażenia −{1} %
+0597|poziom {0}
+0598|{0} / {1} elementów
+0599|następny punkt za {0} [0:etap|etapy|etapów]
+0600|punkt co trzy etapy — najlepszy etap {0}, czyli {1} [1:stały punkt|stałe punkty|stałych punktów] · {4} · {5} pożyczone z modlitwy
+0601|{0} do rozdania
+0602|zablokowane
+0603|na poziomie 1: {0}
+0604|R, by zabrać wszystko z powrotem
+0605|Samouczek: krok {0}/{1}
+0606|{0} na etapie {1}, po {2} śmierciach
+0607|Brakuje {0} 銭. Kosztuje {1}.
+0608|Zablokowane. Farbiarz we wsi sprzedaje to za {0} 銭.
+0609|Brakuje {0} 銭.
+0610|POMIŃ ›
+0611|Mon
+0612|Szlak
+0613|Garda
+0614|Etap
+0615|{0} / {1} wojownik
+0616|{0} / {1} wojowników
+0617|{0} 〈{1}〉
+0618|Szczerby
+0619|Złote klingi
+0620|Za cios
+0621|Na sekundę
+0622|獣 BESTIARIUSZ
+0623|装 WYGLĄD
+0624|道 SZLAK
+0625|導 PRZEWODNIK
+0626|族 RÓD
+0627|⛶ PEŁNY EKRAN
+0628|⛶ WYJDŹ
+0629|✕ ZAMKNIJ
+0630|Bestiariusz
+0631|Co droga postawiła na twojej drodze.
+0632|Ród
+0633|♪ dźwięk
+0634|nastrój
+0635|efekty
+0636|Dźwięk
+0637|Język
+0638|Scena walki tuszem
+0639|Skrót: V
+0640|Skrót: B
+0641|Zmień wygląd
+0642|Szlak — punkty do rozdania
+0643|Przewodnik — skrót: G
+0644|Pełny ekran — skrót: F
+0645|Uderz — klik lub spacja
+0646|Deszcz strzał
+0647|Rząd łuczników strzela z grani: salwa spada na wroga.
+0648|Oddech smoka
+0649|Smok z tuszu zstępuje z nieba i zionie płomieniem na wroga.
+0650|Piorun Raijina
+0651|Raijin uderza w bębny: trzy pioruny, jeden po drugim.
+0652|Klingi tengu
+0653|Tengu zstępuje z nieba i tnie powietrze: pięć klinków wiatru.
+0654|Szkarłatny księżyc
+0655|Księżyc wschodzi czerwony: dusze pokonanych wracają gryźć.
+0656|co {0} s · +{1} % twojej siły
+0657|Świątynia
+0658|UKLĘKNIJ
+0659|Ołtarz, dzwon. To, czego się tu uczysz, od czasu do czasu uderza za ciebie.
+0660|ŚWIĄTYNIA
+0661|To, co uderza za ciebie.
+0662|導 Przewodnik
+0663|Wszystko, co możesz zrobić, wszystko, co możesz kupić — i to, co gra się bez ciebie.
+0664|brakuje {0} 銭
+0665|✓ osiągalne
+0666|Co twoja klinga robi sama
+0667|Nie musisz młócić: <em>twoi sojusznicy biją wroga co sekundę</em>, gdy tylko do niego dojdziesz, nawet gdy ręce masz wolne. Im więcej im płacisz, tym bardziej gra toczy się bez ciebie — to serce progresji.
+0668|auto-obrażenia / sekundę
+0669|obrażenia za cios
+0670|odzyskiwana garda / sekundę
+0671|mnożnik globalny
+0672|Nie masz jeszcze żadnych sojuszników: <em>gospoda</em> (we wsi) najmuje pierwszego rōnina za {0} 銭. To pierwszy krok do gry, która toczy się sama.
+0673|Jeden cios jest wart {0} [0:sekundę|sekundy|sekund] twoich sojuszników.
+0674|Zainwestuj w gospodę: bicie nie jest już twoim najlepszym źródłem obrażeń.
+0675|Twoja armia jest już stalsza niż twoje ramię.
+0676|Sojusznicy — obrażenia na sekundę
+0677|poziom {0} · teraz {1} obrażeń/s
+0678|jeszcze niezwerbowany
+0679|+{0}/s za poziom
+0680|★ najlepszy stosunek ceny do korzyści
+0681|{0} 銭 za obrażenia/s
+0682|mnoży <em>wszystko</em>: ciosy i sojuszników.
+0683|poziom {0} → ×{1}
+0684|jeszcze niekupione
+0685|każdy poziom dodaje +{0} %
+0686|術 Sztuki świątyni
+0687|— zdarzenia, które wracają
+0688|W <em>świątyni</em> (wieś, na lewo od kuźni) uczysz się sztuk: co 8 do 30 sekund <em>coś spada z nieba</em> — strzały, smok, piorun, tengu, księżyc — i uderza wroga za ciebie. Każdy poziom sztuki dodaje <em>procent twojej siły</em> (auto-obrażenia + 3 ciosy na sekundę): dobrze się starzeje, bo rośnie razem z resztą. Uruchamiają się, gdy tylko dojdziesz do wroga, <em>przechodzą na dziedzica</em>, ale milkną podczas przełęczy strażników.
+0689|co {0} s
+0690|+{0} % twojej siły (≈ {1} obrażeń na strzał{2})
+0691|, następny za {0} s
+0692|, gotowe
+0693|Pozostałe automatyczne mechaniki
+0694|Marsz
+0695|Bohater sam idzie od wroga do wroga. Bicie przyspiesza bieg, aż dojdziesz do wroga{0}.
+0696|(krok ×{0})
+0697|Stale zwraca gardę, nawet w środku walki. {0}
+0698|Dziś: {0} % na sekundę.
+0699|Jeszcze niekupione (kuźnia).
+0700|Ofiara co 30 s: teraz <em>{0} 銭</em>. Rośnie wraz z auto-obrażeniami — studnia to dochód pasywny.
+0701|Woda krąży ze zbiornika do zbiornika, a ryż rośnie sam ({0} s). Wystarczy żąć i sprzedawać: <em>{1} 銭 za snop</em> u handlarza starzyzną. Nawóz, rzędy i sierp przyspieszają wszystko.
+0702|otwarte
+0703|zamknięte
+0704|Każda sukcesja zostawia honor (+6 % obrażeń do wszystkiego, na całe życie) i cechę, która się sumuje: sojuszników, cios, łup lub licznik oni. Twoja sakiewka, kuźnia i zbrojownia przechodzą na dziedzica — ale <em>obóz się rozprasza</em>: sojusznicy i Sztandar wracają do zera, musisz ich werbować od nowa.
+0705|Przełęcze
+0706|Podczas przełęczy strażnika wyświetlane są paski: nie liczą się ani sojusznicy, ani twoje ciosy, przechodzi tylko cios przełęczy. To jedyna chwila, gdy ręka znów przejmuje dowodzenie.
+0707|<b>Uwaga:</b> przy każdej sukcesji (spoczynek lub upadek) <em>sojusznicy i Sztandar wracają do zera</em>, a tymczasowe punkty szlaku gasną. Kuźnia, zbrojownia, sakiewka, honor i stałe punkty zostają.
+0708|<b>Strategia:</b> 1) najmij rōninów od początku, 2) przejdź na łuczników, potem na mnichów, gdy tylko poprawi się stosunek 銭 / obrażenia, 3) Sztandar mnoży wszystko — kup go, gdy sojusznicy ważą więcej niż twoje ciosy, 4) sztuki świątyni opłacają się, gdy twoja siła jest solidna: to najlepsza inwestycja, która zostaje dziedzicowi, 5) pozwól studni i polom ryżowym wzbogacać cię, gdy idziesz naprzód.
+0709|poziom {0}: {1} →
+0710|poziom {0}: {1}
+0711|Twoja sakiewka: <em>{0} 銭</em>. Każdy poziom kosztuje więcej niż poprzedni (od ×1,14 do ×2,6 zależnie od przedmiotu).
+0712|鍛 Kuźnia
+0713|— to, co sam nosisz
+0714|złamana: gryzie tylko ×0,15
+0715|szczerb: {0}, obrażenia −{1} %
+0716|宿 Gospoda
+0717|— ci, którzy biją bez ciebie
+0718|具 Zbrojownia
+0719|— to, co trzyma cię na nogach
+0720|術 Świątynia
+0721|— zdarzenia, które wracają (zostają przy dziedzicu)
+0722|装 Farbiarz — wygląd
+0723|części stroju: {0}
+0724|Głowa, maska, strój, plecy, pas. Czysto estetyczne: nie zmienia żadnej liczby w walce. Ceny rosną z każdą częścią.
+0725|przez całą partię
+0726|道 Drzewo szlaku — punkty, nie 銭
+0727|Stałe punkty
+0728|1 punkt za każde 3 etapy twojego najlepszego przejścia ({0} → {1} punktów). Wolne: <em>{2}</em>. Do rozdania przed powrotem na ścieżkę.
+0729|Punkty tymczasowe
+0730|Zdobywa się je, modląc się przy ołtarzach popasów (2 z Odosobnieniem), i giną wraz z bohaterem. Wolne: <em>{0}</em>.
+0731|12 węzłów na 3 ścieżkach — <b>klinga</b> (cios, szczerby, pierwsza krew), <b>dusza</b> (garda, błogosławieństwo, honor), <b>szlak</b> (bieg, łup, podwójny cios). Otwórz drzewo, dotykając <em>słońca 日 w prawym górnym rogu sceny</em>.
+0732|米 Gospodarstwo — snopy, nie 銭
+0733|na maksimum
+0734|maks
+0735|brakuje snopów: {0}
+0736|Snopy w spichlerzu: <em>{0}</em>. Handlarz starzyzną odkupuje je po {1} 銭 za sztukę — to jedyna kładka z gospodarstwa do sakiewki.
+0737|店 Co się odsprzedaje
+0738|w ręku {0}, wartość {1} 銭 (handlarz starzyzną lub domokrążca popasów)
+0739|Nic w ręku. Czasem znajduje się je na polach bitew.
+0740|Twoje najbliższe zakupy
+0741|Jeszcze nieodblokowane u kupców
+0742|{0} (poziom 1)
+0743|Droga przed tobą
+0744|Kraina: {0}
+0745|etap {0}
+0746|twój strażnik padł
+0747|strażnik <em>{0}</em> za {1} [1:etap|etapy|etapów]
+0748|na razie brak tu strażnika
+0749|etapy {0}–{1}
+0750|strażnik {0}
+0751|bez strażnika
+0752|widziany
+0753|do odkrycia
+0754|Popas co 10 etapów: odpoczynek (pełna garda, klinga naprawiona o 6 szczerb), ołtarz (punkt szlaku + błogosławieństwo), domokrążca (odkupuje twoje złote klingi), spotkanie i <em>drzwi wsi</em> — jedyny sposób, by wrócić na zakupy.
+0755|Cele progresji
+0756|Odejść w spoczynek w świątyni
+0757|Teraz: <em>+{0} honoru</em> (+{1} % stałych obrażeń), dziedzic bierze twoją klingę. Upadek w walce daje połowę.
+0758|Możliwe od etapu <em>{0}</em> (jesteś na {1}). Upadek wcześniej daje mniej, ale po etapie 4 nigdy nic.
+0759|gotowe
+0760|Następny punkt szlaku
+0761|na etapie {0} twojego najlepszego przejścia (rekord: {1})
+0762|{0} [0:etap|etapy|etapów]
+0763|Punkty do rozdania
+0764|Masz <em>{0}</em> nierozdanych punktów — dotknij słońca w prawym górnym rogu.
+0765|do rozdania
+0766|Otwarte. Zejdź ze wsi (pola, skrajnie po prawej).
+0767|Zamknięte: odpowiedz na wezwanie gospodarstwa (popas «wezwanie») lub weź plan od strażnika drogi.
+0768|Ród
+0769|{0} [0:pokolenie|pokolenia|pokoleń], honor {2} (+{3} %)
+0770|Każdy napotkany wróg zapisuje się tam — przycisk BESTIARIUSZ (lub klawisz B) pokazuje, kogo jeszcze nie spotkałeś.
+0771|Wieś
+0772|Wchodzi się na początku drogi (przed pierwszym wrogiem), po sukcesji lub przez <em>drzwi wsi</em> popasu. Idź strzałkami / ZQSD lub dotknij sceny; <span class="gkey">E</span> (lub przycisk), by działać.
+0773|Wróć na ścieżkę.
+0774|Ostrzenie klingi, kata, oddech, duch, zbroja, maść; przekucie, jeśli wyszczerbiona.
+0775|Werbuj rōninów, łuczników, mnichów, onmyōji — i Sztandar klanu.
+0776|Garda: dō, kote, kabuto, jinbaori.
+0777|Ucz się sztuk: deszcz strzał, oddech smoka, piorun, klingi tengu, szkarłatny księżyc.
+0778|Zmień wygląd (35 elementów, bez wpływu na walkę).
+0779|Sprzedaj snopy ryżu, potem złote klingi.
+0780|Ofiara 銭 co 30 s (rośnie z twoimi auto-obrażeniami).
+0781|Odejdź w spoczynek: sukcesja, honor, nowy bohater.
+0782|Gospodarstwo: kop, łącz, siej, żnij, sprzedawaj.
+0783|Popasy
+0784|Odpoczynek
+0785|Pełna garda, 6 szczerb naprawione.
+0786|Ołtarz
+0787|Modlitwa: pełna garda, błogosławieństwo (cios ×1,6), 1 tymczasowy punkt szlaku.
+0788|Domokrążca
+0789|Odkupuje twoje złote klingi.
+0790|Spotkanie
+0791|Kobieta przy drodze. Pamięta cię.
+0792|Drzwi wsi
+0793|Powrót do wsi.
+0794|Wezwanie
+0795|Gospodarstwo na ciebie czeka (pola ryżowe).
+0796|Klawisze
+0797|<span class="gkey">Spacja</span> uderz / odbij · <span class="gkey">E</span> działaj · <span class="gkey">V</span> wieś · <span class="gkey">B</span> bestiariusz · <span class="gkey">G</span> przewodnik · <span class="gkey">Esc</span> zamknij. Na telefonie: wielka czerwona pieczęć uderza, dotknij sceny, by chodzić po wsi.
+0798|Partia
+0799|Jesteś rōninem na drodze. Każdy <em>etap</em> to wróg: dopóki do niego nie dojdziesz, <b>bicie każe biec</b>; w kontakcie rani. Twoja śmierć zostawia 銭 (a czasem złotą klingę). <em>Popas</em> co 10 etapów; na końcu każdej krainy <em>strażnik</em>, z którym walczy się w rytm bębna (odbijanie spacją).
+0800|Twoja garda
+0801|To twoje życie. Spada, gdy wróg cię trafia (od etapu 2), a rośnie na popasach, od maści lub błogosławieństwa. Na zerze padasz: dziedzic bierze twoją klingę, a ty zyskujesz trochę honoru.
+0802|Klinga się zużywa
+0803|Każdy pokonany wróg może ją wyszczerbić (do 100 szczerb: prawie nie gryzie). Napraw ją w kuźni lub odpoczywając.
+0804|Cztery monety
+0805|Mon (銭)
+0806|Łup, złote klingi, studnia, sprzedany ryż. Kupuje wszystko powyżej.
+0807|Snopy
+0808|Tylko z gospodarstwa. Kupują rzędy, nawóz, sierp; sprzedaje się je za 銭.
+0809|Punkty szlaku
+0810|Stałe (rekord ÷ 3) i tymczasowe (modlitwy). Drzewo szlaku.
+0811|Honor
+0812|Sukcesja lub upadek. +6 % obrażeń do wszystkiego, na zawsze.
+0813|Przewodnik nie zdołał odczytać partii ({0}).
+0814|自動 Automatyzacja
+0815|銭 Kup
+0816|次 Kolejne etapy
+0817|里 Dokąd iść
+0818|基 Podstawy
+0819|Tylko wygląd: bez wpływu na walkę.
+0820|nazwa
+0821|garda
+0822|marsz
+0823|cios
+0824|oddech
+0825|bieg
+0826|Esc lub E, by wyjść
+0827|{0} pkt
+0828|klinga
+0829|dusza
+0830|szlak

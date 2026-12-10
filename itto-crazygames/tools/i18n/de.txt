@@ -1,0 +1,830 @@
+0001|Das Roheisen
+0002|Ein Schmiedeeisen ohne sichtbare Härtung. Es schneidet, mehr nicht.
+0003|Der schwarze Lack
+0004|Schwarz lackiert, damit nichts spiegelt. Man sieht sie zu spät kommen.
+0005|Die rostige Klinge
+0006|Bis auf die Seele zerfressen. Sie hat in einer Scheune geschlafen.
+0007|Sie zieht ein wenig Nacht hinter sich her. Niemand weiß, woher sie kommt.
+0008|Aus einem Stück Mühlstein geschlagen. Schwer, ehrlich, ohne Glanz.
+0009|Ein langer Knochen, von Händen geglättet. Er rostet nicht, er splittert.
+0010|Das Eisen, bis aufs letzte Korn poliert. Die Härtelinie liest sich wie eine Rippe.
+0011|Die weiße Klinge
+0012|Weiß auf Papier: man sieht sie nur an der Leere, die sie hinterlässt.
+0013|Eine Prunkklinge, die am Ende doch benutzt wurde. Sie sprüht Funken.
+0014|Das Licht
+0015|Du siehst die Klinge nicht mehr an, sondern das, was sie beleuchtet.
+0016|Der Suzuka-Pass
+0017|Der Grenzstein der drei Provinzen
+0018|Die leere Station
+0019|Die Kiefernkurve
+0020|Der Rabenabstieg
+0021|Das Maulbeerfeld
+0022|Die Flussfähre
+0023|Die lauwarme Quelle
+0024|Der Unterstand des Fährmanns
+0025|Die Glyzinienrast
+0026|Der Brunnen am Weg
+0027|Der Bambuswald
+0028|Das kleine Torii
+0029|Der Moosaltar
+0030|Der Hain der Opfergaben
+0031|Die Lichtung der Seile
+0032|Die Kreuzung
+0033|Die verbrannte Brücke
+0034|Der Stand unter den Zedern
+0035|Die Steinkreuzung
+0036|Die Rast des Hausierers
+0037|Die schiefe Weide
+0038|Die Sandfurt
+0039|Das offene Gatter
+0040|Die Steinbank
+0041|Der Laternenumweg
+0042|Das Dorftor
+0043|Die Lehmmauer
+0044|Die Dachschwelle
+0045|Der Banner-Hügel
+0046|Der zugeschüttete Graben
+0047|Das Pikenfeld
+0048|Die niedrige Schanze
+0049|Die herrenlosen Pferde
+0050|Das verlassene Lager
+0051|Das Zelt des Wundarztes
+0052|Das sterbende Feuer
+0053|Der Schildunterstand
+0054|Das Karree der Verwundeten
+0055|Der Feldaltar
+0056|Die hastigen Stelen
+0057|Das Kohlebecken der Toten
+0058|Das gespannte Seil
+0059|Der Opferhügel
+0060|Die rote Furt
+0061|Der Feldplünderer
+0062|Der eiserne Stand
+0063|Der umgestürzte Tross
+0064|Der Markt der Beute
+0065|Das aufgebrochene Tor
+0066|Der zerbrochene Karren
+0067|Das Banner am Boden
+0068|Die Bohlenbrücke
+0069|Die Pfeilböschung
+0070|Die graue Steinmauer
+0071|Das verschonte Dorf
+0072|Das geschlossene Tor
+0073|Der lange Deich
+0074|Das Wasserviereck
+0075|Die niedrige Scholle
+0076|Das überflutete Feld
+0077|Der Pfad zwischen zwei Wassern
+0078|Der Erdstein
+0079|Die Hütte des Wasserwächters
+0080|Der Schatten der großen Zeder
+0081|Die Schwelle der Schleuse
+0082|Die Rast der Schnitter
+0083|Die Bank unter der Traufe
+0084|Das Inari der Reisfelder
+0085|Die steinernen Füchse
+0086|Der kleine Wasseraltar
+0087|Das Seil über dem Becken
+0088|Der Reisspeicher
+0089|Der Stand des Fährmanns
+0090|Der Erntetausch
+0091|Die Deichkreuzung
+0092|Der reglose Reiher
+0093|Die gestrandete Barke
+0094|Der grüne Spiegel
+0095|Die Durchfurtung
+0096|Das Wasserrad
+0097|Das Tor der Reisfelder
+0098|Die trockene Lehmmauer
+0099|Die Talschwelle
+0100|Der versunkene Stein
+0101|Der Gegenwind
+0102|Der enge Pass
+0103|Die weißen Steine
+0104|Der Eselsrücken
+0105|Der Trockenmauer-Unterstand
+0106|Die Höhle unter dem Fels
+0107|Die Hütte des Wächters
+0108|Das Feuer, das neu entfacht wird
+0109|Die halb eingenommene Zuflucht
+0110|Die sechs Jizō
+0111|Das verschüttete Torii
+0112|Der Altar unter dem Eis
+0113|Das über den Pass gespannte Seil
+0114|Der Stein, dem nicht kalt wird
+0115|Der Schneeschuh-Hausierer
+0116|Der Salztausch
+0117|Die Rast der Träger
+0118|Der Stand unter der Traufe
+0119|Die frische Spur
+0120|Die Silhouette im Weiß
+0121|Der gekreuzte Schritt
+0122|Der Schatten am Seilrand
+0123|Der sichtbare Atem
+0124|Die niedrige Tür
+0125|Die Mauer gegen den Wind
+0126|Der Steinmund
+0127|Das Glutfeld
+0128|Die warme Spalte
+0129|Die Aschefurt
+0130|Die schwarzen Säulen
+0131|Die Brücke der Schreie
+0132|Das Auge der Stille
+0133|Die trockene Grotte
+0134|Der Salzkreis
+0135|Der hohle Fels
+0136|Der umgestürzte Altar
+0137|Das gerissene Seil
+0138|Das geborstene Torii
+0139|Der singende Stein
+0140|Der bodenlose Brunnen
+0141|Der Seelenschaber
+0142|Der Tausch der Schatten
+0143|Der gesichtslose Stand
+0144|Die Rußtheke
+0145|Der Spiegel aus schwarzem Wasser
+0146|Die sitzende Silhouette
+0147|Der Schritt in der Asche
+0148|Das Echo des Weges
+0149|Die einsame Laterne
+0150|Der Aschebogen
+0151|Die Mauer der hundert Hände
+0152|Die atmende Tür
+0153|Der Hof im Unterdorf
+0154|ein Ort der Einkehr
+0155|Ein vom Wasser ausgehöhlter Stein, ein Seil, eine Glocke. Niemand.
+0156|Der Rastunterstand
+0157|Eine Bank, ein Strohdach, ein Feuer, das noch raucht.
+0158|Heute ist er zehn Meilen gelaufen und morgen läuft er zehn.
+0159|Sie hat am Wegrand angehalten. Sie scheint es nicht eilig zu haben.
+0160|Ein frisch bemaltes Brett am Eingang eines Feldes, das noch niemand betreten hat.
+0161|IHM ZUHÖREN
+0162|Ein Mann sitzt auf einem Strohballen. Er hat keine Waffe.
+0163|DEM RUF FOLGEN
+0164|Das Dach zieht sich überallhin. Darunter: Korn, und Platz.
+0165|Die niedrige Mauer, der Bogen, und dahinter: Dächer, die du kennst.
+0166|Der Weg führt weiter nach Osten.
+0167|Die Glocke verklingt. Die Klinge scheint leichter.
+0168|„Landstreicher, Männer und Soldaten jeder Art, kommt und lernt den Reisanbau im Dorf kennen!“
+0169|„Setz dich. Ich sage dir, warum man dich ruft.“
+0170|„Der Krieg ist vorbei, weißt du? Hat dir das niemand gesagt?“
+0171|„Uns fehlen Arme. Wir fragen nicht, woher du kommst.“
+0172|„Dein Schwert nützt hier nichts. Die Garben wird es gut schneiden.“
+0173|„Drei Mahlzeiten, ein Dach. Mehr, als dein Herr dir gelassen hat.“
+0174|Du stellst dein Bündel unter der Traufe ab. Zum ersten Mal seit Sekigahara sieht dir niemand auf die Hand.
+0175|Der Hofpfad führt hinab ins Unterdorf.
+0176|Du hast dich hier schon gesammelt.
+0177|Du kniest vor dem Altar nieder.
+0178|Hier gibt es nichts mehr zu tun.
+0179|Du holst Luft und gehst den Schliff noch einmal durch. Deckung wiederhergestellt.
+0180|Du holst Luft. Deckung wiederhergestellt.
+0181|„Komm wieder, wenn du etwas gefunden hast, das glänzt.“
+0182|ins Dorf
+0183|Landstreicher, Männer und Soldaten
+0184|jeder Art, kommt und lernt
+0185|den Reisanbau im Dorf kennen!
+0186|Ein Pinsel mit Bambusschaft. Die Seide an der Spitze ist noch steif.
+0187|Die Tinte des Weges
+0188|Ein Tuschestift, gepresst mit der Erde von hier. Jede Gegend hat ihre eigene.
+0189|Der leere Plan
+0190|Eine Rolle dickes Papier, fein kariert. Eine Parzelle, noch nicht gezeichnet.
+0191|Deine Klinge zerbricht. Sie muss neu geschmiedet werden.
+0192|Die Schneide deiner Klinge wird stumpf.
+0193|Deine Klinge ist unversehrt.
+0194|Die Klinge wurde neu geschmiedet. Die Schneide ist sauber.
+0195|Bandenführer
+0196|eine Frau tritt beiseite, um dich vorbeizulassen. Sie schlägt die Augen nicht nieder.
+0197|sie ist wieder da. Sie sieht dich länger an, als sie sollte.
+0198|diesmal hat sie dich erwartet. Sie sagt nichts, aber sie lächelt.
+0199|sie reicht dir wortlos einen Kürbis voll Wasser.
+0200|sie geht einen Augenblick neben dir her, dann bleibt sie stehen. „Komm zurück.“
+0201|Gefallener Rōnin
+0202|General in Rüstung 武者
+0203|Das Land der Oni
+0204|Das Schlachtfeld
+0205|Belagerungsschütze
+0206|Die Reisfelder
+0207|Bauer 百姓
+0208|Deichschütze
+0209|Der Mann im Mino 蓑
+0210|Der Dorfvorsteher 庄屋
+0211|Die Festnacht
+0212|Feuerwerksmeister 火工
+0213|Der Dämon der Gesichter 面鬼
+0214|Der Festmeister 祭主
+0215|Ein anderes Land kündigt sich an.
+0216|Dahinter der Weg und das, was er mit sich zieht.
+0217|Der Schmied erkennt eine gepflegte Klinge.
+0218|Das Wasser ist frisch. Die Dorfbewohner lassen Opfergaben da.
+0219|Hier trinkt man, und hier findet man Arme zu mieten.
+0220|Die Mönche haben dir nichts zu verkaufen. Nur zu nehmen.
+0221|Er kauft alles, was glänzt, und fragt nie, woher es stammt.
+0222|Er färbt, schneidet, richtet neu her.
+0223|SICH AUSRÜSTEN
+0224|Der Rüstmeister schnürt, nietet und polstert. Er fragt nicht, wohin du gehst.
+0225|Hier endet das Dorf. Weiter unten: Wasser und nackte Erde.
+0226|am Brunnenrand hockend
+0227|an die Herberge gelehnt, den Kürbis in der Hand
+0228|den Hals über ein Dach gereckt
+0229|zwischen den Ständen hüpfend
+0230|vor dem Tempel sitzend
+0231|Eine Reihe öffnen
+0232|Schon am Maximum.
+0233|hinten, am Fluss
+0234|das Wasser fließt von einem Becken ins nächste
+0235|überqueren, was nicht ausgehoben ist
+0236|in ein Becken mit Wasser
+0237|brachliegen lassen
+0238|Diese Reihe ist noch nicht geöffnet. Man gewinnt sie am Pfahl, mit Garben.
+0239|Die Schleuse öffnet sich im hinteren Deich, am Fluss.
+0240|Zuerst muss die Erde umgegraben werden.
+0241|Dieses Becken ist trocken. Bring ihm Wasser, es fließt von allein zu den Nachbarn.
+0242|oben auf dem Blatt ist der Feldgrund · der Fluss fließt oben
+0243|der Fluss
+0244|du bist hier
+0245|E · den Plan ausrollen
+0246|E · zurück ins Dorf
+0247|E · ernten
+0248|Noch nicht reif.
+0249|Hier ist nichts zu ernten.
+0250|das Dorf geht weiter
+0251|Später. Zuerst der Schmied — er hat deine Klinge.
+0252|Die Mönche sehen dich an. Du bist noch nicht weit genug gegangen.
+0253|Dieses Land gehört niemandem. Folge dem Ruf, im Hof des Unterdorfs.
+0254|Spiel gespeichert.
+0255|Speichern nicht möglich: Browserspeicher voll oder gesperrt.
+0256|gespeichert
+0257|道 DEM WEG FOLGEN
+0258|里 INS DORF
+0259|Feste Hand
+0260|Schlag ×1,12
+0261|Verbündete ×1,12
+0262|Scharfes Auge
+0263|mon ×1,15
+0264|Unbewegtes Herz
+0265|Oni +7 s
+0266|Eiserne Faust
+0267|alles ×1,07
+0268|Schlacht von Sekigahara
+0269|21. Oktober 1600
+0270|Zweihunderttausend Männer stehen sich in einem Tal von Mino gegenüber,
+0271|in Nebel getaucht, im Morgengrauen des 21. Oktober 1600.
+0272|In sechs Stunden ist alles entschieden. Das Heer des Ostens siegt,
+0273|Tokugawa Ieyasu wird Herr über Japan,
+0274|und die Kriege des Landes in Waffen enden.
+0275|Mit ihnen verschwindet das Handwerk von Zehntausenden
+0276|Kriegern. Sie haben weder Herrn noch Sold,
+0277|nichts als ihre Klinge.
+0278|So brach unser Held auf, auf der Suche
+0279|nach Ruhm und Reichtum.
+0280|Er kam hierher, um sein Schicksal zu finden…
+0281|das Land der Oni
+0282|Hier sieht man nichts. Man folgt dem Seil und den Steinen.
+0283|Drei Sommer ohne Regen, dann ein Sommer zu viel.
+0284|Der Reis keimte, vergilbte und trug nichts.
+0285|Man aß das Saatgut des nächsten Jahres,
+0286|dann die Wurzeln, dann die Rinde der Maulbeerbäume.
+0287|Die Speicher des Daimyō zogen in die Stadt.
+0288|Das Dorf leerte sich, Tür für Tür.
+0289|Wer blieb, geht noch ein wenig.
+0290|Dann nicht mehr.
+0291|Auf den Deichen schlägt niemand mehr.
+0292|Man sammelt, was fällt, und zählt die Tage.
+0293|„An jeden Mann unter Waffen, der hier vorbeikommt:
+0294|Der Erde fehlen Arme, nicht Schwerter.
+0295|Halt an. Ernte. Du wirst essen.“
+0296|DIE REISFELDER
+0297|Der Erde fehlen Arme. Deine Klinge wird die Garben schneiden.
+0298|Hier ist der Krieg vorbei. Niemand hat es den Bauern gesagt.
+0299|Hier tanzt man bis zum Morgen. Manche sind nicht zum Tanzen gekommen.
+0300|Die Klinge schärfen
+0301|Kata der Weide
+0302|Lederrüstung
+0303|Sōhei-Mönche
+0304|Banner des Clans
+0305|Eisen-Dō
+0306|Kote und Suneate
+0307|Kabuto mit Nackenschutz
+0308|Jinbaori des Clans
+0309|Die Klinge fährt nicht von allein.
+0310|Schlag zu: Klick, oder drück die Leertaste.
+0311|Geh, solange die Deckung hält.
+0312|Sie wird nicht halten.
+0313|Eine nackte Klinge ist nichts wert.
+0314|Geh zurück ins Dorf.
+0315|Der Schmied wartet auf dich.
+0316|Folge dem Weg bis zur Schmiede.
+0317|Was man der Klinge gibt, gibt sie zurück.
+0318|Kauf etwas zum Schärfen.
+0319|Das Dorf endet hier nicht.
+0320|Es geht rechts weiter. Sieh nach, dann nimm den Weg wieder auf.
+0321|Der Erste ist gefallen. Weiter — der Weg ist lang.
+0322|Du bist gestorben, ohne es zu wissen. Das Dorf, diesmal.
+0323|Das Dorf. Die Schmiede liegt am Ende des Weges.
+0324|Der Schmied öffnet seine Truhe.
+0325|Die Klinge beißt besser. Das Dorf erstreckt sich noch weiter nach Osten.
+0326|Du weißt, was man wissen muss. Der Rest lernt sich im Gehen.
+0327|Tutorial: abgeschlossen.
+0328|刃 · die Klinge
+0329|zerbrochen beißt sie noch mit ×0,45 statt ×0,15
+0330|魂 · die Seele
+0331|Lange Gnade
+0332|Beten bringt zwei Punkte statt einen
+0333|Wille
+0334|歩 · der Weg
+0335|Schritt
+0336|Auge des Plünderers
+0337|Zuerst muss der vorherige Knoten geöffnet werden.
+0338|Dieser Knoten ist am Maximum.
+0339|Deine dauerhaften Punkte werden gesetzt, bevor du den Weg wieder aufnimmst.
+0340|Kein Punkt verfügbar.
+0341|Was du selbst trägst.
+0342|Die, die ohne dich zuschlagen.
+0343|Was dich auf den Beinen hält.
+0344|Die Klinge neu schmieden
+0345|die Klinge ist zerbrochen — sie beißt nur mit ×0,15
+0346|Klicke auf eine Zeile zum Kaufen  ·  Esc oder E zum Verlassen
+0347|ein Punkt in einer Etappe
+0348|Klicke auf einen Knoten, um einen Punkt zu setzen. Jeder Knoten setzt den vorherigen voraus.
+0349|Dauerhafte Punkte werden gesetzt, bevor du den Weg wieder aufnimmst. Das Gebet dagegen leiht sie dir jederzeit.
+0350|Esc oder die Sonne zum Schließen
+0351|Der Weg geht nicht weiter. Jemand bewacht noch den Posten.
+0352|Deine Deckung gibt nach.
+0353|関守 der Wächter
+0354|Er bewacht den Posten noch. Das Eisen ist zu lang für dich.
+0355|関守 · die gefallene Rüstung
+0356|Die Rüstung springt ab. Er greift zum Säbel — und kommt näher.
+0357|関守 · der letzte Atemzug
+0358|Der Helm rollt in den Staub. Ihm bleibt nur noch ein Stumpf.
+0359|鬼灯 der Laternenträger
+0360|Sieben Laternen schwanken. Sie erlöschen nicht.
+0361|鬼灯 · der Morgenstern
+0362|Vier Laternen zerplatzen. Was aus ihnen kommt, steigt nicht wieder hinab.
+0363|鬼灯 · die nackten Fäden
+0364|Die Stange ist gebrochen. Ihm bleiben drei Fäden und drei Schädel.
+0365|軍配 der Falkengeneral
+0366|Er schlägt nicht selbst. Er gibt ein Zeichen, und der Himmel stürzt ein.
+0367|軍配 · das Tachi
+0368|Der Gunbai ist gesprungen. Er zieht blank — er hat sich zum Kampf entschlossen.
+0369|軍配 · die Stange
+0370|Der Falke kehrt nicht zurück. Er reißt ein Banner ab und hält es fest.
+0371|泥主 der Schlammmeister
+0372|Die Sichel fliegt am Ende der Kette fort. Das Wasser rührt sich nicht.
+0373|泥主 · die Sichel
+0374|Die Kette reißt. Er muss zu dir kommen — und das Wasser steigt.
+0375|泥主 · die nackten Hände
+0376|Die Sichel steckt im Deich. Das Wasser reicht ihm bis zur Wade.
+0377|吹雪主 der Meister des Schneesturms
+0378|Er bläst. Man sieht nicht, wo es endet.
+0379|吹雪主 · die Splitter
+0380|Das Eis des Rumpfes bricht. Was darin eingeschlossen war, fliegt davon.
+0381|吹雪主 · der Mann darunter
+0382|Der Schnee fällt von ihm ab. Es ist ein alter Mann, und sehr mager.
+0383|Du springst über die Welle.
+0384|Er verschwindet unter dem Wasser. Horch auf die Trommel.
+0385|一閃 — du hast den Pass gehalten. Seine Rüstung geht mit der Deckung.
+0386|Die Rüstung gibt nach. Du hast nicht alles genommen, aber er weicht.
+0387|Es gibt trotzdem nach — auf dich.
+0388|一閃 — der Pass wird von Ende zu Ende gehalten.
+0389|一閃 — der Takt wird gehalten. Das Eisen kehrt dorthin zurück, woher es kam.
+0390|Du hast nur die Hälfte der Zeit genommen. Das Eisen geht trotzdem durch.
+0391|Das Eisen ist durch. Er fängt sich — jetzt ist es soweit.
+0392|Unter dem Eisen hat etwas nachgegeben. Er erstarrt — jetzt ist es soweit.
+0393|Er hat nichts mehr zu verlieren. Er erstarrt — jetzt ist es soweit.
+0394|Du hebst eine goldene Klinge auf.
+0395|Der Wächter geht in die Knie. Niemand wird ihn aufrichten.
+0396|Der Oni stößt dich zurück. Du weichst eine Etappe zurück.
+0397|zerbrochen
+0398|im Kampf gefallen
+0399|hat sich zurückgezogen
+0400|Jeder ererbte Zug addiert sich zu denen der früheren Generationen.
+0401|Pfeiltasten, ZQSD oder Klick zum Gehen. E zum Handeln.
+0402|此れでよし  DEM WEG FOLGEN
+0403|此れでよし  DAS IST ER
+0404|里 INS DORF ZURÜCK
+0405|Der Weg führt nicht zurück. Das Dorf hat seine Tür.
+0406|Eingang
+0407|籤 zufällig
+0408|素 original
+0409|in Gebrauch
+0410|Klicke auf ein Teil  ·  das Kreuz oder Esc, um dem Weg zu folgen
+0411|Klicke auf ein Teil  ·  das Kreuz oder Esc zum Verlassen
+0412|Der Schatten
+0413|Der Stein
+0414|Das Silber
+0415|Das Beinhaus
+0416|Das Gesims
+0417|Der Transport
+0418|Die Schwelle
+0419|Die Höhle
+0420|eine Begegnung
+0421|auf der Durchreise
+0422|Rast
+0423|Hausierer
+0424|Der Altar
+0425|BETEN
+0426|RUHEN
+0427|Der Hausierer
+0428|VERKAUFEN
+0429|Sie
+0430|MIT IHR SPRECHEN
+0431|Die Tafel
+0432|LESEN
+0433|Der Werber
+0434|Der Speicher
+0435|Die Tür
+0436|INS DORF GEHEN
+0437|Der Weg
+0438|DEM WEG FOLGEN
+0439|Der Pinsel
+0440|Du hast noch niemanden getroffen.
+0441|Bandit
+0442|Hinterhaltsschütze
+0443|Der Pass
+0444|Das Torii
+0445|Die Schmiede
+0446|SCHÄRFEN
+0447|Der Brunnen
+0448|WASSER SCHÖPFEN
+0449|Die Herberge
+0450|ANWERBEN
+0451|Der Tempel
+0452|SICH ZURÜCKZIEHEN
+0453|Der Trödler
+0454|Der Färber
+0455|DAS AUSSEHEN ÄNDERN
+0456|Das Rüsthaus
+0457|Die Felder
+0458|ZU DEN FELDERN HINABSTEIGEN
+0459|Dünger
+0460|Bessere Sichel
+0461|Schleuse
+0462|Graben
+0463|Rohr
+0464|Säen
+0465|Löschen
+0466|DER PLAN DER PARZELLE
+0467|am Maximum
+0468|Langer Atem
+0469|DER PASS
+0470|DIE FESTNACHT
+0471|Chronik einer Klinge
+0472|BEGINNEN
+0473|Unbewegter Geist
+0474|Salbe
+0475|Schützen
+0476|Schneide
+0477|Beständige Schneide
+0478|Erstes Blut
+0479|Unbeugsame Klinge
+0480|Einkehr
+0481|Ährenleser
+0482|Glück
+0483|DIE SCHMIEDE
+0484|DIE HERBERGE
+0485|DAS RÜSTHAUS
+0486|im Beutel
+0487|DER WEG
+0488|Der Oni fällt.
+0489|Keine Generation vor dir. Du bist der Erste, der diese Klinge führt.
+0490|NÄHERE DICH ETWAS
+0491|NÄHERE DICH EINEM ORT
+0492|SCHLAGEN
+0493|LEERTASTE
+0494|in Gebrauch
+0495|Der Wächter
+0496|DER FÄRBER
+0497|DER, DER DIE KLINGE TRÄGT
+0498|DAS AUSSEHEN
+0499|Drei von vorn
+0500|Zwei von vorn
+0501|Tippe auf die Szene, um zu gehen, auf die Taste, um zu handeln.
+0502|KOPF
+0503|Der Haarknoten
+0504|Das Stirnband
+0505|Der Pony
+0506|Offenes Haar
+0507|Der rasierte Kopf
+0508|Das Eboshi
+0509|Das Jingasa
+0510|Das Kopftuch
+0511|Das Kasa
+0512|Das Amigasa
+0513|Die Kapuze
+0514|Der Korb
+0515|Das Kabuto
+0516|MASKE
+0517|Nacktes Gesicht
+0518|Das Hachigane
+0519|Das Leinenband
+0520|Das Menpō
+0521|Der Fuchs
+0522|Hyottoko
+0523|Hannya
+0524|KLEIDUNG
+0525|Das Kataginu
+0526|Das Wappen
+0527|Das Tasuki
+0528|Das Kettenhemd
+0529|Das Kesa
+0530|Das Haori
+0531|Das Dō-maru
+0532|RÜCKEN
+0533|Nichts auf dem Rücken
+0534|Der Hut auf dem Rücken
+0535|Der Rabe
+0536|Der Strohmantel
+0537|Das Horo
+0538|Das Banner
+0539|GÜRTEL
+0540|Das Obi allein
+0541|Das Tuch
+0542|Das Inrō
+0543|Der Kürbis
+0544|Die Hüftkacheln
+0545|Der Rosenkranz
+0546|du holst Luft. Deckung wiederhergestellt.
+0547|ein Hausierer kauft dir {0} Klinge[0:|n] für {2} 銭 ab.
+0548|der Hausierer hat heute nichts für dich.
+0549|du verneigst dich unter dem Bogen. Die Klinge scheint leichter.
+0550|Er kauft dir {0} Klinge[0:|n] für {2} 銭 ab.
+0551|Die Einkehr schenkt dir {0} Weg
+0552|er wird mit dir sterben.
+0553|ein Punkt
+0554|{0} Punkte
+0555|Der Schmied verlangt {0} 銭. Du hast sie nicht.
+0556|{0} erlegt
+0557|Begegnung {0}
+0558|{0} Reihe[0:|n] {2}
+0559|wächst ×{0}
+0560|{0} Garbe[0:|n] pro Becken
+0561|Du brauchst {0} Garben. Du hast {1}.
+0562|Du erntest {0} Becken
+0563|{0} Garbe[0:|n]
+0564|keine Schleuse
+0565|{0} Schleuse[0:|n]
+0566|Becken {0}, davon {1} mit Wasser
+0567|gesät {0}, davon {1} wachsend
+0568|Garben
+0569|{0} Reihe[0:|n] offen
+0570|Der Eimer kommt leer hoch. Noch {0} s.
+0571|Eine Opfergabe auf dem Eimergrund: {0} 銭.
+0572|Du verkaufst {0} Garben zu je {1} 銭: {2} 銭.
+0573|Du verkaufst {0} goldene Klinge[0:|n] für {3} 銭.
+0574|Konto geladen: Etappe {0}.
+0575|Der Weg öffnet sich — Etappe {0} · {1} Männer vor dir
+0576|Der Weg öffnet sich — Etappe {0} · {1} Mann vor dir
+0577|Die Klinge geht über an {0} · {1}.
+0578|Du fällst in Etappe {0}. Die Klinge überlebt dich.
+0579|+{0} pro Schlag
+0580|Schlag ×{0}
+0581|erlittener Schaden −{0} %
+0582|+{0} % Deckung pro Sekunde
+0583|{0} pro Sekunde
+0584|alles ×{0}
+0585|+{0} Deckung
+0586|Deckung ×{0}
+0587|schlägt {0} Glückspunkte weniger Scharten
+0588|der erste Schlag auf jeden Gegner ×{0}
+0589|maximale Deckung auf {0} erhöht
+0590|der Segen hält {0} s
+0591|Ehre der Nachfolge ×{0}
+0592|Lauf ×{0}
+0593|gesammelte mon ×{0}
+0594|goldene Klingen +{0} Glückspunkte
+0595|{0} % Chance, zweimal zu treffen
+0596|{0} Scharten, Schaden −{1} %
+0597|Stufe {0}
+0598|{0} / {1} Teile
+0599|nächster Punkt in {0} Etappe[0:|n]
+0600|ein Punkt alle drei Etappen — beste Etappe {0}, also {1} dauerhafte[1:r|] Punkt[1:|e] · {4} · {5} per Gebet geliehen
+0601|{0} zu setzen
+0602|gesperrt
+0603|auf Stufe 1: {0}
+0604|R, um alles zurückzunehmen
+0605|Tutorial: Schritt {0}/{1}
+0606|{0} in Etappe {1}, nach {2} Toden
+0607|Dir fehlen {0} 銭. Es kostet {1}.
+0608|Gesperrt. Der Färber des Dorfes verkauft sie für {0} 銭.
+0609|Dir fehlen {0} 銭.
+0610|ÜBERSPRINGEN ›
+0611|Mon
+0612|Weg
+0613|Deckung
+0614|Etappe
+0615|{0} / {1} Mann
+0616|{0} / {1} Männer
+0617|{0} 〈{1}〉
+0618|Scharten
+0619|Goldene Klingen
+0620|Pro Schlag
+0621|Pro Sekunde
+0622|獣 BESTIARIUM
+0623|装 AUSSEHEN
+0624|道 WEG
+0625|導 FÜHRER
+0626|族 AHNENLINIE
+0627|⛶ VOLLBILD
+0628|⛶ VERLASSEN
+0629|✕ SCHLIESSEN
+0630|Bestiarium
+0631|Was der Weg dir in den Weg gestellt hat.
+0632|Die Ahnenlinie
+0633|♪ Ton
+0634|Ambiente
+0635|Effekte
+0636|Ton
+0637|Sprache
+0638|Tuschekampfszene
+0639|Kürzel: V
+0640|Kürzel: B
+0641|Das Aussehen ändern
+0642|Der Weg — Punkte zu setzen
+0643|Führer — Kürzel: G
+0644|Vollbild — Kürzel: F
+0645|Schlagen — Klick oder Leertaste
+0646|Pfeilregen
+0647|Eine Schützenreihe schießt vom Grat: die Salve fällt auf den Gegner.
+0648|Drachenatem
+0649|Ein Tuschedrache steigt vom Himmel herab und speit seine Flamme auf den Gegner.
+0650|Raijins Blitz
+0651|Raijin schlägt seine Trommeln: drei Blitze, einer nach dem anderen.
+0652|Klingen des Tengu
+0653|Ein Tengu stürzt vom Himmel und zerschneidet die Luft: fünf Windklingen.
+0654|Scharlachmond
+0655|Der Mond geht rot auf: die Seelen der Besiegten kehren zurück, um zu beißen.
+0656|alle {0} s · +{1} % deiner Kraft
+0657|Der Schrein
+0658|NIEDERKNIEN
+0659|Ein Altar, eine Glocke. Was man hier lernt, schlägt von Zeit zu Zeit an deiner Stelle zu.
+0660|DER SCHREIN
+0661|Was an deiner Stelle zuschlägt.
+0662|導 Der Führer
+0663|Alles, was du tun kannst, alles, was du kaufen kannst — und was ohne dich läuft.
+0664|es fehlen {0} 銭
+0665|✓ erreichbar
+0666|Was deine Klinge von allein tut
+0667|Du musst nicht hämmern: <em>deine Verbündeten schlagen jede Sekunde auf den Gegner ein</em>, sobald du ihn erreicht hast, auch wenn deine Hände ruhen. Je mehr du sie bezahlst, desto mehr läuft das Spiel ohne dich — das ist das Herz der Progression.
+0668|Auto-Schaden / Sekunde
+0669|Schaden pro Schlag
+0670|Deckung zurück / Sekunde
+0671|globaler Multiplikator
+0672|Du hast noch keinen Verbündeten: <em>die Herberge</em> (im Dorf) heuert den ersten Rōnin für {0} 銭 an. Das ist der erste Schritt zu einem Spiel, das von allein vorankommt.
+0673|Ein Schlag ist {0} Sekunde[0:|n] deiner Verbündeten wert.
+0674|Investiere in die Herberge: Schlagen ist nicht mehr deine beste Schadensquelle.
+0675|Dein Heer ist schon beständiger als dein Arm.
+0676|Die Verbündeten — Schaden pro Sekunde
+0677|Stufe {0} · jetzt {1} Schaden/s
+0678|noch nicht angeworben
+0679|+{0}/s pro Stufe
+0680|★ bestes Preis-Leistungs-Verhältnis
+0681|{0} 銭 pro Schaden/s
+0682|multipliziert <em>alles</em>: Schläge und Verbündete.
+0683|Stufe {0} → ×{1}
+0684|noch nicht gekauft
+0685|jede Stufe fügt +{0} % hinzu
+0686|術 Die Künste des Schreins
+0687|— Ereignisse, die wiederkehren
+0688|Im <em>Schrein</em> (Dorf, links von der Schmiede) lernst du Künste: alle 8 bis 30 Sekunden <em>fällt etwas vom Himmel</em> — Pfeile, Drache, Blitz, Tengu, Mond — und schlägt an deiner Stelle auf den Gegner ein. Jede Stufe einer Kunst fügt <em>einen Prozentsatz deiner Kraft</em> hinzu (Auto-Schaden + 3 Schläge pro Sekunde): sie altert gut, denn sie wächst mit allem anderen. Sie lösen aus, sobald du einen Gegner erreichst, <em>gehen auf den Erben über</em>, schweigen aber bei den Pässen der Wächter.
+0689|alle {0} s
+0690|+{0} % deiner Kraft (≈ {1} Schaden pro Schuss{2})
+0691|, nächster in {0} s
+0692|, bereit
+0693|Die übrigen automatischen Mechaniken
+0694|Der Marsch
+0695|Der Held rückt von allein von Gegner zu Gegner vor. Schlagen beschleunigt den Lauf, bis du den Gegner erreichst{0}.
+0696|(Schritt ×{0})
+0697|Gibt ständig Deckung zurück, selbst mitten im Kampf. {0}
+0698|Heute: {0} % pro Sekunde.
+0699|Noch nicht gekauft (Schmiede).
+0700|Alle 30 s eine Opfergabe: <em>{0} 銭</em> jetzt. Wächst mit deinem Auto-Schaden — ein Brunnen ist passives Einkommen.
+0701|Das Wasser fließt von Becken zu Becken und der Reis wächst von allein ({0} s). Du musst nur ernten und verkaufen: <em>{1} 銭 pro Garbe</em> beim Trödler. Dünger, Reihen und Sichel beschleunigen alles.
+0702|offen
+0703|geschlossen
+0704|Jede Nachfolge hinterlässt Ehre (+6 % Schaden auf alles, lebenslang) und einen Zug, der sich addiert: Verbündete, Schlag, Beute oder Oni-Timer. Dein Beutel, die Schmiede und das Rüsthaus gehen auf den Erben über — aber <em>das Lager löst sich auf</em>: Verbündete und Banner fallen auf null, du musst sie neu anwerben.
+0705|Die Pässe
+0706|Bei einem Wächterpass werden die Balken angezeigt: weder deine Verbündeten noch deine Schläge zählen, nur der Schlag des Passes geht durch. Es ist der einzige Moment, in dem die Hand wieder das Kommando übernimmt.
+0707|<b>Achtung:</b> bei jeder Nachfolge (Rückzug oder Fall) fallen deine <em>Verbündeten und das Banner auf null</em> und die vorübergehenden Wegpunkte erlöschen. Schmiede, Rüsthaus, Beutel, Ehre und dauerhafte Punkte bleiben.
+0708|<b>Strategie:</b> 1) heuere Rōnin gleich am Anfang an, 2) wechsle zu Schützen und dann zu Mönchen, sobald sich das Verhältnis 銭 / Schaden verbessert, 3) das Banner multipliziert alles — kauf es, wenn deine Verbündeten mehr wiegen als deine Schläge, 4) die Künste des Schreins lohnen sich, sobald deine Kraft solide ist: es ist die beste Investition, die für den Erben bleibt, 5) lass dich vom Brunnen und den Reisfeldern bereichern, während du vorankommst.
+0709|Stufe {0}: {1} →
+0710|Stufe {0}: {1}
+0711|Dein Beutel: <em>{0} 銭</em>. Jede Stufe kostet mehr als die vorherige (×1,14 bis ×2,6 je nach Gegenstand).
+0712|鍛 Die Schmiede
+0713|— was du selbst trägst
+0714|zerbrochen: beißt nur mit ×0,15
+0715|{0} Scharten, Schaden −{1} %
+0716|宿 Die Herberge
+0717|— die, die ohne dich zuschlagen
+0718|具 Das Rüsthaus
+0719|— was dich auf den Beinen hält
+0720|術 Der Schrein
+0721|— wiederkehrende Ereignisse (bleiben beim Erben)
+0722|装 Der Färber — das Aussehen
+0723|{0} Kleidungsstücke
+0724|Kopf, Maske, Kleidung, Rücken, Gürtel. Rein ästhetisch: ändert keine Kampfzahl. Die Preise steigen mit jedem Teil.
+0725|über die ganze Partie hinweg
+0726|道 Der Wegbaum — Punkte, nicht 銭
+0727|Dauerhafte Punkte
+0728|1 Punkt alle 3 Etappen deines besten Laufs ({0} → {1} Punkte). Frei: <em>{2}</em>. Vor dem Aufbruch zu setzen.
+0729|Vorübergehende Punkte
+0730|Man gewinnt sie durch Beten an den Altären der Rastplätze (2 mit Einkehr), und sie sterben mit dem Helden. Frei: <em>{0}</em>.
+0731|12 Knoten auf 3 Wegen — <b>die Klinge</b> (Schlag, Scharten, erstes Blut), <b>die Seele</b> (Deckung, Segen, Ehre), <b>der Weg</b> (Lauf, Beute, Doppelschlag). Öffne den Baum, indem du die <em>Sonne 日 oben rechts in der Szene</em> antippst.
+0732|米 Der Hof — Garben, nicht 銭
+0733|am Maximum
+0734|max
+0735|es fehlen {0} Garben
+0736|Garben im Speicher: <em>{0}</em>. Der Trödler kauft sie für {1} 銭 das Stück zurück — der einzige Steg vom Hof zum Beutel.
+0737|店 Was man weiterverkauft
+0738|{0} in der Hand, Wert {1} 銭 (Trödler oder Hausierer der Rastplätze)
+0739|Nichts in der Hand. Manchmal findet man sie auf den Schlachtfeldern.
+0740|Deine nächsten Käufe
+0741|Bei den Händlern noch nicht freigeschaltet
+0742|{0} (Stufe 1)
+0743|Der Weg vor dir
+0744|Region: {0}
+0745|Etappe {0}
+0746|dein Wächter ist gefallen
+0747|Wächter <em>{0}</em> in {1} Etappe[1:|n]
+0748|vorerst kein Wächter hier
+0749|Etappen {0} bis {1}
+0750|Wächter {0}
+0751|kein Wächter
+0752|gesehen
+0753|zu entdecken
+0754|Alle 10 Etappen eine Rast: Ruhe (volle Deckung, Klinge um 6 Scharten repariert), Altar (Wegpunkt + Segen), Hausierer (kauft deine goldenen Klingen zurück), Begegnung und die <em>Dorftür</em> — der einzige Weg zurück zum Einkaufen.
+0755|Progressionsziele
+0756|Sich im Tempel zurückziehen
+0757|Jetzt: <em>+{0} Ehre</em> (+{1} % dauerhafter Schaden), ein Erbe nimmt deine Klinge. Im Kampf zu fallen bringt die Hälfte.
+0758|Möglich ab Etappe <em>{0}</em> (du bist in {1}). Früher zu fallen bringt weniger, aber nach Etappe 4 nie nichts.
+0759|bereit
+0760|Nächster Wegpunkt
+0761|in Etappe {0} deines besten Laufs (Rekord: {1})
+0762|{0} Etappe[0:|n]
+0763|Zu setzende Punkte
+0764|Du hast <em>{0}</em> nicht gesetzte(n) Punkt(e) — tippe oben rechts auf die Sonne.
+0765|zu setzen
+0766|Offen. Steig vom Dorf hinab (die Felder, ganz rechts).
+0767|Geschlossen: folge dem Ruf des Hofs (Rast «Ruf») oder nimm den Plan vom Wächter des Weges.
+0768|Ahnenlinie
+0769|{0} Generation[0:|en], Ehre {2} (+{3} %)
+0770|Jeder getroffene Gegner trägt sich dort ein — die Taste BESTIARIUM (oder B) zeigt, was noch zu treffen ist.
+0771|Das Dorf
+0772|Man betritt es am Anfang eines Weges (vor dem ersten Gegner), nach einer Nachfolge oder durch die <em>Dorftür</em> einer Rast. Geh mit den Pfeilen / ZQSD oder tippe auf die Szene; <span class="gkey">E</span> (oder die Taste) zum Handeln.
+0773|Den Weg wieder aufnehmen.
+0774|Klinge schärfen, Kata, Atem, Geist, Rüstung, Salbe; neu schmieden, wenn sie schartig ist.
+0775|Rōnin, Schützen, Mönche, Onmyōji — und das Banner des Clans anwerben.
+0776|Deckung: Dō, Kote, Kabuto, Jinbaori.
+0777|Die Künste lernen: Pfeilregen, Drachenatem, Blitz, Klingen des Tengu, Scharlachmond.
+0778|Das Aussehen ändern (35 Teile, ohne Wirkung im Kampf).
+0779|Reisgarben verkaufen, dann die goldenen Klingen.
+0780|Alle 30 s eine Opfergabe 銭 (wächst mit deinem Auto-Schaden).
+0781|Sich zurückziehen: Nachfolge, Ehre, neuer Held.
+0782|Der Hof: graben, verbinden, säen, ernten, verkaufen.
+0783|Die Rastplätze
+0784|Ruhe
+0785|Volle Deckung, 6 Scharten repariert.
+0786|Altar
+0787|Gebet: volle Deckung, Segen (Schlag ×1,6), 1 vorübergehender Wegpunkt.
+0788|Hausierer
+0789|Kauft deine goldenen Klingen zurück.
+0790|Begegnung
+0791|Eine Frau am Wegrand. Sie erinnert sich an dich.
+0792|Dorftür
+0793|Zurück ins Dorf.
+0794|Der Ruf
+0795|Der Hof erwartet dich (Reisfelder).
+0796|Tasten
+0797|<span class="gkey">Leertaste</span> schlagen / parieren · <span class="gkey">E</span> handeln · <span class="gkey">V</span> Dorf · <span class="gkey">B</span> Bestiarium · <span class="gkey">G</span> Führer · <span class="gkey">Esc</span> schließen. Auf dem Handy: das große rote Siegel schlägt zu, tippe auf die Szene, um im Dorf zu gehen.
+0798|Eine Partie
+0799|Du bist ein Rōnin auf einem Weg. Jede <em>Etappe</em> ist ein Gegner: solange du ihn nicht erreichst, <b>lässt Schlagen dich laufen</b>; bei Kontakt verletzt es. Dein Tod hinterlässt 銭 (und manchmal eine goldene Klinge). Alle 10 Etappen eine <em>Rast</em>; am Ende jeder Region ein <em>Wächter</em>, den man im Takt der Trommel bekämpft (parieren mit der Leertaste).
+0800|Deine Deckung
+0801|Sie ist dein Leben. Sie sinkt, wenn der Gegner dich trifft (ab Etappe 2), und steigt an den Rastplätzen, durch Salbe oder Segen. Bei null fällst du: ein Erbe nimmt deine Klinge, und du erhältst etwas Ehre.
+0802|Die Klinge nutzt sich ab
+0803|Jeder erlegte Gegner kann sie schartig machen (bis 100 Scharten: sie beißt kaum noch). Repariere sie in der Schmiede oder beim Ruhen.
+0804|Vier Münzen
+0805|Mon (銭)
+0806|Beute, goldene Klingen, Brunnen, verkaufter Reis. Kauft alles oben.
+0807|Garben
+0808|Nur vom Hof. Sie kaufen Reihen, Dünger, Sichel; verkauft werden sie für 銭.
+0809|Wegpunkte
+0810|Dauerhaft (Rekord ÷ 3) und vorübergehend (Gebete). Wegbaum.
+0811|Ehre
+0812|Nachfolge oder Fall. +6 % Schaden auf alles, für immer.
+0813|Der Führer konnte die Partie nicht lesen ({0}).
+0814|自動 Automatisierung
+0815|銭 Kaufen
+0816|次 Nächste Etappen
+0817|里 Wohin
+0818|基 Die Grundlagen
+0819|Nur Optik: keine Wirkung im Kampf.
+0820|Name
+0821|Deckung
+0822|Marsch
+0823|Schlag
+0824|Atem
+0825|Lauf
+0826|Esc oder E zum Verlassen
+0827|{0} Pkt.
+0828|die Klinge
+0829|die Seele
+0830|der Weg

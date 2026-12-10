@@ -1,0 +1,830 @@
+0001|El hierro en bruto
+0002|Un hierro de fragua, sin temple visible. Corta, y ya.
+0003|La laca negra
+0004|Lacada de negro para no reflejar nada. La ves venir demasiado tarde.
+0005|La hoja oxidada
+0006|Picada hasta el alma. Durmió en un granero.
+0007|Arrastra un poco de noche tras de sí. Nadie sabe de dónde viene.
+0008|Tallada en un trozo de muela. Pesada, franca, sin brillo.
+0009|Un hueso largo, pulido por las manos. No se oxida, se parte.
+0010|El hierro pulido hasta el último grano. El temple se lee como una costilla.
+0011|La hoja blanca
+0012|Blanca sobre el papel: solo se la ve por el vacío que deja.
+0013|Una hoja de gala que acabó sirviendo. Suelta chispas.
+0014|La luz
+0015|Ya no miras la hoja, miras lo que ilumina.
+0016|El paso de Suzuka
+0017|El mojón de las tres provincias
+0018|El relevo vacío
+0019|La curva del pino
+0020|La bajada de los cuervos
+0021|El campo de morales
+0022|El barco del río
+0023|La fuente tibia
+0024|El refugio del barquero
+0025|La parada de las glicinias
+0026|El pozo del camino
+0027|El bosque de bambú
+0028|El pequeño torii
+0029|El altar de musgo
+0030|El bosque de las ofrendas
+0031|El claro de las cuerdas
+0032|La encrucijada
+0033|El puente quemado
+0034|El puesto bajo los cedros
+0035|El cruce de piedras
+0036|La parada del buhonero
+0037|El sauce inclinado
+0038|El vado de arena
+0039|La barrera abierta
+0040|El banco de piedra
+0041|El rodeo de los faroles
+0042|La puerta de la aldea
+0043|El muro de tierra
+0044|El umbral de los tejados
+0045|La colina de los estandartes
+0046|El foso cegado
+0047|El campo de picas
+0048|El reducto bajo
+0049|Los caballos sin amo
+0050|El campamento abandonado
+0051|La tienda del cirujano
+0052|El fuego moribundo
+0053|El abrigo de escudos
+0054|El cuadro de los heridos
+0055|El altar de campaña
+0056|Las estelas apresuradas
+0057|El brasero de los muertos
+0058|La cuerda tensa
+0059|El túmulo de las ofrendas
+0060|El vado rojo
+0061|El saqueador de campos
+0062|El puesto de hierro
+0063|El convoy volcado
+0064|El mercado de los despojos
+0065|La puerta derribada
+0066|El carro roto
+0067|El estandarte caído
+0068|El puente de tablas
+0069|El talud de las flechas
+0070|El muro de piedras grises
+0071|La aldea perdonada
+0072|La puerta cerrada
+0073|El dique largo
+0074|El cuadro de agua
+0075|El lomo bajo
+0076|El campo inundado
+0077|El sendero entre dos aguas
+0078|El mojón de tierra
+0079|La cabaña del guardaaguas
+0080|La sombra del gran cedro
+0081|El umbral de la compuerta
+0082|La parada de los trasplantadores
+0083|El banco bajo el alero
+0084|El inari de los arrozales
+0085|Los zorros de piedra
+0086|El pequeño altar de agua
+0087|La cuerda sobre la balsa
+0088|El granero de arroz
+0089|El puesto del barquero
+0090|El trueque de la cosecha
+0091|La encrucijada de los diques
+0092|La garza inmóvil
+0093|La barca varada
+0094|El espejo verde
+0095|El paso a vado
+0096|La rueda de agua
+0097|La puerta de los arrozales
+0098|El muro de barro seco
+0099|El umbral del valle
+0100|El mojón sepultado
+0101|El viento de cara
+0102|El paso estrecho
+0103|Las piedras blancas
+0104|El lomo del asno
+0105|El abrigo de piedra seca
+0106|El hueco bajo la roca
+0107|La cabaña del vigía
+0108|El fuego que se reaviva
+0109|El refugio medio tomado
+0110|Los seis jizō
+0111|El torii enterrado
+0112|El altar bajo el hielo
+0113|La cuerda tendida en el puerto
+0114|La piedra que no tiene frío
+0115|El buhonero con raquetas
+0116|El trueque de la sal
+0117|La parada de los porteadores
+0118|El puesto bajo el alero
+0119|La huella fresca
+0120|La silueta en lo blanco
+0121|El paso cruzado
+0122|La sombra al borde de la cuerda
+0123|El aliento visible
+0124|La puerta baja
+0125|El muro contra el viento
+0126|La boca de piedra
+0127|El campo de brasas
+0128|La falla tibia
+0129|El vado de ceniza
+0130|Las columnas negras
+0131|El puente de los gritos
+0132|El ojo de la calma
+0133|La gruta seca
+0134|El círculo de sal
+0135|La roca hueca
+0136|El altar volcado
+0137|La cuerda rota
+0138|El torii partido
+0139|La piedra que canta
+0140|El pozo sin fondo
+0141|El escamador de almas
+0142|El trueque de las sombras
+0143|El puesto sin rostro
+0144|El mostrador de hollín
+0145|El espejo de agua negra
+0146|La silueta sentada
+0147|El paso en la ceniza
+0148|El eco del camino
+0149|El farol solitario
+0150|El arco de ceniza
+0151|El muro de las cien manos
+0152|La puerta que respira
+0153|La granja del barrio bajo
+0154|un lugar de recogimiento
+0155|Una piedra excavada por el agua, una cuerda, una campana. Nadie.
+0156|El refugio de la parada
+0157|Un banco, un techo de paja, un fuego que aún humea.
+0158|Hoy ha hecho diez leguas y mañana hará diez más.
+0159|Se ha detenido al borde del camino. No parece tener prisa.
+0160|Un tablón recién pintado, a la entrada de un campo que nadie ha pisado.
+0161|ESCUCHARLO
+0162|Un hombre sentado en una bala de paja. No lleva armas.
+0163|ACUDIR A LA LLAMADA
+0164|El tejado sobresale por todas partes. Debajo: grano, y sitio.
+0165|El muro bajo, el arco, y detrás: tejados que conoces.
+0166|El camino sigue hacia el este.
+0167|La campana se apaga. La hoja te parece más ligera.
+0168|«¡Vagabundos, hombres y soldados de todo tipo, vengan a descubrir el cultivo del arroz en la aldea!»
+0169|«Siéntate. Te diré por qué te llaman.»
+0170|«La guerra ha terminado, ¿sabes? ¿Nadie te lo dijo?»
+0171|«Faltan brazos. No preguntamos de dónde vienes.»
+0172|«Tu hoja ya no sirve de nada aquí. Cortará bien las gavillas.»
+0173|«Tres comidas, un techo. Es más de lo que te dejó tu señor.»
+0174|Dejas tu hatillo bajo el alero. Por primera vez desde Sekigahara, nadie te mira la mano.
+0175|El sendero de la granja baja hasta el barrio bajo de la aldea.
+0176|Ya te has recogido aquí.
+0177|Te arrodillas ante el altar.
+0178|Ya no queda nada que hacer aquí.
+0179|Recobras el aliento y repasas el filo. Guardia restablecida.
+0180|Recobras el aliento. Guardia restablecida.
+0181|«Vuelve cuando hayas encontrado algo que brille.»
+0182|hacia la aldea
+0183|Vagabundos, hombres y soldados
+0184|de todo tipo, vengan a descubrir
+0185|¡el cultivo del arroz en la aldea!
+0186|Un pincel de mango de bambú. La seda de la punta aún está rígida.
+0187|La tinta del camino
+0188|Una barra de tinta prensada con la tierra de aquí. Cada región tiene la suya.
+0189|El plano en blanco
+0190|Un rollo de papel grueso, cuadriculado con hilo. Una parcela, aún sin trazar.
+0191|Tu hoja se rompe. Hay que forjarla de nuevo.
+0192|El filo de tu hoja se embota.
+0193|Tu hoja está intacta.
+0194|La hoja está reforjada. El filo es limpio.
+0195|jefe de banda
+0196|una mujer se aparta para dejarte pasar. No baja los ojos.
+0197|está ahí otra vez. Te mira más tiempo del debido.
+0198|esta vez te esperaba. No dice nada, pero sonríe.
+0199|te tiende una calabaza de agua sin decir palabra.
+0200|camina un rato a tu lado y luego se detiene. «Vuelve.»
+0201|Rōnin caído
+0202|General con armadura 武者
+0203|El país de los oni
+0204|El campo de batalla
+0205|Arquero de asedio
+0206|Los arrozales
+0207|Campesino 百姓
+0208|Arquero de los diques
+0209|El hombre del mino 蓑
+0210|El jefe de la aldea 庄屋
+0211|La noche del festival
+0212|Maestro artificiero 火工
+0213|El demonio de los rostros 面鬼
+0214|El maestro del festival 祭主
+0215|Se anuncia otra tierra.
+0216|Más allá, el camino y lo que arrastra.
+0217|El herrero reconoce una hoja bien cuidada.
+0218|El agua está fresca. Los aldeanos dejan ofrendas.
+0219|Allí se bebe, y se encuentran brazos de alquiler.
+0220|Los monjes no tienen nada que venderte. Solo que quitarte.
+0221|Compra todo lo que brilla, sin preguntar nunca de dónde viene.
+0222|Tiñe, corta, remienda.
+0223|EQUIPARSE
+0224|El armero ata, remacha y acolcha. No te preguntará adónde vas.
+0225|La aldea termina aquí. Abajo, el agua y la tierra desnuda.
+0226|en cuclillas en el brocal del pozo
+0227|apoyado en la posada, la calabaza en la mano
+0228|el cuello estirado sobre un tejado
+0229|saltando entre los puestos
+0230|sentado frente al templo
+0231|Abrir una hilera
+0232|Ya está al máximo.
+0233|al fondo, junto al río
+0234|el agua pasa de una balsa a otra
+0235|cruzar lo que no está excavado
+0236|en una balsa con agua
+0237|dejar en barbecho
+0238|Esta hilera aún no está abierta. Se gana en la estaca, con gavillas.
+0239|La compuerta se abre en el dique del fondo, junto al río.
+0240|Primero hay que remover la tierra.
+0241|Esta balsa está seca. Llévale agua, pasará sola a las vecinas.
+0242|la parte alta de la hoja es el fondo del campo · el río corre arriba
+0243|el río
+0244|estás aquí
+0245|E · desenrollar el plano
+0246|E · volver a la aldea
+0247|E · segar
+0248|Aún no está maduro.
+0249|Nada que segar aquí.
+0250|la aldea continúa
+0251|Luego. Primero el herrero — él tiene tu hoja.
+0252|Los monjes te miran. No has caminado lo suficiente.
+0253|Esta tierra no es de nadie. Acude a la llamada, en la granja del barrio bajo.
+0254|Partida guardada.
+0255|No se puede guardar: memoria del navegador llena o bloqueada.
+0256|guardado
+0257|道 TOMAR EL CAMINO
+0258|里 A LA ALDEA
+0259|Mano firme
+0260|golpe ×1,12
+0261|aliados ×1,12
+0262|Ojo afilado
+0263|mon ×1,15
+0264|Corazón inmóvil
+0265|oni +7 s
+0266|Puño de hierro
+0267|todo ×1,07
+0268|Batalla de Sekigahara
+0269|21 de octubre de 1600
+0270|Doscientos mil hombres se enfrentan en un valle de Mino,
+0271|anegado de bruma, al alba del 21 de octubre de 1600.
+0272|En seis horas todo está decidido. El ejército del Este vence,
+0273|Tokugawa Ieyasu se convierte en señor de Japón,
+0274|y las guerras del país en armas terminan.
+0275|Con ellas desaparece el oficio de decenas de miles
+0276|de guerreros. Ya no tienen señor, ni paga,
+0277|nada más que su hoja.
+0278|Así fue como nuestro héroe partió en busca
+0279|de gloria y fortuna.
+0280|Llegó hasta aquí para encontrar su destino…
+0281|el país de los oni
+0282|Aquí no se ve nada. Se sigue la cuerda y las piedras.
+0283|Tres veranos sin lluvia, y luego un verano de más.
+0284|El arroz brotó, amarilleó y no dio nada.
+0285|Se comieron la semilla del año próximo,
+0286|luego las raíces, luego la corteza de los morales.
+0287|Los graneros del daimyō se fueron hacia la ciudad.
+0288|La aldea se vació, puerta tras puerta.
+0289|Los que se quedaron aún caminan un poco.
+0290|Luego ya no caminan.
+0291|En los diques, nadie trasplanta ya.
+0292|Se recoge lo que cae, y se cuentan los días.
+0293|«A todo hombre de armas que pase:
+0294|a la tierra le faltan brazos, no sables.
+0295|Detente. Cosecha. Comerás.»
+0296|LOS ARROZALES
+0297|A la tierra le faltan brazos. Tu hoja cortará las gavillas.
+0298|Aquí la guerra ha terminado. Nadie se lo dijo a los campesinos.
+0299|Aquí se baila hasta el amanecer. Algunos no vinieron a bailar.
+0300|Afilar la hoja
+0301|Kata del sauce
+0302|Armadura de cuero
+0303|Monjes sōhei
+0304|Estandarte del clan
+0305|Dō de hierro
+0306|Kote y suneate
+0307|Kabuto con barbuquejo
+0308|Jinbaori del clan
+0309|La hoja no sale sola.
+0310|Golpea: haz clic o pulsa la barra espaciadora.
+0311|Camina mientras la guardia aguante.
+0312|No aguantará.
+0313|Una hoja desnuda no vale nada.
+0314|Vuelve a la aldea.
+0315|El herrero te espera.
+0316|Sigue el camino hasta la fragua.
+0317|Lo que se da a la hoja, la hoja lo devuelve.
+0318|Compra algo para afilar.
+0319|La aldea no termina aquí.
+0320|Sigue hacia la derecha. Ve a mirar y luego retoma el camino.
+0321|El primero ha caído. Sigue — el camino es largo.
+0322|Moriste sin saber. La aldea, esta vez.
+0323|La aldea. La fragua está al final del camino.
+0324|El herrero abre su cofre.
+0325|La hoja muerde mejor. La aldea se extiende aún hacia el este.
+0326|Sabes lo que hay que saber. Lo demás se aprende caminando.
+0327|Tutorial: terminado.
+0328|刃 · la hoja
+0329|rota, aún muerde a ×0,45 en vez de ×0,15
+0330|魂 · el alma
+0331|Gracia larga
+0332|rezar da dos puntos en lugar de uno
+0333|Voluntad
+0334|歩 · el camino
+0335|Zancada
+0336|Ojo del saqueador
+0337|Primero hay que abrir el nodo anterior.
+0338|Este nodo está al máximo.
+0339|Tus puntos permanentes se colocan antes de retomar el camino.
+0340|Ningún punto disponible.
+0341|Lo que llevas tú mismo.
+0342|Los que golpean sin ti.
+0343|Lo que te mantiene en pie.
+0344|Reforjar la hoja
+0345|la hoja está rota — solo muerde a ×0,15
+0346|Haz clic en una línea para comprarla  ·  Esc o E para salir
+0347|un punto a una etapa de aquí
+0348|Haz clic en un nodo para poner un punto. Cada nodo requiere el anterior.
+0349|Los puntos permanentes se reparten antes de retomar el camino. La oración, en cambio, los presta en cualquier momento.
+0350|Esc o el sol para cerrar
+0351|El camino no sigue más allá. Alguien aún guarda el puesto.
+0352|Tu guardia cede.
+0353|関守 el Guardián
+0354|Aún guarda el puesto. El hierro es demasiado largo para ti.
+0355|関守 · la armadura caída
+0356|La armadura ha saltado. Toma un sable — y se acerca.
+0357|関守 · el último aliento
+0358|El casco rueda por el polvo. Solo le queda un muñón.
+0359|鬼灯 el Portador de faroles
+0360|Siete faroles se balancean. No se apagan.
+0361|鬼灯 · el mayal
+0362|Cuatro faroles estallan. Lo que sale de ellos no vuelve a bajar.
+0363|鬼灯 · los hilos desnudos
+0364|La pértiga se ha roto. Le quedan tres hilos y tres cráneos.
+0365|軍配 el General del halcón
+0366|No golpea él mismo. Hace una señal, y el cielo cae.
+0367|軍配 · el tachi
+0368|El gunbai está partido. Desenvaina — ha decidido luchar.
+0369|軍配 · el asta
+0370|El halcón no vuelve. Arranca un estandarte y lo sostiene.
+0371|泥主 el Maestro del barro
+0372|La hoz sale al extremo de la cadena. El agua no se mueve.
+0373|泥主 · la hoz
+0374|La cadena se rompe. Tiene que venir a ti — y el agua sube.
+0375|泥主 · las manos desnudas
+0376|La hoz queda clavada en el dique. El agua te llega a la pantorrilla.
+0377|吹雪主 el Maestro de la ventisca
+0378|Sopla. No se ve dónde acaba.
+0379|吹雪主 · los fragmentos
+0380|El hielo del torso se resquebraja. Lo que estaba atrapado dentro sale volando.
+0381|吹雪主 · el hombre de debajo
+0382|La nieve cae de él. Es un anciano, y está muy delgado.
+0383|Pasas por encima de la onda.
+0384|Desaparece bajo el agua. Escucha el tambor.
+0385|一閃 — has mantenido el paso. Su armadura se va con su guardia.
+0386|La armadura cede. No lo has tomado todo, pero retrocede.
+0387|Cede de todos modos — sobre ti.
+0388|一閃 — el paso se mantiene de un extremo a otro.
+0389|一閃 — el compás se mantiene. El hierro vuelve por donde vino.
+0390|Solo has tomado la mitad del tiempo. El hierro pasa de todos modos.
+0391|El hierro ha pasado. Se recupera — es ahora.
+0392|Algo ha cedido bajo el hierro. Se bloquea — es ahora.
+0393|Ya no tiene nada que perder. Se bloquea — es ahora.
+0394|Recoges una hoja dorada.
+0395|El guardián dobla la rodilla. Nadie vendrá a levantarlo.
+0396|El oni te empuja. Retrocedes una etapa.
+0397|rota
+0398|caído en combate
+0399|se retiró
+0400|Cada rasgo heredado se suma a los de las generaciones anteriores.
+0401|Flechas, ZQSD o clic para caminar. E para actuar.
+0402|此れでよし  TOMAR EL CAMINO
+0403|此れでよし  ESE ES
+0404|里 VOLVER A LA ALDEA
+0405|El camino no vuelve atrás. La aldea tiene su puerta.
+0406|entrada
+0407|籤 al azar
+0408|素 origen
+0409|puesto
+0410|Haz clic en una pieza  ·  la cruz o Esc para tomar el camino
+0411|Haz clic en una pieza  ·  la cruz o Esc para salir
+0412|La sombra
+0413|La piedra
+0414|La plata
+0415|El osario
+0416|La cornisa
+0417|El porteo
+0418|El umbral
+0419|La caverna
+0420|un encuentro
+0421|de paso
+0422|parada
+0423|buhonero
+0424|El altar
+0425|REZAR
+0426|DESCANSAR
+0427|El buhonero
+0428|VENDER
+0429|Ella
+0430|HABLARLE
+0431|El letrero
+0432|LEER
+0433|El reclutador
+0434|El granero
+0435|La puerta
+0436|ENTRAR EN LA ALDEA
+0437|El camino
+0438|TOMAR EL CAMINO
+0439|El pincel
+0440|Aún no te has cruzado con nadie.
+0441|Bandido
+0442|Arquero de emboscada
+0443|El puerto
+0444|El torii
+0445|La fragua
+0446|AFILAR
+0447|El pozo
+0448|SACAR AGUA
+0449|La posada
+0450|RECLUTAR
+0451|El templo
+0452|RETIRARSE
+0453|El chamarilero
+0454|El tintorero
+0455|CAMBIAR DE ASPECTO
+0456|La armería
+0457|Los campos
+0458|BAJAR A LOS CAMPOS
+0459|Abono
+0460|Mejor hoz
+0461|Compuerta
+0462|Excavar
+0463|Tubería
+0464|Sembrar
+0465|Borrar
+0466|EL PLANO DE LA PARCELA
+0467|al máximo
+0468|Aliento largo
+0469|EL PUERTO
+0470|LA NOCHE DEL FESTIVAL
+0471|crónica de una hoja
+0472|EMPEZAR
+0473|Espíritu inmóvil
+0474|Ungüento
+0475|Arqueros
+0476|Filo
+0477|Filo constante
+0478|Primera sangre
+0479|Hoja inflexible
+0480|Recogimiento
+0481|Espigador
+0482|Fortuna
+0483|LA FRAGUA
+0484|LA POSADA
+0485|LA ARMERÍA
+0486|en la bolsa
+0487|LA VÍA
+0488|El oni cae.
+0489|Ninguna generación antes de ti. Eres el primero en llevar esta hoja.
+0490|ACÉRCATE A ALGO
+0491|ACÉRCATE A UN LUGAR
+0492|GOLPEAR
+0493|ESPACIO
+0494|en uso
+0495|El guardián
+0496|EL TINTORERO
+0497|EL QUE TOMA LA HOJA
+0498|EL ASPECTO
+0499|Tres de frente
+0500|Dos de frente
+0501|Toca la escena para caminar, el botón para actuar.
+0502|CABEZA
+0503|El moño
+0504|La cinta
+0505|El flequillo
+0506|Pelo suelto
+0507|La cabeza rapada
+0508|El eboshi
+0509|El jingasa
+0510|El paño de cabeza
+0511|El kasa
+0512|El amigasa
+0513|La capucha
+0514|El cesto
+0515|El kabuto
+0516|MÁSCARA
+0517|Rostro desnudo
+0518|El hachigane
+0519|La banda de lino
+0520|El menpō
+0521|El zorro
+0522|Hyottoko
+0523|Hannya
+0524|VESTIMENTA
+0525|El kataginu
+0526|El blasón
+0527|El tasuki
+0528|La cota
+0529|El kesa
+0530|El haori
+0531|El dō-maru
+0532|ESPALDA
+0533|Nada en la espalda
+0534|El sombrero a la espalda
+0535|El cuervo
+0536|La capa de paja
+0537|El horo
+0538|El estandarte
+0539|CINTURÓN
+0540|El obi solo
+0541|El paño
+0542|El inrō
+0543|La calabaza
+0544|Las escarcelas
+0545|El rosario
+0546|recobras el aliento. Guardia restablecida.
+0547|un buhonero te compra {0} hoja[0:|s] por {2} 銭.
+0548|el buhonero no tiene nada para ti hoy.
+0549|te inclinas bajo el arco. La hoja te parece más ligera.
+0550|Te compra {0} hoja[0:|s] por {2} 銭.
+0551|El recogimiento te concede {0} de vía
+0552|morirá contigo.
+0553|un punto
+0554|{0} puntos
+0555|El herrero quiere {0} 銭. No los tienes.
+0556|{0} abatido[0:|s]
+0557|encuentro {0}
+0558|{0} hilera[0:|s] de {2}
+0559|crece ×{0}
+0560|{0} gavilla[0:|s] por balsa
+0561|Necesitas {0} gavillas. Tienes {1}.
+0562|Siegas {0} balsa[0:|s]
+0563|{0} gavilla[0:|s]
+0564|sin compuerta
+0565|{0} compuerta[0:|s]
+0566|balsas {0} de las cuales {1} con agua
+0567|sembrado {0} de los cuales {1} creciendo
+0568|gavillas
+0569|{0} hilera[0:|s] abierta[0:|s]
+0570|El cubo sube vacío. Aún {0} s.
+0571|Una ofrenda en el fondo del cubo: {0} 銭.
+0572|Vendes {0} gavillas a {1} 銭 la pieza: {2} 銭.
+0573|Vendes {0} hoja[0:|s] dorada[0:|s] por {3} 銭.
+0574|Cuenta cargada: etapa {0}.
+0575|La vía se abre — etapa {0} · {1} hombres ante ti
+0576|La vía se abre — etapa {0} · {1} hombre ante ti
+0577|La hoja pasa a {0} · {1}.
+0578|Caes en la etapa {0}. La hoja te sobrevive.
+0579|+{0} por golpe
+0580|golpe ×{0}
+0581|daño recibido −{0} %
+0582|+{0} % de guardia por segundo
+0583|{0} por segundo
+0584|todo ×{0}
+0585|+{0} de guardia
+0586|guardia ×{0}
+0587|se mella {0} puntos de suerte menos
+0588|el primer golpe dado a cada enemigo ×{0}
+0589|guardia máxima elevada a {0}
+0590|la bendición dura {0} s
+0591|honor de sucesión ×{0}
+0592|carrera ×{0}
+0593|mon recogidos ×{0}
+0594|hojas doradas +{0} puntos de suerte
+0595|{0} % de probabilidad de golpear dos veces
+0596|{0} mellas, daño −{1} %
+0597|rango {0}
+0598|{0} / {1} piezas
+0599|próximo punto en {0} etapa[0:|s]
+0600|un punto cada tres etapas — mejor etapa {0}, es decir {1} punto[1:|s] permanente[1:|s] · {4} · {5} prestado[5:|s] por la oración
+0601|{0} por colocar
+0602|bloqueados
+0603|en el primer rango: {0}
+0604|R para recuperarlo todo
+0605|Tutorial: paso {0}/{1}
+0606|{0} en la etapa {1}, tras {2} muertes
+0607|Te faltan {0} 銭. Cuesta {1}.
+0608|Bloqueada. El tintorero de la aldea la vende por {0} 銭.
+0609|Te faltan {0} 銭.
+0610|SALTAR ›
+0611|Mon
+0612|Vía
+0613|Guardia
+0614|Etapa
+0615|{0} / {1} hombre
+0616|{0} / {1} hombres
+0617|{0} 〈{1}〉
+0618|Mellas
+0619|Hojas doradas
+0620|Por golpe
+0621|Por segundo
+0622|獣 BESTIARIO
+0623|装 ASPECTO
+0624|道 VÍA
+0625|導 GUÍA
+0626|族 LINAJE
+0627|⛶ PANTALLA COMPLETA
+0628|⛶ SALIR
+0629|✕ CERRAR
+0630|Bestiario
+0631|Lo que el camino ha puesto en tu senda.
+0632|El linaje
+0633|♪ sonido
+0634|ambiente
+0635|efectos
+0636|Sonido
+0637|Idioma
+0638|Escena de combate a la tinta
+0639|Atajo: V
+0640|Atajo: B
+0641|Cambiar de aspecto
+0642|La Vía — puntos por colocar
+0643|Guía — atajo: G
+0644|Pantalla completa — atajo: F
+0645|Golpear — clic o barra espaciadora
+0646|Lluvia de flechas
+0647|Una fila de arqueros dispara desde la cresta: la salva cae sobre el enemigo.
+0648|Aliento del dragón
+0649|Un dragón de tinta desciende del cielo y exhala su llama sobre el enemigo.
+0650|Rayo de Raijin
+0651|Raijin golpea sus tambores: tres relámpagos, caídos uno tras otro.
+0652|Hojas del tengu
+0653|Un tengu se lanza desde el cielo y corta el aire: cinco hojas de viento.
+0654|Luna escarlata
+0655|La luna sale roja: las almas de los vencidos vuelven a morder.
+0656|cada {0} s · +{1} % de tu poder
+0657|El santuario
+0658|ARRODILLARSE
+0659|Un altar, una campana. Lo que se aprende aquí golpea en tu lugar, de vez en cuando.
+0660|EL SANTUARIO
+0661|Lo que golpea en tu lugar.
+0662|導 La guía
+0663|Todo lo que puedes hacer, todo lo que puedes comprar — y lo que se juega sin ti.
+0664|faltan {0} 銭
+0665|✓ asequible
+0666|Lo que tu hoja hace sola
+0667|No necesitas machacar: <em>tus aliados golpean al enemigo cada segundo</em>, en cuanto lo alcanzas, incluso con las manos libres. Cuanto más les pagas, más gira el juego sin ti — es el corazón de la progresión.
+0668|daño auto / segundo
+0669|daño por golpe
+0670|guardia recuperada / segundo
+0671|multiplicador global
+0672|Aún no tienes ningún aliado: <em>la posada</em> (en la aldea) alquila al primer Rōnin por {0} 銭. Es el primer paso hacia un juego que avanza solo.
+0673|Un golpe vale {0} segundo[0:|s] de tus aliados.
+0674|Invierte en la posada: golpear ya no es tu mejor fuente de daño.
+0675|Tu ejército ya es más constante que tu brazo.
+0676|Los aliados — daño por segundo
+0677|rango {0} · {1} daño/s ahora mismo
+0678|aún sin reclutar
+0679|+{0}/s por rango
+0680|★ mejor relación
+0681|{0} 銭 por daño/s
+0682|multiplica <em>todo</em>: golpes y aliados.
+0683|rango {0} → ×{1}
+0684|aún sin comprar
+0685|cada rango añade +{0} %
+0686|術 Las artes del santuario
+0687|— eventos que vuelven
+0688|En el <em>santuario</em> (aldea, a la izquierda de la fragua), aprendes artes: cada 8 a 30 segundos, <em>algo desciende del cielo</em> — flechas, dragón, rayo, tengu, luna — y golpea al enemigo en tu lugar. Cada rango de un arte añade <em>un porcentaje de tu poder</em> (daño auto + 3 golpes por segundo): envejece bien, pues crece con todo lo demás. Se activan en cuanto alcanzas a un enemigo, <em>se transmiten al heredero</em>, pero callan durante los pasajes de guardián.
+0689|cada {0} s
+0690|+{0} % de tu poder (≈ {1} de daño por activación{2})
+0691|, próximo en {0} s
+0692|, listo
+0693|Las otras mecánicas automáticas
+0694|La marcha
+0695|El héroe avanza solo de enemigo en enemigo. Golpear acelera la carrera hasta que alcanzas al enemigo{0}.
+0696|(zancada ×{0})
+0697|Devuelve guardia de forma continua, incluso en pleno combate. {0}
+0698|Hoy: {0} % por segundo.
+0699|Aún sin comprar (fragua).
+0700|Una ofrenda cada 30 s: <em>{0} 銭</em> ahora mismo. Crece con tu daño automático — un pozo es ingreso pasivo.
+0701|El agua circula de una balsa a otra y el arroz crece solo ({0} s). Solo tienes que segar y vender: <em>{1} 銭 la gavilla</em> al chamarilero. Abono, hileras y hoz lo aceleran todo.
+0702|abierto
+0703|cerrado
+0704|Cada sucesión deja honor (+6 % de daño en todo, de por vida) y un rasgo que se suma: aliados, golpe, botín o cronómetro de los oni. Tu bolsa, la fragua y la armería pasan al heredero — pero <em>el campamento se dispersa</em>: aliados y Estandarte vuelven a cero, a ti te toca reclutarlos de nuevo.
+0705|Los pasajes
+0706|Durante un pasaje de guardián se muestran las barras: ni tus aliados ni tus golpes cuentan, solo el golpe del pasaje atraviesa. Es el único momento en que la mano recupera el mando.
+0707|<b>Atención:</b> en cada sucesión (retiro o caída), tus <em>aliados y el Estandarte vuelven a cero</em> y los puntos de vía temporales se apagan. Fragua, armería, bolsa, honor y puntos permanentes se conservan.
+0708|<b>Estrategia:</b> 1) alquila Rōnin desde el principio, 2) pasa a los arqueros y luego a los monjes en cuanto mejore la relación 銭 / daño, 3) el Estandarte multiplica todo — cómpralo cuando tus aliados pesen más que tus golpes, 4) las artes del santuario merecen la pena en cuanto tu poder es sólido: es la mejor inversión que queda al heredero, 5) deja que el pozo y los arrozales te enriquezcan mientras avanzas.
+0709|rango {0}: {1} →
+0710|rango {0}: {1}
+0711|Tu bolsa: <em>{0} 銭</em>. Cada rango cuesta más que el anterior (×1,14 a ×2,6 según el objeto).
+0712|鍛 La fragua
+0713|— lo que llevas tú mismo
+0714|rota: solo muerde a ×0,15
+0715|{0} mellas, daño −{1} %
+0716|宿 La posada
+0717|— los que golpean sin ti
+0718|具 La armería
+0719|— lo que te mantiene en pie
+0720|術 El santuario
+0721|— eventos que vuelven (se quedan al heredero)
+0722|装 El tintorero — el aspecto
+0723|{0} piezas de atuendo
+0724|Cabeza, máscara, vestimenta, espalda, cinturón. Puramente estético: no cambia ninguna cifra del combate. Los precios suben con cada pieza.
+0725|a lo largo de toda la partida
+0726|道 El árbol de la vía — puntos, no 銭
+0727|Puntos permanentes
+0728|1 punto cada 3 etapas de tu mejor recorrido ({0} → {1} puntos). Libres: <em>{2}</em>. Por colocar antes de retomar el camino.
+0729|Puntos temporales
+0730|Se ganan rezando en los altares de las paradas (2 con Recogimiento) y mueren con el héroe. Libres: <em>{0}</em>.
+0731|12 nodos en 3 vías — <b>la hoja</b> (golpe, mella, primera sangre), <b>el alma</b> (guardia, bendición, honor), <b>el camino</b> (carrera, botín, doble golpe). Abre el árbol tocando el <em>sol 日 arriba a la derecha de la escena</em>.
+0732|米 La granja — gavillas, no 銭
+0733|al máximo
+0734|máx
+0735|faltan {0} gavillas
+0736|Gavillas en el granero: <em>{0}</em>. El chamarilero las recompra a {1} 銭 la pieza — es la única pasarela de la granja hacia la bolsa.
+0737|店 Lo que se revende
+0738|{0} en mano, valor {1} 銭 (chamarilero o buhonero de las paradas)
+0739|Nada en mano. A veces se encuentran en los campos de batalla.
+0740|Tus próximas compras
+0741|Aún sin desbloquear en los mercaderes
+0742|{0} (rango 1)
+0743|El camino que tienes delante
+0744|Región: {0}
+0745|etapa {0}
+0746|su guardián ha caído
+0747|guardián <em>{0}</em> en {1} etapa[1:|s]
+0748|ningún guardián aquí por ahora
+0749|etapas {0} a {1}
+0750|guardián {0}
+0751|sin guardián
+0752|vista
+0753|por descubrir
+0754|Una parada cada 10 etapas: descanso (guardia llena, hoja reparada de 6 mellas), altar (punto de vía + bendición), buhonero (recompra tus hojas doradas), encuentro, y la <em>puerta de la aldea</em> — la única forma de volver a comprar.
+0755|Objetivos de progresión
+0756|Retirarse al templo
+0757|Ahora: <em>+{0} de honor</em> (+{1} % de daño permanente), un heredero toma tu hoja. Caer en combate da la mitad.
+0758|Posible desde la etapa <em>{0}</em> (estás en la {1}). Caer antes da menos, pero nunca nada después de la etapa 4.
+0759|listo
+0760|Próximo punto de vía
+0761|en la etapa {0} de tu mejor recorrido (récord: {1})
+0762|{0} etapa[0:|s]
+0763|Puntos por colocar
+0764|Tienes <em>{0}</em> punto(s) sin colocar — toca el sol arriba a la derecha.
+0765|por colocar
+0766|Abiertos. Baja desde la aldea (los campos, todo a la derecha).
+0767|Cerrados: acude a la llamada de la granja (parada «llamada»), o toma el plano del guardián del camino.
+0768|Linaje
+0769|{0} generación[0:|es], honor {2} (+{3} %)
+0770|Cada enemigo que encuentras se inscribe ahí — el botón BESTIARIO (o la tecla B) muestra lo que te queda por encontrar.
+0771|La aldea
+0772|Se entra al principio de un camino (antes del primer enemigo), tras una sucesión, o por la <em>puerta de la aldea</em> de una parada. Camina con las flechas / ZQSD, o toca la escena; <span class="gkey">E</span> (o el botón) para actuar.
+0773|Retomar el camino.
+0774|Afilar la hoja, kata, aliento, espíritu, armadura, ungüento; reforjar si está mellada.
+0775|Reclutar Rōnin, arqueros, monjes, onmyōji — y el Estandarte del clan.
+0776|Guardia: dō, kote, kabuto, jinbaori.
+0777|Aprender las artes: lluvia de flechas, aliento del dragón, rayo, hojas del tengu, luna escarlata.
+0778|Cambiar de aspecto (35 piezas, sin efecto en el combate).
+0779|Vender las gavillas de arroz, luego las hojas doradas.
+0780|Una ofrenda de 銭 cada 30 s (crece con tu daño auto).
+0781|Retirarse: sucesión, honor, nuevo héroe.
+0782|La granja: excavar, conectar, sembrar, segar, vender.
+0783|Las paradas
+0784|Descanso
+0785|Guardia llena, 6 mellas reparadas.
+0786|Altar
+0787|Oración: guardia llena, bendición (golpe ×1,6), 1 punto de vía temporal.
+0788|Buhonero
+0789|Recompra tus hojas doradas.
+0790|Encuentro
+0791|Una mujer al borde del camino. Se acuerda de ti.
+0792|Puerta de la aldea
+0793|Vuelta a la aldea.
+0794|La llamada
+0795|La granja te espera (arrozales).
+0796|Teclas
+0797|<span class="gkey">Espacio</span> golpear / parar · <span class="gkey">E</span> actuar · <span class="gkey">V</span> aldea · <span class="gkey">B</span> bestiario · <span class="gkey">G</span> guía · <span class="gkey">Esc</span> cerrar. En móvil: el gran sello rojo golpea, toca la escena para caminar por la aldea.
+0798|Una partida
+0799|Eres un rōnin en un camino. Cada <em>etapa</em> es un enemigo: mientras no lo alcanzas, <b>golpear hace correr</b>; en contacto, hiere. Su muerte deja 銭 (y a veces una hoja dorada). Una <em>parada</em> cada 10 etapas; al final de cada región, un <em>guardián</em> al que se enfrenta al ritmo del tambor (parada con la barra espaciadora).
+0800|Tu guardia
+0801|Es tu vida. Baja cuando el enemigo te golpea (a partir de la etapa 2), y sube en las paradas, con el ungüento o la bendición. A cero, caes: un heredero toma tu hoja, y ganas un poco de honor.
+0802|La hoja se desgasta
+0803|Cada enemigo abatido puede mellarla (hasta 100 mellas: casi no muerde). Repárala en la fragua o descansando.
+0804|Cuatro monedas
+0805|Mon (銭)
+0806|Botín, hojas doradas, pozo, arroz vendido. Compra todo lo anterior.
+0807|Gavillas
+0808|Solo de la granja. Compran hileras, abono, hoz; se venden por 銭.
+0809|Puntos de vía
+0810|Permanentes (récord ÷ 3) y temporales (oraciones). Árbol de la vía.
+0811|Honor
+0812|Sucesión o caída. +6 % de daño en todo, para siempre.
+0813|La guía no ha podido leer la partida ({0}).
+0814|自動 Automatización
+0815|銭 Comprar
+0816|次 Próximas etapas
+0817|里 Adónde ir
+0818|基 Lo básico
+0819|Solo aspecto: ningún efecto en el combate.
+0820|nombre
+0821|guardia
+0822|marcha
+0823|golpe
+0824|aliento
+0825|carrera
+0826|Esc o E para salir
+0827|{0} pts
+0828|la hoja
+0829|el alma
+0830|el camino

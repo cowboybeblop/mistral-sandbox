@@ -1,0 +1,830 @@
+0001|Ham demir
+0002|Görünür bir su verme izi olmayan bir dövme demir. Keser, hepsi bu.
+0003|Siyah vernik
+0004|Hiçbir şeyi yansıtmasın diye siyaha boyanmış. Onu çok geç fark edersin.
+0005|Paslı kılıç
+0006|Ruhuna kadar yenmiş. Bir ahırda uyumuş.
+0007|Ardında biraz gece sürükler. Nereden geldiğini kimse bilmez.
+0008|Bir değirmen taşı parçasından yontulmuş. Ağır, dürüst, parıltısız.
+0009|Ellerle cilalanmış uzun bir kemik. Paslanmaz, çatlar.
+0010|Son tanesine kadar parlatılmış demir. Su verme çizgisi bir kaburga gibi okunur.
+0011|Beyaz kılıç
+0012|Kâğıt üstünde beyaz: yalnızca bıraktığı boşluktan görülür.
+0013|Sonunda kullanılmış bir tören kılıcı. Kıvılcım saçar.
+0014|Işık
+0015|Artık kılıca bakmıyorsun, onun aydınlattığına bakıyorsun.
+0016|Suzuka Geçidi
+0017|Üç eyaletin sınır taşı
+0018|Boş durak
+0019|Çamın dönemeci
+0020|Karga inişi
+0021|Dut tarlası
+0022|Nehir feribotu
+0023|Ilık kaynak
+0024|Kayıkçının sığınağı
+0025|Mor salkım molası
+0026|Yol kuyusu
+0027|Bambu ormanı
+0028|Küçük torii
+0029|Yosunlu sunak
+0030|Adak koruluğu
+0031|İplerin açıklığı
+0032|Kavşak
+0033|Yanmış köprü
+0034|Sedirlerin altındaki tezgâh
+0035|Taş kavşağı
+0036|Seyyar satıcının molası
+0037|Eğik söğüt
+0038|Kum geçidi
+0039|Açık kapı
+0040|Taş bank
+0041|Fener sapağı
+0042|Köy kapısı
+0043|Kerpiç duvar
+0044|Çatıların eşiği
+0045|Sancaklar tepesi
+0046|Dolmuş hendek
+0047|Mızrak tarlası
+0048|Alçak tabya
+0049|Sahipsiz atlar
+0050|Terk edilmiş ordugâh
+0051|Cerrahın çadırı
+0052|Sönen ateş
+0053|Kalkan sığınağı
+0054|Yaralıların karesi
+0055|Sefer sunağı
+0056|Aceleyle dikilmiş steller
+0057|Ölülerin mangalı
+0058|Gerili ip
+0059|Adak tepesi
+0060|Kırmızı geçit
+0061|Tarla yağmacısı
+0062|Demir tezgâh
+0063|Devrilmiş kervan
+0064|Ganimet pazarı
+0065|Kırılmış kapı
+0066|Kırık araba
+0067|Yerdeki sancak
+0068|Tahta köprü
+0069|Ok yamacı
+0070|Gri taş duvar
+0071|Sağ kalan köy
+0072|Kapalı kapı
+0073|Uzun set
+0074|Su karesi
+0075|Alçak sırt
+0076|Su basmış tarla
+0077|İki su arasındaki patika
+0078|Toprak taşı
+0079|Su bekçisinin kulübesi
+0080|Büyük sedirin gölgesi
+0081|Savak eşiği
+0082|Orakçıların molası
+0083|Saçak altındaki bank
+0084|Pirinç tarlalarının Inari'si
+0085|Taş tilkiler
+0086|Küçük su sunağı
+0087|Havuzun üstündeki ip
+0088|Pirinç ambarı
+0089|Kayıkçının tezgâhı
+0090|Hasat takası
+0091|Setlerin kavşağı
+0092|Kıpırdamayan balıkçıl
+0093|Karaya oturmuş mavna
+0094|Yeşil ayna
+0095|Gezilen geçit
+0096|Su değirmeni
+0097|Pirinç tarlalarının kapısı
+0098|Kuru kerpiç duvar
+0099|Vadi eşiği
+0100|Gömülmüş taş
+0101|Karşı rüzgâr
+0102|Dar geçit
+0103|Beyaz taşlar
+0104|Eşek sırtı
+0105|Kuru taş sığınağı
+0106|Kayanın altındaki mağara
+0107|Gözcünün kulübesi
+0108|Yeniden yakılan ateş
+0109|Yarı ele geçmiş sığınak
+0110|Altı jizō
+0111|Gömülü torii
+0112|Buzun altındaki sunak
+0113|Geçide gerilmiş ip
+0114|Üşümeyen taş
+0115|Kar ayakkabısı satıcısı
+0116|Tuz takası
+0117|Taşıyıcıların molası
+0118|Saçak altındaki tezgâh
+0119|Taze iz
+0120|Beyazın içindeki siluet
+0121|Çapraz adım
+0122|İpin kenarındaki gölge
+0123|Görünen nefes
+0124|Alçak kapı
+0125|Rüzgâra karşı duvar
+0126|Taş ağız
+0127|Kor tarlası
+0128|Ilık yarık
+0129|Kül geçidi
+0130|Siyah sütunlar
+0131|Çığlıklar köprüsü
+0132|Sessizliğin gözü
+0133|Kuru mağara
+0134|Tuz çemberi
+0135|Oyuk kaya
+0136|Yıkık sunak
+0137|Kopmuş ip
+0138|Çatlak torii
+0139|Şarkı söyleyen taş
+0140|Dipsiz kuyu
+0141|Ruh kazıyıcı
+0142|Gölge takası
+0143|Yüzsüz tezgâh
+0144|Isı tezgâhı
+0145|Siyah suyun aynası
+0146|Oturan siluet
+0147|Küldeki adım
+0148|Yolun yankısı
+0149|Yalnız fener
+0150|Kül kemeri
+0151|Yüz elin duvarı
+0152|Nefes alan kapı
+0153|Aşağı köyün çiftliği
+0154|bir inzivaya çekilme yeri
+0155|Suyun oyduğu bir taş, bir ip, bir çan. Kimse yok.
+0156|Mola sığınağı
+0157|Bir bank, bir saman çatı, hâlâ tüten bir ateş.
+0158|Bugün on mil yürüdü, yarın da on mil yürüyecek.
+0159|Yol kenarında durdu. Acelesi yok gibi.
+0160|Kimsenin basmadığı bir tarlanın girişinde yeni boyanmış bir tahta.
+0161|ONU DİNLE
+0162|Bir saman balyasının üstünde oturan bir adam. Silahı yok.
+0163|ÇAĞRIYA UY
+0164|Çatı her yere uzanıyor. Altında: tahıl ve yer.
+0165|Alçak duvar, kemer ve ardında: tanıdığın çatılar.
+0166|Yol doğuya doğru sürüyor.
+0167|Çan sönüyor. Kılıç daha hafif geliyor.
+0168|"Serseriler, her tür adam ve asker, köyde pirinç tarımını öğrenmeye gelin!"
+0169|"Otur. Sana neden çağrıldığını söyleyeyim."
+0170|"Savaş bitti, biliyor musun? Kimse sana söylemedi mi?"
+0171|"Kol eksik. Nereden geldiğini sormayız."
+0172|"Kılıcın burada bir işe yaramaz. Demetleri iyi keser."
+0173|"Günde üç öğün, bir çatı. Efendinin sana bıraktığından fazlası."
+0174|Bohçanı saçağın altına bırakıyorsun. Sekigahara'dan beri ilk kez kimse elinin üstüne bakmıyor.
+0175|Çiftlik patikası aşağı köye iniyor.
+0176|Burada zaten inzivaya çekildin.
+0177|Sunağın önünde diz çöküyorsun.
+0178|Burada yapacak başka bir şey yok.
+0179|Nefes alıyor, bileyi bir kez daha gözden geçiriyorsun. Koruma yenilendi.
+0180|Nefes alıyorsun. Koruma yenilendi.
+0181|"Parlayan bir şey bulduğunda gel."
+0182|köye
+0183|Serseriler, her tür adam
+0184|ve asker, köyde pirinç
+0185|tarımını öğrenmeye gelin!
+0186|Bambu saplı bir fırça. Ucundaki ipek hâlâ sert.
+0187|Yolun mürekkebi
+0188|Buranın toprağıyla preslenmiş bir mürekkep çubuğu. Her bölgenin kendisi vardır.
+0189|Boş plan
+0190|Kalın kâğıttan, ince kareli bir tomar. Henüz çizilmemiş bir parsel.
+0191|Kılıcın kırılıyor. Yeniden dövülmesi gerek.
+0192|Kılıcının ağzı körleşiyor.
+0193|Kılıcın sağlam.
+0194|Kılıç yeniden dövüldü. Ağzı temiz.
+0195|çete lideri
+0196|bir kadın geçmen için kenara çekiliyor. Gözlerini indirmiyor.
+0197|yine burada. Sana olması gerekenden uzun bakıyor.
+0198|bu kez seni bekliyordu. Bir şey söylemiyor ama gülümsüyor.
+0199|tek kelime etmeden sana bir su matarası uzatıyor.
+0200|bir an yanında yürüyor, sonra duruyor. "Geri dön."
+0201|Düşmüş Rōnin
+0202|Zırhlı general 武者
+0203|Oni diyarı
+0204|Savaş alanı
+0205|Kuşatma okçusu
+0206|Pirinç tarlaları
+0207|Köylü 百姓
+0208|Set okçusu
+0209|Mino'lu adam 蓑
+0210|Köy muhtarı 庄屋
+0211|Şenlik gecesi
+0212|Havai fişek ustası 火工
+0213|Yüzlerin iblisi 面鬼
+0214|Şenlik ustası 祭主
+0215|Başka bir diyar kendini duyuruyor.
+0216|Ötesinde yol ve onun sürüklediği şey.
+0217|Demirci bakımlı bir kılıcı tanır.
+0218|Su taze. Köylüler adaklar bırakıyor.
+0219|Burada su içilir ve kiralık kollar bulunur.
+0220|Keşişlerin sana satacak bir şeyi yok. Yalnızca senden alacak.
+0221|Parlayan her şeyi alır, nereden geldiğini asla sormaz.
+0222|Boyar, keser, yeniden yapar.
+0223|DONAN
+0224|Zırhçı bağlar, perçinler ve doldurur. Nereye gittiğini sormaz.
+0225|Köy burada bitiyor. Aşağıda: su ve çıplak toprak.
+0226|kuyunun kenarına çömelmiş
+0227|hana yaslanmış, elinde matara
+0228|boynunu bir çatının üstüne uzatmış
+0229|tezgâhlar arasında zıplıyor
+0230|tapınağın önünde oturuyor
+0231|Bir sıra aç
+0232|Zaten en üstte.
+0233|arkada, nehirde
+0234|su bir havuzdan ötekine akıyor
+0235|kazılmamış olanı geç
+0236|sulu bir havuza
+0237|nadasa bırak
+0238|Bu sıra henüz açılmadı. Kazığın başında, demetle kazanılır.
+0239|Savak, nehrin yanındaki arka setten açılır.
+0240|Önce toprak sürülmeli.
+0241|Bu havuz kuru. Ona su getir, komşulara kendiliğinden akar.
+0242|yaprağın üstü tarlanın dibi · nehir yukarıdan akar
+0243|nehir
+0244|buradasın
+0245|E · planı aç
+0246|E · köye dön
+0247|E · biç
+0248|Henüz olgunlaşmadı.
+0249|Burada biçilecek bir şey yok.
+0250|köy devam ediyor
+0251|Sonra. Önce demirci — kılıcın onda.
+0252|Keşişler sana bakıyor. Yeterince yürümedin.
+0253|Bu toprak kimsenin değil. Aşağı köyün çiftliğinde çağrıya uy.
+0254|Oyun kaydedildi.
+0255|Kaydedilemedi: tarayıcı belleği dolu ya da engelli.
+0256|kaydedildi
+0257|道 YOLU İZLE
+0258|里 KÖYE
+0259|Sabit el
+0260|vuruş ×1,12
+0261|müttefikler ×1,12
+0262|Keskin göz
+0263|mon ×1,15
+0264|Kıpırdamayan yürek
+0265|oni +7 sn
+0266|Demir yumruk
+0267|her şey ×1,07
+0268|Sekigahara Savaşı
+0269|21 Ekim 1600
+0270|İki yüz bin adam, Mino'daki bir vadide karşı karşıya,
+0271|sisin içinde, 21 Ekim 1600'ün şafağında.
+0272|Altı saatte her şey karara bağlanıyor. Doğu ordusu kazanıyor,
+0273|Tokugawa Ieyasu Japonya'nın efendisi oluyor
+0274|ve silahlı ülkenin savaşları sona eriyor.
+0275|Onlarla birlikte on binlerce savaşçının
+0276|mesleği de kayboluyor. Ne efendileri var, ne maaşları,
+0277|kılıçlarından başka hiçbir şeyleri.
+0278|Kahramanımız işte böyle yola çıktı,
+0279|şan ve servet peşinde.
+0280|Kaderini bulmak için buraya geldi…
+0281|oni diyarı
+0282|Burada hiçbir şey görünmüyor. İpi ve taşları izliyorsun.
+0283|Üç yaz yağmursuz, sonra bir yaz fazla.
+0284|Pirinç filizlendi, sarardı ve hiçbir şey vermedi.
+0285|Gelecek yılın tohumlarını yediler,
+0286|sonra kökleri, sonra dut ağaçlarının kabuğunu.
+0287|Daimyō'nun ambarları şehre gitti.
+0288|Köy boşaldı, kapı kapı.
+0289|Kalanlar hâlâ biraz yürüyor.
+0290|Sonra artık yürümüyorlar.
+0291|Setlerde artık kimse vurmuyor.
+0292|Düşeni topluyorlar ve günleri sayıyorlar.
+0293|"Geçen her silahlı adama:
+0294|toprağın kolu eksik, kılıcı değil.
+0295|Dur. Biç. Yiyeceksin."
+0296|PİRİNÇ TARLALARI
+0297|Toprağın kolu eksik. Kılıcın demetleri kesecek.
+0298|Burada savaş bitti. Köylülere kimse söylemedi.
+0299|Burada sabaha kadar dans edilir. Bazıları dans etmeye gelmedi.
+0300|Kılıcı bileme
+0301|Söğüdün katası
+0302|Deri zırh
+0303|Sōhei keşişleri
+0304|Klan sancağı
+0305|Demir dō
+0306|Kote ve suneate
+0307|Boyunluklu kabuto
+0308|Klan jinbaori'si
+0309|Kılıç kendiliğinden çıkmaz.
+0310|Vur: tıkla ya da boşluk tuşuna bas.
+0311|Koruma dayandığı sürece yürü.
+0312|Dayanmayacak.
+0313|Çıplak bir kılıç hiçbir şey etmez.
+0314|Köye dön.
+0315|Demirci seni bekliyor.
+0316|Yolu demirhaneye kadar izle.
+0317|Kılıca verdiğini, kılıç geri verir.
+0318|Bilemek için bir şey al.
+0319|Köy burada bitmiyor.
+0320|Sağda devam ediyor. Bir bak, sonra yola dön.
+0321|İlki düştü. Devam et — yol uzun.
+0322|Bilmeden öldün. Bu kez köy.
+0323|Köy. Demirhane yolun sonunda.
+0324|Demirci sandığını açıyor.
+0325|Kılıç daha iyi ısırıyor. Köy hâlâ doğuya uzanıyor.
+0326|Bilmen gerekeni biliyorsun. Gerisi yürürken öğrenilir.
+0327|Eğitim: tamamlandı.
+0328|刃 · kılıç
+0329|kırık hâlde bile ×0,15 yerine ×0,45 ısırır
+0330|魂 · ruh
+0331|Uzun lütuf
+0332|dua etmek bir yerine iki puan kazandırır
+0333|İrade
+0334|歩 · yol
+0335|Adım
+0336|Yağmacının gözü
+0337|Önce bir önceki düğümü açmak gerek.
+0338|Bu düğüm en üstte.
+0339|Kalıcı puanların yola dönmeden önce yerleştirilir.
+0340|Hiç puan yok.
+0341|Kendi taşıdığın.
+0342|Sensiz vuranlar.
+0343|Seni ayakta tutan.
+0344|Kılıcı yeniden dövmek
+0345|kılıç kırık — yalnızca ×0,15 ısırıyor
+0346|Satın almak için bir satıra tıkla  ·  Çıkmak için Esc ya da E
+0347|bir etap ötede bir puan
+0348|Puan koymak için bir düğüme tıkla. Her düğüm bir öncekini gerektirir.
+0349|Kalıcı puanlar yola dönmeden önce yerleştirilir. Dua ise onları her an ödünç verir.
+0350|Kapatmak için Esc ya da güneş
+0351|Yol daha ileri gitmiyor. Biri hâlâ nöbette.
+0352|Korumanın çöküyor.
+0353|関守 Bekçi
+0354|Hâlâ nöbette. Demir senin için fazla uzun.
+0355|関守 · düşen zırh
+0356|Zırh fırlıyor. Bir kılıç kapıyor — ve yaklaşıyor.
+0357|関守 · son nefes
+0358|Miğfer toza yuvarlanıyor. Elinde yalnızca bir kütük kaldı.
+0359|鬼灯 Fener Taşıyıcı
+0360|Yedi fener sallanıyor. Sönmüyorlar.
+0361|鬼灯 · gürz
+0362|Dört fener patlıyor. İçlerinden çıkan geri inmiyor.
+0363|鬼灯 · çıplak iplikler
+0364|Sırık kırıldı. Elinde üç iplik ve üç kafatası kaldı.
+0365|軍配 Şahin Generali
+0366|Kendisi vurmuyor. Bir işaret yapıyor ve gök çöküyor.
+0367|軍配 · tachi
+0368|Gunbai çatladı. Kılıcını çekiyor — dövüşmeye karar verdi.
+0369|軍配 · sap
+0370|Şahin geri dönmüyor. Bir sancağı söküp tutuyor.
+0371|泥主 Çamur Ustası
+0372|Orak zincirin ucunda savruluyor. Su kıpırdamıyor.
+0373|泥主 · orak
+0374|Zincir kopuyor. Sana gelmek zorunda — ve su yükseliyor.
+0375|泥主 · çıplak eller
+0376|Orak sete saplanmış. Su baldırına çıkıyor.
+0377|吹雪主 Tipi Ustası
+0378|Üflüyor. Nerede bittiği görünmüyor.
+0379|吹雪主 · kıymıklar
+0380|Gövdenin buzu çatlıyor. İçinde sıkışmış olan uçup gidiyor.
+0381|吹雪主 · altındaki adam
+0382|Kar üstünden dökülüyor. Yaşlı, çok zayıf bir adam.
+0383|Dalganın üstünden atlıyorsun.
+0384|Suyun altında kayboluyor. Davula kulak ver.
+0385|一閃 — geçidi tuttun. Zırhı korumasıyla birlikte gidiyor.
+0386|Zırh çöküyor. Her şeyi almadın ama geri çekiliyor.
+0387|Yine de çöküyor — üstüne.
+0388|一閃 — geçit uçtan uca tutuldu.
+0389|一閃 — tempo tutuldu. Demir geldiği yere dönüyor.
+0390|Zamanın yalnızca yarısını aldın. Demir yine de geçiyor.
+0391|Demir geçti. Toparlanıyor — şimdi.
+0392|Demirin altında bir şey çöktü. Donuyor — şimdi.
+0393|Kaybedecek bir şeyi kalmadı. Donuyor — şimdi.
+0394|Altın bir kılıç alıyorsun.
+0395|Bekçi diz çöküyor. Kimse onu kaldırmaya gelmeyecek.
+0396|Oni seni itiyor. Bir etap geri düşüyorsun.
+0397|kırık
+0398|savaşta düştü
+0399|çekildi
+0400|Miras alınan her özellik, önceki kuşakların özelliklerine eklenir.
+0401|Yürümek için oklar, ZQSD ya da tıkla. Etkileşim için E.
+0402|此れでよし  YOLU İZLE
+0403|此れでよし  BU
+0404|里 KÖYE DÖN
+0405|Yol geri dönmez. Köyün kendi kapısı var.
+0406|giriş
+0407|籤 rastgele
+0408|素 orijinal
+0409|kullanımda
+0410|Bir parçaya tıkla  ·  yola devam etmek için çarpı ya da Esc
+0411|Bir parçaya tıkla  ·  çıkmak için çarpı ya da Esc
+0412|Gölge
+0413|Taş
+0414|Gümüş
+0415|Kemikhane
+0416|Silme
+0417|Nakliye
+0418|Eşik
+0419|Mağara
+0420|bir karşılaşma
+0421|uğrak
+0422|mola
+0423|seyyar satıcı
+0424|Sunak
+0425|DUA ET
+0426|DİNLEN
+0427|Seyyar satıcı
+0428|SAT
+0429|O
+0430|ONUNLA KONUŞ
+0431|Levha
+0432|OKU
+0433|Devşirici
+0434|Ambar
+0435|Kapı
+0436|KÖYE GİR
+0437|Yol
+0438|YOLU İZLE
+0439|Fırça
+0440|Henüz kimseyle karşılaşmadın.
+0441|Haydut
+0442|Pusu okçusu
+0443|Geçit
+0444|Torii
+0445|Demirhane
+0446|BİLEME
+0447|Kuyu
+0448|SU ÇEK
+0449|Han
+0450|DEVŞİR
+0451|Tapınak
+0452|EMEKLİ OL
+0453|Eskici
+0454|Boyacı
+0455|GÖRÜNÜMÜ DEĞİŞTİR
+0456|Zırhhane
+0457|Tarlalar
+0458|TARLALARA İN
+0459|Gübre
+0460|Daha iyi orak
+0461|Savak
+0462|Kaz
+0463|Boru
+0464|Ek
+0465|Sil
+0466|PARSELİN PLANI
+0467|en üstte
+0468|Uzun nefes
+0469|GEÇİT
+0470|ŞENLİK GECESİ
+0471|bir kılıcın günlüğü
+0472|BAŞLA
+0473|Kıpırdamayan ruh
+0474|Merhem
+0475|Okçular
+0476|Ağız
+0477|Sabit ağız
+0478|İlk kan
+0479|Eğilmez kılıç
+0480|İnzivaya çekilme
+0481|Başak toplayıcı
+0482|Talih
+0483|DEMİRHANE
+0484|HAN
+0485|ZIRHHANE
+0486|keselerde
+0487|YOL
+0488|Oni düşüyor.
+0489|Senden önce hiçbir kuşak yok. Bu kılıcı taşıyan ilk kişisin.
+0490|BİR ŞEYE YAKLAŞ
+0491|BİR YERE YAKLAŞ
+0492|VUR
+0493|BOŞLUK
+0494|kullanımda
+0495|Bekçi
+0496|BOYACI
+0497|KILICI TAŞIYAN
+0498|GÖRÜNÜM
+0499|Önden üç
+0500|Önden iki
+0501|Yürümek için sahneye, eylem için düğmeye dokun.
+0502|BAŞ
+0503|Topuz
+0504|Alın bandı
+0505|Kâkül
+0506|Dağınık saç
+0507|Kazınmış baş
+0508|Eboshi
+0509|Jingasa
+0510|Baş bezi
+0511|Kasa
+0512|Amigasa
+0513|Kukuleta
+0514|Sepet
+0515|Kabuto
+0516|MASKE
+0517|Çıplak yüz
+0518|Hachigane
+0519|Keten bant
+0520|Menpō
+0521|Tilki
+0522|Hyottoko
+0523|Hannya
+0524|GİYSİ
+0525|Kataginu
+0526|Arma
+0527|Tasuki
+0528|Zincir zırh
+0529|Kesa
+0530|Haori
+0531|Dō-maru
+0532|SIRT
+0533|Sırtta bir şey yok
+0534|Sırtta şapka
+0535|Karga
+0536|Saman pelerin
+0537|Horo
+0538|Sancak
+0539|KEMER
+0540|Yalnız obi
+0541|Kumaş
+0542|Inrō
+0543|Matara
+0544|Kalça zırhı
+0545|Tespih
+0546|nefes alıyorsun. Koruma yenilendi.
+0547|bir seyyar satıcı senden {0} kılıcı {2} 銭'ye alıyor.
+0548|seyyar satıcının bugün sana verecek bir şeyi yok.
+0549|kemerin altında eğiliyorsun. Kılıç daha hafif geliyor.
+0550|Senden {0} kılıcı {2} 銭'ye alıyor.
+0551|İnzivaya çekilme sana {0} yol veriyor
+0552|seninle birlikte ölecek.
+0553|bir puan
+0554|{0} puan
+0555|Demirci {0} 銭 istiyor. Sende yok.
+0556|{0} öldürüldü
+0557|karşılaşma {0}
+0558|{0} sıra {2}
+0559|büyür ×{0}
+0560|havuz başına {0} demet
+0561|{0} demete ihtiyacın var. Sende {1} var.
+0562|{0} havuz biçiyorsun
+0563|{0} demet
+0564|savak yok
+0565|{0} savak
+0566|havuz {0}, bunların {1} tanesi sulu
+0567|ekili {0}, bunların {1} tanesi büyüyor
+0568|demetler
+0569|{0} sıra açık
+0570|Kova boş çıkıyor. {0} sn daha.
+0571|Kovanın dibinde bir adak: {0} 銭.
+0572|{0} demeti tanesi {1} 銭'den satıyorsun: {2} 銭.
+0573|{0} altın kılıcı {3} 銭'ye satıyorsun.
+0574|Hesap yüklendi: etap {0}.
+0575|Yol açılıyor — etap {0} · önünde {1} adam
+0576|Yol açılıyor — etap {0} · önünde {1} adam
+0577|Kılıç {0} · {1} kişisine geçiyor.
+0578|Etap {0}'da düşüyorsun. Kılıç senden sağ kalıyor.
+0579|vuruş başına +{0}
+0580|vuruş ×{0}
+0581|alınan hasar −%{0}
+0582|saniyede +%{0} koruma
+0583|saniyede {0}
+0584|her şey ×{0}
+0585|+{0} koruma
+0586|koruma ×{0}
+0587|{0} şans puanı daha az çentik açar
+0588|her düşmana ilk vuruş ×{0}
+0589|azami koruma {0}'a çıkarıldı
+0590|kutsama {0} sn sürer
+0591|halefiyet onuru ×{0}
+0592|koşu ×{0}
+0593|toplanan mon ×{0}
+0594|altın kılıçlar +{0} şans puanı
+0595|%{0} ihtimalle iki kez vurur
+0596|{0} çentik, hasar −%{1}
+0597|seviye {0}
+0598|{0} / {1} parça
+0599|sonraki puan {0} etap sonra
+0600|her üç etapta bir puan — en iyi etap {0}, yani {1} kalıcı puan · {4} · {5} duadan ödünç
+0601|{0} yerleştirilecek
+0602|kilitli
+0603|seviye 1'de: {0}
+0604|Hepsini geri almak için R
+0605|Eğitim: adım {0}/{1}
+0606|{0} etap {1}'de, {2} ölümden sonra
+0607|{0} 銭 eksik. Bedeli {1}.
+0608|Kilitli. Köyün boyacısı bunu {0} 銭'ye satıyor.
+0609|{0} 銭 eksik.
+0610|ATLA ›
+0611|Mon
+0612|Yol
+0613|Koruma
+0614|Etap
+0615|{0} / {1} adam
+0616|{0} / {1} adam
+0617|{0} 〈{1}〉
+0618|Çentikler
+0619|Altın kılıçlar
+0620|Vuruş başına
+0621|Saniyede
+0622|獣 BESTİYARİ
+0623|装 GÖRÜNÜM
+0624|道 YOL
+0625|導 REHBER
+0626|族 SOY
+0627|⛶ TAM EKRAN
+0628|⛶ ÇIK
+0629|✕ KAPAT
+0630|Bestiyari
+0631|Yolun karşına çıkardıkları.
+0632|Soy
+0633|♪ ses
+0634|atmosfer
+0635|efektler
+0636|Ses
+0637|Dil
+0638|Mürekkep savaş sahnesi
+0639|Kısayol: V
+0640|Kısayol: B
+0641|Görünümü değiştir
+0642|Yol — yerleştirilecek puanlar
+0643|Rehber — kısayol: G
+0644|Tam ekran — kısayol: F
+0645|Vur — tıkla ya da boşluk tuşu
+0646|Ok yağmuru
+0647|Bir okçu sırası sırttan ateş ediyor: yaylım düşmanın üstüne iniyor.
+0648|Ejderha nefesi
+0649|Mürekkepten bir ejderha gökten iniyor ve alevini düşmanın üstüne üflüyor.
+0650|Raijin'in şimşeği
+0651|Raijin davullarına vuruyor: peş peşe düşen üç yıldırım.
+0652|Tengu'nun kılıçları
+0653|Bir tengu gökten dalıp havayı kesiyor: beş rüzgâr bıçağı.
+0654|Kızıl ay
+0655|Ay kızıl doğuyor: yenilenlerin ruhları ısırmaya geri dönüyor.
+0656|her {0} sn · gücünün %{1}'i
+0657|Türbe
+0658|DİZ ÇÖK
+0659|Bir sunak, bir çan. Burada öğrendiğin, ara sıra yerine vurur.
+0660|TÜRBE
+0661|Yerine vuran.
+0662|導 Rehber
+0663|Yapabileceğin her şey, satın alabileceğin her şey — ve sensiz oynanan.
+0664|{0} 銭 eksik
+0665|✓ erişilebilir
+0666|Kılıcının kendi başına yaptığı
+0667|Dövmen gerekmiyor: düşmana ulaştığın anda <em>müttefiklerin her saniye düşmana vurur</em>, ellerin boşta olsa bile. Onlara ne kadar çok ödersen, oyun sensiz o kadar çok akar — ilerlemenin kalbi budur.
+0668|oto hasar / saniye
+0669|vuruş başına hasar
+0670|geri kazanılan koruma / saniye
+0671|genel çarpan
+0672|Henüz müttefikin yok: <em>han</em> (köyde) ilk Rōnin'i {0} 銭'ye tutar. Kendi kendine ilerleyen bir oyunun ilk adımı bu.
+0673|Bir vuruş, müttefiklerinin {0} saniyesine bedel.
+0674|Hana yatırım yap: vurmak artık en iyi hasar kaynağın değil.
+0675|Ordun artık kolundan daha istikrarlı.
+0676|Müttefikler — saniyede hasar
+0677|seviye {0} · şimdi {1} hasar/sn
+0678|henüz devşirilmedi
+0679|seviye başına +{0}/sn
+0680|★ en iyi fiyat-performans
+0681|hasar/sn başına {0} 銭
+0682|<em>her şeyi</em> çarpar: vuruşları ve müttefikleri.
+0683|seviye {0} → ×{1}
+0684|henüz satın alınmadı
+0685|her seviye +%{0} ekler
+0686|術 Türbenin sanatları
+0687|— geri dönen olaylar
+0688|<em>Türbede</em> (köy, demirhanenin solunda) sanatlar öğrenirsin: her 8 ila 30 saniyede bir <em>gökten bir şey iner</em> — oklar, ejderha, yıldırım, tengu, ay — ve yerine düşmana vurur. Bir sanatın her seviyesi <em>gücünün bir yüzdesini</em> ekler (oto hasar + saniyede 3 vuruş): iyi yaşlanır, çünkü her şeyle birlikte büyür. Bir düşmana ulaştığın anda tetiklenir, <em>varise geçer</em> ama bekçi geçitlerinde susar.
+0689|her {0} sn
+0690|gücünün %{0}'i (≈ atış başına {1} hasar{2})
+0691|, sonraki {0} sn sonra
+0692|, hazır
+0693|Diğer otomatik mekanikler
+0694|Yürüyüş
+0695|Kahraman düşmandan düşmana kendi kendine ilerler. Vurmak, düşmana ulaşana kadar koşuyu hızlandırır{0}.
+0696|(adım ×{0})
+0697|Koruma sürekli geri verir, savaşın ortasında bile. {0}
+0698|Bugün: saniyede %{0}.
+0699|Henüz satın alınmadı (demirhane).
+0700|Her 30 sn'de bir adak: şimdi <em>{0} 銭</em>. Oto hasarınla büyür — kuyu pasif bir gelirdir.
+0701|Su havuzdan havuza akar ve pirinç kendi kendine büyür ({0} sn). Geriye biçip satmak kalır: eskicide <em>demet başına {1} 銭</em>. Gübre, sıralar ve orak her şeyi hızlandırır.
+0702|açık
+0703|kapalı
+0704|Her halefiyet onur bırakır (her şeyde +%6 hasar, ömür boyu) ve üst üste binen bir özellik: müttefikler, vuruş, ganimet ya da oni sayacı. Kesen, demirhane ve zırhhane varise geçer — ama <em>ordugâh dağılır</em>: müttefikler ve Sancak sıfırlanır, onları yeniden devşirmek sana kalır.
+0705|Geçitler
+0706|Bir bekçi geçidinde çubuklar gösterilir: ne müttefiklerin ne vuruşların sayılır, yalnızca geçidin vuruşu geçer. Elin komutayı yeniden aldığı tek an budur.
+0707|<b>Dikkat:</b> her halefiyette (emeklilik ya da düşüş) <em>müttefiklerin ve Sancak sıfırlanır</em> ve geçici yol puanları silinir. Demirhane, zırhhane, kese, onur ve kalıcı puanlar kalır.
+0708|<b>Strateji:</b> 1) baştan Rōnin tut, 2) 銭 / hasar oranı düzelir düzelmez okçulara, sonra keşişlere geç, 3) Sancak her şeyi çarpar — müttefiklerin vuruşlarından ağır bastığında al, 4) türbenin sanatları gücün sağlamlaşır sağlamlaşmaz karşılığını verir: varise kalan en iyi yatırım bu, 5) sen ilerlerken kuyunun ve pirinç tarlalarının seni zenginleştirmesine izin ver.
+0709|seviye {0}: {1} →
+0710|seviye {0}: {1}
+0711|Kesen: <em>{0} 銭</em>. Her seviye bir öncekinden pahalı (eşyaya göre ×1,14 ile ×2,6 arası).
+0712|鍛 Demirhane
+0713|— kendi taşıdığın
+0714|kırık: yalnızca ×0,15 ısırır
+0715|{0} çentik, hasar −%{1}
+0716|宿 Han
+0717|— sensiz vuranlar
+0718|具 Zırhhane
+0719|— seni ayakta tutan
+0720|術 Türbe
+0721|— geri dönen olaylar (varisle kalır)
+0722|装 Boyacı — görünüm
+0723|{0} giysi parçası
+0724|Baş, maske, giysi, sırt, kemer. Tamamen estetik: hiçbir savaş sayısını değiştirmez. Fiyatlar her parçada artar.
+0725|tüm oyun boyunca
+0726|道 Yol ağacı — puanlar, 銭 değil
+0727|Kalıcı puanlar
+0728|En iyi koşunun her 3 etabında 1 puan ({0} → {1} puan). Boş: <em>{2}</em>. Yola dönmeden önce yerleştirilecek.
+0729|Geçici puanlar
+0730|Mola sunaklarında dua ederek kazanılır (İnzivayla 2) ve kahramanla birlikte ölür. Boş: <em>{0}</em>.
+0731|3 yolda 12 düğüm — <b>kılıç</b> (vuruş, çentikler, ilk kan), <b>ruh</b> (koruma, kutsama, onur), <b>yol</b> (koşu, ganimet, çifte vuruş). Ağacı <em>sahnenin sağ üstündeki güneşe 日</em> dokunarak aç.
+0732|米 Çiftlik — demetler, 銭 değil
+0733|en üstte
+0734|maks
+0735|{0} demet eksik
+0736|Ambardaki demetler: <em>{0}</em>. Eskici onları tanesi {1} 銭'den geri alır — çiftlikten keseye tek geçit.
+0737|店 Yeniden satılanlar
+0738|elde {0}, değeri {1} 銭 (eskici ya da mola seyyar satıcısı)
+0739|Elde bir şey yok. Bazen savaş alanlarında bulunurlar.
+0740|Sonraki satın alımların
+0741|Tüccarlarda henüz açılmadı
+0742|{0} (seviye 1)
+0743|Önündeki yol
+0744|Bölge: {0}
+0745|etap {0}
+0746|bekçin düştü
+0747|bekçi <em>{0}</em>, {1} etap sonra
+0748|şimdilik burada bekçi yok
+0749|etap {0} ile {1} arası
+0750|bekçi {0}
+0751|bekçi yok
+0752|görüldü
+0753|keşfedilecek
+0754|Her 10 etapta bir mola: dinlenme (tam koruma, kılıç 6 çentik onarılır), sunak (yol puanı + kutsama), seyyar satıcı (altın kılıçlarını geri alır), karşılaşma ve <em>köy kapısı</em> — alışverişe dönmenin tek yolu.
+0755|İlerleme hedefleri
+0756|Tapınakta emekli ol
+0757|Şimdi: <em>+{0} onur</em> (+%{1} kalıcı hasar), bir varis kılıcını alır. Savaşta düşmek yarısını kazandırır.
+0758|<em>{0}</em>. etaptan itibaren mümkün (sen {1}'desin). Daha erken düşmek daha az kazandırır ama 4. etaptan sonra asla hiçbir şey olmaz.
+0759|hazır
+0760|Sonraki yol puanı
+0761|en iyi koşunun {0}. etabında (rekor: {1})
+0762|{0} etap
+0763|Yerleştirilecek puanlar
+0764|<em>{0}</em> yerleştirilmemiş puanın var — sağ üstteki güneşe dokun.
+0765|yerleştirilecek
+0766|Açık. Köyden in (tarlalar, en sağda).
+0767|Kapalı: çiftliğin çağrısına uy (mola «çağrı») ya da planı yolun bekçisinden al.
+0768|Soy
+0769|{0} kuşak, onur {2} (+%{3})
+0770|Karşılaşılan her düşman oraya yazılır — BESTİYARİ düğmesi (ya da B tuşu) karşılaşılacakları gösterir.
+0771|Köy
+0772|Bir yolun başında (ilk düşmandan önce), bir halefiyetten sonra ya da bir molanın <em>köy kapısından</em> girilir. Oklar / ZQSD ile yürü ya da sahneye dokun; eylem için <span class="gkey">E</span> (ya da düğme).
+0773|Yola devam et.
+0774|Kılıç bileme, kata, nefes, ruh, zırh, merhem; çentikliyse yeniden döv.
+0775|Rōnin, okçu, keşiş, onmyōji — ve klan Sancağı devşir.
+0776|Koruma: dō, kote, kabuto, jinbaori.
+0777|Sanatları öğren: ok yağmuru, ejderha nefesi, yıldırım, tengu kılıçları, kızıl ay.
+0778|Görünümü değiştir (35 parça, savaşta etkisiz).
+0779|Pirinç demetlerini, sonra altın kılıçları sat.
+0780|Her 30 sn'de bir 銭 adağı (oto hasarınla büyür).
+0781|Emekli ol: halefiyet, onur, yeni kahraman.
+0782|Çiftlik: kaz, bağla, ek, biç, sat.
+0783|Molalar
+0784|Dinlenme
+0785|Tam koruma, 6 çentik onarılır.
+0786|Sunak
+0787|Dua: tam koruma, kutsama (vuruş ×1,6), 1 geçici yol puanı.
+0788|Seyyar satıcı
+0789|Altın kılıçlarını geri alır.
+0790|Karşılaşma
+0791|Yol kenarında bir kadın. Seni hatırlıyor.
+0792|Köy kapısı
+0793|Köye dönüş.
+0794|Çağrı
+0795|Çiftlik seni bekliyor (pirinç tarlaları).
+0796|Tuşlar
+0797|<span class="gkey">Boşluk</span> vur / savuştur · <span class="gkey">E</span> eylem · <span class="gkey">V</span> köy · <span class="gkey">B</span> bestiyari · <span class="gkey">G</span> rehber · <span class="gkey">Esc</span> kapat. Telefonda: büyük kırmızı mühür vurur, köyde yürümek için sahneye dokun.
+0798|Bir oyun
+0799|Yolda bir rōninsin. Her <em>etap</em> bir düşman: ona ulaşmadığın sürece <b>vurmak seni koşturur</b>; temasta yaralar. Ölümün 銭 (ve bazen bir altın kılıç) bırakır. Her 10 etapta bir <em>mola</em>; her bölgenin sonunda davulun ritmiyle dövüşülen bir <em>bekçi</em> (boşluk tuşuyla savuştur).
+0800|Korumanın
+0801|O senin canın. Düşman sana vurduğunda (2. etaptan itibaren) azalır, molalarda, merhemle ya da kutsamayla artar. Sıfırda düşersin: bir varis kılıcını alır ve biraz onur kazanırsın.
+0802|Kılıç aşınır
+0803|Öldürülen her düşman onu çentikleyebilir (100 çentiğe kadar: neredeyse hiç ısırmaz). Demirhanede ya da dinlenerek onar.
+0804|Dört para
+0805|Mon (銭)
+0806|Ganimet, altın kılıçlar, kuyu, satılan pirinç. Yukarıdaki her şeyi satın alır.
+0807|Demetler
+0808|Yalnızca çiftlikten. Sıra, gübre, orak satın alır; 銭 karşılığında satılır.
+0809|Yol puanları
+0810|Kalıcı (rekor ÷ 3) ve geçici (dualar). Yol ağacı.
+0811|Onur
+0812|Halefiyet ya da düşüş. Her şeyde +%6 hasar, sonsuza dek.
+0813|Rehber oyunu okuyamadı ({0}).
+0814|自動 Otomasyon
+0815|銭 Satın al
+0816|次 Sonraki etaplar
+0817|里 Nereye gidilir
+0818|基 Temeller
+0819|Yalnızca görünüm: savaşta etkisiz.
+0820|ad
+0821|koruma
+0822|yürüyüş
+0823|vuruş
+0824|nefes
+0825|koşu
+0826|Çıkmak için Esc ya da E
+0827|{0} puan
+0828|kılıç
+0829|ruh
+0830|yol

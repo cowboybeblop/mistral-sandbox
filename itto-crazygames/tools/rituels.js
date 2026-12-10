@@ -73,7 +73,7 @@ function lancerArt(a,n){
   }
   RIT.fx.push(f);
   bruit("art_"+a.id);
-  note(a.kan+"  "+a.nom+".")
+  note(a.kan+"  "+I18N.tr(a.nom)+".")
 }
 function artCoup(f,share,gros){
   if(mode!=="route"||!E||E.mort||!ROUTE.arret)return;

@@ -1,0 +1,830 @@
+0001|Raw iron
+0002|Plain forge iron, no visible temper. It cuts, that's all.
+0003|Black lacquer
+0004|Lacquered black so it reflects nothing. You see it coming too late.
+0005|Rusted blade
+0006|Pitted to the core. It slept in a barn.
+0007|It drags a little night behind it. No one knows where it came from.
+0008|Cut from a chip of millstone. Heavy, blunt, dull.
+0009|A long bone, polished by hands. It doesn't rust, it splits.
+0010|Iron polished to the last grain. The temper shows like a rib.
+0011|The white blade
+0012|White on paper: you only see it by the emptiness it leaves.
+0013|A ceremonial blade that ended up seeing real use. It throws sparks.
+0014|The light
+0015|You no longer look at the blade, you look at what it lights up.
+0016|Suzuka Pass
+0017|Three-Province Marker
+0018|The empty relay
+0019|The pine bend
+0020|Crow Descent
+0021|The mulberry field
+0022|The river ferry
+0023|The warm spring
+0024|The ferryman's shelter
+0025|The wisteria rest
+0026|The roadside well
+0027|The bamboo forest
+0028|The little torii
+0029|The mossy altar
+0030|The offering grove
+0031|The clearing of ropes
+0032|The crossroads
+0033|The burnt bridge
+0034|The stall under the cedars
+0035|The stone crossing
+0036|The peddler's rest
+0037|The leaning willow
+0038|The sand ford
+0039|The open gate
+0040|The stone bench
+0041|The lantern detour
+0042|The village gate
+0043|The mud wall
+0044|The threshold of roofs
+0045|Banner Hill
+0046|The filled ditch
+0047|The field of pikes
+0048|The low redoubt
+0049|The masterless horses
+0050|The abandoned camp
+0051|The surgeon's tent
+0052|The dying fire
+0053|The shield shelter
+0054|The wounded square
+0055|The field altar
+0056|The hasty steles
+0057|The brazier of the dead
+0058|The stretched rope
+0059|The offering mound
+0060|The red ford
+0061|The field plunderer
+0062|The iron stall
+0063|The overturned convoy
+0064|The spoils market
+0065|The broken-in gate
+0066|The shattered cart
+0067|The banner on the ground
+0068|The plank bridge
+0069|The arrow bank
+0070|The grey stone wall
+0071|The spared hamlet
+0072|The closed gate
+0073|The long dyke
+0074|The square of water
+0075|The low levee
+0076|The flooded field
+0077|The path between two waters
+0078|The earthen marker
+0079|The water-warden's hut
+0080|The shade of the great cedar
+0081|The sluice threshold
+0082|The transplanters' rest
+0083|The bench under the eaves
+0084|The rice-field inari
+0085|The stone foxes
+0086|The little water altar
+0087|The rope over the basin
+0088|The rice granary
+0089|The boatman's stall
+0090|The harvest barter
+0091|The dyke crossing
+0092|The still heron
+0093|The stranded boat
+0094|The green mirror
+0095|The ford crossing
+0096|The water wheel
+0097|The rice-field gate
+0098|The dried-mud wall
+0099|The valley threshold
+0100|The buried marker
+0101|The headwind
+0102|The narrow pass
+0103|The white stones
+0104|The donkey's back
+0105|The dry-stone shelter
+0106|The hollow under the rock
+0107|The lookout's hut
+0108|The fire being relit
+0109|The half-taken refuge
+0110|The six jizō
+0111|The buried torii
+0112|The altar under the ice
+0113|The rope across the pass
+0114|The stone that isn't cold
+0115|The snowshoe peddler
+0116|The salt barter
+0117|The porters' rest
+0118|The stall under the eaves
+0119|The fresh footprint
+0120|The figure in the white
+0121|The crossed step
+0122|The shadow at the rope's edge
+0123|The visible breath
+0124|The low door
+0125|The wall against the wind
+0126|The stone mouth
+0127|The field of embers
+0128|The warm fissure
+0129|The ash ford
+0130|The black columns
+0131|The bridge of cries
+0132|The eye of calm
+0133|The dry cave
+0134|The salt circle
+0135|The hollow rock
+0136|The overturned altar
+0137|The broken rope
+0138|The split torii
+0139|The singing stone
+0140|The bottomless well
+0141|The soul-scaler
+0142|The shadow barter
+0143|The faceless stall
+0144|The soot counter
+0145|The black-water mirror
+0146|The seated figure
+0147|The step in the ash
+0148|The echo of the road
+0149|The lone lantern
+0150|The ash arch
+0151|The wall of a hundred hands
+0152|The breathing gate
+0153|The lower village farm
+0154|a place of reflection
+0155|A water-hollowed stone, a rope, a bell. No one.
+0156|The rest-stop shelter
+0157|A bench, a thatched roof, a fire still smoking.
+0158|He walked ten leagues today and will walk ten more tomorrow.
+0159|She stopped at the roadside. She doesn't seem in a hurry.
+0160|A freshly painted board at the edge of a field no one has trampled.
+0161|LISTEN
+0162|A man sitting on a straw bale. He carries no weapon.
+0163|ANSWER THE CALL
+0164|The roof overhangs everywhere. Underneath: grain, and room.
+0165|The low wall, the arch, and beyond: rooftops you know.
+0166|The road continues east.
+0167|The bell fades. Your blade feels lighter.
+0168|"Drifters, men and soldiers of every kind, come and learn rice farming at the village!"
+0169|"Sit down. I'll tell you why they're calling you."
+0170|"The war is over, you know. Didn't anyone tell you?"
+0171|"We're short of hands. We don't ask where you come from."
+0172|"Your blade is no use here. It'll cut sheaves nicely."
+0173|"Three meals, a roof. That's more than your lord left you."
+0174|You set your pack down under the eaves. For the first time since Sekigahara, no one is watching your hand.
+0175|The farm path leads back down to the lower village.
+0176|You have already prayed here.
+0177|You kneel before the altar.
+0178|There is nothing left to do here.
+0179|You catch your breath and rewind the edge. Guard restored.
+0180|You catch your breath. Guard restored.
+0181|"Come back when you've found something that shines."
+0182|to the village
+0183|Drifters, men and soldiers
+0184|of every kind, come and learn
+0185|rice farming at the village!
+0186|A brush with a bamboo shaft. The silk at the tip is still stiff.
+0187|Road ink
+0188|An ink stick pressed from the earth of this place. Every region has its own.
+0189|The blank plan
+0190|A roll of heavy paper, ruled with thread. A plot, not yet drawn.
+0191|Your blade breaks. It must be reforged.
+0192|The edge of your blade is dulling.
+0193|Your blade is intact.
+0194|The blade is reforged. The edge is clean.
+0195|gang leader
+0196|a woman steps aside to let you pass. She doesn't lower her eyes.
+0197|she's there again. She looks at you longer than she should.
+0198|she was waiting for you this time. She says nothing, but she smiles.
+0199|she hands you a flask of water without a word.
+0200|she walks a while beside you, then stops. "Come back."
+0201|Fallen rōnin
+0202|Armored general 武者
+0203|The land of the oni
+0204|The battlefield
+0205|Siege archer
+0206|The rice fields
+0207|Peasant 百姓
+0208|Levee archer
+0209|The man in the mino 蓑
+0210|The village headman 庄屋
+0211|The festival night
+0212|Master pyrotechnist 火工
+0213|The demon of faces 面鬼
+0214|The festival master 祭主
+0215|Another land looms.
+0216|Beyond: the road, and what it drags along.
+0217|The blacksmith recognizes a well-kept blade.
+0218|The water is cool. Villagers leave offerings here.
+0219|You drink here, and find hands for hire.
+0220|The monks have nothing to sell you. Only to take back.
+0221|He buys anything that shines, never asking where it came from.
+0222|He dyes, cuts, retailors.
+0223|GEAR UP
+0224|The armorer laces, rivets and pads. He won't ask where you're going.
+0225|The village ends here. Below: water and bare earth.
+0226|crouched on the well's rim
+0227|leaning on the inn, gourd in hand
+0228|neck stretched above a roof
+0229|hopping between the stalls
+0230|sitting in front of the temple
+0231|Open a row
+0232|It's already at the end.
+0233|at the far end, on the river
+0234|water passes from one basin to the next
+0235|cross what isn't dug
+0236|in a flooded basin
+0237|leave fallow
+0238|This row isn't open yet. It's earned at the stake, in sheaves.
+0239|The sluice is cut into the far levee, against the river.
+0240|The earth must be turned first.
+0241|This basin is dry. Bring it water; it will flow on to its neighbors by itself.
+0242|the top of the sheet is the far end of the field · the river runs along the top
+0243|the river
+0244|you are here
+0245|E · unroll the plan
+0246|E · go back up to the village
+0247|E · reap
+0248|It isn't ripe yet.
+0249|Nothing to reap here.
+0250|the village continues
+0251|Later. The blacksmith first — he's the one holding your blade.
+0252|The monks look at you. You haven't walked enough.
+0253|This land belongs to no one. Answer the call, at the lower village farm.
+0254|Game saved.
+0255|Can't save: browser storage is full or blocked.
+0256|saved
+0257|道 TAKE THE ROAD
+0258|里 TO THE VILLAGE
+0259|Steady hand
+0260|strike ×1.12
+0261|allies ×1.12
+0262|Sharp eye
+0263|mon ×1.15
+0264|Still heart
+0265|oni +7 s
+0266|Iron grip
+0267|all ×1.07
+0268|Battle of Sekigahara
+0269|October 21, 1600
+0270|Two hundred thousand men face each other in a valley of Mino,
+0271|drowned in mist, at dawn on October 21, 1600.
+0272|In six hours it is all decided. The Eastern army prevails,
+0273|Tokugawa Ieyasu becomes master of Japan,
+0274|and the wars of the armed country come to an end.
+0275|With them vanishes the livelihood of tens of thousands
+0276|of warriors. They have no lord, no pay,
+0277|nothing left but their blade.
+0278|And so our hero set out in search
+0279|of glory and fortune.
+0280|He came here to find his destiny…
+0281|the land of the oni
+0282|You see nothing here. You follow the rope, and the stones.
+0283|Three summers without rain, then one summer too many.
+0284|The rice sprouted, yellowed, and gave nothing.
+0285|They ate next year's seed,
+0286|then the roots, then the bark of the mulberries.
+0287|The daimyō's granaries have gone to the city.
+0288|The village emptied, door after door.
+0289|Those who stayed still walk a little.
+0290|Then they walk no more.
+0291|On the levees, no one transplants anymore.
+0292|They gather what falls, and count the days.
+0293|"To any man-at-arms passing by:
+0294|the land lacks hands, not swords.
+0295|Stop. Harvest. You will eat."
+0296|THE RICE FIELDS
+0297|The land lacks hands. Your blade will cut the sheaves.
+0298|The war is over here. No one told the peasants.
+0299|They dance here until morning. Some didn't come to dance.
+0300|Sharpen the blade
+0301|Willow kata
+0302|Leather armor
+0303|Sōhei monks
+0304|Clan banner
+0305|Iron dō
+0306|Kote and suneate
+0307|Chin-guard kabuto
+0308|Clan jinbaori
+0309|The blade doesn't leave by itself.
+0310|Strike: click, or press the space bar.
+0311|Walk as long as your guard holds.
+0312|It won't hold.
+0313|A bare blade is worth nothing.
+0314|Go back to the village.
+0315|The blacksmith is waiting.
+0316|Follow the path to the forge.
+0317|What you give the blade, the blade returns.
+0318|Buy something to sharpen with.
+0319|The village doesn't end here.
+0320|It goes on to the right. Take a look, then take the road again.
+0321|The first one has fallen. Keep going — the road is long.
+0322|You died ignorant. The village, this time.
+0323|The village. The forge is at the end of the path.
+0324|The blacksmith opens his chest.
+0325|The blade bites better. The village stretches further east.
+0326|You know what you need to know. The rest is learned on the road.
+0327|Tutorial: complete.
+0328|刃 · the blade
+0329|broken, it still bites at ×0.45 instead of ×0.15
+0330|魂 · the soul
+0331|Long grace
+0332|praying earns two points instead of one
+0333|Will
+0334|歩 · the road
+0335|Stride
+0336|Looter's eye
+0337|Open the previous node first.
+0338|This node is maxed out.
+0339|Your permanent points are placed before you take the road again.
+0340|No points available.
+0341|What you carry yourself.
+0342|Those who strike without you.
+0343|What keeps you standing.
+0344|Reforge the blade
+0345|the blade is broken — it only bites at ×0.15
+0346|Click a line to buy it  ·  Esc or E to step out
+0347|one point, one stage away
+0348|Click a node to place a point. Each node requires the previous one.
+0349|Permanent points are spent before you take the road again. Prayer lends them at any time.
+0350|Esc or the sun to close
+0351|The road goes no further. Someone still holds the post.
+0352|Your guard gives way.
+0353|関守 the Warden
+0354|He still holds the post. The iron is too long for you.
+0355|関守 · the fallen armor
+0356|The armor has burst. He takes a sword — and closes in.
+0357|関守 · the last breath
+0358|The helmet rolls in the dust. He has only a stump left.
+0359|鬼灯 the Lantern Bearer
+0360|Seven lanterns sway. They do not go out.
+0361|鬼灯 · the flail
+0362|Four lanterns burst. What comes out doesn't go back down.
+0363|鬼灯 · the bare strings
+0364|The pole has broken. He has three strings and three skulls left.
+0365|軍配 the General of the Hawk
+0366|He doesn't strike himself. He gives a sign, and the sky falls.
+0367|軍配 · the tachi
+0368|The gunbai is split. He draws — he has decided to fight.
+0369|軍配 · the shaft
+0370|The hawk does not return. He tears down a banner and holds it.
+0371|泥主 the Master of Mud
+0372|The sickle flies at the end of the chain. The water doesn't move.
+0373|泥主 · the sickle
+0374|The chain snaps. He has to come to you — and the water rises.
+0375|泥主 · bare hands
+0376|The sickle stays planted in the dyke. The water reaches your calf.
+0377|吹雪主 the Master of the Blizzard
+0378|He breathes. You can't see where he ends.
+0379|吹雪主 · the shards
+0380|The ice of his chest cracks. What was trapped inside flies free.
+0381|吹雪主 · the man beneath
+0382|Snow falls from him. He is an old man, and very thin.
+0383|You pass over the wave.
+0384|He vanishes under the water. Listen to the drum.
+0385|一閃 — you held the pass. His armor goes with his guard.
+0386|The armor gives. You didn't take it all, but he steps back.
+0387|It gives anyway — on you.
+0388|一閃 — the pass is held from end to end.
+0389|一閃 — the beat is held. The iron goes back where it came from.
+0390|You only took half the time. The iron gets through anyway.
+0391|The iron has passed. He recovers — it's now.
+0392|Something gave way under the iron. He braces — it's now.
+0393|He has nothing left to lose. He braces — it's now.
+0394|You pick up a gilded blade.
+0395|The guardian bends his knee. No one will come to lift him.
+0396|The oni pushes you back. You fall back one stage.
+0397|broken
+0398|fell in battle
+0399|retired
+0400|Each inherited trait adds to those of earlier generations.
+0401|Arrow keys, WASD or click to walk. E to act.
+0402|此れでよし  TAKE THE ROAD
+0403|此れでよし  THIS ONE
+0404|里 BACK TO THE VILLAGE
+0405|The road doesn't go back. The village has its gate.
+0406|enter
+0407|籤 random
+0408|素 original
+0409|worn
+0410|Click a piece  ·  the cross or Esc to take the road
+0411|Click a piece  ·  the cross or Esc to step out
+0412|The shadow
+0413|The stone
+0414|The silver
+0415|The charnel
+0416|The ledge
+0417|The portage
+0418|The threshold
+0419|The cavern
+0420|an encounter
+0421|passing through
+0422|rest stop
+0423|peddler
+0424|The altar
+0425|PRAY
+0426|REST
+0427|The peddler
+0428|SELL
+0429|She
+0430|TALK TO HER
+0431|The signboard
+0432|READ
+0433|The recruiter
+0434|The granary
+0435|The gate
+0436|ENTER THE VILLAGE
+0437|The road
+0438|TAKE THE ROAD
+0439|The brush
+0440|You haven't met anyone yet.
+0441|Bandit
+0442|Ambush archer
+0443|The pass
+0444|The torii
+0445|The forge
+0446|SHARPEN
+0447|The well
+0448|DRAW WATER
+0449|The inn
+0450|RECRUIT
+0451|The temple
+0452|RETIRE
+0453|The junk dealer
+0454|The dyer
+0455|CHANGE LOOK
+0456|The armory
+0457|The fields
+0458|GO DOWN TO THE FIELDS
+0459|Manure
+0460|Better sickle
+0461|Sluice
+0462|Dig
+0463|Pipe
+0464|Sow
+0465|Erase
+0466|THE PLOT PLAN
+0467|at the end
+0468|Long breath
+0469|THE PASS
+0470|THE FESTIVAL NIGHT
+0471|chronicle of a blade
+0472|BEGIN
+0473|Still spirit
+0474|Salve
+0475|Archers
+0476|Edge
+0477|Steady edge
+0478|First blood
+0479|Unbending blade
+0480|Reflection
+0481|Gleaner
+0482|Fortune
+0483|THE FORGE
+0484|THE INN
+0485|THE ARMORY
+0486|in purse
+0487|THE WAY
+0488|The oni falls.
+0489|No generation before you. You are the first to carry this blade.
+0490|APPROACH SOMETHING
+0491|APPROACH A PLACE
+0492|STRIKE
+0493|SPACE
+0494|equipped
+0495|The guardian
+0496|THE DYER
+0497|THE ONE WHO TAKES THE BLADE
+0498|THE LOOK
+0499|Three abreast
+0500|Two abreast
+0501|Touch the scene to walk, the button to act.
+0502|HEAD
+0503|The topknot
+0504|The headband
+0505|The forelock
+0506|Loose hair
+0507|The shaved head
+0508|The eboshi
+0509|The jingasa
+0510|The head cloth
+0511|The kasa
+0512|The amigasa
+0513|The hood
+0514|The basket
+0515|The kabuto
+0516|MASK
+0517|Bare face
+0518|The hachigane
+0519|The linen band
+0520|The menpō
+0521|The fox
+0522|Hyottoko
+0523|Hannya
+0524|CLOTHING
+0525|The kataginu
+0526|The crest
+0527|The tasuki
+0528|The mail coat
+0529|The kesa
+0530|The haori
+0531|The dō-maru
+0532|BACK
+0533|Nothing on the back
+0534|The hat on the back
+0535|The crow
+0536|The straw cape
+0537|The horo
+0538|The banner
+0539|BELT
+0540|The obi alone
+0541|The cloth
+0542|The inrō
+0543|The gourd
+0544|The tassets
+0545|The prayer beads
+0546|you catch your breath. Guard restored.
+0547|a peddler buys {0} blade[0:|s] from you for {2} 銭.
+0548|the peddler has nothing for you today.
+0549|you bow beneath the arch. Your blade feels lighter.
+0550|He buys {0} blade[0:|s] from you for {2} 銭.
+0551|Reflection earns you {0} of Way
+0552|it will die with you.
+0553|one point
+0554|{0} points
+0555|The blacksmith wants {0} 銭. You don't have it.
+0556|{0} slain
+0557|encounter {0}
+0558|{0} row[0:|s] of {2}
+0559|grows ×{0}
+0560|{0} sheaf[0:|ves] per basin
+0561|You need {0} sheaves. You have {1}.
+0562|You reap {0} basin[0:|s]
+0563|{0} sheaf[0:|ves]
+0564|no sluice
+0565|{0} sluice[0:|s]
+0566|basins {0} of which {1} flooded
+0567|sown {0} of which {1} growing
+0568|sheaves
+0569|{0} row[0:|s] open
+0570|The bucket comes up empty. {0} s more.
+0571|An offering at the bottom of the bucket: {0} 銭.
+0572|You sell {0} sheaves at {1} 銭 each: {2} 銭.
+0573|You sell {0} gilded blade[0:|s] for {3} 銭.
+0574|Account loaded: stage {0}.
+0575|The Way opens — stage {0} · {1} men ahead of you
+0576|The Way opens — stage {0} · {1} man ahead of you
+0577|The blade passes to {0} · {1}.
+0578|You fall at stage {0}. The blade outlives you.
+0579|+{0} per strike
+0580|strike ×{0}
+0581|damage taken −{0} %
+0582|+{0} % guard per second
+0583|{0} per second
+0584|all ×{0}
+0585|+{0} guard
+0586|guard ×{0}
+0587|chips {0} luck points less
+0588|the first blow struck on each enemy ×{0}
+0589|maximum guard raised to {0}
+0590|the blessing lasts {0} s
+0591|succession honor ×{0}
+0592|run ×{0}
+0593|mon collected ×{0}
+0594|gilded blades +{0} luck points
+0595|{0} % chance to strike twice
+0596|{0} nicks, damage −{1} %
+0597|rank {0}
+0598|{0} / {1} pieces
+0599|next point in {0} stage[0:|s]
+0600|one point every three stages — best stage {0}, i.e. {1} permanent point[1:|s] · {4} · {5} lent by prayer
+0601|{0} to place
+0602|locked
+0603|at rank 1: {0}
+0604|R to take everything back
+0605|Tutorial: step {0}/{1}
+0606|{0} at stage {1}, after {2} deaths
+0607|You are short {0} 銭. It costs {1}.
+0608|Locked. The village dyer sells it for {0} 銭.
+0609|You are short {0} 銭.
+0610|SKIP ›
+0611|Mon
+0612|Way
+0613|Guard
+0614|Stage
+0615|{0} / {1} man
+0616|{0} / {1} men
+0617|{0} 〈{1}〉
+0618|Nicks
+0619|Gilded blades
+0620|Per strike
+0621|Per second
+0622|獣 BESTIARY
+0623|装 LOOK
+0624|道 WAY
+0625|導 GUIDE
+0626|族 LINEAGE
+0627|⛶ FULLSCREEN
+0628|⛶ EXIT
+0629|✕ CLOSE
+0630|Bestiary
+0631|What the road has put in your path.
+0632|The lineage
+0633|♪ sound
+0634|ambience
+0635|effects
+0636|Sound
+0637|Language
+0638|Ink-wash combat scene
+0639|Shortcut: V
+0640|Shortcut: B
+0641|Change look
+0642|The Way — points to place
+0643|Guide — shortcut: G
+0644|Fullscreen — shortcut: F
+0645|Strike — click or space bar
+0646|Arrow Rain
+0647|A row of archers fires from the ridge: the volley falls on the enemy.
+0648|Dragon's Breath
+0649|An ink dragon descends from the sky and breathes its flame on the enemy.
+0650|Raijin's Lightning
+0651|Raijin beats his drums: three bolts, falling one after another.
+0652|Tengu Blades
+0653|A tengu dives from the sky and slices the air: five blades of wind.
+0654|Scarlet Moon
+0655|The moon rises red: the souls of the vanquished come back to bite.
+0656|every {0} s · +{1} % of your power
+0657|The shrine
+0658|KNEEL
+0659|An altar, a bell. What is learned here strikes for you, from afar, now and then.
+0660|THE SHRINE
+0661|What strikes in your place.
+0662|導 The guide
+0663|Everything you can do, everything you can buy — and what plays on without you.
+0664|{0} 銭 short
+0665|✓ affordable
+0666|What your blade does by itself
+0667|You don't need to hammer away: <em>your allies strike the enemy every second</em>, once you've reached it, even with hands off. The more you pay them, the more the game runs without you — it's the heart of progression.
+0668|auto damage / second
+0669|damage per strike
+0670|guard restored / second
+0671|global multiplier
+0672|You have no ally yet: <em>the inn</em> (in the village) hires the first Rōnin for {0} 銭. It's the first step toward a game that moves on its own.
+0673|One strike is worth {0} second[0:|s] of your allies.
+0674|Invest in the inn: tapping is no longer your best source of damage.
+0675|Your army is already steadier than your arm.
+0676|Allies — damage per second
+0677|rank {0} · {1} damage/s right now
+0678|not recruited yet
+0679|+{0}/s per rank
+0680|★ best value
+0681|{0} 銭 per damage/s
+0682|multiplies <em>everything</em>: strikes and allies.
+0683|rank {0} → ×{1}
+0684|not bought yet
+0685|each rank adds +{0} %
+0686|術 The shrine arts
+0687|— events that come back
+0688|At the <em>shrine</em> (village, left of the forge), you learn arts: every 8 to 30 seconds, <em>something descends from the sky</em> — arrows, dragon, lightning, tengu, moon — and strikes the enemy in your place. Each rank of an art adds <em>a percentage of your power</em> (auto damage + 3 strikes per second): it ages well, since it grows with everything else. They trigger as soon as you've reached an enemy, <em>pass down to the heir</em>, but fall silent during guardian passages.
+0689|every {0} s
+0690|+{0} % of your power (≈ {1} damage per trigger{2})
+0691|, next in {0} s
+0692|, ready
+0693|The other automatic mechanics
+0694|The march
+0695|The hero walks on alone from enemy to enemy. Tapping speeds up the run until you reach the enemy{0}.
+0696|(stride ×{0})
+0697|Restores guard continuously, even mid-fight. {0}
+0698|Today: {0} % per second.
+0699|Not bought yet (forge).
+0700|An offering every 30 s: <em>{0} 銭</em> right now. It grows with your automatic damage — a well is passive income.
+0701|Water flows from basin to basin and the rice grows by itself ({0} s). All you do is reap and sell: <em>{1} 銭 a sheaf</em> at the junk dealer. Manure, rows and sickle speed it all up.
+0702|open
+0703|closed
+0704|Each succession leaves honor (+6 % damage everywhere, for life) and a trait that adds up: allies, strike, loot or oni timer. Your purse, the forge and the armory pass to the heir — but <em>the camp disperses</em>: allies and Banner start again from zero, so recruit them anew.
+0705|The passages
+0706|During a guardian passage, the bars are displayed: neither your allies nor your strikes count, only the passage strike gets through. It's the only time your hand takes over again.
+0707|<b>Warning:</b> at each succession (retirement or fall), your <em>allies and the Banner drop back to zero</em> and temporary Way points fade. Forge, armory, purse, honor and permanent points remain.
+0708|<b>Strategy:</b> 1) hire Rōnin from the start, 2) move on to archers then monks as soon as the 銭 / damage ratio improves, 3) the Banner multiplies everything — buy it when your allies outweigh your strikes, 4) the shrine arts are worth it once your power is solid: it's the best investment that stays with the heir, 5) let the well and the rice fields enrich you while you advance.
+0709|rank {0}: {1} →
+0710|rank {0}: {1}
+0711|Your purse: <em>{0} 銭</em>. Each rank costs more than the last (×1.14 to ×2.6 depending on the item).
+0712|鍛 The forge
+0713|— what you carry yourself
+0714|broken: it only bites at ×0.15
+0715|{0} nicks, damage −{1} %
+0716|宿 The inn
+0717|— those who strike without you
+0718|具 The armory
+0719|— what keeps you standing
+0720|術 The shrine
+0721|— events that come back (kept by the heir)
+0722|装 The dyer — your look
+0723|{0} pieces of attire
+0724|Head, mask, clothing, back, belt. Purely cosmetic: changes no combat number. Prices rise with each piece.
+0725|throughout the game
+0726|道 The Way tree — points, not 銭
+0727|Permanent points
+0728|1 point every 3 stages of your best run ({0} → {1} points). Free: <em>{2}</em>. To place before taking the road again.
+0729|Temporary points
+0730|Earned by praying at rest-stop altars (2 with Reflection) and die with the hero. Free: <em>{0}</em>.
+0731|12 nodes in 3 ways — <b>the blade</b> (strike, chipping, first blood), <b>the soul</b> (guard, blessing, honor), <b>the road</b> (run, loot, double strike). Open the tree by touching the <em>sun 日 at the top right of the scene</em>.
+0732|米 The farm — sheaves, not 銭
+0733|at maximum
+0734|max
+0735|{0} sheaves short
+0736|Sheaves in the granary: <em>{0}</em>. The junk dealer buys them back at {1} 銭 each — it's the farm's only bridge to your purse.
+0737|店 What can be resold
+0738|{0} in hand, worth {1} 銭 (junk dealer or rest-stop peddler)
+0739|Nothing in hand. They are sometimes found on battlefields.
+0740|Your next purchases
+0741|Not yet unlocked at the merchants
+0742|{0} (rank 1)
+0743|The road ahead
+0744|Region: {0}
+0745|stage {0}
+0746|its guardian has fallen
+0747|guardian <em>{0}</em> in {1} stage[1:|s]
+0748|no guardian here for now
+0749|stages {0} to {1}
+0750|guardian {0}
+0751|no guardian
+0752|seen
+0753|to discover
+0754|A rest stop every 10 stages: rest (full guard, blade repaired by 6 nicks), altar (Way point + blessing), peddler (buys your gilded blades), encounter, and the <em>village gate</em> — the only way back to shop.
+0755|Progress goals
+0756|Retire to the temple
+0757|Now: <em>+{0} honor</em> (+{1} % permanent damage), an heir takes your blade. Falling in battle earns half.
+0758|Possible from stage <em>{0}</em> (you are at {1}). Falling earlier earns less, but never nothing after stage 4.
+0759|ready
+0760|Next Way point
+0761|at stage {0} of your best run (record: {1})
+0762|{0} stage[0:|s]
+0763|Points to place
+0764|You have <em>{0}</em> unplaced point(s) — touch the sun at the top right.
+0765|to place
+0766|Open. Go down from the village (the fields, far right).
+0767|Closed: answer the farm's call (rest stop "call"), or take the plan from the road's guardian.
+0768|Lineage
+0769|{0} generation[0:|s], honor {2} (+{3} %)
+0770|Every enemy you meet is recorded there — the BESTIARY button (or the B key) shows what's left to meet.
+0771|The village
+0772|You enter at the very start of a road (before the first enemy), after a succession, or through the <em>village gate</em> of a rest stop. Walk with the arrow keys / WASD, or touch the scene; <span class="gkey">E</span> (or the button) to act.
+0773|Take the road again.
+0774|Sharpen the blade, kata, breath, spirit, armor, salve; reforge if it's nicked.
+0775|Recruit Rōnin, archers, monks, onmyōji — and the Clan Banner.
+0776|Guard: dō, kote, kabuto, jinbaori.
+0777|Learn the arts: arrow rain, dragon's breath, lightning, tengu blades, scarlet moon.
+0778|Change your look (35 pieces, no effect on combat).
+0779|Sell rice sheaves, then gilded blades.
+0780|An offering of 銭 every 30 s (grows with your auto damage).
+0781|Retire: succession, honor, new hero.
+0782|The farm: dig, connect, sow, reap, sell.
+0783|The rest stops
+0784|Rest
+0785|Full guard, 6 nicks repaired.
+0786|Altar
+0787|Prayer: full guard, blessing (strike ×1.6), 1 temporary Way point.
+0788|Peddler
+0789|Buys your gilded blades.
+0790|Encounter
+0791|A woman at the roadside. She remembers you.
+0792|Village gate
+0793|Back to the village.
+0794|The call
+0795|The farm awaits you (rice fields).
+0796|Keys
+0797|<span class="gkey">Space</span> strike / parry · <span class="gkey">E</span> act · <span class="gkey">V</span> village · <span class="gkey">B</span> bestiary · <span class="gkey">G</span> guide · <span class="gkey">Esc</span> close. On mobile: the big red seal strikes, touch the scene to walk in the village.
+0798|A run
+0799|You are a rōnin on a road. Each <em>stage</em> is an enemy: until you reach it, <b>striking makes you run</b>; on contact, it hurts. Its death leaves 銭 (and sometimes a gilded blade). A <em>rest stop</em> every 10 stages; at the end of each region, a <em>guardian</em> you face to the beat of the drum (parry with the space bar).
+0800|Your guard
+0801|It's your life. It drops when the enemy hits you (from stage 2), and refills at rest stops, with the salve or the blessing. At zero, you fall: an heir takes up your blade, and you earn a little honor.
+0802|The blade wears
+0803|Each enemy slain may nick it (up to 100 nicks: it barely bites anymore). Repair it at the forge or by resting.
+0804|Four currencies
+0805|Mon (銭)
+0806|Loot, gilded blades, well, sold rice. Buys everything above.
+0807|Sheaves
+0808|From the farm only. They buy rows, manure, sickle; they sell for 銭.
+0809|Way points
+0810|Permanent (record ÷ 3) and temporary (prayers). The Way tree.
+0811|Honor
+0812|Succession or fall. +6 % damage everywhere, permanently.
+0813|The guide couldn't read the game ({0}).
+0814|自動 Automation
+0815|銭 Buy
+0816|次 Next steps
+0817|里 Where to go
+0818|基 The basics
+0819|Appearance only: no effect on combat.
+0820|name
+0821|guard
+0822|walk
+0823|strike
+0824|breath
+0825|run
+0826|Esc or E to step out
+0827|{0} pts
+0828|the blade
+0829|the soul
+0830|the road

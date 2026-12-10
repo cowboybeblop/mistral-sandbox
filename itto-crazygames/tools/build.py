@@ -39,6 +39,9 @@ FONTS = """
 @font-face{font-family:"Zen Kaku Gothic New";font-weight:400;font-display:swap;src:url(fonts/zen-400.woff2) format("woff2")}
 @font-face{font-family:"Zen Kaku Gothic New";font-weight:500;font-display:swap;src:url(fonts/zen-500.woff2) format("woff2")}
 """
+_fx = pathlib.Path(__file__).with_name("fonts_extra.css")
+if _fx.exists():
+    FONTS += _fx.read_text(encoding="utf8")
 
 CG_CSS = r"""
 
@@ -46,7 +49,7 @@ CG_CSS = r"""
 #guide{display:none;position:fixed;inset:0;z-index:56;overflow:auto;background:var(--papier);color:var(--encre);
   padding:18px max(18px,calc(50% - 380px)) 80px;-webkit-user-select:text;user-select:text}
 #guide.on{display:block}
-body:has(#guide.on) #voile,body:has(#lignee.on) #voile,body:has(#bestiaire.on) #voile,body:has(#guide.on) #cgSon{display:none!important}
+body:has(#guide.on) #voile,body:has(#lignee.on) #voile,body:has(#bestiaire.on) #voile,body:has(#guide.on) #cgSon,body:has(#guide.on) #cgLang{display:none!important}
 #bestiaire,#lignee{color:var(--encre)}
 .cine #guide{display:none}
 #guide h2{font-family:"Shippori Mincho",serif;font-size:22px;margin:2px 0 2px;letter-spacing:.12em}
@@ -114,6 +117,15 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;
   border:1px solid var(--encre);background:rgba(232,222,197,.86);color:var(--encre);
   font-size:16px;cursor:pointer;border-radius:2px;line-height:1}
 #cgSon.mute{opacity:.55;text-decoration:line-through}
+#cgLang{position:fixed;top:8px;right:48px;z-index:58;width:34px;height:34px;padding:0;
+  border:1px solid var(--encre);background:rgba(232,222,197,.86);color:var(--encre);
+  font-size:16px;cursor:pointer;border-radius:2px;line-height:1}
+#langMenu{display:none;position:fixed;top:48px;right:8px;z-index:59;margin:0;padding:6px;max-height:80vh;overflow:auto;
+  background:var(--papier);border:1px solid var(--encre);flex-direction:column;gap:2px;min-width:160px}
+#langMenu.open{display:flex}
+#langMenu button{background:none;border:0;color:var(--encre);text-align:left;padding:8px 10px;font-size:13px;cursor:pointer;
+  font-family:system-ui,sans-serif;letter-spacing:.02em;border-radius:2px}
+#langMenu button:hover,#langMenu button.on{background:var(--encre);color:var(--papier)}
 #sonBar{display:none;position:fixed;top:48px;right:8px;z-index:58;margin:0;padding:10px 12px;
   background:var(--papier);border:1px solid var(--encre);flex-direction:column;align-items:stretch;gap:8px}
 #sonBar.open{display:flex}
@@ -168,7 +180,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;
   @media(max-height:700px){#jrPlein{display:none}}
   #jrPlein div:first-child{color:var(--papier)}
   #frapper{position:absolute!important;z-index:31;color:var(--papier);-webkit-touch-callout:none;
-    left:58px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;padding:16px;
+    left:96px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;padding:16px;
     background:rgba(37,34,28,.92);border:1px solid #8a8168;border-radius:3px;font-size:13px;letter-spacing:.14em}
   #frapper:active,#frapper.tape{background:rgba(37,34,28,.92)}
   #frapper[data-mode=route]{left:50%;right:auto;bottom:calc(20px + env(safe-area-inset-bottom));
@@ -182,6 +194,9 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;
   #cgSon{top:auto;bottom:calc(24px + env(safe-area-inset-bottom));left:14px;right:auto;
     background:rgba(25,23,19,.72);color:var(--papier);border-color:#8a8168}
   #sonBar{top:auto;bottom:calc(66px + env(safe-area-inset-bottom));left:14px;right:auto}
+  #cgLang{top:auto;bottom:calc(24px + env(safe-area-inset-bottom));left:54px;right:auto;
+    background:rgba(25,23,19,.72);color:var(--papier);border-color:#8a8168}
+  #langMenu{top:auto;bottom:calc(66px + env(safe-area-inset-bottom));left:14px;right:auto}
 }
 /* ===== Portrait : les cinématiques passent en plein écran, couchées =====
    La scène est large (680x330) : en portrait elle ne peut remplir l'écran qu'en
@@ -202,7 +217,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;
   #feuille.cine #scene>canvas,#feuille.pano #scene>canvas{-webkit-mask-image:none;mask-image:none}
   #feuille.pano #barre,#feuille.pano #frapper,#feuille.pano #basc,#feuille.pano #lieu{visibility:hidden}
   #feuille.pano #scene #tuto{top:auto;bottom:6px;left:8px;right:8px}
-  body:has(#feuille.pano) #cgSon{display:none!important}
+  body:has(#feuille.pano) #cgSon,body:has(#feuille.pano) #cgLang{display:none!important}
   #voieBtn{display:block}
 }
 /* ===== Paysage (téléphone) : scène plein cadre, commandes posées dessus ===== */
@@ -239,6 +254,9 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;
   #cgSon{top:auto;bottom:10px;left:10px;right:auto;width:30px;height:30px;font-size:14px;
     background:rgba(25,23,19,.72);color:var(--papier);border-color:#8a8168}
   #sonBar{top:auto;bottom:48px;left:10px;right:auto}
+  #cgLang{top:auto;bottom:10px;left:46px;right:auto;width:30px;height:30px;font-size:14px;
+    background:rgba(25,23,19,.72);color:var(--papier);border-color:#8a8168}
+  #langMenu{top:auto;bottom:48px;left:10px;right:auto;max-height:70vh}
 }
 """
 
@@ -262,7 +280,7 @@ head_body = sub1(head_body,
     '<button id="pleinBtn"',
     '<button id="voieBtn" title="La Voie — points à poser">道 VOIE</button>\n    <button id="guideBtn" title="Guide — raccourci : G">導 GUIDE</button>\n    <button id="ligBtn" title="La lignée">族 LIGNÉE</button>\n    <button id="pleinBtn"', "ligBtn")
 head_body = sub1(head_body, '<div id="voile"></div>',
-    '<div id="voile"></div>\n<button id="cgSon" title="Son" aria-label="Son">♪</button>', "cgSon")
+    '<div id="voile"></div>\n<button id="cgSon" title="Son" aria-label="Son">♪</button>\n<button id="cgLang" title="Langue" aria-label="Langue">🌐</button>\n<div id="langMenu"></div>', "cgSon")
 
 # ---------------------------------------------------------------- jeu
 # 1. stockage : passe par l'objet LS (données CrazyGames si dispo, sinon localStorage)
@@ -322,6 +340,46 @@ game = sub1(game, "majComptes();\n$(\"pleinBtn\").onclick",
 majComptes();
 $("pleinBtn").onclick""", "auto-compte")
 
+# 5. nettoyage : phrases sans objet (descriptions poétiques d'accessoires, messages de simple navigation)
+_a = game.index("const COSM={"); _b = game.index("const COSM_SLOTS=")
+_blk, _n = re.subn(r'txt:"[^"\n]*"', 'txt:""', game[_a:_b])
+assert _n >= 30, _n
+game = game[:_a] + _blk + game[_b:]
+game = sub1(game, 'txt:it.txt+"   —   "+num(prixCosm(k.i))+" 銭"', 'txt:num(prixCosm(k.i))+" 銭"', "prix teinturier")
+game = sub1(game,
+  """cx.fillText(AT.marchand?"Ce qu'il vend ne rend pas la lame plus lourde."
+    :(AT.premiere?"Rien ici ne change un chiffre du combat."
+                 :"Ce que tu n'as pas encore s'achète chez le teinturier."),60,52);""",
+  """cx.fillText("Apparence seulement : aucun effet sur le combat.",60,52);""", "teinturier entête")
+game = sub1(game, "Il teint, il coupe, il rhabille. Ce qu'il vend ne rend pas la lame plus lourde.", "Il teint, il coupe, il rhabille.", "teinturier lieu")
+# fautes de texte du source : « CH_ » est un reste de renommage, et le brocanteur vouvoie le joueur
+game = sub1(game, "franchir ce qui n'est CH_pas creusé", "franchir ce qui n'est pas creusé", "CH_pas")
+game = sub1(game, "Il faut d'abord retourner la CH_terre.", "Il faut d'abord retourner la terre.", "CH_terre")
+game = sub1(game, 'note("Vous n\'avez pas encore d\'armes à vendre. Vous pourriez peut-être "+\n      "en trouver sur un grand champ de bataille.")',
+            'note("Tu n\'as pas encore d\'armes à vendre. Tu pourrais peut-être en trouver sur un grand champ de bataille.")', "vouvoiement")
+# l'en-tête de la Voie assemble une phrase en six morceaux : on la passe au traducteur d'un bloc
+game = sub1(game,
+  """cx.fillText("un point toutes les trois étapes — meilleure étape "+S.record+", soit "+ptsPerm()+" point"+(ptsPerm()>1?"s":"")+" permanent"+
+              (ptsPerm()>1?"s":"")+(ouv?" · "+pl+" à poser":" · verrouillés")+
+              " · "+tl+" prêté"+(tl>1?"s":"")+" par la prière",60,50);""",
+  """cx.fillText(I18N.T("un point toutes les trois étapes — meilleure étape {0}, soit {1} point{2} permanent{3} · {4} · {5} prêté{6} par la prière",
+              S.record,ptsPerm(),ptsPerm()>1?"s":"",ptsPerm()>1?"s":"",ouv?I18N.T("{0} à poser",pl):I18N.T("verrouillés"),tl,tl>1?"s":""),60,50);""", "voie entête")
+for _o,_n in (("Un pinceau a hampe de bambou.","Un pinceau à hampe de bambou."),
+              ("Un baton d'encre presse de la terre d'ici. Chaque region a la sienne.","Un bâton d'encre pressé de la terre d'ici. Chaque région a la sienne."),
+              ("quadrille au fil. Une parcelle, pas encore tracee.","quadrillé au fil. Une parcelle, pas encore tracée.")):
+    game = sub1(game, _o, _n, _o[:24])
+game = sub1(game, "if(a.textContent!==L[0])a.textContent=L[0];\n  if(b.textContent!==L[1])b.textContent=L[1]",
+  "if(a.dataset.f!==L[0]){a.dataset.f=L[0];a.textContent=L[0]}\n  if(b.dataset.f!==L[1]){b.dataset.f=L[1];b.textContent=L[1]}", "tuto cartouche")
+for _m in ('note("Tu reprends la route.")', 'note("Tu remontes au village.")', 'note("Tu descends aux champs.")',
+           'note("Tu déroules le plan sur le piquet.")', 'note("Te voilà devant "+L.nom.toLowerCase()+".")',
+           'note("Tes alliés tiennent la route pendant que tu marches.")',
+           'note("Tu ressors par le torii. La poussière, encore.")',
+           'note("Quelque chose t\'observe : "+k.nom+".")',
+           'note("Un sabre, une route, et personne pour t\'attendre.")',
+           'note("Tu es entré dans "+monde().nom.toLowerCase()+".")',
+           'note("Tu entres dans "+MONDES[i].nom.toLowerCase()+".")'):
+    game = sub1(game, _m, "0", _m[:30])
+
 # ---------------------------------------------------------------- amorce
 BOOT = r"""
 <script>
@@ -351,9 +409,12 @@ BOOT = r"""
     try{if(SDK)SDK.game.loadingStart()}catch(e){}
     var fonts=["400 16px 'Shippori Mincho'","600 16px 'Shippori Mincho'",
                "400 16px 'Zen Kaku Gothic New'","500 16px 'Zen Kaku Gothic New'"];
-    var loads=document.fonts?Promise.all(fonts.map(function(f){return document.fonts.load(f,"一刀あ")})):Promise.resolve();
-    Promise.race([loads,new Promise(function(r){setTimeout(r,2500)})]).then(launch,launch)}
+    var code=I18N.detect(SDK);
+    var LS=/*LSAMPLE*/{}, smp="一刀自ō"+(LS[code]||"");
+    var loads=document.fonts?Promise.all(fonts.map(function(f){return document.fonts.load(f,smp)})):Promise.resolve();
+    Promise.all([Promise.race([loads,new Promise(function(r){setTimeout(r,2500)})]),I18N.fetchPack(code)]).then(launch,launch)}
   function launch(){
+    try{I18N.start()}catch(e){console.error("[cg] i18n",e)}
     var s=document.createElement("script");
     s.textContent=document.getElementById("gameSrc").textContent;
     document.body.appendChild(s);
@@ -369,7 +430,13 @@ BOOT = r"""
       try{snReveiller()}catch(e){}}
     /* --- son : pastille + curseurs --- */
     var bar=document.getElementById("sonBar"), pill=document.getElementById("cgSon");
-    pill.onclick=function(){bar.classList.toggle("open")};
+    pill.onclick=function(){bar.classList.toggle("open");lm.classList.remove("open")};
+    var lb=document.getElementById("cgLang"), lm=document.getElementById("langMenu");
+    I18N.LANGS.forEach(function(l){var b=document.createElement("button");b.textContent=l[1];b.setAttribute("data-c",l[0]);
+      if(l[0]===I18N.lang)b.className="on";lm.appendChild(b)});
+    lb.onclick=function(e){e.stopPropagation();lm.classList.toggle("open");bar.classList.remove("open")};
+    lm.onclick=function(e){var c=e.target.getAttribute&&e.target.getAttribute("data-c");if(c&&c!==I18N.lang)I18N.set(c);else lm.classList.remove("open")};
+    document.addEventListener("click",function(e){if(!lm.contains(e.target)&&e.target!==lb)lm.classList.remove("open")});
     document.getElementById("sonBtn").addEventListener("click",function(){
       pill.classList.toggle("mute",!SN.on)});
     pill.classList.toggle("mute",!SN.on);
@@ -386,7 +453,7 @@ BOOT = r"""
     addEventListener("keydown",function(e){
       if(e.key==="Escape"){["bestiaire","lignee"].forEach(function(id){
         document.getElementById(id).classList.remove("on")});
-        document.getElementById("sonBar").classList.remove("open")}});
+        document.getElementById("sonBar").classList.remove("open");document.getElementById("langMenu").classList.remove("open")}});
     /*GUIDE*/
     /* --- taille de la scène : toute la hauteur que laissent barre + bouton --- */
     var cvEl=document.getElementById("scene"), fe=document.getElementById("feuille"), lastKey="";
@@ -475,9 +542,55 @@ BOOT = r"""
 </script>
 """
 
+# ---------------------------------------------------------------- traduction
+import json
+I18N_DIR = HERE / "i18n"
+def lire_catalogue(f):
+    d = {}
+    for ln in f.read_text(encoding="utf-8").splitlines():
+        if not ln.strip() or ln.startswith("#"): continue
+        k, _, t = ln.partition("|")
+        d[k.strip()] = t.replace("\\n", "\n")
+    return d
+FR = lire_catalogue(I18N_DIR / "fr.txt")
+IDS = list(FR)
+RUNTIME = (I18N_DIR / "runtime.js").read_text(encoding="utf-8")
+RUNTIME = sub1(RUNTIME, "/*KEYS*/[]", json.dumps([FR[i] for i in IDS], ensure_ascii=False), "keys")
+_sample = {}
+for _p in sorted(I18N_DIR.glob("??.txt")):
+    if _p.stem == "fr":
+        continue
+    _chars = set()
+    for _l in _p.read_text(encoding="utf8").splitlines():
+        _chars |= set(re.sub(r"<[^>]*>", "", _l.split("|", 1)[-1]))
+    _sample[_p.stem] = "".join(sorted(c for c in _chars if ord(c) > 0xFF))
+BOOT = sub1(BOOT, "/*LSAMPLE*/{}", json.dumps(_sample, ensure_ascii=False), "lsample")
+BOOT = "<script>\n" + RUNTIME + "</script>\n" + BOOT
+
 GUIDE = (HERE / "guide.js").read_text(encoding="utf-8")
 BOOT = sub1(BOOT, "    /*GUIDE*/\n", GUIDE + '\n    try{initGuide()}catch(e){console.error("[cg] guide",e)}\n', "guide")
 html = head_body + '<script type="text/plain" id="gameSrc">\n' + game + '</script>\n' + BOOT + "</body>\n</html>\n"
 assert "</script>" not in game
 OUT.write_text(html, encoding="utf-8")
+# paquets de langue : un tableau aligné sur le catalogue français, chargé à la demande
+LANG_DIR = OUT.parent / "lang"
+if LANG_DIR.exists():
+    for f in LANG_DIR.glob("*.js"): f.unlink()
+LANG_DIR.mkdir(exist_ok=True)
+rapport = []
+for f in sorted(I18N_DIR.glob("*.txt")):
+    code = f.stem
+    if code in ("fr", "keys") or len(code) != 2: continue
+    tr_ = lire_catalogue(f)
+    inconnus = [k for k in tr_ if k not in FR]
+    if inconnus: sys.exit(f"[build] {code}: ids inconnus {inconnus[:5]}")
+    for k, t in tr_.items():
+        a = set(re.findall(r"\{\d+", FR[k])); b = set(re.findall(r"\{\d+", t)) | set("{" + n for n in re.findall(r"\[(\d+)[:?]", t))
+        if not b <= a or (a and not (set(re.findall(r"\{\d+", t)) & a) and not b): sys.exit(f"[build] {code} #{k}: variables {sorted(a)} / {sorted(b)}  ({FR[k][:50]})")
+        if re.findall(r"</?\w+[^>]*>", FR[k]) != re.findall(r"</?\w+[^>]*>", t): sys.exit(f"[build] {code} #{k}: balises HTML différentes  ({FR[k][:50]})")
+    arr = [tr_.get(i, "") for i in IDS]
+    manque = sum(1 for i in IDS if not tr_.get(i))
+    (LANG_DIR / f"{code}.js").write_text("I18N.pack(%s,%s);\n" % (json.dumps(code), json.dumps(arr, ensure_ascii=False)), encoding="utf-8")
+    rapport.append(f"{code}:{len(IDS)-manque}/{len(IDS)}")
+print("[build] langues :", " ".join(rapport) or "aucune")
 print("[build] ok →", OUT, f"({len(html)/1024:.0f} Ko)")
