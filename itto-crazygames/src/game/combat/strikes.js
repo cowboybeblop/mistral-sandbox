@@ -156,7 +156,7 @@ const ATTAQUE=["arme","arme","frappe","frappe","suivi","suivi","garde"];
    qui le touche devient NaN. */
 const lvl=id=>S.niv[id]|0;
 const cout=a=>Math.ceil(a.base*Math.pow(a.g,lvl(a.id)));
-function multGlobal(){let m=(1+S.honneur*.06)*cumul("mg");
+function multGlobal(){let m=(1+S.honneur*.06)*cumul("mg")*(S.run.atk?1.5:1);   /* ×1,5 : pub de début de vie */
   AMEL.forEach(a=>{if(a.mg)m*=(1+lvl(a.id)*a.mg)});return m}
 function reduction(){let m=1;AMEL.forEach(a=>{if(a.red)m*=Math.pow(1-a.red,lvl(a.id))});
   return Math.max(.22,m)}

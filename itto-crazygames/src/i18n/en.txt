@@ -822,3 +822,45 @@
 0834|Festival oni 祭鬼
 0827|{0} [0:pt|pts]
 0835|Nagamaki bearer 長巻
+0836|▶ AD
+0837|No ad available right now. Try again in a moment.
+0838|You set out from stage {0}.
+0839|A new blade takes the road
+0840|An ad, if you want it, for a better start. Everything else stays as it is.
+0841|A blessing for this life
+0842|×1.5 attack
+0843|strikes and allies, for this life
+0844|×1.5 attack for this life.
+0845|+100 guard
+0846|for this life
+0847|+100 guard for this life.
+0848|+3 Way points
+0849|to place in the tree, for this life
+0850|+3 Way points for this life.
+0851|Skip the lands you have already crossed
+0852|The endless road
+0853|from stage {0}
+0854|Set out
+0855|You fall at stage {0}.
+0856|You lay down the blade.
+0857|Before the blade passes on:
+0858|One last chance
+0859|Rise again
+0860|full guard, and a shield until the end of this stage
+0861|You rise again. A shield holds until the end of the stage.
+0862|×2 gold of this life
+0863|+{0} 銭
+0864|The gold of this life is doubled: +{0} 銭.
+0865|Pass the blade
+0866|Lay it down
+0867|Beyond the festival, the road no longer ends.
+0868|A master of the endless road bars the way.
+0869|The dragon kabuto
+0870|The golden oni mask
+0871|The brocade jinbaori
+0872|The nine tails
+0873|The magatama
+0874|The ad is loading…
+0875|Premium piece: watch an ad to unlock it.
+0876|all lands and all their inhabitants, a master every {0} stages
+0877|<b>Ads are always your choice</b> (▶ AD): a blessing or a head start at the beginning of a life, rising again or doubling your gold at its end, and one premium piece per slot at the dyer's.

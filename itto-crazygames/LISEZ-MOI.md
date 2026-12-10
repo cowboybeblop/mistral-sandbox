@@ -97,6 +97,25 @@ italiano, Bahasa Indonesia, 日本語) sont des paquets chargés à la demande (
 - **Mise en page** : en portrait mobile, scène plein écran avec HUD posé dessus, grand sceau FRAPPER
   sous le pouce, cinématiques et panneaux peints couchés d'un quart de tour.
 
+## Pubs récompensées, monde sans fin, classement
+Toutes les pubs passent par `pubRecompense(ok,ko)` (`src/platform/boot.js`) : `SDK.ad.requestAd("rewarded")`,
+le jeu et le son sont en pause pendant la pub. Hors CrazyGames (pas de SDK) la récompense est donnée
+directement, pour tester. Le panneau des offres est dans `src/game/ui/offers.js` + `src/css/offers.css`.
+
+- **Début de vie** (`offreDebut`) : une bénédiction au choix (×1,5 attaque, +100 garde, +3 points de
+  Voie, pour cette vie) et/ou repartir au début d'une terre déjà franchie (record ≥ début de la terre).
+- **Fin de vie** (`offreFin`) : se relever (garde pleine + bouclier qui absorbe tout sur l'étape en
+  cours, une fois par vie, seulement en cas de mort) ou ×2 l'or gagné pendant cette vie.
+- **Pièces de prix** : une par emplacement de l'atelier (`pub:1` dans `src/game/ui/workshop.js`),
+  dessins dans `src/game/figures/premium.js`.
+- **Monde sans fin** (`src/game/world/endless.js`) après l'étape 165 : tuiles de 5 étapes tirées parmi
+  les 6 terres (jamais deux fois la même), ennemis de toutes les terres, un maître toutes les 10 étapes
+  (boss seul, ×2,5 PV). En plus de la croissance normale (×1,36 PV/étape) : +1,2 % PV et +0,8 % dégâts
+  par étape au-delà de 165. Constantes `EXTRA_*` en tête du fichier.
+- **Classement** (ennemis tués, `S.tuesTotal`) : envoyé à chaque fin de vie et tous les 100 ennemis
+  via `scoreClassement`. **Inactif** tant que `LB_CLE` est vide : CrazyGames fournit (jeux invités)
+  une clé et la méthode de chiffrement du score ; la brancher dans `lbChiffrer` (`boot.js`).
+
 ## Retiré lors de la refonte
 Mode admin et réglages d'équilibrage, comptes multiples cachés et import/export de code, capture
 vidéo, plein écran maison (CrazyGames fournit le sien), planche de poses, ancien moteur de figures,

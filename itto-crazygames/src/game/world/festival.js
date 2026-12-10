@@ -433,7 +433,7 @@ TR.bord=function(){
   const p=Math.max(0,Math.min(1,(ROUTE.d-TR.d0)/TR.len));
   return W*(1-p*p*(3-2*p))            /* la frontiere ralentit en arrivant */
 };
-function regionCible(){return zoneDe(S.voie)%MONDES.length}
+function regionCible(){return enExtra()?extraTuile(S.voie):zoneDe(S.voie)%MONDES.length}
 function majRegion(){
   if(TR.actif){
     if(ROUTE.d-TR.d0>=TR.len){S.monde=TR.vers;TR.actif=0;
@@ -456,11 +456,11 @@ function majRegion(){
 function banniereRegion(){
   const p=Math.max(0,Math.min(1,(ROUTE.d-TR.d0)/TR.len));
   const a=Math.sin(p*Math.PI);
-  const M=MONDES[TR.vers];
+  const M=MONDES[TR.vers], X=enExtra();
   cx.globalAlpha=a*.9;cx.textAlign="center";cx.fillStyle=ENCRE_J;
-  cx.font='600 30px "Shippori Mincho",serif';cx.fillText(M.kan,W/2,54);
+  cx.font='600 30px "Shippori Mincho",serif';cx.fillText(X?"無限":M.kan,W/2,54);
   cx.font='13px "Shippori Mincho",serif';cx.globalAlpha=a*.7;
-  cx.fillText(M.nom,W/2,76);
+  cx.fillText(X?"The endless road · "+M.nom:M.nom,W/2,76);
   cx.globalAlpha=a*.5;ligne([[W/2-58,86],[W/2+58,86]],1,.6,ENCRE_J);
   cx.globalAlpha=1
 }

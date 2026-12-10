@@ -832,7 +832,8 @@ function tuer(){
      souffle un peu, et c'est l'etape franchie qui soulage vraiment. */
   S.vie=Math.min(gardeMax(),S.vie+gardeMax()*EQ.rendMort*(E.compte||1));
   const gain=Math.ceil(E.pvMax*.52*(E.boss?3:1)*cumul("mo")*(1+aRang("pillard")*.2));
-  S.mon+=gain;S.tues++;
+  S.mon+=gain;S.tues++;S.run.or=(S.run.or||0)+gain;
+  if(++S.tuesTotal%100===0&&window.scoreClassement)scoreClassement(S.tuesTotal);
   if(S.voie>S.record)S.record=S.voie;      /* le record commande les points permanents */
   for(let i=0;i<(E.boss?18:11)&&eclabs.length<80;i++)
     eclabs.push({x:E.x-6,y:PIED_E-62+jx(30),vx:jx(4.6),vy:-1.8+jx(2.8),

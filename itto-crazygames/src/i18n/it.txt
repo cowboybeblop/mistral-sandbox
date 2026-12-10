@@ -820,3 +820,45 @@
 0834|Oni della festa 祭鬼
 0827|{0} pt
 0835|Portatore di nagamaki 長巻
+0836|▶ PUBBLICITÀ
+0837|Nessuna pubblicità disponibile al momento. Riprova tra poco.
+0838|Parti dalla tappa {0}.
+0839|Una nuova lama si mette in cammino
+0840|Una pubblicità, se vuoi, per partire meglio. Il resto non cambia.
+0841|Una benedizione per questa vita
+0842|×1,5 attacco
+0843|colpi e alleati, per questa vita
+0844|×1,5 attacco per questa vita.
+0845|+100 guardia
+0846|per questa vita
+0847|+100 guardia per questa vita.
+0848|+3 punti della Via
+0849|da assegnare nell'albero, per questa vita
+0850|+3 punti della Via per questa vita.
+0851|Salta le terre già attraversate
+0852|La strada senza fine
+0853|dalla tappa {0}
+0854|Parti
+0855|Cadi alla tappa {0}.
+0856|Deponi la lama.
+0857|Prima che la lama passi oltre:
+0858|Un'ultima possibilità
+0859|Rialzarsi
+0860|guardia piena e uno scudo fino alla fine della tappa
+0861|Ti rialzi. Uno scudo regge fino alla fine della tappa.
+0862|×2 l'oro di questa vita
+0863|+{0} 銭
+0864|L'oro di questa vita raddoppia: +{0} 銭.
+0865|Passa la lama
+0866|Deponila
+0867|Oltre la festa, la strada non finisce più.
+0868|Un maestro della strada senza fine sbarra il passo.
+0869|Il kabuto del drago
+0870|La maschera d'oni dorata
+0871|Il jinbaori di broccato
+0872|Le nove code
+0873|I magatama
+0874|La pubblicità si sta caricando…
+0875|Pezzo premium: guarda una pubblicità per sbloccarlo.
+0876|tutte le terre e tutti i loro abitanti, un maestro ogni {0} tappe
+0877|<b>Le pubblicità sono sempre una tua scelta</b> (▶ PUBBLICITÀ): una benedizione o un vantaggio all'inizio di una vita, rialzarti o raddoppiare l'oro alla fine, e un pezzo premium per ogni posto dal tintore.

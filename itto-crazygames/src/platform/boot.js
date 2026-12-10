@@ -4,6 +4,11 @@
 (function(){
   "use strict";
   var SDK=null, useSdkData=false;
+  /* 番付 · le classement. CrazyGames ne l'ouvre qu'aux jeux invités et fournit alors
+     une clé de chiffrement et la méthode exacte (voir LISEZ-MOI). Tant que LB_CLE est
+     vide, rien n'est envoyé ; le compte des ennemis tués, lui, est déjà tenu. */
+  var LB_CLE="";
+  function lbChiffrer(n){return Promise.reject(new Error("classement : chiffrement à brancher"))}
   window.CG_PAUSE=false;
   function sdkOk(){return !!(window.CrazyGames&&window.CrazyGames.SDK)}
   window.LS={
@@ -142,6 +147,17 @@
         adStarted:pause2,
         adFinished:function(){lastAd=Date.now();resume()},
         adError:function(){resume()}})}catch(e){resume()}}
+    /* --- pub récompensée : le joueur la choisit, la récompense ne tombe qu'à la fin.
+       Hors CrazyGames (pas de SDK), on accorde directement : utile pour tester. --- */
+    window.pubRecompense=function(ok,ko){
+      if(!SDK){ok();return}
+      try{SDK.ad.requestAd("rewarded",{
+        adStarted:pause2,
+        adFinished:function(){lastAd=Date.now();resume();ok()},
+        adError:function(){resume();if(ko)ko()}})}catch(e){resume();if(ko)ko()}};
+    /* --- classement : ennemis tués, toutes générations confondues --- */
+    window.scoreClassement=function(n){
+      try{if(SDK&&LB_CLE&&SDK.user&&SDK.user.submitScore)lbChiffrer(n).then(function(c){SDK.user.submitScore({encryptedScore:c,score:n})})}catch(e){}};
     var _aller=allerA;
     allerA=function(m){var prec=mode,r=_aller.apply(this,arguments);
       if(m==="village"&&prec!=="village")setTimeout(pub,1200);return r};

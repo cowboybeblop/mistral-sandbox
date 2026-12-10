@@ -114,7 +114,7 @@ function agir(){
     maj();return}
   if(L.id==="temple"){
     if(gainRetraite()<1){note("The monks look at you. You haven't walked enough.");return}
-    lancerSuccession();return}
+    offreFin("retrait");return}
   if(L.id==="champs"){
     /* Deux facons d'y avoir droit : le plan pris au gardien de la
        barriere, ou l'appel auquel on a repondu a la ferme. La seconde est

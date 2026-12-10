@@ -820,3 +820,45 @@
 0834|Oni do festival 祭鬼
 0827|{0} [0:pt|pts]
 0835|Portador de nagamaki 長巻
+0836|▶ ANÚNCIO
+0837|Nenhum anúncio disponível agora. Tente de novo daqui a pouco.
+0838|Você parte da etapa {0}.
+0839|Uma nova lâmina pega a estrada
+0840|Um anúncio, se quiser, para começar melhor. O resto não muda.
+0841|Uma bênção para esta vida
+0842|×1,5 ataque
+0843|golpes e aliados, nesta vida
+0844|×1,5 ataque nesta vida.
+0845|+100 guarda
+0846|nesta vida
+0847|+100 guarda nesta vida.
+0848|+3 pontos de Via
+0849|para pôr na árvore, nesta vida
+0850|+3 pontos de Via nesta vida.
+0851|Pular as terras já atravessadas
+0852|A estrada sem fim
+0853|a partir da etapa {0}
+0854|Partir
+0855|Você cai na etapa {0}.
+0856|Você depõe a lâmina.
+0857|Antes que a lâmina passe adiante:
+0858|Uma última chance
+0859|Levantar-se
+0860|guarda cheia e um escudo até o fim desta etapa
+0861|Você se levanta. Um escudo resiste até o fim da etapa.
+0862|×2 o ouro desta vida
+0863|+{0} 銭
+0864|O ouro desta vida dobrou: +{0} 銭.
+0865|Passar a lâmina
+0866|Depô-la
+0867|Além do festival, a estrada não termina mais.
+0868|Um mestre da estrada sem fim bloqueia a passagem.
+0869|O kabuto do dragão
+0870|A máscara de oni dourada
+0871|O jinbaori de brocado
+0872|As nove caudas
+0873|Os magatama
+0874|O anúncio está carregando…
+0875|Peça premium: veja um anúncio para desbloqueá-la.
+0876|todas as terras e todos os seus habitantes, um mestre a cada {0} etapas
+0877|<b>Os anúncios são sempre sua escolha</b> (▶ ANÚNCIO): uma bênção ou uma vantagem no início de uma vida, levantar-se ou dobrar seu ouro no fim, e uma peça premium por espaço no tintureiro.

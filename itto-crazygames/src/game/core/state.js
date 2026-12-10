@@ -21,6 +21,8 @@ const AMEL=[
 const S={look:{tete:"chonmage",masque:"",buste:"",dos:"",bas:"",fait:0}, cosm:[],
   tuto:0,mon:10,voie:1,tues:0,honneur:0,niv:{},retraites:0,lignee:[],nom:"",vie:100,monde:0,auto:1,zones:{},armes:0,armesVal:0,breches:0,station:-1,affinite:0,bestiaire:{},benediction:0,record:0,arbre:{},ptsTemp:0,etpN:1,etpI:0,
   dons:{},gardiens:{},horloge:0,champ:0,lame:0,
+  run:{},                                /* 運 · cette vie : bonus de pub, or gagné, relève */
+  tuesTotal:0, extraVu:0,                /* le classement ; la route sans fin déjà ouverte */
   riz:0,rizTotal:0,ferme:{rangs:3,engrais:0,faucille:0},
   /* svAppliquer ne recopie que les cles deja presentes ici — c'est ce qui
      permet d'ajouter des choses au jeu sans casser les vieilles parties.

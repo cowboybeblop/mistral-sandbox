@@ -820,3 +820,45 @@
 0834|Fest-Oni 祭鬼
 0827|{0} Pkt.
 0835|Nagamaki-Träger 長巻
+0836|▶ WERBUNG
+0837|Gerade ist keine Werbung verfügbar. Versuch es gleich noch einmal.
+0838|Du brichst ab Etappe {0} auf.
+0839|Eine neue Klinge geht auf die Straße
+0840|Eine Werbung, wenn du willst, für einen besseren Start. Sonst ändert sich nichts.
+0841|Ein Segen für dieses Leben
+0842|×1,5 Angriff
+0843|Schläge und Verbündete, für dieses Leben
+0844|×1,5 Angriff für dieses Leben.
+0845|+100 Deckung
+0846|für dieses Leben
+0847|+100 Deckung für dieses Leben.
+0848|+3 Weg-Punkte
+0849|im Baum zu verteilen, für dieses Leben
+0850|+3 Weg-Punkte für dieses Leben.
+0851|Bereits durchquerte Länder überspringen
+0852|Die endlose Straße
+0853|ab Etappe {0}
+0854|Aufbrechen
+0855|Du fällst auf Etappe {0}.
+0856|Du legst die Klinge nieder.
+0857|Bevor die Klinge weitergegeben wird:
+0858|Eine letzte Chance
+0859|Wieder aufstehen
+0860|volle Deckung und ein Schild bis zum Ende der Etappe
+0861|Du stehst wieder auf. Ein Schild hält bis zum Ende der Etappe.
+0862|×2 Gold dieses Lebens
+0863|+{0} 銭
+0864|Das Gold dieses Lebens verdoppelt sich: +{0} 銭.
+0865|Die Klinge weitergeben
+0866|Niederlegen
+0867|Jenseits des Festes endet die Straße nicht mehr.
+0868|Ein Meister der endlosen Straße versperrt den Weg.
+0869|Der Drachen-Kabuto
+0870|Die goldene Oni-Maske
+0871|Der Brokat-Jinbaori
+0872|Die neun Schwänze
+0873|Die Magatama
+0874|Die Werbung lädt…
+0875|Prämienstück: Sieh dir eine Werbung an, um es freizuschalten.
+0876|alle Länder und all ihre Bewohner, ein Meister alle {0} Etappen
+0877|<b>Werbung ist immer deine Wahl</b> (▶ WERBUNG): ein Segen oder ein Vorsprung zu Beginn eines Lebens, wieder aufstehen oder dein Gold verdoppeln an seinem Ende, und ein Prämienstück pro Platz beim Färber.

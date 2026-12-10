@@ -1,0 +1,28 @@
+/* ---------- 運 · les offres (pubs récompensées) ---------- */
+#offre{display:none;position:fixed;inset:0;z-index:70;background:rgba(25,23,19,.55);
+  align-items:center;justify-content:center;padding:12px;overflow:auto}
+#offre.on{display:flex}
+.ofc{background:var(--papier);color:var(--encre);border-left:4px solid var(--rouge);border-right:4px solid var(--rouge);
+  box-shadow:0 10px 40px rgba(0,0,0,.45);max-width:560px;width:100%;padding:16px 20px 14px;text-align:center;
+  max-height:calc(100% - 8px);overflow:auto}
+.ofk{font-family:"Shippori Mincho",serif;font-size:30px;line-height:1;color:var(--rouge)}
+.ofc h2{font-family:"Shippori Mincho",serif;font-weight:600;font-size:19px;letter-spacing:.08em;margin:6px 0 2px}
+.ofs{font-size:12px;color:var(--lavis);margin:0 0 6px}
+.ofg{margin:10px 0 2px;text-align:left}
+.ofg h3{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 6px;padding-bottom:4px;
+  border-bottom:1px solid var(--trait);font-family:"Shippori Mincho",serif;font-size:14px;letter-spacing:.05em}
+.ofpub{font-family:system-ui,sans-serif;font-size:10px;letter-spacing:.12em;color:var(--papier);background:var(--rouge);
+  padding:2px 7px;border-radius:2px;white-space:nowrap}
+.ofb{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px}
+.ofbt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 8px;cursor:pointer;
+  background:rgba(255,255,255,.22);border:1px solid var(--trait);color:var(--encre);font:inherit}
+.ofbt:hover{border-color:var(--rouge);background:rgba(168,65,58,.08)}
+.ofbt b{font-family:"Shippori Mincho",serif;font-size:20px;font-weight:600;line-height:1.1}
+.ofbt .ofn{font-family:"Shippori Mincho",serif;font-size:13px;font-weight:600}
+.ofbt small{font-size:10.5px;color:var(--lavis);line-height:1.3}
+.ofbt.pris,.ofbt:disabled{opacity:.45;cursor:default}
+.ofok{margin:4px 0;font-family:"Shippori Mincho",serif;font-size:14px;color:#2f6b3a}
+.ofm{min-height:1em;margin:8px 0 0;font-size:12px;color:var(--rouge)}
+.ofx{margin-top:8px;padding:9px 28px;background:var(--encre);color:var(--papier);border:none;cursor:pointer;
+  font-family:"Shippori Mincho",serif;font-size:14px;letter-spacing:.2em}
+@media(max-width:620px){.ofb{grid-template-columns:1fr 1fr}.ofc{padding:12px 12px 10px}.ofc h2{font-size:16px}}

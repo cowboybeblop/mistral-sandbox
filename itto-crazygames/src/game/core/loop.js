@@ -2,7 +2,7 @@
 const FPS=12, DT=1/FPS;
 let tick=0;
 function pasBoucle(){
-  if(window.CG_PAUSE)return;
+  if(window.CG_PAUSE||OFFRE.on)return;   /* une offre ouverte fige la scène */
   tick++;SEED=Math.floor(tick/2)*977;R=rng(SEED);
 
   if(mode==="intro"){
@@ -211,6 +211,7 @@ function dessinerScene(){
     guerrier(212+fente+sx,PIED_S+sy,"samourai",
              SAUT.t>0?"course":pose,
              pose==="course"?ROUTE.ph:tick,1,1,v);
+    dessinerBouclier(212+fente+sx,PIED_S+sy);
     eclabs.forEach(s=>{cx.globalAlpha=Math.max(0,s.t*.85);
       if(s.col){tache(s.x,s.y,s.r,.5,s.col);cx.globalAlpha=1;return}
       tache(s.x,s.y,s.r,.7,ROUGE)});

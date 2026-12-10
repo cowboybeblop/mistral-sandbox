@@ -132,9 +132,13 @@ function initGuide(){
         var g=GARDIENS[m.id];
         h+=row(m.kan,esc(m.nom),X("stages {0} to {1}",deb+1,fin)+" · "+(g?X("guardian {0}",esc(Z(g.tiers[0].nom)))+(gardienFait(m.id)?" ✓":""):X("no guardian")),vu?X("seen"):X("to discover"),vu?"":"lock");
         deb=fin});
+      var xv=S.record>ZONE_CYCLE||S.voie>ZONE_CYCLE;
+      h+=row("無限",X("The endless road"),X("from stage {0}",ZONE_CYCLE+1)+" · "+X("all lands and all their inhabitants, a master every {0} stages",EXTRA_BOSS),
+        xv?X("seen"):X("to discover"),xv?"":"lock");
     }catch(e){}
     h+='<p class="gnote">'+X("A rest stop every 10 stages: rest (full guard, blade repaired by 6 nicks), altar (Way point + blessing), peddler (buys your gilded blades), encounter, and the <em>village gate</em> — the only way back to shop.")+'</p>';
 
+    h+=tip(X("<b>Ads are always your choice</b> (▶ AD): a blessing or a head start at the beginning of a life, rising again or doubling your gold at its end, and one premium piece per slot at the dyer's."));
     h+='<h3>'+X("Progress goals")+'</h3>';
     var et=etapeRetraite(), g=gainRetraite();
     h+=row("寺",X("Retire to the temple"),g>=1?X("Now: <em>+{0} honor</em> (+{1} % permanent damage), an heir takes your blade. Falling in battle earns half.",g,g*6)

@@ -820,3 +820,45 @@
 0834|Oni del festival 祭鬼
 0827|{0} [0:pt|pts]
 0835|Portador de nagamaki 長巻
+0836|▶ ANUNCIO
+0837|No hay ningún anuncio disponible ahora. Inténtalo de nuevo en un momento.
+0838|Partes desde la etapa {0}.
+0839|Una nueva espada toma el camino
+0840|Un anuncio, si quieres, para empezar mejor. Lo demás no cambia.
+0841|Una bendición para esta vida
+0842|×1,5 ataque
+0843|golpes y aliados, para esta vida
+0844|×1,5 ataque para esta vida.
+0845|+100 guardia
+0846|para esta vida
+0847|+100 guardia para esta vida.
+0848|+3 puntos de Vía
+0849|para colocar en el árbol, para esta vida
+0850|+3 puntos de Vía para esta vida.
+0851|Saltar las tierras ya cruzadas
+0852|El camino sin fin
+0853|desde la etapa {0}
+0854|Partir
+0855|Caes en la etapa {0}.
+0856|Dejas la espada.
+0857|Antes de que la espada pase:
+0858|Una última oportunidad
+0859|Levantarse
+0860|guardia llena y un escudo hasta el final de esta etapa
+0861|Te levantas. Un escudo resiste hasta el final de la etapa.
+0862|×2 el oro de esta vida
+0863|+{0} 銭
+0864|El oro de esta vida se duplica: +{0} 銭.
+0865|Pasar la espada
+0866|Dejarla
+0867|Más allá del festival, el camino ya no termina.
+0868|Un maestro del camino sin fin cierra el paso.
+0869|El kabuto del dragón
+0870|La máscara de oni dorada
+0871|El jinbaori de brocado
+0872|Las nueve colas
+0873|Los magatama
+0874|El anuncio se está cargando…
+0875|Pieza premium: mira un anuncio para desbloquearla.
+0876|todas las tierras y todos sus habitantes, un maestro cada {0} etapas
+0877|<b>Los anuncios son siempre tu elección</b> (▶ ANUNCIO): una bendición o una ventaja al comienzo de una vida, levantarte o duplicar tu oro al final, y una pieza premium por ranura en el tintorero.

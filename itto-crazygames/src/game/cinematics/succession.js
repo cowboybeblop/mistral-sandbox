@@ -177,6 +177,7 @@ function dessinerSuccession(){
 function lancerSuccession(fin,gain){
   const g=(gain!==undefined)?gain:gainRetraite();
   const i=S.lignee.length;
+  if(window.scoreClassement)scoreClassement(S.tuesTotal);
   S.lignee.push({rang:rang(i),nom:S.nom||nomGen(i),voie:S.voie,tues:S.tues,
                  trait:traitGen(i).id,fin:fin||"retrait"});
   S.honneur+=g;S.retraites++;
@@ -199,8 +200,10 @@ function finSuccession(){
   TR.actif=0;
   PEINT.length=0;eclabs.length=0;degats.length=0;
   E=null;
+  S.run={};                              /* une vie neuve : les bonus de pub ne passent pas */
   allerA("route");
   note(I18N.T("The blade passes to {0} · {1}.",SUCC.rang,SUCC.nom));
+  offreDebut();
   /* L'heritier reprend l'allure du precedent, et on ne lui redemande
      rien : un ecran de creation qui revient a chaque mort se lit comme
      un bug, meme quand c'en est pas un. Qui veut changer va chez le

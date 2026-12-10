@@ -820,3 +820,45 @@
 0834|Oni festival 祭鬼
 0827|{0} poin
 0835|Pembawa nagamaki 長巻
+0836|▶ IKLAN
+0837|Tidak ada iklan saat ini. Coba lagi sebentar lagi.
+0838|Kamu berangkat dari tahap {0}.
+0839|Pedang baru menempuh jalan
+0840|Satu iklan, kalau mau, untuk awal yang lebih baik. Sisanya tetap sama.
+0841|Berkah untuk hidup ini
+0842|×1,5 serangan
+0843|serangan dan sekutu, untuk hidup ini
+0844|×1,5 serangan untuk hidup ini.
+0845|+100 pertahanan
+0846|untuk hidup ini
+0847|+100 pertahanan untuk hidup ini.
+0848|+3 poin Jalan
+0849|untuk dipasang di pohon, selama hidup ini
+0850|+3 poin Jalan untuk hidup ini.
+0851|Lewati negeri yang sudah dilalui
+0852|Jalan tanpa akhir
+0853|dari tahap {0}
+0854|Berangkat
+0855|Kamu gugur di tahap {0}.
+0856|Kamu meletakkan pedang.
+0857|Sebelum pedang diwariskan:
+0858|Satu kesempatan terakhir
+0859|Bangkit lagi
+0860|pertahanan penuh, dan perisai sampai akhir tahap ini
+0861|Kamu bangkit lagi. Perisai bertahan sampai akhir tahap.
+0862|×2 emas hidup ini
+0863|+{0} 銭
+0864|Emas hidup ini berlipat dua: +{0} 銭.
+0865|Wariskan pedang
+0866|Letakkan
+0867|Melewati festival, jalan tak lagi berakhir.
+0868|Seorang master jalan tanpa akhir menghadang.
+0869|Kabuto naga
+0870|Topeng oni emas
+0871|Jinbaori brokat
+0872|Sembilan ekor
+0873|Magatama
+0874|Iklan sedang dimuat…
+0875|Barang premium: tonton iklan untuk membukanya.
+0876|semua negeri dan penghuninya, seorang master setiap {0} tahap
+0877|<b>Iklan selalu pilihanmu</b> (▶ IKLAN): berkah atau awal yang lebih jauh di awal hidup, bangkit lagi atau melipatgandakan emas di akhirnya, dan satu barang premium per slot di tukang celup.

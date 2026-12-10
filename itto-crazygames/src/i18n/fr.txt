@@ -820,3 +820,45 @@
 0834|Oni du festival 祭鬼
 0827|{0} [0:pt|pts]
 0835|Porte-nagamaki 長巻
+0836|▶ PUB
+0837|Aucune pub disponible pour l'instant. Réessaie dans un moment.
+0838|Tu pars de l'étape {0}.
+0839|Une nouvelle lame prend la route
+0840|Une pub, si tu le veux, pour un meilleur départ. Le reste ne change pas.
+0841|Une bénédiction pour cette vie
+0842|×1,5 attaque
+0843|frappes et alliés, pour cette vie
+0844|×1,5 attaque pour cette vie.
+0845|+100 garde
+0846|pour cette vie
+0847|+100 garde pour cette vie.
+0848|+3 points de Voie
+0849|à placer dans l'arbre, pour cette vie
+0850|+3 points de Voie pour cette vie.
+0851|Sauter les terres déjà traversées
+0852|La route sans fin
+0853|dès l'étape {0}
+0854|Partir
+0855|Tu tombes à l'étape {0}.
+0856|Tu déposes la lame.
+0857|Avant que la lame ne passe :
+0858|Une dernière chance
+0859|Se relever
+0860|garde pleine, et un bouclier jusqu'à la fin de l'étape
+0861|Tu te relèves. Un bouclier tient jusqu'à la fin de l'étape.
+0862|×2 l'or de cette vie
+0863|+{0} 銭
+0864|L'or de cette vie est doublé : +{0} 銭.
+0865|Transmettre la lame
+0866|La déposer
+0867|Au-delà du festival, la route ne finit plus.
+0868|Un maître de la route sans fin barre le passage.
+0869|Le kabuto du dragon
+0870|Le masque d'oni doré
+0871|Le jinbaori de brocart
+0872|Les neuf queues
+0873|Les magatama
+0874|La pub se charge…
+0875|Pièce de prix : regarde une pub pour la débloquer.
+0876|toutes les terres et tous leurs habitants, un maître toutes les {0} étapes
+0877|<b>Les pubs sont toujours ton choix</b> (▶ PUB) : une bénédiction ou une avance au début d'une vie, te relever ou doubler ton or à sa fin, et une pièce de prix par emplacement chez le teinturier.

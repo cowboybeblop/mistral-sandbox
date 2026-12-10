@@ -36,6 +36,9 @@ function svAppliquer(p){
   ["tete","masque","buste","dos","bas"].forEach(k=>{
     if(typeof S.look[k]!=="string")S.look[k]=(k==="tete"?"chonmage":"")});
   if(!Array.isArray(S.cosm))S.cosm=[];
+  if(!S.run||typeof S.run!=="object")S.run={};
+  /* une partie d'avant le classement : on recompte ce que la lignée a déjà tué */
+  if(!S.tuesTotal)S.tuesTotal=(S.lignee||[]).reduce((n,g)=>n+(g.tues|0),0)+(S.tues|0);
   for(const vieux in BEST_FR){const b=S.bestiaire[vieux], n=BEST_FR[vieux];
     if(!b)continue;
     delete S.bestiaire[vieux];

@@ -74,7 +74,7 @@ function repriseVoie(){
    distinctes, sinon la derniere ligne rendait les trois premieres inutiles. */
 function gardePlat(){let x=0;AMEL.forEach(a=>{if(a.pv)x+=lvl(a.id)*a.pv});return x}
 function gardeMult(){let m=1;AMEL.forEach(a=>{if(a.pvm)m*=1+lvl(a.id)*a.pvm});return m}
-const gardeMax=()=>Math.round((VIE_MAX+aRang("coeur")*15+gardePlat())*gardeMult());
+const gardeMax=()=>Math.round((VIE_MAX+aRang("coeur")*15+gardePlat()+(S.run.garde|0))*gardeMult());
 
 /* ---------- 日 · le médaillon et l'arbre dessiné ---------- */
 /* Le panneau HTML sous le canvas était étranger au jeu. La voie s'ouvre

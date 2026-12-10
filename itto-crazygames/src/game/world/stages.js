@@ -34,13 +34,13 @@ const etpMax=e=>3+Math.floor(etpAmpleur(e)*.45);
    presente : on reprend souffle avant que la fourchette ne se rouvre. */
 const etpSeule=e=>e<=1||e%ETP_HALTE===1;
 function etpNombre(e){
-  if(etpSeule(e))return 1;
+  if(etpSeule(e)||extraMaitre(e))return 1;
   const a=etpMin(e),b=etpMax(e);
   return a+Math.floor(Math.random()*(b-a+1))
 }
 function ouvrirEtape(e){
   S.voie=Math.max(1,e);S.etpN=etpNombre(S.voie);S.etpI=0;
-  troupeVider();bruit("etape")                          /* le groupe se leve a la prochaine ponte */
+  troupeVider();bruit("etape");extraEtape()                          /* le groupe se leve a la prochaine ponte */
 }
 const etpReste=()=>Math.max(0,(S.etpN||1)-(S.etpI||0));
 /* Le gardien ferme la region : dernier homme de la derniere etape. */

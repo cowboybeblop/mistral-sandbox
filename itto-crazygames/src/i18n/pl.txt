@@ -820,3 +820,45 @@
 0834|Oni festiwalu 祭鬼
 0827|{0} pkt
 0835|Wojownik z nagamaki 長巻
+0836|▶ REKLAMA
+0837|Brak dostępnej reklamy. Spróbuj za chwilę.
+0838|Wyruszasz od etapu {0}.
+0839|Nowe ostrze rusza w drogę
+0840|Reklama, jeśli chcesz, na lepszy start. Reszta się nie zmienia.
+0841|Błogosławieństwo na to życie
+0842|×1,5 atak
+0843|ciosy i sojusznicy, na to życie
+0844|×1,5 atak na to życie.
+0845|+100 gardy
+0846|na to życie
+0847|+100 gardy na to życie.
+0848|+3 punkty Drogi
+0849|do rozdania w drzewie, na to życie
+0850|+3 punkty Drogi na to życie.
+0851|Pomiń ziemie, które już przemierzyłeś
+0852|Droga bez końca
+0853|od etapu {0}
+0854|Wyrusz
+0855|Padasz na etapie {0}.
+0856|Składasz ostrze.
+0857|Zanim ostrze przejdzie dalej:
+0858|Ostatnia szansa
+0859|Powstań
+0860|pełna garda i tarcza do końca etapu
+0861|Powstajesz. Tarcza wytrzyma do końca etapu.
+0862|×2 złoto z tego życia
+0863|+{0} 銭
+0864|Złoto z tego życia podwojone: +{0} 銭.
+0865|Przekaż ostrze
+0866|Odłóż je
+0867|Za festiwalem droga już się nie kończy.
+0868|Mistrz drogi bez końca zagradza przejście.
+0869|Kabuto smoka
+0870|Złota maska oni
+0871|Brokatowe jinbaori
+0872|Dziewięć ogonów
+0873|Magatama
+0874|Reklama się wczytuje…
+0875|Element premium: obejrzyj reklamę, by go odblokować.
+0876|wszystkie ziemie i ich mieszkańcy, mistrz co {0} etapów
+0877|<b>Reklamy to zawsze twój wybór</b> (▶ REKLAMA): błogosławieństwo lub przewaga na początku życia, powstanie lub podwojenie złota na jego końcu oraz jeden element premium na każde miejsce u farbiarza.

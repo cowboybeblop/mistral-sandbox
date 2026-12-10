@@ -41,7 +41,8 @@ const COSM={
   {id:"tengai",    kan:"蓋",nom:"The basket",       v:"tengai",
    txt:""},
   {id:"kabuto",    kan:"兜",nom:"The kabuto",       v:"kabuto",
-   txt:""}
+   txt:""},
+  {id:"ryukabuto", kan:"龍",nom:"The dragon kabuto", v:"ryuKabuto", pub:1, txt:""}
  ]},
  masque:{kan:"面",nom:"MASK",l:[
   {id:"",          kan:"素",nom:"Bare face",       v:null,
@@ -57,7 +58,8 @@ const COSM={
   {id:"hyottoko",  kan:"火",nom:"Hyottoko",        v:mHyottoko,
    txt:""},
   {id:"hannya",    kan:"般",nom:"Hannya",          v:mHannya,
-   txt:""}
+   txt:""},
+  {id:"kinmen",    kan:"金",nom:"The golden oni mask", v:mKinmen, pub:1, txt:""}
  ]},
  buste:{kan:"衣",nom:"CLOTHING",l:[
   {id:"",          kan:"素",nom:"The kataginu",     v:null,
@@ -73,7 +75,8 @@ const COSM={
   {id:"haori",     kan:"羽",nom:"The haori",        v:haori,
    txt:""},
   {id:"domaru",    kan:"胴",nom:"The dō-maru",      v:doMaru,
-   txt:""}
+   txt:""},
+  {id:"nishiki",   kan:"錦",nom:"The brocade jinbaori", v:nishiki, pub:1, txt:""}
  ]},
  dos:{kan:"背",nom:"BACK",l:[
   {id:"",          kan:"素",nom:"Nothing on the back",v:null,
@@ -87,7 +90,8 @@ const COSM={
   {id:"horo",      kan:"母",nom:"The horo",         v:horo,
    txt:""},
   {id:"sashimono", kan:"指",nom:"The banner",     v:sashimonoP,
-   txt:""}
+   txt:""},
+  {id:"kyubi",     kan:"尾",nom:"The nine tails",  v:kyubi, pub:1, txt:""}
  ]},
  bas:{kan:"帯",nom:"BELT",l:[
   {id:"",          kan:"素",nom:"The obi alone",      v:null,
@@ -101,7 +105,8 @@ const COSM={
   {id:"kusazuri",  kan:"草",nom:"The tassets",   v:kusazuri,
    txt:""},
   {id:"juzu",      kan:"数",nom:"The prayer beads",     v:juzu,
-   txt:""}
+   txt:""},
+  {id:"magatama",  kan:"玉",nom:"The magatama",    v:magatama, pub:1, txt:""}
  ]}
 };
 const COSM_SLOTS=["tete","masque","buste","dos","bas"];
@@ -124,7 +129,7 @@ function prixCosm(i){
 const cosmCle=(slot,id)=>slot+":"+id;
 function cosmOuvert(slot,i){
   const it=COSM[slot].l[i];
-  return i<COSM_LIBRE||(S.cosm||[]).indexOf(cosmCle(slot,it.id))>=0
+  return (i<COSM_LIBRE&&!it.pub)||(S.cosm||[]).indexOf(cosmCle(slot,it.id))>=0
 }
 function cosmIndex(slot,id){
   const L=COSM[slot].l, i=L.findIndex(o=>o.id===(id||""));
@@ -195,6 +200,7 @@ function atDire(it){AT.msg=it||null}
    piece verrouillee dit ou la trouver et rien de plus. */
 function atAcheter(slot,i){
   const it=COSM[slot].l[i], px=prixCosm(i);
+  if(it.pub){atPub(slot,it);return}
   if(!AT.marchand){
     atDire({kan:"錠",nom:it.nom,
       txt:I18N.T("Locked. The village dyer sells it for {0} 銭.",num(px))});
@@ -206,6 +212,15 @@ function atAcheter(slot,i){
   S.mon-=px;S.cosm.push(cosmCle(slot,it.id));
   S.look[slot]=it.id;appliquerLook();svMarque();
   bruit("achat");atDire(it);maj()
+}
+/* 金 · une piece de prix : une pub, ou nulle part ailleurs, et partout */
+function atPub(slot,it){
+  if(AT.pub)return;AT.pub=1;
+  atDire({kan:"金",nom:it.nom,txt:"The ad is loading…"});
+  const ok=()=>{AT.pub=0;S.cosm.push(cosmCle(slot,it.id));
+    S.look[slot]=it.id;appliquerLook();svMarque();bruit("achat");atDire(it)};
+  const ko=()=>{AT.pub=0;atDire({kan:"錠",nom:it.nom,txt:"No ad available right now. Try again in a moment."})};
+  if(window.pubRecompense)pubRecompense(ok,ko);else ok()
 }
 function atChoisir(slot,i){
   if(!cosmOuvert(slot,i)){atAcheter(slot,i);return}
@@ -226,7 +241,7 @@ const atMemeZone=(a,b)=>a&&b&&a.t===b.t&&a.i===b.i&&a.s===b.s;
 
 function atCoupe(txt,larg){                /* un retour a la ligne, pas plus */
   const m=[];let l="";
-  txt.split(" ").forEach(w=>{
+  I18N.tr(txt).split(" ").forEach(w=>{   /* traduire avant de couper : une moitié de phrase n'a pas de clé */
     const t=l?l+" "+w:w;
     if(cx.measureText(t).width>larg&&l){m.push(l);l=w}else l=t});
   if(l)m.push(l);
@@ -325,16 +340,20 @@ function dessinerAtelier(){
   {
     const sl=COSM_SLOTS[AT.slot], L=COSM[sl].l;
     const porte=cosmIndex(sl,S.look[sl]);
+    /* une longue liste se resserre plutot que de passer sous la ligne d'aide */
+    const hp=Math.min(AT_HP,(H-36-AT_Y0)/L.length);
     L.forEach((it,i)=>{
-      const y=AT_Y0+i*AT_HP;
+      const y=AT_Y0+i*hp;
       const ouv=cosmOuvert(sl,i), mis=(i===porte);
-      const z=atZone(AT_XP,y-4,AT_XP+AT_WP,y+AT_HP-5,{t:"piece",s:sl,i:i});
+      const z=atZone(AT_XP,y-4,AT_XP+AT_WP,y+hp-5,{t:"piece",s:sl,i:i});
       const surv=atMemeZone(AT.surv,z);
       if(mis){cx.globalAlpha=.11;cx.fillStyle=ENCRE_J;
-        cx.fillRect(AT_XP,y-4,AT_WP,AT_HP-3);cx.globalAlpha=1}
+        cx.fillRect(AT_XP,y-4,AT_WP,hp-3);cx.globalAlpha=1}
       else if(surv){cx.globalAlpha=.055;cx.fillStyle=ENCRE_J;
-        cx.fillRect(AT_XP,y-4,AT_WP,AT_HP-3);cx.globalAlpha=1}
-      const peut=ouv||(AT.marchand&&S.mon>=prixCosm(i));
+        cx.fillRect(AT_XP,y-4,AT_WP,hp-3);cx.globalAlpha=1}
+      if(it.pub){cx.globalAlpha=.10+.05*Math.sin(tick*.2);cx.fillStyle=KIN;
+        cx.fillRect(AT_XP,y-4,AT_WP,hp-3);cx.globalAlpha=1}
+      const peut=ouv||it.pub||(AT.marchand&&S.mon>=prixCosm(i));
       cx.fillStyle=ENCRE_J;cx.textAlign="left";
       cx.globalAlpha=ouv?1:(peut?.85:.34);
       cx.font='600 12px "Shippori Mincho",serif';cx.fillText(it.kan,AT_XP+6,y+9);
@@ -348,7 +367,7 @@ function dessinerAtelier(){
         cx.font='9.5px ui-monospace,Menlo,monospace';
         cx.globalAlpha=peut?.95:.34;
         cx.fillStyle=peut?ROUGE:ENCRE_J;
-        cx.fillText(num(prixCosm(i))+" 銭",AT_XP+AT_WP-6,y+9);
+        cx.fillText(it.pub?"▶ AD":num(prixCosm(i))+" 銭",AT_XP+AT_WP-6,y+9);
         cx.globalAlpha=1;cx.fillStyle=ENCRE_J}
       else if(mis){
         cx.textAlign="right";cx.globalAlpha=.5;
@@ -423,7 +442,7 @@ function atSurvol(x,y){
   if(k&&k.t==="piece"){
     const it=COSM[k.s].l[k.i];
     atDire(cosmOuvert(k.s,k.i)?it
-      :{kan:"錠",nom:it.nom,txt:num(prixCosm(k.i))+" 銭"})}
+      :{kan:it.pub?"金":"錠",nom:it.nom,txt:it.pub?"Premium piece: watch an ad to unlock it.":num(prixCosm(k.i))+" 銭"})}
   cv.style.cursor=k?"pointer":"default"
 }
 /* La saisie du nom : quelques touches, et rien de plus. Un champ HTML

@@ -820,3 +820,45 @@
 0834|Festival onisi 祭鬼
 0827|{0} puan
 0835|Nagamaki taşıyıcı 長巻
+0836|▶ REKLAM
+0837|Şu anda reklam yok. Birazdan tekrar dene.
+0838|{0}. aşamadan yola çıkıyorsun.
+0839|Yeni bir kılıç yola çıkıyor
+0840|İstersen bir reklam, daha iyi bir başlangıç için. Gerisi aynı kalır.
+0841|Bu hayat için bir kutsama
+0842|×1,5 saldırı
+0843|darbeler ve müttefikler, bu hayat için
+0844|Bu hayat için ×1,5 saldırı.
+0845|+100 savunma
+0846|bu hayat için
+0847|Bu hayat için +100 savunma.
+0848|+3 Yol puanı
+0849|ağaca yerleştirmek için, bu hayat boyunca
+0850|Bu hayat için +3 Yol puanı.
+0851|Zaten geçtiğin diyarları atla
+0852|Sonsuz yol
+0853|{0}. aşamadan
+0854|Yola çık
+0855|{0}. aşamada düşüyorsun.
+0856|Kılıcı bırakıyorsun.
+0857|Kılıç devredilmeden önce:
+0858|Son bir şans
+0859|Yeniden kalk
+0860|tam savunma ve aşama sonuna kadar kalkan
+0861|Yeniden kalkıyorsun. Aşama sonuna kadar bir kalkan seni koruyor.
+0862|Bu hayatın altını ×2
+0863|+{0} 銭
+0864|Bu hayatın altını ikiye katlandı: +{0} 銭.
+0865|Kılıcı devret
+0866|Bırak
+0867|Festivalin ötesinde yol artık bitmiyor.
+0868|Sonsuz yolun bir ustası yolu kesiyor.
+0869|Ejderha kabutosu
+0870|Altın oni maskesi
+0871|Brokar jinbaori
+0872|Dokuz kuyruk
+0873|Magatama
+0874|Reklam yükleniyor…
+0875|Özel parça: açmak için bir reklam izle.
+0876|tüm diyarlar ve tüm sakinleri, her {0} aşamada bir usta
+0877|<b>Reklamlar her zaman senin seçimin</b> (▶ REKLAM): bir hayatın başında bir kutsama ya da avans, sonunda yeniden kalkmak ya da altınını ikiye katlamak, ve boyacıda her yuva için bir özel parça.

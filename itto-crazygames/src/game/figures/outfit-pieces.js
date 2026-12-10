@@ -460,7 +460,7 @@ function juzu(S,e){
   cx.globalAlpha=1
 }
 
-const COIFFE={chonmage,kabuto,kasa,hirsute,cornes,rase,chignonf,bandeau,
+const COIFFE={chonmage,kabuto,kasa,ryuKabuto,hirsute,cornes,rase,chignonf,bandeau,
               hachimaki,eboshi,amigasa,tengai,zukin,chevelureLibre,maegami,
               sekikabuto,touffe:mecheEnfant,
               oniCasse:teteOniCasse,riz:teteRiz,givre:teteGivre,

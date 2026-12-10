@@ -23,16 +23,17 @@ function troupePerimee(){
 }
 function troupeLever(){
   TROUPE.length=0;
-  const M=monde(), n=S.etpN||1, i0=S.etpI||0, d=ROUTE.d;
+  const M=monde(), n=S.etpN||1, i0=S.etpI||0, d=ROUTE.d, X=enExtra();
+  const TY=X?EXTRA_TYPES:M.types, BO=X?EXTRA_BOSSES:M.boss;
   /* Passe la vingtieme etape une bande peut compter quinze hommes. On
      resserre les rangs pour que le groupe tienne dans l'ecran plutot que
      de s'etirer hors champ — au-dela de sept, ils se recouvrent, et c'est
      tres bien ainsi : une bande n'est pas une file d'attente. */
   const ec=Math.min(TR_ECART,264/Math.max(1,Math.min(n-1,7)));
   for(let i=i0;i<n;i++){
-    const k=i-i0, bo=(S.voie%5===0&&i===n-1)?1:0;
-    const c=bo?M.boss[Math.floor(S.voie/5)%M.boss.length]
-              :M.types[Math.floor(Math.random()*M.types.length)];
+    const k=i-i0, bo=((S.voie%5===0||extraMaitre())&&i===n-1)?1:0;
+    const c=bo?BO[Math.floor(S.voie/5)%BO.length]
+              :TY[Math.floor(Math.random()*TY.length)];
     TROUPE.push({nom:c[0],type:c[1],boss:bo,
       ech:(.93+Math.random()*.13)*Math.max(.80,1-k*.03),
       wx:d+TR_LOIN+(k?TR_TETE+(k-1)*ec:0),
@@ -69,7 +70,7 @@ function dessinerTroupe(vent){
 function pondre(){
   if(!S.etpN)ouvrirEtape(S.voie||1);
   const GD=gardienIci();
-  if(etpZoneBoss()&&GD&&!gardienFait(monde().id)){
+  if(!enExtra()&&etpZoneBoss()&&GD&&!gardienFait(monde().id)){
     /* Il n'avance pas et il n'a pas de chrono : ce n'est pas une rencontre,
        c'est une porte. On la force ou l'on n'entre pas.
        Sa garde est fixe et lisible : un gardien ne se mesure pas a
@@ -108,6 +109,7 @@ function pondre(){
     pv +=EQ.pvBase*Math.pow(EQ.pvPas,S.voie-1)*(1+uj*EQ.pvMonte)*(a.boss?EQ.pvBoss:1);
     dgt+=degatsEnnemi(a.boss,uj)*(C2?C2.dgt:1)});
   if(k>1){pv*=EQ.frontPv;dgt*=EQ.frontDgt}
+  pv*=extraPv()*(boss&&extraMaitre()?EXTRA_MAITRE:1);dgt*=extraDgt();   /* route sans fin */
   E={nom:A.nom,type:A.type,pvMax:Math.floor(pv),pv:Math.floor(pv),boss,s:1,
      compte:k,solo:A.nom,
      wx:A.wx,portee:boss?196:176,
@@ -130,12 +132,12 @@ function pondre(){
 }
 function num(n){n=Math.floor(n);
   if(n<1000)return""+n;
-  const u=["k","M","G","T","P"];let i=-1;
-  while(n>=1000&&i<4){n/=1000;i++}
+  const u=["k","M","G","T","P","E","Z","Y"];let i=-1;
+  while(n>=1000&&i<7){n/=1000;i++}
   return(n<10?n.toFixed(2):n<100?n.toFixed(1):Math.floor(n))+u[i]}
 
 function frapper(auto,montant){
-  if(!E||E.mort)return;
+  if(!E||E.mort||OFFRE.on)return;
   /* Pendant un passage on ne frappe pas : ni a la main, ni a l'auto-frappe,
      ni par les degats passifs. Seul le coup du passage lui-meme traverse,
      et il se signale. C'est ce qui repond a « on ne sait pas quand taper » :
@@ -181,6 +183,7 @@ function frapperJoueur(fact){
   /* On arrete le coup avant qu'il ne retire quoi que ce soit : bloquer
      seulement mourir() laisserait la barre de garde tomber a zero et
      l'affichage mentirait sur ce qui se passe. */
+  if(bouclierActif()){E.atkT=5;coupEnnemi();bruit("fer");BOUCL.t=1;return}   /* le coup glisse sur le bouclier */
   const d=E.dgt*reduction()*(fact===undefined?1:fact);
   S.vie=Math.max(0,S.vie-d);
   E.atkT=5;coupEnnemi();bruit("garde");
@@ -201,5 +204,5 @@ function mourir(){
   bruit("chute");svMarque();
   if(tu()===TU_VIVRE)tuAvancer(TU_VILLAGE);
   note(I18N.T("You fall at stage {0}. The blade outlives you.",S.voie));
-  lancerSuccession("combat",g)
+  offreFin("combat",g)                   /* se relever ou doubler l'or, puis la relève */
 }
