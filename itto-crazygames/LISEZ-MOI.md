@@ -98,6 +98,10 @@ italiano, Bahasa Indonesia, 日本語) sont des paquets chargés à la demande (
   sous le pouce, cinématiques et panneaux peints couchés d'un quart de tour.
 
 ## Pubs récompensées, monde sans fin, classement
+**Actuellement coupées** : `PUBS_RECOMPENSES=false` en tête de `src/game/core/state.js` (la monétisation
+est désactivée en Basic Launch). Le passer à `true` pour le Full Launch rallume les offres de début et de
+fin de vie, les pièces de prix de l'atelier et la ligne du guide ; rien d'autre à changer.
+
 Toutes les pubs passent par `pubRecompense(ok,ko)` (`src/platform/boot.js`) : `SDK.ad.requestAd("rewarded")`,
 le jeu et le son sont en pause pendant la pub. Hors CrazyGames (pas de SDK) la récompense est donnée
 directement, pour tester. Le panneau des offres est dans `src/game/ui/offers.js` + `src/css/offers.css`.

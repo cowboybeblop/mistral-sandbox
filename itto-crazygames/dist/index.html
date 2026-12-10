@@ -11271,6 +11271,11 @@ function dessinerIntro(){
   vignette()
 }
 
+/* 運 · pubs recompensees (offres de debut/fin de vie, pieces de prix).
+   Coupees tant que le jeu est en Basic Launch sur CrazyGames : la
+   monetisation y est desactivee. Passer a true pour le Full Launch. */
+const PUBS_RECOMPENSES=false;
+
 /* ---------- etat ---------- */
 const AMEL=[
  {id:"lame",  col:0,kan:"刃",nom:"Sharpen the blade",  eff:n=>I18N.T("+{0} per strike",n),     base:12,   g:1.14,dc:1},
@@ -14548,6 +14553,8 @@ const COSM={
  ]}
 };
 const COSM_SLOTS=["tete","masque","buste","dos","bas"];
+/* sans pubs, les pieces de prix n'existent pas (elles sont en fin de liste) */
+if(!PUBS_RECOMPENSES)COSM_SLOTS.forEach(s=>{COSM[s].l=COSM[s].l.filter(o=>!o.pub)});
 
 /* 錠 · ce qu'on a en arrivant, et ce qu'on achete.
    Quatre pieces par emplacement sont donnees : de quoi faire quelque
@@ -14585,7 +14592,7 @@ function appliquerLook(){
      le personnage avec un masque qu'il n'avait plus. */
   COSM_SLOTS.forEach(sl=>{
     const i=cosmIndex(sl,L[sl]);
-    if(!cosmOuvert(sl,i))L[sl]=COSM[sl].l[0].id});
+    if(!cosmOuvert(sl,i)||!COSM[sl].l.some(o=>o.id===(L[sl]||"")))L[sl]=COSM[sl].l[0].id});
   A.tete  =cosmTrouve("tete",L.tete).v;
   A.masque=cosmTrouve("masque",L.masque).v;
   A.buste =cosmTrouve("buste",L.buste).v;
@@ -14963,7 +14970,7 @@ function sauterA(e){
   note(I18N.T("You set out from stage {0}.",S.voie))
 }
 function offreDebut(){
-  if(tuActif())return;                   /* le didacticiel d'abord */
+  if(!PUBS_RECOMPENSES||tuActif())return; /* le didacticiel d'abord */
   const c=ofOuvrir("運","A new blade takes the road",
     "An ad, if you want it, for a better start. Everything else stays as it is.");
   /* 1 · une bénédiction pour cette vie */
@@ -14993,7 +15000,7 @@ function offreFin(fin,g){
   const mort=fin==="combat";
   const passer=()=>lancerSuccession(mort?"combat":undefined,g);
   const peutRelever=mort&&!S.run.rev, peutDoubler=(S.run.or|0)>0&&!S.run.x2;
-  if(!peutRelever&&!peutDoubler){passer();return}
+  if(!PUBS_RECOMPENSES||(!peutRelever&&!peutDoubler)){passer();return}
   const c=ofOuvrir("終",mort?I18N.T("You fall at stage {0}.",S.voie):"You lay down the blade.",
     "Before the blade passes on:");
   const b=ofGroupe(c,"One last chance");
@@ -15738,7 +15745,7 @@ function initGuide(){
     }catch(e){}
     h+='<p class="gnote">'+X("A rest stop every 10 stages: rest (full guard, blade repaired by 6 nicks), altar (Way point + blessing), peddler (buys your gilded blades), encounter, and the <em>village gate</em> — the only way back to shop.")+'</p>';
 
-    h+=tip(X("<b>Ads are always your choice</b> (▶ AD): a blessing or a head start at the beginning of a life, rising again or doubling your gold at its end, and one premium piece per slot at the dyer's."));
+    if(PUBS_RECOMPENSES)h+=tip(X("<b>Ads are always your choice</b> (▶ AD): a blessing or a head start at the beginning of a life, rising again or doubling your gold at its end, and one premium piece per slot at the dyer's."));
     h+='<h3>'+X("Progress goals")+'</h3>';
     var et=etapeRetraite(), g=gainRetraite();
     h+=row("寺",X("Retire to the temple"),g>=1?X("Now: <em>+{0} honor</em> (+{1} % permanent damage), an heir takes your blade. Falling in battle earns half.",g,g*6)

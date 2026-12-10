@@ -65,7 +65,7 @@ function sauterA(e){
   note(I18N.T("You set out from stage {0}.",S.voie))
 }
 function offreDebut(){
-  if(tuActif())return;                   /* le didacticiel d'abord */
+  if(!PUBS_RECOMPENSES||tuActif())return; /* le didacticiel d'abord */
   const c=ofOuvrir("運","A new blade takes the road",
     "An ad, if you want it, for a better start. Everything else stays as it is.");
   /* 1 · une bénédiction pour cette vie */
@@ -95,7 +95,7 @@ function offreFin(fin,g){
   const mort=fin==="combat";
   const passer=()=>lancerSuccession(mort?"combat":undefined,g);
   const peutRelever=mort&&!S.run.rev, peutDoubler=(S.run.or|0)>0&&!S.run.x2;
-  if(!peutRelever&&!peutDoubler){passer();return}
+  if(!PUBS_RECOMPENSES||(!peutRelever&&!peutDoubler)){passer();return}
   const c=ofOuvrir("終",mort?I18N.T("You fall at stage {0}.",S.voie):"You lay down the blade.",
     "Before the blade passes on:");
   const b=ofGroupe(c,"One last chance");

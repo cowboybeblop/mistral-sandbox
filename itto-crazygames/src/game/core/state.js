@@ -1,3 +1,8 @@
+/* 運 · pubs recompensees (offres de debut/fin de vie, pieces de prix).
+   Coupees tant que le jeu est en Basic Launch sur CrazyGames : la
+   monetisation y est desactivee. Passer a true pour le Full Launch. */
+const PUBS_RECOMPENSES=false;
+
 /* ---------- etat ---------- */
 const AMEL=[
  {id:"lame",  col:0,kan:"刃",nom:"Sharpen the blade",  eff:n=>I18N.T("+{0} per strike",n),     base:12,   g:1.14,dc:1},

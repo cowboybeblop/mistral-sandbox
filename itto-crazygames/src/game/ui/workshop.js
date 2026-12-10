@@ -110,6 +110,8 @@ const COSM={
  ]}
 };
 const COSM_SLOTS=["tete","masque","buste","dos","bas"];
+/* sans pubs, les pieces de prix n'existent pas (elles sont en fin de liste) */
+if(!PUBS_RECOMPENSES)COSM_SLOTS.forEach(s=>{COSM[s].l=COSM[s].l.filter(o=>!o.pub)});
 
 /* 錠 · ce qu'on a en arrivant, et ce qu'on achete.
    Quatre pieces par emplacement sont donnees : de quoi faire quelque
@@ -147,7 +149,7 @@ function appliquerLook(){
      le personnage avec un masque qu'il n'avait plus. */
   COSM_SLOTS.forEach(sl=>{
     const i=cosmIndex(sl,L[sl]);
-    if(!cosmOuvert(sl,i))L[sl]=COSM[sl].l[0].id});
+    if(!cosmOuvert(sl,i)||!COSM[sl].l.some(o=>o.id===(L[sl]||"")))L[sl]=COSM[sl].l[0].id});
   A.tete  =cosmTrouve("tete",L.tete).v;
   A.masque=cosmTrouve("masque",L.masque).v;
   A.buste =cosmTrouve("buste",L.buste).v;
