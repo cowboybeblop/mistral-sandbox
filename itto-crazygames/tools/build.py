@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble le jeu : src/ -> dist/index.html (+ dist/lang/*.js).
+"""Assemble le jeu : src/ -> dist/index.html (+ dist/lang-*.js, tout à plat).
 
 Le build ne modifie aucun code : il recopie les fichiers de src/ dans le gabarit
 src/index.html, à chaque ligne « @@include chemin » (inclusions imbriquées permises),
@@ -58,9 +58,8 @@ html = once(html, "/*KEYS*/[]", json.dumps([KEYS[i] for i in IDS], ensure_ascii=
 html = once(html, "/*LSAMPLE*/{}", json.dumps(sample, ensure_ascii=False), "LSAMPLE")
 (DIST / "index.html").write_text(html, encoding="utf-8")
 
-lang_dir = DIST / "lang"
-lang_dir.mkdir(exist_ok=True)
-for f in lang_dir.glob("*.js"):
+lang_dir = DIST   # tout à plat : CrazyGames peut aplatir les dossiers à l'envoi
+for f in lang_dir.glob("lang-*.js"):
     f.unlink()
 report = []
 tags = lambda s: re.findall(r"</?\w+[^>]*>", s)
@@ -76,7 +75,7 @@ for code, tr in langs.items():
         if tags(KEYS[k]) != tags(t):
             sys.exit(f"[build] {code} #{k} : balises HTML différentes ({KEYS[k][:50]})")
     arr = [tr.get(i, "") for i in IDS]
-    (lang_dir / f"{code}.js").write_text(
+    (lang_dir / f"lang-{code}.js").write_text(
         "I18N.pack(%s,%s);\n" % (json.dumps(code), json.dumps(arr, ensure_ascii=False)), encoding="utf-8")
     report.append(f"{code}:{sum(1 for x in arr if x)}/{len(IDS)}")
 

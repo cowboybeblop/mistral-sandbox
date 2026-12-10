@@ -2,10 +2,10 @@
 
 | Chemin | Rôle |
 |---|---|
-| `itto-crazygames.zip` | **à envoyer** sur CrazyGames (`index.html` à la racine + `fonts/` + `lang/`) |
+| `itto-crazygames.zip` | **à envoyer** sur CrazyGames (tout à plat : `index.html`, les polices `*.woff2`, les langues `lang-xx.js` ; aucun dossier, car l'envoi peut aplatir les dossiers) |
 | `dist/` | le même contenu, décompressé (ce que produit le build) |
 | `src/` | **le code du jeu**, en fichiers thématiques : c'est ici qu'on modifie |
-| `tools/build.py` | assemble `src/` → `dist/index.html` et `dist/lang/*.js` |
+| `tools/build.py` | assemble `src/` → `dist/index.html` et `dist/lang-*.js` |
 | `tools/fonts_extra.py` | régénère les sous-ensembles de polices des traductions |
 | `tools/covers.js` | régénère les couvertures (`covers/`) |
 | `archive/` | le fichier HTML d'origine, pour mémoire (le build ne s'en sert plus) |
@@ -14,7 +14,7 @@
 
 ```
 python3 tools/build.py                       # src/ → dist/
-cd dist && zip -qr ../itto-crazygames.zip index.html fonts lang
+cd dist && zip -q ../itto-crazygames.zip index.html *.woff2 lang-*.js
 ```
 
 Le build ne transforme pas le code : il recopie chaque fichier de `src/` à l'endroit où le gabarit
@@ -65,7 +65,7 @@ sont en anglais.
 
 L'**anglais est la langue native** : chaque phrase affichée est écrite en anglais dans le code et sert
 de clé. Les 10 autres langues (français, español, português, русский, Deutsch, Türkçe, polski,
-italiano, Bahasa Indonesia, 日本語) sont des paquets chargés à la demande (`dist/lang/xx.js`).
+italiano, Bahasa Indonesia, 日本語) sont des paquets chargés à la demande (`dist/lang-xx.js`).
 
 - **Phrase fixe** : écrite telle quelle dans le code (`note("Your blade is intact.")`). Le moteur
   intercepte l'affichage (`fillText`, `textContent`, `innerHTML`, `title`…) et la remplace.
@@ -83,7 +83,7 @@ italiano, Bahasa Indonesia, 日本語) sont des paquets chargés à la demande (
   enregistrée puis la page rechargée).
 - **Polices** : les polices de base n'ont ni cyrillique, ni latin étendu, ni les kanji des traductions
   japonaises. `python3 tools/fonts_extra.py <dossier des paquets fontsource>` régénère
-  `dist/fonts/x-*.woff2` et `src/css/fonts-extra.css` ; seule la langue qui en a besoin les télécharge.
+  `dist/x-*.woff2` et `src/css/fonts-extra.css` ; seule la langue qui en a besoin les télécharge.
 
 ## Plateforme CrazyGames (`src/platform/boot.js`)
 - **SDK v3** : `init`, `loadingStart/Stop`, `gameplayStart/Stop`, `happytime` à chaque succession.

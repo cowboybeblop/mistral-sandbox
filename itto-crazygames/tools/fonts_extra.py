@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Génère les sous-ensembles de polices « extra » (cyrillique, latin étendu, japonais)
-pour les traductions, sans toucher aux polices de base de dist/fonts/.
+pour les traductions, sans toucher aux polices de base de dist/.
 
-Les fichiers produits (dist/fonts/x-*.woff2) sont déclarés dans src/css/fonts-extra.css
+Les fichiers produits (dist/x-*.woff2) sont déclarés dans src/css/fonts-extra.css
 avec un unicode-range qui ne liste QUE les caractères absents de la police de base :
 le français et l'anglais ne déclenchent donc jamais leur téléchargement.
 
@@ -18,7 +18,7 @@ from fontTools import subset
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 I18N = os.path.join(ROOT, "src", "i18n")
-FONTS = os.path.join(ROOT, "dist", "fonts")
+FONTS = os.path.join(ROOT, "dist")
 src_dir = sys.argv[1]
 
 
@@ -126,7 +126,7 @@ for face, sources in FACES:
         fam = FAMILY[face.split("-")[0]][0]
         wt = face.split("-")[1]
         css.append('@font-face{font-family:"%s";font-weight:%s;font-display:swap;'
-                   'src:url(fonts/x-%s-%s.woff2) format("woff2");unicode-range:%s}'
+                   'src:url(x-%s-%s.woff2) format("woff2");unicode-range:%s}'
                    % (fam, wt, face, tag, ranges(take)))
         report.append("%s/%s : %d car., %d Ko" % (face, tag, len(take), os.path.getsize(out) // 1024))
     miss = need - covered

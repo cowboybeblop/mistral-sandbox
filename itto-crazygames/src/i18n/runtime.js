@@ -198,7 +198,7 @@
       if (code === SRC) return ok(SRC);
       var s = D.createElement("script"), done = 0;
       function fin(r) { if (!done) { done = 1; ok(r); } }
-      s.src = "lang/" + code + ".js"; s.async = true;
+      s.src = "lang-" + code + ".js"; s.async = true;
       s.onload = function () { var p = W.__i18nPack; if (p && p.code === code) { load(code, p.arr); fin(code); } else fin(SRC); };
       s.onerror = function () { fin(SRC); };
       D.head.appendChild(s);
