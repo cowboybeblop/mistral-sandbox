@@ -43,6 +43,9 @@
       try{if(MUS.ac)MUS.ac.suspend()}catch(e){}}
     function resume(){window.CG_PAUSE=false;
       try{snReveiller()}catch(e){}}
+    /* --- son coupé depuis les réglages CrazyGames (muteAudio) --- */
+    function cgMuet(r){window.CG_MUET=!!(r&&r.muteAudio);try{snVol()}catch(e){}}
+    try{if(SDK&&SDK.game){cgMuet(SDK.game.settings);SDK.game.addSettingsChangeListener(cgMuet)}}catch(e){}
     /* --- son : pastille + curseurs --- */
     var bar=document.getElementById("sonBar"), pill=document.getElementById("cgSon");
     pill.onclick=function(){bar.classList.toggle("open");lm.classList.remove("open")};

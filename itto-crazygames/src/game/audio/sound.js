@@ -19,7 +19,7 @@ function snCtx(){
   const a=musCtx();                        /* le meme contexte que le tambour */
   if(!a)return null;
   SN.ac=a;
-  SN.maitre=a.createGain();SN.maitre.gain.value=SN.on?1:0;
+  SN.maitre=a.createGain();SN.maitre.gain.value=SN.on&&!window.CG_MUET?1:0;
   SN.busM=a.createGain();SN.busM.gain.value=SN.volM;
   SN.busB=a.createGain();SN.busB.gain.value=SN.volB;
   /* un peu d'air autour du son : sans lui tout sonne colle au haut-parleur */
@@ -46,7 +46,7 @@ function snReveiller(){
 const snT=()=>SN.ac?SN.ac.currentTime:0;
 function snVol(){
   if(!SN.maitre)return;
-  SN.maitre.gain.value=SN.on?1:0;
+  SN.maitre.gain.value=SN.on&&!window.CG_MUET?1:0;   /* CG_MUET : son coupé par CrazyGames */
   SN.busM.gain.value=SN.volM;SN.busB.gain.value=SN.volB
 }
 

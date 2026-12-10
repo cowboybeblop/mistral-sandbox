@@ -12825,7 +12825,7 @@ function musArreter(){MUS.depart=0;MUS.bat=-1}
    temps est passe, et on le joue. Aucune horloge a maintenir. */
 function majMusique(){
   majAmbiance();
-  if(!MUS.on||!MUS.depart||!MUS.ac)return;
+  if(!MUS.on||!SN.on||window.CG_MUET||!MUS.depart||!MUS.ac)return;
   if(!E||!E.zone||E.mort){musArreter();return}
   const spb=60/MUS.bpm;
   const t=MUS.ac.currentTime;
@@ -12861,7 +12861,7 @@ function snCtx(){
   const a=musCtx();                        /* le meme contexte que le tambour */
   if(!a)return null;
   SN.ac=a;
-  SN.maitre=a.createGain();SN.maitre.gain.value=SN.on?1:0;
+  SN.maitre=a.createGain();SN.maitre.gain.value=SN.on&&!window.CG_MUET?1:0;
   SN.busM=a.createGain();SN.busM.gain.value=SN.volM;
   SN.busB=a.createGain();SN.busB.gain.value=SN.volB;
   /* un peu d'air autour du son : sans lui tout sonne colle au haut-parleur */
@@ -12888,7 +12888,7 @@ function snReveiller(){
 const snT=()=>SN.ac?SN.ac.currentTime:0;
 function snVol(){
   if(!SN.maitre)return;
-  SN.maitre.gain.value=SN.on?1:0;
+  SN.maitre.gain.value=SN.on&&!window.CG_MUET?1:0;   /* CG_MUET : son coupé par CrazyGames */
   SN.busM.gain.value=SN.volM;SN.busB.gain.value=SN.volB
 }
 
@@ -15222,6 +15222,9 @@ pondre();maj();
       try{if(MUS.ac)MUS.ac.suspend()}catch(e){}}
     function resume(){window.CG_PAUSE=false;
       try{snReveiller()}catch(e){}}
+    /* --- son coupé depuis les réglages CrazyGames (muteAudio) --- */
+    function cgMuet(r){window.CG_MUET=!!(r&&r.muteAudio);try{snVol()}catch(e){}}
+    try{if(SDK&&SDK.game){cgMuet(SDK.game.settings);SDK.game.addSettingsChangeListener(cgMuet)}}catch(e){}
     /* --- son : pastille + curseurs --- */
     var bar=document.getElementById("sonBar"), pill=document.getElementById("cgSon");
     pill.onclick=function(){bar.classList.toggle("open");lm.classList.remove("open")};

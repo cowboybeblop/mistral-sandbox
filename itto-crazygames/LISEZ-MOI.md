@@ -87,6 +87,8 @@ italiano, Bahasa Indonesia, 日本語) sont des paquets chargés à la demande (
 
 ## Plateforme CrazyGames (`src/platform/boot.js`)
 - **SDK v3** : `init`, `loadingStart/Stop`, `gameplayStart/Stop`, `happytime` à chaque succession.
+- **Son coupé par CrazyGames** (`game.settings.muteAudio` et `addSettingsChangeListener`) : effets et
+  tambours des gardiens se taisent, sans toucher au réglage du joueur.
 - **Pubs** *midgame* aux coupures naturelles (arrivée au village, fin de cinématique de région), au plus
   tôt 150 s après le lancement et 4 min entre deux pubs ; jeu et son en pause pendant la pub.
 - **Sauvegarde** : `SDK.data` (suivie d'un appareil à l'autre si le joueur est connecté à CrazyGames),

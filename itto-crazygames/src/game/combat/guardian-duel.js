@@ -311,7 +311,7 @@ function musArreter(){MUS.depart=0;MUS.bat=-1}
    temps est passe, et on le joue. Aucune horloge a maintenir. */
 function majMusique(){
   majAmbiance();
-  if(!MUS.on||!MUS.depart||!MUS.ac)return;
+  if(!MUS.on||!SN.on||window.CG_MUET||!MUS.depart||!MUS.ac)return;
   if(!E||!E.zone||E.mort){musArreter();return}
   const spb=60/MUS.bpm;
   const t=MUS.ac.currentTime;
