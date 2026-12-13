@@ -45,3 +45,20 @@ Au plus 8 règles (réglage par défaut + au plus 3 voisins annoncés), écrites
 **Validation (2024-2025)** : R moyen > 0, chaque année ≥ 0, portefeuille positif, pire baisse ≤ 30 %. **Final** : R moyen > 0 sur le top 30 2026 et sur les n° 31-100 2024-2026. Une règle qui passe devient une variante du bot fictif, pas un remplacement.
 
 Rapports : `M15_OBSERVATION.md` (phase 1), `M15_STRATEGIES.md`, `M15_VALIDATION.md`, `M15_FINAL.md`.
+
+## Ajout du 13 décembre 2026 (1) — critique externe et contre-épreuves, avant de figer les règles
+
+Phase 1 terminée (`M15_OBSERVATION.md`). Correction en route : `detectWXY` (`app/zones_calc.js`) regarde les 4 pivots suivants pour choisir entre WXY et WXYXZ ; l'étude compte désormais chaque double correction à la confirmation de Y.
+
+Brouillon de 4 règles (T1 bougie forte dans la double tendance, A1 ABCD confirmé dans le sens de la tendance 4h, A2 ABCD en ordre limite en D, P1 retournement avec figure de chandelier dans la tendance 4h) relu par l'agent `critique-bot-trading`. Ce qui est retenu de sa critique :
+
+1. **t gonflés** (cryptos corrélées, fenêtres qui se chevauchent) : en phase 2, le critère « t ≥ 2 » se calcule sur les **sommes de R par semaine**, plus prudent que le t par trade.
+2. **Périodes pas vierges pour 6 cryptos** : `STRATEGIE_15M.md` a déjà exploré le 15 min de BTC, ETH, BNB, DOGE, SOL et XRP sur 2023-2026, et y a vu que le filtre « tendance 4h » ne tenait pas hors échantillon. La validation et le test final seront aussi publiés **sans ces 6 cryptos**, et c'est ce résultat qui décide.
+3. **A2 supprimée** (ABCD en ordre limite : −0,27 R, identique à son placebo).
+4. **Conditions fixées avant de les mesurer** (`study/m15_contre_epreuves.js`, 2020-2023 seulement) :
+   - T1 n'est gardée que si 2020, 2021 et 2023 sont positives chacune (en R du stop prévu, nets de frais) et si achats et ventes ont le même signe ;
+   - A1 n'est gardée que si l'écart avec un placebo apparié sur la taille de CD est ≥ +0,15 ATR ;
+   - P1 n'est gardée que si la figure de chandelier ajoute ≥ 0,4 ATR à +64 bougies par rapport aux mêmes situations sans figure.
+5. **Voisin ajouté à T1** : même signal, entrée par ordre limite au milieu du corps de la bougie forte (maker 0,08 %, exécuté seulement si le prix dépasse le niveau, valable 16 bougies), stop à l'autre extrême.
+
+Les règles finales et leur réglage seront écrites dans l'ajout (2), après les contre-épreuves et avant tout backtest.
