@@ -222,7 +222,7 @@ function BotEngineFactory() {
     const curve = opt.curve ? new Float64Array(b - a) : null, entries = opt.record ? new Int8Array(b - a) : null, sides = opt.record ? [] : null; let sp = 0;
     let pos = null, eq = 1, peak = 1, dd = 0, n = 0, win = 0, sR = 0, sr = 0, sr2 = 0, gp = 0, gl = 0; const trades = opt.trades ? [] : null;
     const pol2 = rnd ? Object.assign({}, pol, { flip: 0, ext: 0 }) : pol;
-    const sigAt = (i) => { if (rnd) return null; const q = i - st.ws, mu = st.ens.mu; return decide([mu[0][q], mu[1][q], mu[2][q], mu[3][q], mu[4][q]], 2 * cost * C[i] / A[i], pol, st.hs); };
+    const sigAt = (i) => { if (rnd) return null; const q = i - st.ws, mu = pol.signal === 'scenario' && st.scen ? st.scen.mu : st.ens.mu; return decide([mu[0][q], mu[1][q], mu[2][q], mu[3][q], mu[4][q]], 2 * cost * C[i] / A[i], pol, st.hs); };
     const close = (i, px, why) => {
       const ret = pos.side * (px / pos.entry - 1) - 2 * cost, r0 = Math.abs(pos.entry - pos.sl0) / pos.entry, f = Math.min(lev, risk / (r0 + 2 * cost));
       eq *= Math.max(0, 1 + f * ret); peak = Math.max(peak, eq); dd = Math.max(dd, 1 - eq / peak);
@@ -288,6 +288,44 @@ function BotEngineFactory() {
       out.push({ h: hz, n, hit, ci: 1.96 * Math.sqrt(hit * (1 - hit) / n), corr: sxx > 0 && syy > 0 ? sxy / Math.sqrt(sxx * syy) : 0, mae: e / n, mae0: e0 / n, hitTop, nTop: top.length, gain });
     }
     return out;
+  }
+
+  /* ---------- étude hors navigateur (Node) : walk-forward complet, synchrone ----------
+     Renvoie l'état st utilisable par simulate() et accuracy(). En plus de la prévision combinée des experts (st.ens),
+     calcule à chaque bougie le scénario le plus probable (k-means en 3 groupes sur les trajectoires des voisins de l'expert le plus écouté) :
+     st.scen.mu = trajectoire de ce scénario aux 5 horizons (signal « scenario » de la politique). */
+  function prepareStudy(candles, cfg) {
+    const st = newState(cfg), tf = cfg.tf;
+    candles.forEach(x => { st.o.push(x.open); st.h.push(x.high); st.l.push(x.low); st.c.push(x.close); st.v.push(x.volume || 0); st.tbv.push(x.tbv || 0); st.t.push(x.time); });
+    st.ext = []; st.nExt = 0; st.tactic = TACTICS[cfg.tactic] ? cfg.tactic : tacticFor(tf); st.hs = TACTICS[st.tactic].hs.slice();
+    st.subsets = SUBSETS.filter(x => (!x.intraday || tf < 3600) && (!cfg.subsets || cfg.subsets.includes(x.name))).map(x => ({ name: x.name, f: x.f.slice() }));
+    st.Ks = [cfg.K, cfg.K * 2]; st.subsets.forEach((x, si) => st.Ks.forEach(K => st.experts.push({ name: x.name, K, si })));
+    const n = st.c.length, F = coreFeatures({ o: st.o, h: st.h, l: st.l, c: st.c, v: st.v, tbv: st.tbv, t: st.t }, tf); st.A = Array.from(F.atr);
+    st.ws = cfg.from; const D = NAMES.length; st.mu = new Float64Array(D); st.sd = new Float64Array(D);
+    for (let k = 0; k < D; k++) { let a = 0, q = 0, c = 0; for (let i = WARM; i < st.ws; i++) { const v = F.cols[k][i]; if (fin(v)) { a += v; q += v * v; c++; } } const mm = c ? a / c : 0; st.mu[k] = mm; st.sd[k] = c ? Math.sqrt(Math.max(1e-12, q / c - mm * mm)) : 1; }
+    st.mats = st.subsets.map(x => new Mat(x.f.length, n + 16)); for (let i = 0; i < n; i++) pushRow(st, rowOf(F.cols, i, 0, []));
+    st.experts.forEach((_, e) => { st.pred[e] = Array.from({ length: HM }, () => []); st.skill[e] = Array.from({ length: HM }, () => ({ n: 0, m: 0, v: 0 })); });
+    st.ens = { mu: Array.from({ length: HM }, () => []), p: Array.from({ length: HM }, () => []), sd: Array.from({ length: HM }, () => []) }; st.ensSkill = Array.from({ length: HM }, () => ({ n: 0, m: 0, v: 0 }));
+    st.scen = { mu: Array.from({ length: HM }, () => []) };
+    const d2 = (a, b) => { let x = 0; for (let t = 0; t < HM; t++) x += (a[t] - b[t]) ** 2; return x; };
+    for (let i = st.ws; i < n; i++) {
+      resolve(st, i);
+      const qs = subRows(st, zRow(st, rowOf(F.cols, i, 0, []))), P = predictAll(st, qs, i - st.hs[HM - 1], true);
+      const PP = P || st.experts.map(() => ({ mu: new Float64Array(HM).fill(NaN), p: new Float64Array(HM).fill(0.5), sd: new Float64Array(HM) }));
+      const E = ensemble(st, PP.map(x => ({ mu: x.mu.map(v => fin(v) ? v : 0), p: x.p, sd: x.sd })));
+      st.experts.forEach((_, e) => { for (let hh = 0; hh < HM; hh++) st.pred[e][hh].push(PP[e].mu[hh]); });
+      for (let hh = 0; hh < HM; hh++) { st.ens.mu[hh].push(E.mu[hh]); st.ens.p[hh].push(E.p[hh]); st.ens.sd[hh].push(E.sd[hh]); }
+      let sm = new Array(HM).fill(0);
+      if (P) {
+        const w = E.wts[2], e = w.indexOf(Math.max(...w)), paths = P[e].nb.map(j => st.hs.map(h => (st.c[j + h] - st.c[j]) / st.A[j]));
+        const ord = paths.map((_, k) => k).sort((a, b) => paths[a][HM - 1] - paths[b][HM - 1]), cent = [0.17, 0.5, 0.83].map(q => paths[ord[Math.floor(q * paths.length)]].slice()), lab = new Array(paths.length).fill(0);
+        for (let it = 0; it < 15; it++) { let ch = false; paths.forEach((p, k) => { let b = 0, bd = Infinity; cent.forEach((c, q) => { const dd = d2(p, c); if (dd < bd) { bd = dd; b = q; } }); if (lab[k] !== b) { lab[k] = b; ch = true; } });
+          cent.forEach((c, q) => { const mem = paths.filter((_, k) => lab[k] === q); if (mem.length) for (let t = 0; t < HM; t++) c[t] = mem.reduce((a, p) => a + p[t], 0) / mem.length; }); if (!ch) break; }
+        const cnt = [0, 1, 2].map(q => lab.filter(x => x === q).length), best = cnt.indexOf(Math.max(...cnt)); sm = cent[best];
+      }
+      for (let hh = 0; hh < HM; hh++) st.scen.mu[hh].push(sm[hh]);
+    }
+    return st;
   }
 
   /* ---------- cœur de calcul piloté par messages (Worker ou page) ---------- */
@@ -488,7 +526,7 @@ function BotEngineFactory() {
     };
   }
 
-  return { HM, WARM, NAMES, SUBSETS, TACTICS, tacticFor, coreFeatures, knn, decide, openPos, onPrice, onBarEnd, onClose, simulate, accuracy, grid, create, mulberry, _internal: { newState, ensemble, stepClosed } };
+  return { prepareStudy, HM, WARM, NAMES, SUBSETS, TACTICS, tacticFor, coreFeatures, knn, decide, openPos, onPrice, onBarEnd, onClose, simulate, accuracy, grid, create, mulberry, _internal: { newState, ensemble, stepClosed } };
 }
 if (typeof module !== 'undefined' && module.exports) module.exports = BotEngineFactory();
 else if (typeof window !== 'undefined') window.BotEngineFactory = BotEngineFactory;
