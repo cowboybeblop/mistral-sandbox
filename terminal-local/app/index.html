@@ -174,14 +174,23 @@
           <label id="stTfs">Timeframes <label class="bt-ck"><input type="checkbox" value="4h"> 4h</label><label class="bt-ck"><input type="checkbox" value="1h"> 1h</label><label class="bt-ck"><input type="checkbox" value="15m"> 15m</label></label>
           <label>Historique <select id="stBars"><option value="5000">5 000 bougies</option><option value="8000">8 000 bougies</option><option value="12000">12 000 bougies</option><option value="20000">20 000 bougies</option></select></label>
           <label>Données <select id="stMkt"><option value="spot">Spot</option><option value="fut">Perpétuel</option></select></label>
+          <label class="bt-ck" title="Les timeframes courts couvrent moins d’années pour le même nombre de bougies : sans cette case, les années récentes mélangent plus de marchés que les anciennes."><input id="stAlign" type="checkbox"> Même période pour tous les marchés</label>
         </fieldset>
         <fieldset><legend>Règle</legend>
+          <label>Stratégie prête <select id="stPreset"><option value="">— garder mes réglages —</option>
+            <option value="orig">Continuation d’origine : 20 × 2,5, sortie à la moyenne</option>
+            <option value="zone">Zone conseillée : 65 × 2,9, sortie à la moyenne</option>
+            <option value="long">Longue compression (≥ 20 bougies) : 20 × 2, laisser courir</option>
+            <option value="opp">Stop à la bande opposée : 20 × 2 + compression faible</option></select></label>
           <label>Bandes : période <input id="stPer" type="number" min="5" max="300" step="1" style="width:60px"> × <input id="stMult" type="number" min="0.5" max="5" step="0.01" style="width:60px"></label>
           <label>Sortie <select id="stExit">
             <option value="mid">Retour à la moyenne (stop : bougie de cassure + 0,5 ATR, 40 bougies max)</option>
             <option value="band">Stop à la bande opposée (suit les bandes, 150 bougies max)</option>
             <option value="bandR">Stop à la bande opposée, qui ne recule jamais</option>
-            <option value="bandClose">Clôture au-delà de la bande opposée</option></select></label>
+            <option value="bandClose">Clôture au-delà de la bande opposée</option>
+            <option value="trail">Laisser courir : stop suiveur 3 ATR sous la meilleure clôture (100 bougies max)</option></select></label>
+          <label>Longue compression : bandes serrées (rang ≤ 20 %) depuis au moins <input id="stMinDur" type="number" min="0" max="300" step="1" style="width:52px"> bougies <span class="bt-dim bt-small">(0 = sans condition)</span></label>
+          <label>Sens <select id="stSide"><option value="0">achats et ventes</option><option value="1">achats seulement</option><option value="-1">ventes seulement</option></select></label>
           <label class="bt-ck"><input id="stPre" type="checkbox"> Seulement après une compression faible</label>
           <label class="bt-small">rang de la largeur ≤ <input id="stPreRank" type="number" min="1" max="100" step="1" style="width:52px"> % · pente de la moyenne de <input id="stPreS0" type="number" step="0.1" style="width:52px"> à <input id="stPreS1" type="number" step="0.1" style="width:52px"> ATR (10 bougies, sens de la cassure)</label>
           <div class="bt-small bt-dim">Entrée à la 1re clôture hors bande, dans le sens de la sortie. « Compression faible » : bandes plutôt serrées (rang de leur largeur parmi les 250 dernières bougies) et prix qui monte ou baisse lentement dans le sens de la cassure. Mesures : docs/BOLLINGER_BANDE_OPPOSEE.md (avec 20 × 2, le stop à la bande opposée fait mieux que la sortie à la moyenne ; le filtre réduit la pire baisse).</div>
@@ -213,6 +222,7 @@
           <div class="bt-card"><div class="bt-h"><h4>Courbe de capital</h4><span class="bt-dim bt-small">gris : sans bot · vert : avec bot · échelle logarithmique</span></div><div id="stEq" class="bt-eq"></div></div>
           <div class="bt-card"><h4>Résultat par année</h4><div id="stYears"></div></div>
         </div>
+        <div class="bt-card"><div class="bt-h"><h4>Par marché</h4><span class="bt-dim bt-small">où se font les gains et les pertes (version affichée dans « Tous les trades »)</span></div><div id="stMarkets"></div></div>
         <div class="bt-card" id="stZoneCard" hidden><div class="bt-h"><h4>Zone de réglages</h4><div class="seg" id="stZView"><button data-v="bot" class="on">Avec bot</button><button data-v="plain">Sans bot</button></div>
           <div class="seg" id="stZPer"><button data-v="all" class="on">Toute la période</button><button data-v="cal">Avant juillet 2024</button><button data-v="hold">Après</button></div><span class="bt-dim bt-small">cliquer une case affiche ses trades</span></div>
           <div id="stZoneSum" class="bt-small"></div><div id="stZoneGrid"></div></div>

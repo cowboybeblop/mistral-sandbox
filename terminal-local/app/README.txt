@@ -178,3 +178,11 @@ VERSION V9.11 — STOP À LA BANDE OPPOSÉE, FILTRE « COMPRESSION FAIBLE »
 - Case « Seulement après une compression faible » : rang de la largeur des bandes ≤ X % (50 % par défaut) et pente de la moyenne des
   bandes entre deux valeurs (0,3 à 2 ATR sur 10 bougies, dans le sens de la cassure). Changer la sortie ou le filtre recalcule tout de
   suite (sans retélécharger) ; la méthode de zone et le replay en tiennent compte. Mesures : docs/BOLLINGER_BANDE_OPPOSEE.md.
+
+VERSION V9.12 — LONGUE COMPRESSION, STRATÉGIES PRÊTES, DIAGNOSTIC PAR MARCHÉ
+- « Stratégie prête » : continuation d'origine (20 × 2,5), zone conseillée (65 × 2,9), longue compression (≥ 20 bougies, 20 × 2, laisser courir),
+  stop à la bande opposée (20 × 2 + compression faible). Nouveaux réglages : « compression depuis au moins N bougies », sens (achats / ventes),
+  sortie « laisser courir » (stop suiveur 3 ATR). Étude de confirmation sur 13 cryptos jamais testées : docs/BOLLINGER_LONGUE_COMPRESSION.md.
+- Tableau « Par marché » : date de début des trades, nombre, espérance, résultat, frais payés, stop médian et poids des frais en R.
+  « Résultat par année » détaille chaque timeframe. Alerte quand les marchés ne couvrent pas la même période, et case « Même période pour
+  tous les marchés » (un 1h ou un 15m couvre bien moins d'années qu'un 4h pour le même nombre de bougies).

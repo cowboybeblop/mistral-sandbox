@@ -17,37 +17,41 @@ function botScore(bot, i, s) { if (!bot) return null; const q = i - bot.ws; if (
            exit : 'mid'  = règle d'origine : stop de l'autre côté de la bougie de cassure + 0,5 ATR, sortie à la clôture de l'autre côté de la moyenne (40 bougies max) ;
                   'band' = stop quand le prix retouche la bande opposée à celle cassée (bande de la bougie précédente, connue à l'avance), pas de sortie à la moyenne ;
                   'bandClose' = sortie à la 1re clôture au-delà de la bande opposée ;
+           'trail' = stop initial comme 'mid', puis stop suiveur à 3 ATR de la meilleure clôture (déplacé à la clôture), 100 bougies max ;
            ratchet : avec 'band' / 'bandClose', le niveau de sortie ne fait que se resserrer (il ne recule pas quand les bandes s'écartent) ;
            maxBars : durée maximale (40 pour 'mid', 150 sinon) ;
            pre : filtre avant la cassure { minRank, maxRank (rang de la largeur des bandes parmi ses 250 dernières valeurs, 0 à 1), minSlope, maxSlope
-                 (pente de la moyenne des bandes sur 10 bougies, en ATR, comptée dans le sens de la cassure) } } */
+                 (pente de la moyenne des bandes sur 10 bougies, en ATR, comptée dans le sens de la cassure),
+                 minDur (bandes sous le rang durRank = 20 % depuis au moins N bougies : « longue compression »), side (1 = achats seulement, −1 = ventes seulement) } } */
 function trades(k, opt) {
   const o = k.map(x => x.open), h = k.map(x => x.high), l = k.map(x => x.low), c = k.map(x => x.close), n = c.length, A = atr(h, l, c, 14), B = bands(c, opt.period || 20, opt.mult || 2.5), cost = opt.cost || 0.0005, U = opt.useBot || {}, out = [];
-  const EX = opt.exit || 'mid', maxBars = opt.maxBars || (EX === 'mid' ? 40 : 150), pre = opt.pre || null;
-  let rank = null;
-  if (pre || opt.feat) { const bw = c.map((_, i) => nn(B.up[i]) ? (B.up[i] - B.lo[i]) / B.mid[i] : NaN); rank = new Array(n).fill(NaN); for (let i = 270; i < n; i++) { let b = 0, m = 0; for (let q = i - 250; q < i; q++) if (nn(bw[q])) { m++; if (bw[q] < bw[i]) b++; } rank[i] = m ? b / m : NaN; } }
+  const EX = opt.exit || 'mid', maxBars = opt.maxBars || (EX === 'mid' ? 40 : EX === 'trail' ? 100 : 150), pre = opt.pre || null;
+  let rank = null, dur = null;
+  if (pre || opt.feat) { const bw = c.map((_, i) => nn(B.up[i]) ? (B.up[i] - B.lo[i]) / B.mid[i] : NaN); rank = new Array(n).fill(NaN); for (let i = 270; i < n; i++) { let b = 0, m = 0; for (let q = i - 250; q < i; q++) if (nn(bw[q])) { m++; if (bw[q] < bw[i]) b++; } rank[i] = m ? b / m : NaN; }
+    const dr = pre && pre.durRank !== undefined ? pre.durRank : 0.2; dur = new Array(n).fill(0); for (let i = 1; i < n; i++) dur[i] = rank[i] <= dr ? dur[i - 1] + 1 : 0; }
   for (let i = Math.max(130, opt.from || 0); i < n - 1; i++) {
     if (!(A[i] > 0) || !nn(B.up[i - 1])) continue;
     const s = c[i] > B.up[i] && c[i - 1] <= B.up[i - 1] ? 1 : c[i] < B.lo[i] && c[i - 1] >= B.lo[i - 1] ? -1 : 0; if (!s) continue;
-    const rk = rank ? rank[i - 1] : null, slope = i >= 11 && A[i - 1] > 0 ? s * (B.mid[i - 1] - B.mid[i - 11]) / A[i - 1] : NaN;
-    if (pre && (!(rk <= (pre.maxRank ?? 1)) || !(rk >= (pre.minRank ?? 0)) || !(slope >= (pre.minSlope ?? -Infinity)) || !(slope <= (pre.maxSlope ?? Infinity)))) continue;
+    const rk = rank ? rank[i - 1] : null, du = dur ? dur[i - 1] : null, slope = i >= 11 && A[i - 1] > 0 ? s * (B.mid[i - 1] - B.mid[i - 11]) / A[i - 1] : NaN;
+    if (pre && ((pre.side && s !== pre.side) || (pre.minDur && !(du >= pre.minDur)) || !(rk <= (pre.maxRank ?? 1)) || !(rk >= (pre.minRank ?? 0)) || !(slope >= (pre.minSlope ?? -Infinity)) || !(slope <= (pre.maxSlope ?? Infinity)))) continue;
     const score = botScore(opt.bot, i, s); let mult = 1;
     if (U.filter && score !== null && score < (opt.filterMin ?? -0.05)) continue;
     if (U.size && score !== null) mult = score > 0.1 ? 1.5 : score < 0 ? 0.5 : 1;
     const px = c[i], a = A[i], opp = (q) => s > 0 ? B.lo[q] : B.up[q];
-    const sl0 = EX === 'mid' ? (s > 0 ? l[i] : h[i]) - s * 0.5 * a : opp(i), fee = px * (1 + s * (2 * cost + 0.0002));
+    const sl0 = EX === 'mid' || EX === 'trail' ? (s > 0 ? l[i] : h[i]) - s * 0.5 * a : opp(i), fee = px * (1 + s * (2 * cost + 0.0002));
     if (!(s * (px - sl0) > 0)) continue;
-    let sl = sl0, x = null, j = i, why = `durée (${maxBars} bougies)`, be = false;
+    let sl = sl0, x = null, j = i, why = `durée (${maxBars} bougies)`, be = false, best = px;
     for (j = i + 1; j <= Math.min(n - 1, i + maxBars); j++) {
       if (EX === 'band') { const lv = opp(j - 1); sl = (opt.ratchet || be) ? (s * (lv - sl) > 0 ? lv : sl) : lv; }   // après la protection, la bande ne peut que resserrer le stop
-      if (EX !== 'bandClose' || be) { if (s > 0 ? l[j] <= sl : h[j] >= sl) { x = s > 0 ? Math.min(sl, o[j]) : Math.max(sl, o[j]); why = be ? 'stop au point mort après frais' : EX === 'band' ? 'bande opposée touchée' : 'stop'; break; } }
+      if (EX !== 'bandClose' || be) { if (s > 0 ? l[j] <= sl : h[j] >= sl) { x = s > 0 ? Math.min(sl, o[j]) : Math.max(sl, o[j]); why = be && s * (sl - fee) <= 0 ? 'stop au point mort après frais' : EX === 'band' ? 'bande opposée touchée' : EX === 'trail' && sl !== sl0 ? 'stop suiveur (3 ATR)' : 'stop'; break; } }
+      if (EX === 'trail') { best = s > 0 ? Math.max(best, c[j]) : Math.min(best, c[j]); const ns = best - s * 3 * A[j]; if (s * (ns - sl) > 0) sl = ns; }
       if (EX === 'mid' && (s > 0 ? c[j] < B.mid[j] : c[j] > B.mid[j])) { x = c[j]; why = 'retour à la moyenne des bandes'; break; }
       if (EX === 'bandClose') { const lv = opt.ratchet ? (s * (opp(j) - sl) > 0 ? opp(j) : sl) : opp(j); if (opt.ratchet) sl = lv; if (s > 0 ? c[j] < lv : c[j] > lv) { x = c[j]; why = 'clôture au-delà de la bande opposée'; break; } }
       if (U.be && !be && s * (c[j] - px) >= a) { be = true; if (s * (fee - sl) > 0) sl = fee; }
     }
     if (x === null) { j = Math.min(n - 1, i + maxBars); x = c[j]; }
     const stopDist = Math.abs(px - sl0) / px, ret = s * (x / px - 1);
-    out.push({ i, j, tIn: k[i].time, tOut: k[j].time, side: s, entry: px, exit: x, sl: sl0, why, ret, stopDist, R: (ret - 2 * cost) / stopDist, atrPct: a / px, score, mult, rank: rk, slope });
+    out.push({ i, j, tIn: k[i].time, tOut: k[j].time, side: s, entry: px, exit: x, sl: sl0, why, ret, stopDist, R: (ret - 2 * cost) / stopDist, atrPct: a / px, score, mult, rank: rk, slope, dur: du });
     i = j;   // un trade à la fois sur ce marché
   }
   return out;
