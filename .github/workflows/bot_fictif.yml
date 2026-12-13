@@ -4,7 +4,7 @@ name: Bot de trading fictif
 # Les tâches programmées de GitHub ne tournent que depuis la branche par défaut (main).
 on:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '23 * * * *'
   workflow_dispatch: {}
 
 permissions:
