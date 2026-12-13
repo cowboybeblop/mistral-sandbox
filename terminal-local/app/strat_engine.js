@@ -36,7 +36,7 @@ function trades(k, opt) {
   const vol = k.map(x => x.volume || 0), hasVol = vol.some(v => v > 0);
   const antiOk = (i, s) => { const rg = h[i] - l[i]; if (!(rg > 0)) return true; if (rg / A[i] > 2.5) return false; const wk = s > 0 ? h[i] - Math.max(o[i], c[i]) : Math.min(o[i], c[i]) - l[i]; if (wk / rg > 0.3) return false;
     if (hasVol && i >= 20) { let sv = 0; for (let q = i - 19; q <= i; q++) sv += vol[q]; if (vol[i] > 4 * sv / 20) return false; } return true; };
-  for (let i = Math.max(130, opt.from || 0); i < n - 1; i++) {
+  for (let i = Math.max(130, opt.from || 0); i < (opt.live ? n : n - 1); i++) {   // live : un signal peut naître sur la dernière bougie clôturée
     if (!(A[i] > 0) || !nn(B.up[i - 1])) continue;
     const s = c[i] > B.up[i] && c[i - 1] <= B.up[i - 1] ? 1 : c[i] < B.lo[i] && c[i - 1] >= B.lo[i - 1] ? -1 : 0; if (!s) continue;
     const rk = rank ? rank[i - 1] : null, du = dur ? dur[i - 1] : null, slope = i >= 11 && A[i - 1] > 0 ? s * (B.mid[i - 1] - B.mid[i - 11]) / A[i - 1] : NaN;

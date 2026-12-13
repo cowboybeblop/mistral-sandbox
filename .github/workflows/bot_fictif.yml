@@ -1,0 +1,36 @@
+name: Bot de trading fictif
+
+# Toutes les 4 heures, 7 minutes après la clôture des bougies 4h (00h, 04h, 08h, 12h, 16h, 20h UTC).
+# Les tâches programmées de GitHub ne tournent que depuis la branche par défaut (main).
+on:
+  schedule:
+    - cron: '7 */4 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bot-fictif
+  cancel-in-progress: false
+
+jobs:
+  passage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Passage du bot (aucun ordre réel)
+        run: node terminal-local/live/bot_fictif.js
+      - name: Enregistrer l'état et le rapport
+        run: |
+          git config user.name "bot-fictif"
+          git config user.email "bot-fictif@users.noreply.github.com"
+          git add terminal-local/live/etat.json terminal-local/live/RAPPORT.md terminal-local/live/journal.csv
+          git diff --cached --quiet && exit 0
+          git commit -m "Bot fictif : passage du $(date -u '+%Y-%m-%d %H:%M') UTC"
+          git pull --rebase --autostash
+          git push

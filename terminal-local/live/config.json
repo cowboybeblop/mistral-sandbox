@@ -1,0 +1,16 @@
+{
+  "capital": 10000,
+  "risque_pct": 0.75,
+  "positions_max": 5,
+  "levier_max": 3,
+  "wallet_saver_pct": 10,
+  "top": 30,
+  "correlation_min": 0.3,
+  "protection_btc": false,
+  "exclure": ["XAUT", "PAXG"],
+  "motif_actions": "^[A-Z]{1,5}B$",
+  "garder": ["BNB"],
+  "_note_actions": "Les actions tokenisées (NVDAB, QQQB, MSTRB, ...) finissent par B : écartées par motif_actions, sauf les cryptos listées dans garder.",
+  "strategie": { "periode": 65, "multiplicateur": 2.9, "anti_epuisement": true, "vraie_cassure": true },
+  "frais": { "maker": 0.0008, "taker": 0.001, "glissement_top10": 0.0001, "glissement": 0.0003 }
+}

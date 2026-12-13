@@ -1,0 +1,39 @@
+# Bot de trading fictif en direct (GitHub Actions)
+
+Le bot applique la stratégie conseillée du logiciel en **trade fictif** : prix réels de Binance, **aucun ordre réel et aucune clé**. Il tourne sur les serveurs de GitHub toutes les 4 heures, sans ordinateur.
+
+## Ce qu’il fait à chaque passage (toutes les 4 h, 7 minutes après la clôture 4h)
+
+1. Il prend le **top 30 du moment** (volume 24 h en USDT). Il écarte les stablecoins, les actions et l’or tokenisés (symboles en « …B » sauf BNB, XAUT, PAXG), les paires à levier, et les cryptos presque pas corrélées à BTC.
+2. Il récupère les 1 000 dernières bougies 4h clôturées de chaque crypto.
+3. Il applique la stratégie avec **le même moteur que le logiciel** (`app/strat_engine.js`) : Bollinger 65 × 2,9, sortie au retour à la moyenne ou après 40 bougies, filtres cassure franche, anti-épuisement et vraie cassure.
+4. Il simule le portefeuille : 10 000 $, risque 0,75 % par trade, 5 positions max, levier max 3, wallet saver 10 %, frais OKX.
+5. Il enregistre dans le dépôt :
+   - **`RAPPORT.md`** : capital, wallet saver, positions ouvertes, derniers trades ;
+   - `journal.csv` : tous les trades ;
+   - `etat.json` : la mémoire du bot.
+
+## Le mettre en marche
+
+1. Fusionner la branche dans `main` : GitHub ne lance les tâches programmées que depuis la branche par défaut.
+2. Sur GitHub, onglet **Actions** : autoriser les workflows si on te le demande. « Bot de trading fictif » apparaît.
+3. Pour un premier passage sans attendre : Actions → Bot de trading fictif → **Run workflow**.
+4. Le suivi se fait depuis le téléphone, dans l’appli GitHub : fichier `terminal-local/live/RAPPORT.md`. Tu peux aussi me demander « où en est le bot ? ».
+
+## Régler
+
+Tout est dans `config.json` : capital, risque, positions max, levier, wallet saver, top N, protection BTC (`"protection_btc": true`), cryptos à exclure, frais.
+
+Pour **repartir de zéro**, supprimer `etat.json`, `RAPPORT.md` et `journal.csv`.
+
+## Limites
+
+- Le bot est **fictif** : les entrées et sorties se font aux prix de clôture 4h, et le stop au prix du stop (ou à l’ouverture si le prix a sauté au-delà). En réel, le glissement peut être un peu plus fort.
+- Les serveurs de GitHub sont aux États-Unis. Binance y refuse le trading, mais les **données de marché** restent accessibles par `data-api.binance.vision`.
+- Pour passer en **réel** plus tard, il faudra un petit serveur en Europe et une clé OKX sans droit de retrait. À ne faire qu’après plusieurs semaines de fictif conformes aux tests.
+
+## Tester hors ligne
+
+```bash
+BOT_DONNEES=<dossier de CSV SYMBOLE-4h.csv> BOT_MAINTENANT=2026-11-30T00:07:00Z BOT_SORTIE=/tmp/essai node terminal-local/live/bot_fictif.js
+```
