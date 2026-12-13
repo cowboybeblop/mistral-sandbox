@@ -220,3 +220,8 @@ VERSION V9.18 — CORRÉLATION AVEC BTC
 - Case « Protection BTC » (Stratégie Bollinger) : pour une crypto corrélée à BTC (> 0,6 sur 180 bougies), sortie d'un trade déjà gagnant quand
   BTC fait −1,5 ATR contre le trade sur 6 bougies. Même résultat environ, pire baisse 25 % → 16 % (docs/CORRELATION_BTC.md). BTC est
   téléchargé automatiquement pour chaque timeframe.
+
+VERSION V9.19 — BOT FICTIF EN DIRECT (GITHUB ACTIONS) ET TEST 1H
+- live/ : bot de trading fictif lancé toutes les 4 h par GitHub Actions (.github/workflows/bot_fictif.yml) sur le top 30 du moment, avec le
+  moteur du logiciel ; rapport dans live/RAPPORT.md. Mode d'emploi : live/LISEZMOI.md (il faut fusionner dans main pour qu'il tourne seul).
+- Test de la stratégie en 1h : docs/TEST_1H.md (rester en 4h).
