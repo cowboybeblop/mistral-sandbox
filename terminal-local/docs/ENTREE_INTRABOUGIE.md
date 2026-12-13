@@ -70,3 +70,19 @@ Contrôle : la variante « clôture » redonne 234 des 234 trades du moteur du l
 | 5 min + sortie si non confirmé | 234 | 11 min | 0.18 % | distance du stop × 0.97 | +0.48 | +0.44 | +0.05 |
 | 10 min + sortie si non confirmé | 234 | 6 min | 0.11 % | distance du stop × 0.98 | +0.45 | +0.44 | +0.02 |
 
+## Les trades en plus : bons ou mauvais ?
+
+Stratégie 4h, entrée « 5 min ». Comparaison avec les 391 trades de l'entrée à la clôture.
+
+| Groupe | Trades | Gagnants | Moyenne | Total |
+|---|---|---|---|---|
+| Entrée à la clôture (référence) | 391 | 41 % | +0,40 R | +157 R |
+| Mêmes signaux, entrés plus tôt | 325 | 41 % | **+0,59 R** | +190 R |
+| En plus : le prix dépasse encore la bande à la clôture, mais les filtres refusent la bougie (devenue trop grande, mèche ou volume) | 287 | 41 % | **+0,44 R** | +125 R |
+| En plus : **fausses cassures**, revenues dans la bande à la clôture | 447 | 22 % | **−0,31 R** | −140 R |
+
+En 1h (5 min), même découpage : 216 signaux communs (+0,52 R), 221 « refusés à la clôture » (+0,14 R), 158 fausses cassures (−0,09 R).
+
+Conclusion : dans le volume en plus, il y a autant de bons trades que de mauvais. Les bons sont les cassures refusées à la clôture uniquement parce que la bougie a fini trop grande : entrer avant qu'elle grossisse est rentable. Les fausses cassures annulent ce gain. Elles sont un peu plus nombreuses que les bons trades et perdent presque autant qu'eux gagnent.
+
+**Sortir à la clôture si le prix est revenu dans la bande ne règle pas le problème.** En 4h « 5 min », le portefeuille fait +88 % (baisse 26 %) contre +138 % à la clôture. La perte est surtout déjà faite à la clôture, et le marché se rouvre aussitôt à une nouvelle fausse entrée (1282 trades au lieu de 1059). Il faudrait pouvoir reconnaître une fausse cassure **au moment d'entrer**, avec ce qu'on sait à cet instant. C'est la piste suivante, à tester avec les garde-fous anti-apprentissage par cœur.

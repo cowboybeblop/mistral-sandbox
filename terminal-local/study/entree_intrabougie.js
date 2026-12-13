@@ -61,14 +61,15 @@ function run(S, sym, N, check, CONF) {
     const { m, s, px, sl0 } = entry; let x = null, j = i, why = 'durée';
     for (let q = q0 + m + 1; q < q0 + nSub; q++) if (s > 0 ? m5.l[q] <= sl0 : m5.h[q] >= sl0) { x = s > 0 ? Math.min(sl0, m5.o[q]) : Math.max(sl0, m5.o[q]); why = 'stop'; break; }
     const conf = evalAt(c[i], h[i], l[i], v[i]), confOk = conf && conf.s === s;
-    if (x === null && CONF && !confOk) { x = c[i]; why = 'non confirmé à la clôture'; }
+    const dedans = s > 0 ? c[i] <= B.up[i] : c[i] >= B.lo[i];
+    if (x === null && (CONF === 'dedans' ? dedans : CONF && !confOk)) { x = c[i]; why = CONF === 'dedans' ? 'revenu dans la bande à la clôture' : 'non confirmé à la clôture'; }
     if (x === null) for (j = i + 1; j <= Math.min(n - 1, i + S.maxB); j++) {
       if (s > 0 ? l[j] <= sl0 : h[j] >= sl0) { x = s > 0 ? Math.min(sl0, o[j]) : Math.max(sl0, o[j]); why = 'stop'; break; }
       if (s > 0 ? c[j] < B.mid[j] : c[j] > B.mid[j]) { x = c[j]; why = 'moyenne'; break; } }
     if (x === null) { j = Math.min(n - 1, i + S.maxB); x = c[j]; }
     const ret = s * (x / px - 1), net = ret - 2 * (0.001 + (rk <= 10 ? 0.0001 : 0.0003)), stopDist = Math.abs(px - sl0) / px;
     const fermeDedans = s > 0 ? c[i] <= B.up[i] : c[i] >= B.lo[i];   // à la clôture, la bougie était revenue dans la bande
-    out.push({ sym, rank: rk, i, tIn: k[i].time + (m + 1) * 300, tOut: why === 'stop' && j === i ? k[i].time + TF : k[j].time + TF, side: s, entry: px, ret: net, stopDist, R: net / stopDist, why, m, fermeDedans, prixClo: c[i], y: new Date(k[i].time * 1000).getUTCFullYear() });
+    out.push({ sym, rank: rk, i, tIn: k[i].time + (m + 1) * 300, tOut: why === 'stop' && j === i ? k[i].time + TF : k[j].time + TF, side: s, entry: px, ret: net, stopDist, R: net / stopDist, why, m, fermeDedans, confOk: !!confOk, prixClo: c[i], y: new Date(k[i].time * 1000).getUTCFullYear() });
     i = j;
   }
   if (check) {   /* contrôle : la variante « clôture » doit redonner les trades du moteur du logiciel */
