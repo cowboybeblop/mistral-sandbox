@@ -86,9 +86,9 @@ const fmtP = (v) => v >= 1000 ? v.toFixed(1) : v >= 1 ? v.toFixed(4) : v.toPreci
       ...fermes.slice(-10).reverse().map(t => `| ${t.sym.replace('USDT', '')} | ${t.side > 0 ? 'achat' : 'vente'} | ${fmtD(t.tIn)} | ${fmtD(t.tOut)} | ${t.why} | ${(t.R >= 0 ? '+' : '') + t.R.toFixed(2)} | ${usd(t.pnl)} |`), '');
     /* données du tableau de bord */
     const curve = [{ t: E.debut, v: CFG.capital, ws: 0 }].concat(P.curve.filter(p => p.time).map(p => ({ t: p.time, v: +p.value.toFixed(2), ws: +(p.ws || 0).toFixed(2) })));
-    PAGE_DATA.strategies.push({ nom: S.nom, tf, desc, debut: E.debut, stats: { total: st.capital, ws: st.ws, trading: st.trading, ret: st.ret, maxDD: st.maxDD, n: fermes.length, win: fermes.length ? fermes.filter(t => t.pnl > 0).length / fermes.length : null, avgR: fermes.length ? fermes.reduce((a, t) => a + t.R, 0) / fermes.length : null },
+    PAGE_DATA.strategies.push({ nom: S.nom, tf, desc, periode: S.periode, mult: S.multiplicateur, debut: E.debut, stats: { total: st.capital, ws: st.ws, trading: st.trading, ret: st.ret, maxDD: st.maxDD, n: fermes.length, win: fermes.length ? fermes.filter(t => t.pnl > 0).length / fermes.length : null, avgR: fermes.length ? fermes.reduce((a, t) => a + t.R, 0) / fermes.length : null },
       curve, ouvertes: opens.map(t => ({ sym: t.sym, side: t.side, tIn: t.tIn, entry: t.entry, sl: t.sl, prix: prix[t.sym], R: t.R, pnl: t.pnl, bougies: t.bougies })),
-      trades: fermes.slice(-60).reverse().map(t => ({ sym: t.sym, side: t.side, tIn: t.tIn, tOut: t.tOut, entry: t.entry, exit: t.exit, why: t.why, R: t.R, pnl: t.pnl })), ignores: ouverts.length - opens.length });
+      trades: fermes.slice(-60).reverse().map(t => ({ sym: t.sym, side: t.side, tIn: t.tIn, tOut: t.tOut, entry: t.entry, sl: t.sl, exit: t.exit, why: t.why, R: t.R, pnl: t.pnl })), ignores: ouverts.length - opens.length });
     console.log(`[${S.nom}] passage ${fmtD(NOW)} : total ${usd(st.capital)} (WS ${usd(st.ws)}), ${opens.length} position(s) ouverte(s), ${fermes.length} trade(s) terminé(s)`);
   }
   etat.passages++; etat.dernier = Math.floor(NOW);
