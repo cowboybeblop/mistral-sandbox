@@ -10,10 +10,11 @@ const rankOf = (sym, t) => { const L = U[String(new Date(t * 1000).getUTCFullYea
 const ema = (a, p) => { const o = new Array(a.length).fill(NaN), k = 2 / (p + 1); let e = NaN; for (let i = 0; i < a.length; i++) { e = nn(e) ? e + k * (a[i] - e) : a[i]; if (i >= p - 1) o[i] = e; } return o; };
 let seed = 11; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 const T = [];
-for (const f of fs.readdirSync(DIR).filter(f => /-4h\.csv$/.test(f))) {
+const GTF = process.env.GAL_TF || '4h', GP = +(process.env.GAL_P || 65), GMAX = +(process.env.GAL_MAXB || 40);
+for (const f of fs.readdirSync(DIR).filter(f => f.endsWith(`-${GTF}.csv`))) {
   const sym = f.split('-')[0], r = fs.readFileSync(path.join(DIR, f), 'utf8').trim().split('\n').map(l => l.split(',').map(Number)).filter(x => x[4] > 0); if (r.length < 400) continue;
   const k = r.map(x => ({ time: x[0], open: x[1], high: x[2], low: x[3], close: x[4], volume: x[5] }));
-  ST.trades(k, { period: 65, mult: 2.9, cost: 0, from: 300, exit: 'mid', pre: FILT2 ? { minBeyond20: 0.3, trend200: true, antiClimax: true } : { minBeyond20: 0.3, trend200: true } }).forEach(t => {
+  ST.trades(k, { period: GP, mult: 2.9, cost: 0, from: GTF === '1h' ? 1000 : 300, maxBars: GMAX, exit: 'mid', pre: FILT2 ? { minBeyond20: 0.3, trend200: true, antiClimax: true } : { minBeyond20: 0.3, trend200: true } }).forEach(t => {
     if (t.tIn < A0 || t.tIn >= A1) return; const rk = rankOf(sym, t.tIn); if (!rk || rk > 30) return;
     const net = t.ret - 2 * (0.001 + (rk <= 10 ? 0.0001 : 0.0003)); T.push(Object.assign({}, t, { sym, rk, R: net / t.stopDist, r, k })); });
 }
@@ -22,7 +23,7 @@ const W = pick(T.filter(t => t.R > (FILT2 ? 0 : 0.5)), NW), Lz = pick(T.filter(t
 console.log(`trades d'observation : ${T.length} · gagnants > 0,5 R : ${T.filter(t => t.R > 0.5).length} · perdants : ${T.filter(t => t.R < 0).length}`);
 function chart(t, idx) {
   const r = t.r, O = r.map(x => x[1]), H = r.map(x => x[2]), Lo = r.map(x => x[3]), C = r.map(x => x[4]), V = r.map(x => x[5]);
-  const B = ST.bands(C, 65, 2.9), B2 = ST.bands(C, 20, 2), E = ema(C, 200), a = Math.max(0, t.i - 70), b = Math.min(C.length - 1, t.j + 12), n = b - a + 1, Wd = COLS === 4 ? 380 : 760, Hh = COLS === 4 ? 190 : 300, Hv = COLS === 4 ? 30 : 50, bw = Wd / n;
+  const B = ST.bands(C, GP, 2.9), B2 = ST.bands(C, 20, 2), E = ema(C, 200), a = Math.max(0, t.i - (GTF === '1h' ? 150 : 70)), b = Math.min(C.length - 1, t.j + (GTF === '1h' ? 30 : 12)), n = b - a + 1, Wd = COLS === 4 ? 380 : 760, Hh = COLS === 4 ? 190 : 300, Hv = COLS === 4 ? 30 : 50, bw = Wd / n;
   let lo = Infinity, hi = -Infinity; for (let q = a; q <= b; q++) { lo = Math.min(lo, Lo[q], B.lo[q] || Infinity); hi = Math.max(hi, H[q], B.up[q] || -Infinity); } lo = Math.min(lo, t.sl); hi = Math.max(hi, t.sl);
   const m = (hi - lo) * 0.04; lo -= m; hi += m; const Y = (v) => (hi - v) / (hi - lo) * Hh, X = (q) => (q - a + 0.5) * bw; let vmax = 0; for (let q = a; q <= b; q++) vmax = Math.max(vmax, V[q]);
   const g = [], line = (arr, col, w, dash) => { const pts = []; for (let q = a; q <= b; q++) if (nn(arr[q])) pts.push(`${X(q).toFixed(1)},${Y(arr[q]).toFixed(1)}`); g.push(`<polyline fill="none" stroke="${col}" stroke-width="${w}" ${dash ? 'stroke-dasharray="4 3"' : ''} points="${pts.join(' ')}"/>`); };

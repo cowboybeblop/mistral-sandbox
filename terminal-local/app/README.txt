@@ -225,3 +225,8 @@ VERSION V9.19 — BOT FICTIF EN DIRECT (GITHUB ACTIONS) ET TEST 1H
 - live/ : bot de trading fictif lancé toutes les 4 h par GitHub Actions (.github/workflows/bot_fictif.yml) sur le top 30 du moment, avec le
   moteur du logiciel ; rapport dans live/RAPPORT.md. Mode d'emploi : live/LISEZMOI.md (il faut fusionner dans main pour qu'il tourne seul).
 - Test de la stratégie en 1h : docs/TEST_1H.md (rester en 4h).
+
+VERSION V9.20 — 1H AMÉLIORÉE (AUTOCRITIQUE) ET ENTRÉE 1H DES TRADES 4H
+- Stratégie Bollinger : réglages « stop = bougie + X ATR », « durée max » et « volume de cassure ≥ X × la moyenne 24 bougies ».
+  Nouvelle stratégie prête « ★ 1h » (260 × 2,9 + filtres, volume ≥ 2 ×, stop 2 ATR, 160 bougies). Études : docs/AUTOCRITIQUE_1H.md,
+  docs/ENTREE_1H.md (placer l'entrée 4h en 1h n'apporte rien).
