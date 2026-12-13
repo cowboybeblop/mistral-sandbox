@@ -208,6 +208,14 @@
           <label>Levier max <input id="stLev" type="number" min="1" max="50" step="1"></label>
           <label>Positions simultanées max <input id="stMax" type="number" min="1" max="20" step="1"></label>
           <label>Frais + glissement <input id="stCost" type="number" min="0" max="1" step="0.01"> % par côté</label>
+          <label class="st-wsl">Wallet saver : mettre de côté <input id="stWs" type="number" min="0" max="100" step="1" style="width:56px"> % des gains de chaque trade gagnant</label>
+          <label class="bt-ck"><input id="stWsAuto" type="checkbox"> Wallet saver automatique : le test de simulations choisit aussi le %</label>
+          <div class="bt-small bt-dim">L’argent mis de côté ne sert plus jamais à trader : il est à l’abri des pertes suivantes.</div>
+          <div class="st-mc"><label>Tester <input id="stNsim" type="number" min="1" max="10000" step="1" style="width:70px"> simulations</label>
+            <select id="stMcVer"><option value="bot">avec bot</option><option value="plain">sans bot</option></select>
+            <select id="stMcCrit"><option value="safe">classées par croissance ÷ pire baisse (prudent)</option><option value="tot">classées par total final</option></select>
+            <button id="stMc" class="bt-btn">🎲 Lancer</button>
+            <div class="bt-small bt-dim">Stratégie fixée sur la meilleure (65 × 2,9, sortie à la moyenne, marchés 4h chargés). Seule la gestion du risque change au hasard : risque 0,25 à 5 % par trade, levier 1 à 20, 1 à 10 positions, wallet saver 0 à 50 % (si automatique).</div></div>
         </fieldset>
         <fieldset><legend>Version « avec bot »</legend>
           <label class="bt-ck"><input id="stFilter" type="checkbox"> Filtre : pas d’entrée si le bot prévoit nettement l’inverse</label>
@@ -217,7 +225,9 @@
         </fieldset>
       </div></div>
       <div id="stOut" hidden>
+        <div id="stWsBox" class="st-wsbox"></div>
         <div id="stKpis" class="st-cols"></div>
+        <div class="bt-card" id="stMcCard" hidden><div class="bt-h"><h4>Simulations de gestion du risque</h4><span class="bt-dim bt-small">cliquer une ligne applique ces réglages</span></div><div id="stMcSum" class="bt-small"></div><div id="stMcTab" class="st-trades"></div></div>
         <div class="bt-row2">
           <div class="bt-card"><div class="bt-h"><h4>Courbe de capital</h4><span class="bt-dim bt-small">gris : sans bot · vert : avec bot · échelle logarithmique</span></div><div id="stEq" class="bt-eq"></div></div>
           <div class="bt-card"><h4>Résultat par année</h4><div id="stYears"></div></div>

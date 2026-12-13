@@ -5,7 +5,7 @@
 (function () {
   const $ = (s) => document.querySelector(s), $$ = (s) => Array.from(document.querySelectorAll(s));
   const CORE = window.CORE, D = window.DATA, ST = window.STRAT, LW = window.LightweightCharts; if (!CORE || !D || !ST || !window.BotEngineFactory) return;
-  const KEY = 'strat_boll_v1', DEF = { v: 2, syms: 'BTCUSDT,ETHUSDT', tfs: ['4h'], period: 65, mult: 2.9, exit: 'mid', pre: false, preRank: 50, preS0: 0.3, preS1: 2, minDur: 0, side: 0, align: false, zp0: 60, zp1: 70, zm0: 2.8, zm1: 3, zn: 3, bars: 8000, market: 'spot', capital: 10000, risk: 1, lev: 5, maxPos: 4, cost: 0.05, filter: true, be: true, size: false };
+  const KEY = 'strat_boll_v1', DEF = { v: 2, syms: 'BTCUSDT,ETHUSDT', tfs: ['4h'], period: 65, mult: 2.9, exit: 'mid', pre: false, preRank: 50, preS0: 0.3, preS1: 2, minDur: 0, side: 0, align: false, ws: 5, wsAuto: false, nsim: 1000, mcVer: 'bot', mcCrit: 'safe', zp0: 60, zp1: 70, zm0: 2.8, zm1: 3, zn: 3, bars: 8000, market: 'spot', capital: 10000, risk: 1, lev: 5, maxPos: 4, cost: 0.05, filter: true, be: true, size: false };
   const cfg = Object.assign({}, DEF, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
   /* v2 : les réglages de base deviennent les meilleurs mesurés (zone 65 × 2,9, 4h seul) ; appliqué une seule fois aux anciens réglages */
   if (!(cfg.v >= 2)) { Object.assign(cfg, { v: 2, period: 65, mult: 2.9, exit: 'mid', pre: false, minDur: 0, side: 0, tfs: ['4h'] }); try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) { } }
@@ -38,7 +38,7 @@
   }
   /* portefeuilles sans / avec bot pour un réglage de bandes (les prévisions du bot ne dépendent pas des bandes : elles sont réutilisées) */
   function simulate(period, mult, filt) {
-    const cost = cfg.cost / 100, f = filt || (() => true), opt = { capital: cfg.capital, risk: cfg.risk, lev: cfg.lev, maxPos: cfg.maxPos, cost };
+    const cost = cfg.cost / 100, f = filt || (() => true), opt = { capital: cfg.capital, risk: cfg.risk, lev: cfg.lev, maxPos: cfg.maxPos, cost, ws: cfg.ws / 100 };
     const mk = (useBot) => R.list.map(m => ({ sym: m.sym, tf: m.tf, market: cfg.market, trades: ST.trades(m.candles, Object.assign({ period, mult, cost, from: fromOf(m), bot: m.bot, useBot }, exitOpt())).filter(f) }));
     return { plain: ST.portfolio(mk({}), opt), bot: ST.portfolio(mk({ filter: cfg.filter, be: cfg.be, size: cfg.size }), opt) };
   }
@@ -52,6 +52,41 @@
     long: { period: 20, mult: 2, exit: 'trail', pre: false, minDur: 20, side: 0, tfs: ['4h'] }, opp: { period: 20, mult: 2, exit: 'band', pre: true, preRank: 50, preS0: 0.3, preS1: 2, minDur: 0, side: 0 } };
   /* départ commun : avec « même période », tous les marchés commencent à la date du marché qui commence le plus tard */
   const fromOf = (m) => { if (!cfg.align || !R.list) return m.bot.ws; const t0 = Math.max(...R.list.map(x => x.candles[Math.min(x.candles.length - 1, x.bot.ws)].time)); const k = m.candles.findIndex(c => c.time >= t0); return Math.max(m.bot.ws, k < 0 ? m.candles.length : k); };
+  /* N simulations : stratégie fixée (meilleure), gestion du risque tirée au hasard */
+  async function monteCarlo() {
+    if (R.busy) return; readUI();
+    R.busy = true; $('#stMc').disabled = true; $('#stRun').disabled = true;
+    try {
+      if (!R.list || R.dataKey !== dataKey()) { const ok = await run(true); if (!ok) return; }
+      const best = { period: 65, mult: 2.9, exit: 'mid' }, cost = cfg.cost / 100, ver = cfg.mcVer, M4 = R.list.filter(m => m.tf === '4h'), ML = M4.length ? M4 : R.list;
+      const useBot = ver === 'bot' ? { filter: cfg.filter, be: cfg.be, size: cfg.size } : {};
+      const mk = ML.map(m => ({ sym: m.sym, tf: m.tf, market: cfg.market, trades: ST.trades(m.candles, Object.assign({ cost, from: fromOf(m), bot: m.bot, useBot }, best)) }));
+      const SPL = Date.UTC(2024, 6, 1) / 1000, mkH = mk.map(m => Object.assign({}, m, { trades: m.trades.filter(t => t.tIn >= SPL) }));
+      let seed = 12345; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+      const N = cfg.nsim, res = [];
+      for (let k = 0; k < N; k++) {
+        const o = { capital: cfg.capital, cost, risk: +(0.25 + rnd() * 4.75).toFixed(2), lev: 1 + Math.floor(rnd() * 20), maxPos: 1 + Math.floor(rnd() * 10), ws: cfg.wsAuto ? Math.round(rnd() * 50) / 100 : cfg.ws / 100 };
+        if (k === 0) Object.assign(o, { risk: cfg.risk, lev: cfg.lev, maxPos: cfg.maxPos });   // la 1re = tes réglages actuels, pour comparer
+        const st = ST.portfolio(mk, o).stats; res.push({ o, st, mine: k === 0 });
+        if (k % 50 === 49) { msg(`Simulations : ${k + 1} / ${N}…`); await new Promise(r => setTimeout(r, 0)); }
+      }
+      const score = (r) => cfg.mcCrit === 'safe' ? Math.log(Math.max(1e-9, r.st.capital / cfg.capital)) / Math.max(0.05, r.st.maxDD) : r.st.capital;   // prudent : croissance (log) par unité de pire baisse
+      res.sort((a, b) => score(b) - score(a));
+      res.slice(0, 25).forEach(r => { r.hold = ST.portfolio(mkH, r.o).stats; });
+      const mine = res.find(r => r.mine); if (!mine.hold) mine.hold = ST.portfolio(mkH, mine.o).stats;
+      R.mc = { res, ver, N, markets: ML.map(m => `${m.sym} ${m.tf}`) }; renderMc();
+      msg(`${N} simulations terminées (${ver === 'bot' ? 'avec' : 'sans'} bot, 65 × 2,9, ${R.mc.markets.join(', ')}). Clique une ligne pour appliquer ses réglages.`);
+    } catch (e) { console.error(e); msg('Échec : ' + e.message); } finally { R.busy = false; $('#stMc').disabled = false; $('#stRun').disabled = false; $('#stZone').disabled = false; }
+  }
+  function renderMc() {
+    const M = R.mc; if (!M) return; $('#stMcCard').hidden = false; $('#stOut').hidden = false;
+    const tots = M.res.map(r => r.st.capital).sort((a, b) => a - b), q = (p) => tots[Math.min(tots.length - 1, Math.floor(p * tots.length))], prof = tots.filter(v => v > cfg.capital).length;
+    const ruin = M.res.filter(r => r.st.maxDD > 0.5).length;
+    $('#stMcSum').innerHTML = `${M.N} simulations · <b>${(prof / M.N * 100).toFixed(0)} % finissent gagnantes</b> · total final médian <b>${usd(q(0.5))}</b> (10 % des cas sous ${usd(q(0.1))}, 10 % au-dessus de ${usd(q(0.9))}) · ${(ruin / M.N * 100).toFixed(0)} % ont subi une baisse de plus de 50 %. ${cfg.mcCrit === 'tot' ? '<br><span class="dn">Classer par total final pousse toujours vers le risque le plus élevé : le plus rentable sur le passé, mais aussi le plus dangereux. « Total ÷ pire baisse » est plus prudent.</span> ' : ''}<span class="bt-dim">La colonne « Après juillet 2024 » rejoue les mêmes réglages sur la seule période récente (départ ${usd(cfg.capital)}).</span>`;
+    const row = (r, k) => `<tr data-k="${k}" class="${r.mine ? 'st-mine' : ''}"><td>${r.mine ? 'tes réglages' : '#' + (k + 1)}</td><td>${r.o.risk.toFixed(2).replace('.', ',')} %</td><td>${r.o.lev}</td><td>${r.o.maxPos}</td><td>${Math.round(r.o.ws * 100)} %</td><td class="${r.st.capital >= cfg.capital ? 'up' : 'dn'}"><b>${usd(r.st.capital)}</b></td><td class="st-wsc"><b>${usd(r.st.ws)}</b></td><td>${usd(r.st.trading)}</td><td class="dn">${pc(-r.st.maxDD, 0)}</td><td>${r.st.n}${r.st.skipped ? ` <small>(${r.st.skipped} sautés)</small>` : ''}</td><td>${r.hold ? `<span class="${r.hold.ret >= 0 ? 'up' : 'dn'}">${pc(r.hold.ret, 0)}</span> <small>WS ${usd(r.hold.ws)} · baisse ${pc(-r.hold.maxDD, 0)}</small>` : '—'}</td></tr>`;
+    const top = M.res.slice(0, 25), mineK = M.res.findIndex(r => r.mine);
+    $('#stMcTab').innerHTML = `<table class="bt-t st-tt"><tr><th>Rang</th><th>Risque / trade</th><th>Levier max</th><th>Positions max</th><th>Wallet saver</th><th>Total final</th><th>dont wallet saver</th><th>Capital de trading</th><th>Pire baisse</th><th>Trades</th><th>Après juillet 2024</th></tr>` + top.map((r, k) => row(r, k)).join('') + (mineK >= 25 ? row(M.res[mineK], mineK).replace('tes réglages', `tes réglages (rang ${mineK + 1})`) : '') + '</table>';
+  }
   function compute() { const r = simulate(cfg.period, cfg.mult); R.res = Object.assign(r, { period: cfg.period, mult: cfg.mult, list: R.list.map(m => `${m.sym} ${m.tf}`) }); }
   async function zone() {
     if (R.busy) return; readUI();
@@ -84,11 +119,13 @@
   }
   function kpis(nm, P, cls) {
     const s = P.stats, k = (l, v, sub, c) => `<div class="bt-kpi ${c || ''}"><span>${l}</span><b>${v}</b><small>${sub || ''}</small></div>`;
-    return `<div class="st-col ${cls}"><h4>${nm}</h4><div class="st-kpis">` + k('Capital final', usd(s.capital), `départ ${usd(s.capital0)}`) + k('Résultat', pc(s.ret, 0), '', s.ret >= 0 ? 'up' : 'dn') + k('Pire baisse', pc(-s.maxDD, 0), 'depuis le plus haut', 'dn') +
+    return `<div class="st-col ${cls}"><h4>${nm}</h4><div class="st-kpis">` + k('Total final', usd(s.capital), s.ws > 0 ? `dont wallet saver ${usd(s.ws)} · départ ${usd(s.capital0)}` : `départ ${usd(s.capital0)}`) + k('Résultat', pc(s.ret, 0), '', s.ret >= 0 ? 'up' : 'dn') + k('Pire baisse', pc(-s.maxDD, 0), 'depuis le plus haut', 'dn') +
       k('Trades', String(s.n), `${(s.win * 100).toFixed(0)} % gagnants${s.skipped ? ` · ${s.skipped} sautés (positions max)` : ''}`) + k('Espérance', (s.avgR >= 0 ? '+' : '') + s.avgR.toFixed(2) + ' R', `t ${s.t.toFixed(1)}`, s.avgR >= 0 ? 'up' : 'dn') + k('Profit factor', s.pf === Infinity ? '∞' : s.pf.toFixed(2), 'gains / pertes') + '</div></div>';
   }
   function render() {
     const P = R.res; if (!P) { $('#stOut').hidden = true; return; } $('#stOut').hidden = false;
+    const wsCard = (nm, st) => `<div class="st-wsv"><span>${nm}</span><b>${usd(st.ws)}</b><small>à l’abri · capital de trading ${usd(st.trading)} · total ${usd(st.capital)}</small></div>`;
+    $('#stWsBox').innerHTML = cfg.ws > 0 ? `<div class="st-wsh">Wallet saver à la fin <small>${cfg.ws} % des gains de chaque trade gagnant mis de côté</small></div>` + wsCard('Avec bot', P.bot.stats) + wsCard('Sans bot', P.plain.stats) : '<div class="st-wsh bt-dim">Wallet saver désactivé (0 %) <small>règle-le dans « Gestion du risque »</small></div>';
     $('#stKpis').innerHTML = kpis('Sans bot', P.plain, 'plain') + kpis(`Avec bot (${[cfg.filter && 'filtre', cfg.be && 'protection', cfg.size && 'dosage'].filter(Boolean).join(' + ') || 'aucune aide'})`, P.bot, 'bot');
     const ys = [...new Set(P.plain.years.map(y => y.year).concat(P.bot.years.map(y => y.year)))].sort(), fy = (L, y) => { const r = L.find(x => x.year === y); return r ? `<span class="${r.pnl >= 0 ? 'up' : 'dn'}">${pc(r.pct, 0)}</span> <small>(${r.n})</small>` : '—'; };
     $('#stYears').innerHTML = `<table class="bt-t"><tr><th>Année</th>${ys.map(y => `<th>${y}</th>`).join('')}</tr><tr><td>Sans bot</td>${ys.map(y => `<td>${fy(P.plain.years, y)}</td>`).join('')}</tr><tr><td>Avec bot</td>${ys.map(y => `<td>${fy(P.bot.years, y)}</td>`).join('')}</tr></table>`;
@@ -114,7 +151,9 @@
     if (!R.chart) { R.chart = LW.createChart(el, { autoSize: true, layout: { background: { type: 'solid', color: 'transparent' }, textColor: '#9aa0ae', fontSize: 11 }, grid: { vertLines: { color: '#20253a' }, horzLines: { color: '#20253a' } }, rightPriceScale: { borderColor: '#2a2e39', mode: 1 }, timeScale: { borderColor: '#2a2e39', timeVisible: true } });
       R.s1 = R.chart.addSeries(LW.LineSeries, { color: '#8a93a8', lineWidth: 2, priceLineVisible: false, title: 'sans bot' }); R.s2 = R.chart.addSeries(LW.LineSeries, { color: '#26a69a', lineWidth: 2, priceLineVisible: false, title: 'avec bot' }); }
     const u = (c) => { const m = new Map(); c.forEach(p => m.set(p.time, p.value)); return [...m.entries()].sort((a, b) => a[0] - b[0]).map(([time, value]) => ({ time, value })); };
-    R.s1.setData(u(R.res.plain.curve)); R.s2.setData(u(R.res.bot.curve)); R.chart.timeScale().fitContent();
+    R.s1.setData(u(R.res.plain.curve)); R.s2.setData(u(R.res.bot.curve));
+    if (!R.s3) R.s3 = R.chart.addSeries(LW.LineSeries, { color: '#f7c948', lineWidth: 2, lineStyle: 2, priceLineVisible: false, title: 'wallet saver (avec bot)' });
+    const wsc = R.res.bot.curve.filter(p => p.ws > 0).map(p => ({ time: p.time, value: p.ws })); R.s3.setData(cfg.ws > 0 ? u(wsc) : []); R.chart.timeScale().fitContent();
   }
   function renderTrades() {
     const P = R.view === 'bot' ? R.res.bot : R.res.plain, T = P.trades.slice().sort((a, b) => R.sort === 'R' ? b.R - a.R : R.sort === 'pnl' ? b.pnl - a.pnl : b.tIn - a.tIn);
@@ -134,6 +173,7 @@
   }
   function readUI() {
     const num = (id, d) => { const v = parseFloat($('#' + id).value); return Number.isFinite(v) ? v : d; };
+    Object.assign(cfg, { ws: Math.min(100, Math.max(0, num('stWs', 5))), wsAuto: $('#stWsAuto').checked, nsim: Math.min(10000, Math.max(1, Math.round(num('stNsim', 1000)))), mcVer: $('#stMcVer').value, mcCrit: $('#stMcCrit').value });
     Object.assign(cfg, { minDur: Math.max(0, Math.round(num('stMinDur', 0))), side: +$('#stSide').value || 0, align: $('#stAlign').checked });
     Object.assign(cfg, { exit: $('#stExit').value, pre: $('#stPre').checked, preRank: Math.min(100, Math.max(1, num('stPreRank', 50))), preS0: num('stPreS0', 0.3), preS1: num('stPreS1', 2) });
     Object.assign(cfg, { period: Math.max(5, Math.round(num('stPer', 20))), zp0: Math.max(5, Math.round(num('stZp0', 60))), zp1: Math.max(5, Math.round(num('stZp1', 70))), zm0: num('stZm0', 2.8), zm1: num('stZm1', 3), zn: +$('#stZn').value || 3 });
@@ -141,14 +181,18 @@
     try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) { }
   }
   function toUI() {
-    $('#stSyms').value = cfg.syms; $$('#stTfs input').forEach(i => { i.checked = cfg.tfs.includes(i.value); }); $('#stMult').value = String(cfg.mult); $('#stPer').value = String(cfg.period); $('#stExit').value = cfg.exit; $('#stMinDur').value = cfg.minDur; $('#stSide').value = String(cfg.side); $('#stAlign').checked = cfg.align; $('#stPre').checked = cfg.pre; $('#stPreRank').value = cfg.preRank; $('#stPreS0').value = cfg.preS0; $('#stPreS1').value = cfg.preS1; $('#stZp0').value = cfg.zp0; $('#stZp1').value = cfg.zp1; $('#stZm0').value = cfg.zm0; $('#stZm1').value = cfg.zm1; $('#stZn').value = String(cfg.zn); $('#stBars').value = String(cfg.bars); $('#stMkt').value = cfg.market;
+    $('#stSyms').value = cfg.syms; $$('#stTfs input').forEach(i => { i.checked = cfg.tfs.includes(i.value); }); $('#stMult').value = String(cfg.mult); $('#stPer').value = String(cfg.period); $('#stExit').value = cfg.exit; $('#stMinDur').value = cfg.minDur; $('#stWs').value = cfg.ws; $('#stWsAuto').checked = cfg.wsAuto; $('#stNsim').value = cfg.nsim; $('#stMcVer').value = cfg.mcVer; $('#stMcCrit').value = cfg.mcCrit; $('#stSide').value = String(cfg.side); $('#stAlign').checked = cfg.align; $('#stPre').checked = cfg.pre; $('#stPreRank').value = cfg.preRank; $('#stPreS0').value = cfg.preS0; $('#stPreS1').value = cfg.preS1; $('#stZp0').value = cfg.zp0; $('#stZp1').value = cfg.zp1; $('#stZm0').value = cfg.zm0; $('#stZm1').value = cfg.zm1; $('#stZn').value = String(cfg.zn); $('#stBars').value = String(cfg.bars); $('#stMkt').value = cfg.market;
     $('#stCap').value = cfg.capital; $('#stRisk').value = cfg.risk; $('#stLev').value = cfg.lev; $('#stMax').value = cfg.maxPos; $('#stCost').value = cfg.cost; $('#stFilter').checked = cfg.filter; $('#stBe').checked = cfg.be; $('#stSize').checked = cfg.size;
   }
   window.addEventListener('load', () => {
     if (!$('#tab-strat')) return; toUI();
     $('#stPreset').addEventListener('change', (e) => { const P = PRESETS[e.target.value]; if (!P) return; Object.assign(cfg, P); toUI(); $('#stPreset').value = ''; try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (er) { }
       if (R.list && !R.busy && R.dataKey === dataKey()) { compute(); render(); R.zone = null; $('#stZoneCard').hidden = true; msg(`Stratégie appliquée : bandes ${cfg.period} × ${cfg.mult}, ${exitName()}.`); } else msg(`Stratégie choisie : bandes ${cfg.period} × ${cfg.mult}, ${exitName()}. Clique « Lancer la simulation ».`); });
-    ['#stExit', '#stPre', '#stPreRank', '#stPreS0', '#stPreS1', '#stMinDur', '#stSide', '#stAlign'].forEach(id => $(id).addEventListener('change', () => { if (R.busy || !R.list || R.dataKey !== (readUI(), dataKey())) return; try { compute(); render(); R.zone = null; $('#stZoneCard').hidden = true; msg(`Recalculé : bandes ${cfg.period} × ${cfg.mult}, ${exitName()}. Relance « Tester la zone » pour la grille.`); } catch (e) { console.error(e); } }));
+    ['#stExit', '#stPre', '#stPreRank', '#stPreS0', '#stPreS1', '#stMinDur', '#stSide', '#stAlign', '#stWs', '#stCap', '#stRisk', '#stLev', '#stMax', '#stCost'].forEach(id => $(id).addEventListener('change', () => { if (R.busy || !R.list || R.dataKey !== (readUI(), dataKey())) return; try { compute(); render(); R.zone = null; $('#stZoneCard').hidden = true; msg(`Recalculé : bandes ${cfg.period} × ${cfg.mult}, ${exitName()}. Relance « Tester la zone » pour la grille.`); } catch (e) { console.error(e); } }));
+    $('#stMc').onclick = monteCarlo;
+    $('#stMcTab').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-k]'); if (!tr || !R.mc || R.busy) return; const r = R.mc.res[+tr.dataset.k];
+      Object.assign(cfg, { risk: r.o.risk, lev: r.o.lev, maxPos: r.o.maxPos, ws: Math.round(r.o.ws * 100), period: 65, mult: 2.9, exit: 'mid', pre: false, minDur: 0, side: 0 }); toUI(); try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (er) { }
+      compute(); render(); msg(`Réglages appliqués : risque ${r.o.risk} %, levier ${r.o.lev}, ${r.o.maxPos} positions, wallet saver ${Math.round(r.o.ws * 100)} %, stratégie 65 × 2,9.`); });
     $('#stRun').onclick = () => run(); $('#stCsv').onclick = exportCsv; $('#stZone').onclick = zone;
     $$('#stZView button').forEach(b => b.onclick = () => { R.zView = b.dataset.v; renderZone(); }); $$('#stZPer button').forEach(b => b.onclick = () => { R.zPer = b.dataset.v; renderZone(); });
     $('#stZoneGrid').addEventListener('click', (e) => { const td = e.target.closest('td[data-p]'); if (!td || R.busy || !R.list) return; cfg.period = +td.dataset.p; cfg.mult = +td.dataset.m; toUI(); try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (er) { }

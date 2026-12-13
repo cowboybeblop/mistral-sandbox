@@ -190,3 +190,11 @@ VERSION V9.12 — LONGUE COMPRESSION, STRATÉGIES PRÊTES, DIAGNOSTIC PAR MARCH�
 VERSION V9.13 — MEILLEURS RÉGLAGES PAR DÉFAUT
 - Onglet « Stratégie Bollinger » : réglages de base = la meilleure stratégie mesurée (bandes 65 × 2,9, sortie à la moyenne, 4h seul).
   Appliqué une fois aux anciens réglages enregistrés. Les stratégies prêtes ★ indiquent la meilleure et la 2e.
+
+VERSION V9.14 — WALLET SAVER ET SIMULATIONS DE GESTION DU RISQUE
+- Wallet saver : X % des gains de chaque trade gagnant mis de côté (5 % par défaut), jamais réutilisé pour trader. Encadré doré en haut des
+  résultats (montant final avec et sans bot, capital de trading, total), courbe dorée sur le graphique de capital, KPI « dont wallet saver ».
+- Bouton « Tester N simulations » (1 à 10 000) : stratégie fixée sur la meilleure (65 × 2,9, sortie à la moyenne, marchés 4h), gestion du
+  risque tirée au hasard (risque 0,25 à 5 %, levier 1 à 20, 1 à 10 positions ; wallet saver 0 à 50 % si « automatique »). Classement prudent
+  (croissance ÷ pire baisse) ou par total final ; tes réglages actuels sont toujours dans la liste ; colonne « Après juillet 2024 » ;
+  cliquer une ligne applique ses réglages.

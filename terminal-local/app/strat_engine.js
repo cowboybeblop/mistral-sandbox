@@ -58,11 +58,12 @@ function trades(k, opt) {
 }
 /* portefeuille : trades de plusieurs marchés ; risque % du capital par trade (× mult du bot), levier max, positions simultanées max */
 function portfolio(markets, opt) {
-  const cap0 = opt.capital || 10000, risk = (opt.risk || 1) / 100, lev = opt.lev || 5, maxPos = opt.maxPos || 4, cost = opt.cost || 0.0005;
+  const cap0 = opt.capital || 10000, risk = (opt.risk || 1) / 100, lev = opt.lev || 5, maxPos = opt.maxPos || 4, cost = opt.cost || 0.0005, wsRate = Math.max(0, Math.min(1, opt.ws || 0));
+  let wsBal = 0;   // wallet saver : part des gains de chaque trade gagnant mise de côté, jamais réutilisée pour trader
   const all = []; markets.forEach(m => m.trades.forEach(t => all.push(Object.assign({ sym: m.sym, tf: m.tf, market: m.market }, t))));
   all.sort((a, b) => a.tIn - b.tIn || a.tOut - b.tOut);
   let eq = cap0, peak = cap0, dd = 0; const open = [], done = [], curve = [{ time: all.length ? all[0].tIn : 0, value: cap0 }], skipped = { full: 0 };
-  const closeUntil = (t) => { open.sort((a, b) => a.tOut - b.tOut); while (open.length && open[0].tOut <= t) { const p = open.shift(), pnl = p.notional * p.ret - p.notional * 2 * cost; eq += pnl; peak = Math.max(peak, eq); dd = Math.max(dd, 1 - eq / peak); p.pnl = pnl; p.eqAfter = eq; done.push(p); curve.push({ time: p.tOut, value: eq }); } };
+  const closeUntil = (t) => { open.sort((a, b) => a.tOut - b.tOut); while (open.length && open[0].tOut <= t) { const p = open.shift(), pnl = p.notional * p.ret - p.notional * 2 * cost, save = pnl > 0 ? pnl * wsRate : 0; eq += pnl - save; wsBal += save; const tot = eq + wsBal; peak = Math.max(peak, tot); dd = Math.max(dd, 1 - tot / peak); p.pnl = pnl; p.saved = save; p.eqAfter = eq; p.wsAfter = wsBal; done.push(p); curve.push({ time: p.tOut, value: tot, ws: wsBal, eq }); if (eq <= 0) { eq = 0; } } };
   for (const t of all) {
     closeUntil(t.tIn);
     if (open.length >= maxPos) { skipped.full++; continue; }
@@ -72,9 +73,9 @@ function portfolio(markets, opt) {
   }
   closeUntil(Infinity);
   const n = done.length, wins = done.filter(t => t.pnl > 0), gp = wins.reduce((s, t) => s + t.pnl, 0), gl = -done.filter(t => t.pnl <= 0).reduce((s, t) => s + t.pnl, 0);
-  const years = {}; done.forEach(t => { const y = new Date(t.tOut * 1000).getUTCFullYear(); (years[y] = years[y] || { n: 0, pnl: 0, start: null }).n++; years[y].pnl += t.pnl; if (years[y].start === null) years[y].start = t.eqAfter - t.pnl; });
+  const years = {}; done.forEach(t => { const y = new Date(t.tOut * 1000).getUTCFullYear(); (years[y] = years[y] || { n: 0, pnl: 0, start: null }).n++; years[y].pnl += t.pnl; if (years[y].start === null) years[y].start = t.eqAfter + (t.wsAfter || 0) - t.pnl; });
   const Rm = n ? done.reduce((s, t) => s + t.R, 0) / n : 0, sd = n > 1 ? Math.sqrt(done.reduce((s, t) => s + (t.R - Rm) ** 2, 0) / (n - 1)) : 0;
-  return { trades: done, curve, stats: { capital0: cap0, capital: eq, ret: eq / cap0 - 1, maxDD: dd, n, win: n ? wins.length / n : 0, pf: gl > 0 ? gp / gl : (gp > 0 ? Infinity : 0), avgR: Rm, t: sd ? Rm / sd * Math.sqrt(n) : 0, skipped: skipped.full, from: all.length ? all[0].tIn : 0, to: done.length ? done[done.length - 1].tOut : 0 },
+  return { trades: done, curve, stats: { capital0: cap0, capital: eq + wsBal, trading: eq, ws: wsBal, wsRate, ret: (eq + wsBal) / cap0 - 1, maxDD: dd, n, win: n ? wins.length / n : 0, pf: gl > 0 ? gp / gl : (gp > 0 ? Infinity : 0), avgR: Rm, t: sd ? Rm / sd * Math.sqrt(n) : 0, skipped: skipped.full, from: all.length ? all[0].tIn : 0, to: done.length ? done[done.length - 1].tOut : 0 },
     years: Object.entries(years).map(([y, v]) => ({ year: +y, n: v.n, pnl: v.pnl, pct: v.start ? v.pnl / v.start : 0 })) };
 }
 
