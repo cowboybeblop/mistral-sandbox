@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bot de trading fictif — tableau de bord</title>
+<style>
+  :root{--bg:#0e1117;--card:#161b26;--line:#262c3a;--txt:#d1d4dc;--mut:#8a93a8;--up:#26a69a;--dn:#ef5350;--gold:#f7c948;--blue:#4fc3f7}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+  main{max-width:1100px;margin:auto;padding:14px}h1{font-size:20px;margin:4px 0}h2{font-size:16px;margin:0 0 8px}.mut{color:var(--mut)}.up{color:var(--up)}.dn{color:var(--dn)}
+  .top{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}.kpi{background:#10141d;border-radius:8px;padding:8px 10px}.kpi span{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}.kpi b{font-size:20px}
+  .kpi.ws{border:1px solid var(--gold)}.kpi.ws b{color:var(--gold)}
+  table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:500}
+  .scroll{overflow-x:auto}svg{width:100%;height:auto;display:block}.tags span{display:inline-block;background:#10141d;border-radius:6px;padding:2px 7px;margin:2px;font-size:12px}
+  .tabs{display:flex;gap:6px;margin:6px 0}.tabs button{background:#232a3b;color:var(--txt);border:1px solid #33405a;border-radius:6px;padding:6px 12px;cursor:pointer}.tabs button.on{background:#2962ff;border-color:#2962ff}
+</style>
+</head>
+<body><main>
+<div class="top"><h1>Bot de trading fictif</h1><span id="maj" class="mut">chargement…</span></div>
+<div class="mut">Simulation en direct avec les prix réels de Binance — <b>aucun ordre réel</b>. Stratégies Bollinger 4h et 1h sur le top 30 du moment, un portefeuille fictif de 10 000 $ par stratégie, frais OKX. Mise à jour toutes les heures ; la page se recharge seule.</div>
+<div class="card" id="resume"></div>
+<div class="tabs" id="tabs"></div>
+<div id="strat"></div>
+<div class="card"><h2>Cryptos suivies</h2><div id="topl" class="tags"></div><div id="refus" class="mut" style="font-size:12px;margin-top:6px"></div></div>
+</main>
+<script>
+const usd = v => (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('fr-FR', { maximumFractionDigits: 0 }) + ' $', pc = (v, d = 1) => (v >= 0 ? '+' : '') + (v * 100).toFixed(d).replace('.', ',') + ' %';
+const dt = t => new Date(t * 1000).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }), px = v => v >= 1000 ? v.toFixed(1) : v >= 1 ? v.toFixed(4) : v.toPrecision(4);
+const cls = v => v >= 0 ? 'up' : 'dn'; let D = null, cur = 0;
+function chart(c) {
+  if (!c || c.length < 2) return '<div class="mut">La courbe apparaîtra après les premiers trades.</div>';
+  const W = 1000, H = 260, t0 = c[0].t, t1 = c[c.length - 1].t || t0 + 1, vs = c.map(p => p.v), lo = Math.min(...vs, 10000) * 0.99, hi = Math.max(...vs, 10000) * 1.01, wsMax = Math.max(1, ...c.map(p => p.ws));
+  const X = t => 40 + (t - t0) / Math.max(1, t1 - t0) * (W - 50), Y = v => 10 + (hi - v) / (hi - lo) * (H - 30), Yw = v => H - 22 - v / wsMax * 50, path = k => c.map((p, i) => (i ? 'L' : 'M') + X(p.t).toFixed(1) + ',' + (k === 'ws' ? Yw(p.ws) : Y(p.v)).toFixed(1)).join('');
+  const grid = [0, .25, .5, .75, 1].map(f => { const v = lo + (hi - lo) * f; return `<line x1="40" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="#262c3a"/><text x="0" y="${Y(v) + 4}" fill="#8a93a8" font-size="11">${Math.round(v / 100) / 10}k</text>`; }).join('');
+  return `<svg viewBox="0 0 ${W} ${H}">${grid}<line x1="40" x2="${W}" y1="${Y(10000)}" y2="${Y(10000)}" stroke="#4fc3f7" stroke-dasharray="4 4" opacity=".5"/><path d="${path('v')}" fill="none" stroke="#26a69a" stroke-width="2.2"/><path d="${path('ws')}" fill="none" stroke="#f7c948" stroke-width="1.6" stroke-dasharray="5 4"/>
+    <text x="${W - 4}" y="${H - 4}" text-anchor="end" fill="#8a93a8" font-size="11">${dt(t0)} → ${dt(t1)} · vert : total · jaune (échelle à part, en bas) : wallet saver ${usd(c[c.length - 1].ws)}</text></svg>`;
+}
+function render() {
+  if (!D) return; const S = D.strategies;
+  document.getElementById('maj').textContent = 'Dernier passage : ' + new Date(D.maj * 1000).toLocaleString('fr-FR') + ' · démarré le ' + new Date(D.debut * 1000).toLocaleDateString('fr-FR');
+  const tot = S.reduce((a, s) => a + s.stats.total, 0), ws = S.reduce((a, s) => a + s.stats.ws, 0), cap0 = 10000 * S.length;
+  document.getElementById('resume').innerHTML = `<h2>Ensemble des stratégies</h2><div class="kpis"><div class="kpi"><span>Total</span><b>${usd(tot)}</b></div><div class="kpi"><span>Résultat</span><b class="${cls(tot - cap0)}">${pc(tot / cap0 - 1)}</b></div><div class="kpi ws"><span>Wallet saver</span><b>${usd(ws)}</b></div><div class="kpi"><span>Positions ouvertes</span><b>${S.reduce((a, s) => a + s.ouvertes.length, 0)}</b></div></div>`;
+  document.getElementById('tabs').innerHTML = S.map((s, i) => `<button class="${i === cur ? 'on' : ''}" onclick="cur=${i};render()">Stratégie ${s.nom}</button>`).join('');
+  const s = S[cur], st = s.stats;
+  document.getElementById('strat').innerHTML = `<div class="card"><h2>Stratégie ${s.nom}</h2><div class="mut" style="font-size:12px">${s.desc}</div>
+    <div class="kpis"><div class="kpi"><span>Total</span><b>${usd(st.total)}</b></div><div class="kpi ws"><span>Wallet saver</span><b>${usd(st.ws)}</b></div><div class="kpi"><span>Résultat</span><b class="${cls(st.ret)}">${pc(st.ret)}</b></div><div class="kpi"><span>Pire baisse</span><b class="dn">${pc(-st.maxDD)}</b></div>
+    <div class="kpi"><span>Trades terminés</span><b>${st.n}</b></div><div class="kpi"><span>Gagnants</span><b>${st.win === null ? '—' : Math.round(st.win * 100) + ' %'}</b></div><div class="kpi"><span>Moyenne par trade</span><b class="${cls(st.avgR || 0)}">${st.avgR === null ? '—' : (st.avgR >= 0 ? '+' : '') + st.avgR.toFixed(2) + ' R'}</b></div></div>${chart(s.curve)}</div>
+    <div class="card"><h2>Positions ouvertes (${s.ouvertes.length})</h2>${s.ouvertes.length ? `<div class="scroll"><table><tr><th>Crypto</th><th>Sens</th><th>Entrée</th><th>Prix d’entrée</th><th>Stop</th><th>Dernier prix</th><th>Depuis</th><th>Latent</th></tr>${s.ouvertes.map(o => `<tr><td>${o.sym.replace('USDT', '')}</td><td class="${o.side > 0 ? 'up' : 'dn'}">${o.side > 0 ? 'Achat' : 'Vente'}</td><td>${dt(o.tIn)}</td><td>${px(o.entry)}</td><td>${px(o.sl)}</td><td>${px(o.prix)}</td><td>${o.bougies} b.</td><td class="${cls(o.R)}">${(o.R >= 0 ? '+' : '') + o.R.toFixed(2)} R · ${usd(o.pnl)}</td></tr>`).join('')}</table></div>` : '<div class="mut">Aucune position ouverte pour l’instant.</div>'}${s.ignores ? `<div class="mut" style="font-size:12px">${s.ignores} signal(aux) non pris : positions max atteintes.</div>` : ''}</div>
+    <div class="card"><h2>Derniers trades terminés</h2>${s.trades.length ? `<div class="scroll"><table><tr><th>Crypto</th><th>Sens</th><th>Entrée</th><th>Sortie</th><th>Raison</th><th>R</th><th>Résultat</th></tr>${s.trades.map(t => `<tr><td>${t.sym.replace('USDT', '')}</td><td class="${t.side > 0 ? 'up' : 'dn'}">${t.side > 0 ? 'Achat' : 'Vente'}</td><td>${dt(t.tIn)}</td><td>${dt(t.tOut)}</td><td>${t.why}</td><td class="${cls(t.R)}">${(t.R >= 0 ? '+' : '') + t.R.toFixed(2)}</td><td class="${cls(t.pnl)}">${usd(t.pnl)}</td></tr>`).join('')}</table></div>` : '<div class="mut">Pas encore de trade terminé.</div>'}</div>`;
+  document.getElementById('topl').innerHTML = D.top.map((b, i) => `<span>${i + 1}. ${b}</span>`).join('');
+  document.getElementById('refus').textContent = D.refus.length ? 'Écartées : ' + D.refus.join(', ') : '';
+}
+async function load() { try { const r = await fetch('data/tableau.json?' + Date.now()); if (!r.ok) throw new Error(r.status); D = await r.json(); render(); } catch (e) { document.getElementById('maj').textContent = 'Pas encore de données : le premier passage du bot n’a pas eu lieu.'; } }
+load(); setInterval(load, 5 * 60 * 1000);
+</script>
+</body></html>

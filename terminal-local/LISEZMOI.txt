@@ -1,0 +1,12 @@
+TERMINAL LOCAL
+
+1. Installer Node.js (https://nodejs.org), version 18 ou plus. Une seule fois.
+2. Double-cliquer sur LANCER.bat.
+   Une fenêtre « Serveur du terminal » s'ouvre, puis le terminal dans le navigateur (Chrome recommandé).
+3. Pour arrêter : fermer la fenêtre « Serveur du terminal ».
+
+Le dossier app contient la version livrée (V9 : refonte de l’onglet Trade fictif). Le journal du bot
+et ses réglages sont enregistrés dans le navigateur, pour l’adresse http://localhost:8000.
+
+Important : tout tourne dans le navigateur, rien n’est envoyé à Binance à part les lectures de données publiques.
+Les calculs du bot tournent dans un Web Worker : ils ne figent plus la page. Réduire l’historique (Réglages du bot) si la machine est lente.

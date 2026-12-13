@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terminal BTC : simulation de l'environnement du bot</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <div class="brand">₿ <b>Terminal</b><span class="mut"> bot-env</span></div>
+  <select id="sym" title="Symbole"></select>
+  <div class="seg" id="mkt"><button data-m="fut" class="on" title="Perpétuel USDⓈ-M">Perp</button><button data-m="spot">Spot</button></div>
+  <div class="seg" id="tfs"></div>
+  <button id="bInd" class="btn">Indicateurs <span id="nInd" class="badge">0</span></button>
+  <button id="bHideInd" class="btn" title="Les indicateurs restent actifs pour la projection, mais ne sont pas dessinés">Masquer les indicateurs</button>
+  <button id="bFib" class="btn">Fibonacci</button>
+  <button id="bHideFib" class="btn" title="Le Fibonacci reste calculé mais n'est pas dessiné">Masquer Fibonacci</button>
+  <button id="bProj" class="btn" title="Cache le futur à partir d'un point, projette des scénarios et des zones (PRZ, ABC, impulsion...)">Mode projection</button>
+  <button id="bHidePred" class="btn" title="La prédiction continue d'être calculée et enregistrée, elle n'est juste plus dessinée sur le graphique">Masquer la prédiction</button>
+  <button id="bZones" class="btn" title="FVG, order blocks et vagues (ABC, WXY, harmoniques, impulsion, triangle)">Zones et vagues</button>
+  <button id="bHideZones" class="btn" title="FVG, order blocks, vagues, V et U restent actifs pour la projection, mais ne sont pas dessinés">Masquer zones et vagues</button>
+  <button id="bEv" class="btn" title="50 mouvements étudiés par timeframe et par pourcentage, à relire sur le graphique">Mouvements étudiés</button>
+  <button id="bFibs" class="btn" title="50 jambes Fibonacci étudiées par timeframe et par seuil, à relire sur le graphique">Fibos étudiés</button>
+  <button id="evBack" class="btn on" hidden>⟲ Retour au direct</button>
+  <button id="bUndo" class="btn" style="padding:5px 7px;min-width:0" title="Annuler le dernier changement de réglages (Ctrl+Z)" disabled>↶</button><button id="bRedo" class="btn" style="padding:5px 7px;min-width:0" title="Rétablir (Ctrl+Y ou Ctrl+Maj+Z)" disabled>↷</button><button id="bKeys" class="btn" style="padding:5px 7px;min-width:0" title="Raccourcis clavier (?)">⌨</button>
+  <button id="bExp" class="btn" title="Exporter bougies + tous les indicateurs en CSV (pour le scan)">CSV</button>
+  <div class="spacer"></div>
+  <div id="tick"><span id="tPrice" class="big">—</span> <span id="tChg" class="mut"></span> <span id="tMark" class="mut"></span></div>
+  <div id="wsState" class="pill">hors ligne</div>
+</header>
+<nav id="tabs">
+  <button data-t="chart" class="on">Graphique</button>
+  <button data-t="book">Carnet d'ordres</button>
+  <button data-t="flow">Flux &amp; trades</button>
+  <button data-t="deriv">Dérivés</button>
+  <button data-t="opt">Options</button>
+  <button data-t="macro">Macro &amp; sentiment</button>
+  <button data-t="corr">Corrélations</button>
+  <button data-t="src">Sources</button>
+  <button data-t="prev">Prévisions</button>
+  <button data-t="bot">Trade fictif</button>
+  <button data-t="strat">Stratégie Bollinger</button>
+</nav>
+<div id="banner" class="banner" hidden></div>
+
+<main>
+  <!-- ===== Graphique ===== -->
+  <section id="tab-chart" class="tab on">
+    <div class="chartCol">
+      <div id="chartWrap">
+        <div id="chart"></div>
+        <div id="legend"></div>
+        <div id="paneLabels"></div>
+        <div id="fibbox" hidden></div>
+      </div>
+    </div>
+    <aside id="dock">
+      <div id="dockGrip" title="Glisser pour élargir ou réduire ce panneau"></div>
+      <div class="seg dtabs"><button data-d="book" class="on">Carnet</button><button data-d="trades">Trades</button><button data-d="info">Infos</button></div>
+      <div id="dockBody"></div>
+    </aside>
+  </section>
+
+  <!-- ===== Carnet ===== -->
+  <section id="tab-book" class="tab">
+    <div class="grid3">
+      <div class="card"><h3>Carnet <span class="mut" id="bkState"></span></h3><div id="ladder"></div></div>
+      <div class="card"><h3>Profondeur cumulée <span class="seg inl" id="depthRange"><button data-r="0.1">0,1 %</button><button data-r="0.25">0,25 %</button><button data-r="0.5" class="on">0,5 %</button><button data-r="1">1 %</button></span></h3><canvas id="depthCv" height="300"></canvas>
+        <h3>Heatmap de liquidité <span class="mut" id="hmInfo"></span></h3><canvas id="heatCv" height="260"></canvas></div>
+      <div class="card"><h3>Microstructure</h3><div id="bkMetrics"></div><h3>Slippage estimé</h3><div id="bkSlip"></div><h3>Murs (≥ <input id="wallK" type="number" value="8" min="2" max="50" style="width:48px"> × médiane)</h3><div id="bkWalls"></div></div>
+    </div>
+  </section>
+
+  <!-- ===== Flux ===== -->
+  <section id="tab-flow" class="tab">
+    <div class="grid3">
+      <div class="card"><h3>Time &amp; sales</h3><div id="tapeBig" class="tape"></div></div>
+      <div class="card"><h3>Delta par bougie et CVD (volume agresseur Binance)</h3><div id="flowChart" class="mini"></div>
+        <h3>Flux en direct <span class="mut">seuil gros trade</span> <input id="bigUsd" type="number" value="250000" step="50000" style="width:90px"> $</h3><div id="flowStats"></div></div>
+      <div class="card"><h3>Gros trades</h3><div id="bigTrades" class="tape"></div></div>
+    </div>
+  </section>
+
+  <!-- ===== Dérivés ===== -->
+  <section id="tab-deriv" class="tab">
+    <div class="cards" id="derCards"></div>
+    <div class="grid2">
+      <div class="card"><h3>Funding Binance (%, par période)</h3><div id="chFund" class="mini"></div></div>
+      <div class="card"><h3>Open interest Binance (USD)</h3><div id="chOi" class="mini"></div></div>
+      <div class="card"><h3>Ratio long/short : comptes globaux, top comptes, top positions</h3><div id="chLsr" class="mini"></div></div>
+      <div class="card"><h3>Taker buy/sell ratio et basis (%)</h3><div id="chTaker" class="mini"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Comparaison entre exchanges</h3><div id="xch"></div></div>
+      <div class="card"><h3>Liquidations en direct <label class="mut"><input type="checkbox" id="liqAll"> toutes paires</label></h3><div id="liqSum"></div><div id="liqFeed" class="tape"></div></div>
+    </div>
+  </section>
+
+  <!-- ===== Options ===== -->
+  <section id="tab-opt" class="tab">
+    <div class="bar2"><select id="optCur"><option>BTC</option><option>ETH</option><option>SOL</option></select><button id="optGo" class="btn">Actualiser</button><span id="optInfo" class="mut"></span></div>
+    <div class="cards" id="optCards"></div>
+    <div class="grid2">
+      <div class="card"><h3>Par échéance : OI call/put, put/call, max pain, IV ATM, skew 25Δ</h3><div id="optTable"></div></div>
+      <div class="card"><h3>DVOL (30 jours, 1 h)</h3><div id="chDvol" class="mini"></div><h3>Structure par terme de l'IV ATM</h3><canvas id="termCv" height="170"></canvas></div>
+      <div class="card"><h3>OI par strike (échéance choisie) <select id="optExp"></select></h3><canvas id="oiCv" height="240"></canvas></div>
+      <div class="card"><h3>GEX par strike (gamma × OI × S² × 1 %, calls +, puts −)</h3><canvas id="gexCv" height="240"></canvas><div id="gexInfo" class="mut"></div></div>
+    </div>
+  </section>
+
+  <!-- ===== Macro ===== -->
+  <section id="tab-macro" class="tab">
+    <div class="bar2">Clé FRED (gratuite) : <input id="fredKey" type="password" placeholder="collée ici, gardée dans ce navigateur" style="width:300px"><button id="macroGo" class="btn">Charger</button><span id="macroInfo" class="mut"></span></div>
+    <div class="grid2">
+      <div class="card"><h3>Fear &amp; Greed (alternative.me)</h3><div id="chFng" class="mini"></div></div>
+      <div class="card"><h3>Primes : Coinbase vs Binance (USD), Kimchi</h3><div id="premBox"></div></div>
+    </div>
+    <div class="cards" id="macroCards"></div>
+  </section>
+
+  <!-- ===== Corrélations ===== -->
+  <section id="tab-corr" class="tab">
+    <div class="bar2">Fenêtre glissante <input id="corrW" type="number" value="48" min="10" max="500" style="width:60px"> bougies <button id="corrGo" class="btn">Calculer</button><span id="corrInfo" class="mut"></span></div>
+    <div class="grid2">
+      <div class="card"><h3>Corrélation glissante des rendements vs le symbole actif</h3><div id="chCorr" class="mini"></div></div>
+      <div class="card"><h3>Matrice de corrélation (rendements log)</h3><div id="corrMat"></div><h3>Lead-lag : corr(actif actif<sub>t</sub>, autre<sub>t−k</sub>) <span class="mut">k &gt; 0 : l'autre mène</span></h3><div id="corrLag"></div></div>
+    </div>
+  </section>
+
+  <!-- ===== Sources ===== -->
+  <section id="tab-src" class="tab">
+    <div class="card"><h3>État des sources (appels réels depuis ce navigateur)</h3><div id="srcTable"></div></div>
+  </section>
+  <section id="tab-prev" class="tab">
+    <div class="bar2"><span id="pvInfo" class="mut"></span></div>
+    <div class="bar2"><button id="pvOver" class="btn">Superposer et comparer</button> <label style="color:#26a69a"><input type="checkbox" id="pvL0" checked> Verte</label> <label style="color:#ffb300"><input type="checkbox" id="pvL1" checked> Jaune</label> <label style="color:#ef5350"><input type="checkbox" id="pvL2" checked> Rouge</label> <label style="color:#ffffff"><input type="checkbox" id="pvL3" checked> Moyenne</label> <label style="color:#ab47bc"><input type="checkbox" id="pvL4" checked> Figée</label> <label>Bougies prévues <select id="pvC"><option value="3">moyenne</option><option value="0">vertes</option><option value="1">jaunes</option><option value="2">rouges</option><option value="">aucune</option></select></label> <button id="pvCsv" class="btn">Exporter CSV</button> <button id="pvVar" class="btn">Afficher les variantes</button></div>
+    <div class="card"><h3>Vraies bougies <span class="mut" style="font-weight:normal;font-size:11px">— clique une bougie pour voir sa prévision figée</span></h3><div id="pvA" style="height:340px"></div></div>
+    <div class="card" id="pvBwrap"><h3>Prévisions moyennes (lignes globales + ligne violette figée par bougie)</h3><div id="pvB" style="height:340px"></div></div>
+    <section class="card variant-lab" id="pvVarBox" hidden>
+      <div class="variant-head">
+        <div><h3>Laboratoire des variantes</h3><div class="mut">Cinq modèles indépendants, comparés sur les mêmes bougies clôturées.</div></div>
+        <div class="variant-head-actions"><span id="pvVarState" class="pill">Initialisation</span><button id="pvRoll" class="btn" title="Crée cinq nouveaux modèles et réinitialise leurs historiques de comparaison">Nouveaux modèles</button></div>
+      </div>
+      <div id="pvVarInfo" class="mut variant-info"></div>
+      <div id="pvVarKpis" class="variant-kpis"></div>
+      <div class="variant-controls">
+        <label>Variante à inspecter <select id="pvVS"><option value="1">Variante 1</option><option value="2">Variante 2</option><option value="3">Variante 3</option><option value="4">Variante 4</option><option value="5">Variante 5</option></select></label>
+        <label>Prévision affichée <select id="pvVT"><option value="moy">Moyenne de tous les recalculs</option><option value="figee">Prévision finale figée</option></select></label>
+        <label class="variant-check"><input type="checkbox" id="pvVShowReal" checked> Bougies réelles</label>
+        <label class="variant-check"><input type="checkbox" id="pvVShowCandles" checked> Bougies prévues</label>
+        <button id="pvVFit" class="btn s">Réinitialiser le zoom</button>
+      </div>
+      <div class="mut variant-footnote">Chaque modèle utilise un tirage indépendant de 2 à 4 indicateurs. « Nouveaux modèles » remplace ces tirages et réinitialise uniquement l’historique des variantes.</div>
+      <div id="pvVChartHint" class="mut variant-chart-hint"></div>
+      <div id="pvV" class="variant-chart"></div>
+      <div class="variant-legend-wrap"><b>Courbes à comparer</b><div id="pvVLineToggles" class="variant-legend"></div></div>
+      <div class="variant-section"><div class="variant-section-head"><h3>Résultats comparés</h3><span class="mut">Erreur calculée contre la clôture réelle</span></div><div id="pvVarStats" class="variant-table-wrap"></div></div>
+      <div class="variant-section"><div class="variant-section-head"><h3>Composition des modèles</h3><span class="mut">Indicateurs réellement utilisés, disponibilité et scénarios</span></div><div id="pvModel" class="variant-model-grid"></div></div>
+      <div class="mut variant-footnote">La moyenne regroupe tous les recalculs enregistrés pour une bougie. La prévision finale figée utilise la fenêtre de fin de bougie et le filtre de variation configuré. Les statistiques ne comptent que les prévisions comparables à une bougie réelle déjà clôturée.</div>
+    </section>
+    <div class="card"><h3>Bougie sélectionnée : curseur d'instant T + toute la suite des bougies prévues à cet instant</h3><div id="pvClick"></div><div class="bar2" style="margin-top:6px"><input type="range" id="pvJauge" min="0" max="900" step="1" value="900"><button id="pvSens" class="btn s">Sens : début → fin</button><button id="pvClearSel" class="btn s">Effacer la sélection</button></div><div id="pvJaugeInfo" class="mut" style="margin-top:4px"></div></div>
+    <div class="card" style="overflow-x:auto"><h3>Statistiques</h3><div id="pvStats"></div></div>
+    <div class="card" style="overflow-x:auto"><h3>Détail par bougie <span class="mut" style="font-weight:normal;font-size:11px">— clique une ligne pour le curseur T</span></h3><div id="pvTable"></div></div>
+  </section>
+    <section id="tab-strat" class="tab">
+    <div class="bt">
+      <div class="bt-top"><div class="bt-brand"><div class="bt-logo">◆</div><div><b>Stratégie Bollinger : continuation</b><small>Simulation de portefeuille avec et sans le bot · chaque trade se rejoue dans le graphique principal</small></div></div>
+        <div class="bt-actions"><button id="stRun" class="bt-btn bt-primary">▶ Lancer la simulation</button><button id="stCsv" class="bt-btn">Exporter les trades (CSV)</button></div></div>
+      <div class="bt-status"><span id="stMsg" class="bt-msg"></span></div>
+      <div class="bt-card bt-cfg"><div class="bt-cfgcols">
+        <fieldset><legend>Marchés</legend>
+          <label>Symboles <input id="stSyms" type="text" style="width:190px" placeholder="BTCUSDT,ETHUSDT"></label>
+          <label id="stTfs">Timeframes <label class="bt-ck"><input type="checkbox" value="4h"> 4h</label><label class="bt-ck"><input type="checkbox" value="1h"> 1h</label><label class="bt-ck"><input type="checkbox" value="15m"> 15m</label></label>
+          <label>Historique <select id="stBars"><option value="5000">5 000 bougies</option><option value="8000">8 000 bougies</option><option value="12000">12 000 bougies</option><option value="20000">20 000 bougies</option></select></label>
+          <label>Données <select id="stMkt"><option value="spot">Spot</option><option value="fut">Perpétuel</option></select></label>
+          <label class="bt-ck" title="Les timeframes courts couvrent moins d’années pour le même nombre de bougies : sans cette case, les années récentes mélangent plus de marchés que les anciennes."><input id="stAlign" type="checkbox"> Même période pour tous les marchés</label>
+        </fieldset>
+        <fieldset><legend>Règle</legend>
+          <label>Stratégie prête <select id="stPreset"><option value="">— garder mes réglages —</option>
+            <option value="orig">Continuation d’origine : 20 × 2,5, sortie à la moyenne</option>
+            <option value="zone">★ Meilleure : 65 × 2,9 + filtres, première cassure (4h)</option>
+            <option value="h1">★ 1h : 260 × 2,9 + filtres, première cassure, volume ≥ 2 ×, stop 2 ATR, 160 bougies</option>
+            <option value="long">★ 2e : longue compression (≥ 20 bougies), 20 × 2, laisser courir (4h)</option>
+            <option value="opp">Stop à la bande opposée : 20 × 2 + compression faible</option></select></label>
+          <label>Bandes : période <input id="stPer" type="number" min="5" max="300" step="1" style="width:60px"> × <input id="stMult" type="number" min="0.5" max="5" step="0.01" style="width:60px"></label>
+          <label>Sortie <select id="stExit">
+            <option value="mid">Retour à la moyenne (stop : bougie de cassure + 0,5 ATR, 40 bougies max)</option>
+            <option value="band">Stop à la bande opposée (suit les bandes, 150 bougies max)</option>
+            <option value="bandR">Stop à la bande opposée, qui ne recule jamais</option>
+            <option value="bandClose">Clôture au-delà de la bande opposée</option>
+            <option value="trail">Laisser courir : stop suiveur 3 ATR sous la meilleure clôture (100 bougies max)</option></select></label>
+          <label>Longue compression : bandes serrées (rang ≤ 20 %) depuis au moins <input id="stMinDur" type="number" min="0" max="300" step="1" style="width:52px"> bougies <span class="bt-dim bt-small">(0 = sans condition)</span></label>
+          <label>Sens <select id="stSide"><option value="0">achats et ventes</option><option value="1">achats seulement</option><option value="-1">ventes seulement</option></select></label>
+          <label>Stop : autre côté de la bougie de cassure + <input id="stSlA" type="number" min="0" max="5" step="0.1" style="width:52px"> ATR · durée max <input id="stMaxB" type="number" min="0" max="1000" step="1" style="width:56px"> bougies <span class="bt-dim bt-small">(0 = 40)</span></label>
+          <label>Première cassure seulement : aucune clôture au-delà de la bande dans les <input id="stFresh" type="number" min="0" max="1000" step="1" style="width:56px"> bougies précédentes <span class="bt-dim bt-small">(0 = sans ; conseillé 25 en 4h, 100 en 1h)</span></label>
+          <label>Volume de la bougie de cassure ≥ <input id="stMinV" type="number" min="0" max="20" step="0.1" style="width:52px"> × la moyenne des 24 précédentes <span class="bt-dim bt-small">(0 = sans condition)</span></label>
+          <label class="bt-ck"><input id="stFr" type="checkbox"> Filtre « cassure franche » : clôture ≥ 0,3 ATR au-delà de la bande 20 × 2, dans le sens de l’EMA 200</label>
+          <label class="bt-ck"><input id="stAc" type="checkbox"> Filtre « anti-épuisement » : pas d’entrée sur une bougie énorme (> 2,5 ATR), un volume extrême (> 4 × la moyenne) ou une mèche contre le trade (> 30 %)</label>
+          <label class="bt-ck"><input id="stTb" type="checkbox"> Filtre « vraie cassure » : pas de cassure due à une bande qui se resserre vers le prix, ni à plus de 10 ATR de l’EMA 200</label>
+          <label class="bt-ck"><input id="stBg" type="checkbox"> Protection BTC : sortir d’un trade gagnant quand BTC part fort à l’inverse (cryptos corrélées à BTC) — moins de pertes en cours de route, un peu moins de gain</label>
+          <label class="bt-ck"><input id="stPre" type="checkbox"> Seulement après une compression faible</label>
+          <label class="bt-small">rang de la largeur ≤ <input id="stPreRank" type="number" min="1" max="100" step="1" style="width:52px"> % · pente de la moyenne de <input id="stPreS0" type="number" step="0.1" style="width:52px"> à <input id="stPreS1" type="number" step="0.1" style="width:52px"> ATR (10 bougies, sens de la cassure)</label>
+          <div class="bt-small bt-dim">Entrée à la 1re clôture hors bande, dans le sens de la sortie. « Compression faible » : bandes plutôt serrées (rang de leur largeur parmi les 250 dernières bougies) et prix qui monte ou baisse lentement dans le sens de la cassure. Mesures : docs/BOLLINGER_BANDE_OPPOSEE.md (avec 20 × 2, le stop à la bande opposée fait mieux que la sortie à la moyenne ; le filtre réduit la pire baisse).</div>
+        </fieldset>
+        <fieldset><legend>Méthode de zone</legend>
+          <label>Période de <input id="stZp0" type="number" min="5" max="300" step="1" style="width:56px"> à <input id="stZp1" type="number" min="5" max="300" step="1" style="width:56px"></label>
+          <label>Multiplicateur de <input id="stZm0" type="number" min="0.5" max="5" step="0.01" style="width:56px"> à <input id="stZm1" type="number" min="0.5" max="5" step="0.01" style="width:56px"></label>
+          <label>Valeurs par côté <select id="stZn"><option value="3">3 (9 réglages)</option><option value="4">4 (16 réglages)</option><option value="5">5 (25 réglages)</option><option value="6">6 (36 réglages)</option></select></label>
+          <button id="stZone" class="bt-btn">▦ Tester la zone</button>
+          <div class="bt-small bt-dim">Simule tous les réglages de la zone sur les mêmes bougies. Une zone qui gagne partout est plus fiable qu’un seul réglage. Zone conseillée par docs/BOLLINGER_REGLAGES.md : période 60 à 70, multiplicateur 2,8 à 3 (grosses cryptos).</div>
+        </fieldset>
+        <fieldset><legend>Gestion du risque</legend>
+          <label>Capital <input id="stCap" type="number" min="100" step="100"> $</label>
+          <label>Risque par trade <input id="stRisk" type="number" min="0.1" max="10" step="0.1"> % du capital</label>
+          <label>Levier max <input id="stLev" type="number" min="1" max="50" step="1"></label>
+          <label>Positions simultanées max <input id="stMax" type="number" min="1" max="20" step="1"></label>
+          <label>Frais + glissement <input id="stCost" type="number" min="0" max="1" step="0.01"> % par côté</label>
+          <label class="st-wsl">Wallet saver : mettre de côté <input id="stWs" type="number" min="0" max="100" step="1" style="width:56px"> % des gains de chaque trade gagnant</label>
+          <label class="bt-ck"><input id="stWsAuto" type="checkbox"> Wallet saver automatique : le test de simulations choisit aussi le %</label>
+          <div class="bt-small bt-dim">L’argent mis de côté ne sert plus jamais à trader : il est à l’abri des pertes suivantes.</div>
+          <div class="st-mc"><label>Tester <input id="stNsim" type="number" min="1" max="10000" step="1" style="width:70px"> simulations</label>
+            <select id="stMcVer"><option value="bot">avec bot</option><option value="plain">sans bot</option></select>
+            <select id="stMcCrit"><option value="safe">classées par croissance ÷ pire baisse (prudent)</option><option value="tot">classées par total final</option></select>
+            <button id="stMc" class="bt-btn">🎲 Lancer</button>
+            <div class="bt-small bt-dim">Stratégie fixée sur la meilleure (65 × 2,9, sortie à la moyenne, filtres « cassure franche », « anti-épuisement » et « vraie cassure », marchés 4h chargés). Seule la gestion du risque change au hasard : risque 0,25 à 5 % par trade, levier 1 à 20, 1 à 10 positions, wallet saver 0 à 50 % (si automatique).</div></div>
+        </fieldset>
+        <fieldset><legend>Version « avec bot »</legend>
+          <label class="bt-ck"><input id="stFilter" type="checkbox"> Filtre : pas d’entrée si le bot prévoit nettement l’inverse</label>
+          <label class="bt-ck"><input id="stBe" type="checkbox"> Protection : stop au point mort (frais compris) dès +1 ATR</label>
+          <label class="bt-ck"><input id="stSize" type="checkbox"> Dosage : risque × 1,5 si le bot est d’accord, × 0,5 sinon</label>
+          <div class="bt-small bt-dim">Mesuré sur BTC/ETH 4h et 1h : filtre et protection améliorent la période récente, le dosage la dégrade (docs/STRATEGIE_BOLLINGER.md).</div>
+        </fieldset>
+      </div></div>
+      <div id="stOut" hidden>
+        <div id="stWsBox" class="st-wsbox"></div>
+        <div id="stKpis" class="st-cols"></div>
+        <div class="bt-card" id="stMcCard" hidden><div class="bt-h"><h4>Simulations de gestion du risque</h4><span class="bt-dim bt-small">cliquer une ligne applique ces réglages</span></div><div id="stMcSum" class="bt-small"></div><div id="stMcTab" class="st-trades"></div></div>
+        <div class="bt-row2">
+          <div class="bt-card"><div class="bt-h"><h4>Courbe de capital</h4><span class="bt-dim bt-small">gris : sans bot · vert : avec bot · échelle logarithmique</span></div><div id="stEq" class="bt-eq"></div></div>
+          <div class="bt-card"><h4>Résultat par année</h4><div id="stYears"></div></div>
+        </div>
+        <div class="bt-card"><div class="bt-h"><h4>Par marché</h4><span class="bt-dim bt-small">où se font les gains et les pertes (version affichée dans « Tous les trades »)</span></div><div id="stMarkets"></div></div>
+        <div class="bt-card" id="stZoneCard" hidden><div class="bt-h"><h4>Zone de réglages</h4><div class="seg" id="stZView"><button data-v="bot" class="on">Avec bot</button><button data-v="plain">Sans bot</button></div>
+          <div class="seg" id="stZPer"><button data-v="all" class="on">Toute la période</button><button data-v="cal">Avant juillet 2024</button><button data-v="hold">Après</button></div><span class="bt-dim bt-small">cliquer une case affiche ses trades</span></div>
+          <div id="stZoneSum" class="bt-small"></div><div id="stZoneGrid"></div></div>
+        <div class="bt-card"><div class="bt-h"><h4>Tous les trades</h4><div class="seg" id="stView"><button data-v="bot" class="on">Avec bot</button><button data-v="plain">Sans bot</button></div>
+          <label class="bt-small">Tri <select id="stSort"><option value="tIn">plus récents</option><option value="R">meilleurs R</option><option value="pnl">meilleurs résultats</option></select></label><span id="stCount" class="bt-dim bt-small"></span></div>
+          <div id="stTrades" class="st-trades"></div></div>
+      </div>
+      <div class="bt-card" id="sqCard"><div class="bt-h"><h4>Compressions des bandes (squeeze) : les cas étudiés</h4><span class="bt-dim bt-small">mêmes règles que docs/BOLLINGER_SQUEEZE.md · cliquer une ligne la rejoue dans le graphique principal</span></div>
+        <div class="sq-cfg">
+          <label>Symboles <input id="sqSyms" type="text" style="width:300px"></label>
+          <label>Timeframe <select id="sqTf"><option value="4h">4h</option><option value="1h">1h</option></select></label>
+          <label>Événement <select id="sqMode"><option value="break">Chaque cassure pendant une compression</option><option value="start">Début de compression (1re étude)</option></select></label>
+          <label id="sqDurL">Compression depuis au moins <input id="sqDur" type="number" min="0" max="200" step="1" style="width:56px"> bougies</label>
+          <label>Seuil <select id="sqP"><option value="0.05">5 % les plus étroites</option><option value="0.1">10 %</option><option value="0.2">20 %</option><option value="0.3">30 %</option></select></label>
+          <label>Historique <select id="sqBars"><option value="5000">5 000 bougies</option><option value="8000">8 000 bougies</option><option value="15000">15 000 bougies</option><option value="40000">40 000 bougies</option></select></label>
+          <label>Frais grosses <input id="sqCostL" type="number" min="0" max="1" step="0.01" style="width:60px"> %</label>
+          <label>Frais petites <input id="sqCostS" type="number" min="0" max="1" step="0.01" style="width:60px"> %</label>
+          <button id="sqRun" class="bt-btn bt-primary">▶ Lister les compressions</button><button id="sqCsv" class="bt-btn">CSV</button>
+        </div>
+        <div class="bt-small bt-dim">Compression : largeur des bandes 20 × 2 sous le rang choisi parmi ses 250 dernières valeurs. « Chaque cassure » : toute 1re clôture hors bande alors que les bandes étaient serrées juste avant, même après une fausse cassure (docs/BOLLINGER_COMPRESSION_CASSURE.md). « Début de compression » : 1re bougie seulement, puis attente que la largeur repasse au-dessus de la médiane (docs/BOLLINGER_SQUEEZE.md). « Petite » crypto : moins de 50 M$ échangés par jour en moyenne sur la période (données spot).</div>
+        <div id="sqMsg" class="bt-msg bt-small"></div>
+        <div id="sqSum"></div>
+        <div class="bt-h sq-filters"><div class="seg" id="sqGrp"><button data-v="all" class="on">Toutes</button><button data-v="small">Petites</button><button data-v="large">Grosses</button></div>
+          <label class="bt-small">Marché <select id="sqMk"><option value="">tous</option></select></label>
+          <label class="bt-small">Tri <select id="sqSort"><option value="time">plus récentes</option><option value="amp">plus grand mouvement</option><option value="rank">plus étroites</option><option value="dur">plus longues compressions</option></select></label><span id="sqCount" class="bt-dim bt-small"></span></div>
+        <div id="sqList" class="st-trades"></div>
+      </div>
+      <div class="bt-foot">Simulation sur données passées : aucun ordre n’est envoyé. Le financement des perpétuels et le glissement sur les gros mouvements ne sont pas comptés.</div>
+    </div>
+  </section>
+  <section id="tab-bot" class="tab">
+    <div class="bt">
+      <div class="bt-top">
+        <div class="bt-brand"><div class="bt-logo">◆</div><div><b>Bot de trading fictif</b><small>Tactiques scalp (1 à 5 bougies) et swing (4 à 30 bougies) · experts pondérés par leurs résultats · validation hors échantillon contre le hasard</small></div></div>
+        <div class="bt-actions">
+          <span id="btMkt" class="bt-chip">—</span>
+          <button id="btStart" class="bt-btn bt-primary">▶ Démarrer</button>
+          <button id="btForce" class="bt-btn" title="Ouvre tout de suite un trade fictif dans le sens de la prévision en direct, même sous le seuil">Forcer (sens du bot)</button>
+          <button id="btBuy" class="bt-btn bt-buy" title="Achat fictif immédiat, géré par le bot">Achat</button>
+          <button id="btSell" class="bt-btn bt-sell" title="Vente fictive immédiate, gérée par le bot">Vente</button>
+          <button id="btClose" class="bt-btn" title="Clôture la position fictive au prix actuel">Clôturer</button>
+          <button id="btCfgBtn" class="bt-btn">⚙ Réglages</button>
+        </div>
+      </div>
+      <div class="bt-status"><span id="btPill" class="bt-pill">Arrêté</span><span id="btMsg" class="bt-msg"></span><span id="btCount" class="bt-count"></span></div>
+      <div id="btProg" class="bt-prog" hidden><div><i id="btProgBar"></i></div><span id="btProgTxt"></span></div>
+
+      <div id="btCfg" class="bt-card bt-cfg" hidden>
+        <div class="bt-cfgcols">
+          <fieldset><legend>Données et calcul <small>(pris en compte au démarrage)</small></legend>
+            <label>Tactique <select id="btTactic"><option value="auto">Automatique selon le timeframe (scalp jusqu’au 5m, swing au-delà)</option><option value="scalp">Scalp : 1 à 5 bougies</option><option value="swing">Swing : 4 à 30 bougies, stop large, objectif modeste</option></select></label>
+            <label>Historique <select id="btHist"><option value="5000">5 000 bougies</option><option value="10000">10 000 bougies</option><option value="20000">20 000 bougies</option><option value="40000">40 000 bougies</option></select></label>
+            <label>Voisins par expert <input id="btK" type="number" min="10" max="150" step="5"> <small>(et le double)</small></label>
+            <label>Walk-forward <select id="btWalk"><option value="3000">3 000 bougies</option><option value="5000">5 000 bougies</option><option value="8000">8 000 bougies</option></select></label>
+            <label class="bt-ck"><input id="btChartExp" type="checkbox"> Expert « indicateurs du graphique » (indicateurs actifs + Fibonacci, comme le mode projection)</label>
+          </fieldset>
+          <fieldset><legend>Argent fictif</legend>
+            <label>Capital de départ <input id="btCap" type="number" min="100" step="100"> $</label>
+            <label>Frais + glissement <input id="btCost" type="number" min="0" max="1" step="0.005"> % par côté</label>
+            <label>Risque par trade <input id="btRisk" type="number" min="0.1" max="10" step="0.1"> % du capital</label>
+            <label>Levier maximum <input id="btLev" type="number" min="1" max="50" step="1"></label>
+          </fieldset>
+          <fieldset><legend>Comportement</legend>
+            <label>Politique <select id="btMode"><option value="auto">Optimisée (choisie sur la calibration)</option><option value="manual">Manuelle</option></select></label>
+            <label class="bt-ck"><input id="btForceFees" type="checkbox"> Toujours : rembourser les frais d’abord (trade prolongé si besoin), puis laisser courir sans objectif en rendant au plus <input id="btGive" type="number" min="0.05" max="5" step="0.05" style="width:60px"> % depuis le plus haut</label>
+            <label class="bt-ck"><input id="btGate" type="checkbox"> Garde-fou : n’entrer seul que si l’avantage est validé hors échantillon</label>
+            <label class="bt-ck"><input id="btIntra" type="checkbox"> Ajustements en cours de bougie (stop rapproché si la prévision se retourne, objectif repoussé) — <b>non simulés</b> : le direct ne suit alors plus exactement la politique validée</label>
+          </fieldset>
+          <fieldset id="btManual"><legend>Politique manuelle</legend>
+            <label>Seuil <input id="btThr" type="number" min="0" max="2" step="0.05"> ATR au-delà des frais</label>
+            <label>Horizon <select id="btHz"><option value="0">meilleur (1 à 5)</option><option value="1">1 bougie</option><option value="2">2 bougies</option><option value="3">3 bougies</option><option value="4">4 bougies</option><option value="5">5 bougies</option></select></label>
+            <label>Objectif <input id="btTp" type="number" min="0" max="10" step="0.25"> ATR <small>(0 = aucun ; jamais plus près que le stop : ratio 1:1 minimum)</small></label>
+            <label>Stop <input id="btSl" type="number" min="0.2" max="10" step="0.25"> ATR</label>
+            <label>Stop suiveur <input id="btTrail" type="number" min="0" max="10" step="0.25"> ATR <small>(0 = non)</small></label>
+            <label>Point mort à <input id="btBe" type="number" min="0" max="10" step="0.25"> ATR <small>(0 = non)</small></label>
+            <label class="bt-ck"><input id="btFlip" type="checkbox"> Sortir si la prévision se retourne</label>
+            <label class="bt-ck"><input id="btExt" type="checkbox"> Prolonger si elle reste favorable</label>
+            <label class="bt-ck"><input id="btAgree" type="checkbox"> Exiger des horizons concordants</label>
+            <label class="bt-ck"><input id="btFees" type="checkbox"> Rembourser les frais puis laisser courir</label>
+          </fieldset>
+        </div>
+        <div class="bt-cfgbar"><button id="btExport" class="bt-btn">Exporter le journal (JSON)</button><button id="btReset" class="bt-btn bt-danger">Effacer le journal</button></div>
+      </div>
+
+      <div id="btKpis" class="bt-kpis"></div>
+      <div class="bt-main">
+        <div class="bt-chartcol">
+          <div id="botChartHost" class="bt-chart"></div>
+          <div id="btLadder" class="bt-ladder"></div>
+        </div>
+        <div class="bt-col">
+          <div class="bt-card" id="btPos"></div>
+          <div class="bt-card" id="btSig"></div>
+          <div class="bt-card" id="btScen"></div>
+          <div class="bt-card" id="btExp"></div>
+        </div>
+      </div>
+      <div class="bt-row2">
+        <div class="bt-card"><div class="bt-h"><h4>Courbe de capital</h4><div class="seg" id="btEqMode"><button data-m="live" class="on">Direct</button><button data-m="val">Validation</button></div></div><div id="btEq" class="bt-eq"></div><div id="btEqNote" class="bt-dim bt-small"></div></div>
+        <div class="bt-card"><div class="bt-h"><h4>Contre le hasard</h4><span class="bt-dim bt-small">rendement moyen par trade, hors échantillon</span></div><canvas id="btRand"></canvas><div id="btRandTxt"></div></div>
+      </div>
+      <div class="bt-row2">
+        <div class="bt-card" id="btVal"></div>
+        <div class="bt-card" id="btAcc"></div>
+      </div>
+      <div class="bt-card" id="btLog"></div>
+      <div class="bt-foot">Argent fictif : aucun ordre n’est envoyé. Un avantage mesuré sur le passé peut disparaître ; le garde-fou et la comparaison au hasard sont là pour ne pas confondre chance et prévision.</div>
+    </div>
+  </section>
+</main>
+
+<!-- Panneau mouvements étudiés -->
+<div id="evPanel" class="panel" hidden>
+  <div class="phead"><b>Mouvements étudiés (BTCUSDT spot)</b><button id="evX" class="btn s">✕</button></div>
+  <div class="bar2">
+    <select id="evTf"></select><select id="evN"></select>
+    <select id="evDir"><option value="all">Hausses + baisses</option><option value="up">Hausses</option><option value="down">Baisses</option></select>
+    <button id="evPrev" class="btn s">◀</button><button id="evNext" class="btn s">▶</button>
+  </div>
+  <div class="mut" id="evInfo" style="font-size:11.5px;margin-bottom:6px"></div>
+  <div id="evList"></div>
+</div>
+
+<!-- Panneau Fibonacci étudiés -->
+<div id="fbPanel" class="panel" hidden>
+  <div class="phead"><b>Fibos étudiés (BTCUSDT spot)</b><button id="fbX" class="btn s">✕</button></div>
+  <div class="bar2">
+    <select id="fbMode"><option value="legs">Jambes A-B-C-D (repli et extensions)</option><option value="trades">Trades sur retracement (règle testée)</option></select>
+    <select id="fbTf"></select><select id="fbMult"></select>
+    <select id="fbLvl" hidden></select><select id="fbRule" hidden></select>
+    <select id="fbDir"><option value="all">Hausses + baisses</option><option value="up">Jambes haussières</option><option value="down">Jambes baissières</option></select>
+    <select id="fbSort"><option value="t">Par date</option><option value="gC">Écart C le plus faible</option><option value="gD">Écart D le plus faible</option><option value="gCd">Écart C le plus grand</option></select>
+    <button id="fbPrev" class="btn s">◀</button><button id="fbNext" class="btn s">▶</button>
+  </div>
+  <div class="mut" id="fbInfo" style="font-size:11.5px;margin-bottom:6px"></div>
+  <div id="fbList"></div>
+</div>
+
+<!-- Panneau indicateurs -->
+<div id="indPanel" class="panel" hidden>
+  <div class="phead"><b>Indicateurs</b><input id="indQ" placeholder="filtrer…"><button id="indAll" class="btn s">Tout activer</button><button id="indNone" class="btn s">Tout désactiver</button><button id="indX" class="btn s">✕</button></div>
+  <div id="indList"></div>
+</div>
+<div id="fibPanel" class="panel" hidden>
+  <div class="phead"><b>Fibonacci</b><button id="fibX" class="btn s">✕</button></div>
+  <div class="prow"><label><input type="checkbox" id="fibOn"> Afficher</label></div>
+  <div class="prow"><label>Mode <select id="fibMode"><option value="auto">Automatique (ZigZag)</option><option value="manual">Manuel (2 clics)</option></select></label></div>
+  <div class="prow"><label>Seuil ZigZag <input id="fibMult" type="number" value="3" step="0.5" min="0.5" max="20" style="width:60px"> × ATR(14)</label></div>
+  <div class="prow"><label>Nombre de jambes affichées <input id="fibCount" type="number" value="4" min="1" max="30" style="width:60px"> (la plus récente en plein, les autres en transparence)</label></div>
+  <div class="prow"><label>Jambe précédente <input id="fibBack" type="number" value="0" min="0" max="20" style="width:60px"> (0 = la plus récente)</label></div>
+  <div class="prow"><label><input type="checkbox" id="fibExt"> Extensions</label> <label><input type="checkbox" id="fibZz"> Tracer le ZigZag</label></div>
+  <div class="prow"><button id="fibPick" class="btn">Placer A puis B sur le graphique</button></div>
+  <div class="prow mut" id="fibHelp"></div>
+</div>
+
+<div id="projPanel" class="panel" hidden>
+  <div class="phead"><b>Mode projection</b><button id="pjX" class="btn s">✕</button></div>
+  <div class="prow"><button id="pjStart" class="btn">Choisir un point sur le graphique</button> <button id="pjExit" class="btn" disabled>Quitter le mode</button></div>
+  <div class="prow"><button id="pjLive" class="btn s">● Calcul en direct</button> <label>Delta max. clôture / ouverture <select id="pjDelta"><option value="0.25" selected>0,25 %</option><option value="0.5">0,50 %</option></select></label></div>
+  <div class="prow"><label title="Chaque bougie prévue = clôture réelle de la bougie précédente + mouvement prévu pendant cette bougie. Décoché : moyenne de tous les recalculs (ancienne méthode, qui traîne derrière le prix)."><input type="checkbox" id="pjAnchor" checked> Prévision à 1 bougie réancrée sur la dernière clôture (recommandé)</label></div>
+  <div class="prow mut">Prédiction finale affichée uniquement à la dernière seconde : moyenne des recalculs des 30 dernières secondes de la bougie (fenêtre entière si la bougie dure moins de 30 s). Elle est ignorée si le delta dépasse le seuil choisi.</div>
+  <div class="prow">Dévoiler la suite : <button id="pjR1" class="btn s" disabled>+1</button> <button id="pjR5" class="btn s" disabled>+5</button> <button id="pjR20" class="btn s" disabled>+horizon</button> <button id="pjRall" class="btn s" disabled>tout</button></div>
+  <div class="prow"><label>Horizon <input id="pjH" type="number" value="20" min="5" max="60" style="width:50px"> bougies</label> <label>Situations comparées <input id="pjK" type="number" value="60" min="20" max="300" style="width:56px"></label></div>
+  <div class="prow"><label><input type="checkbox" id="pjScen"> Scénarios de bougies</label> <label><input type="checkbox" id="pjProj"> Zones géométriques</label> <label><input type="checkbox" id="pjLab"> lettres</label></div>
+  <div class="prow"><label>Seuil ZigZag <input id="pjMult" type="number" value="3" step="0.5" min="0.5" max="20" style="width:50px"> × ATR</label> <label title="Seuil des pivots dans les trajectoires des scénarios">Vagues scénarios <input id="pjThr" type="number" value="1" step="0.5" min="0.3" max="5" style="width:46px"> ATR</label> <label>Tolérance <input id="pjTol" type="number" value="10" min="0" max="40" style="width:46px"> %</label></div>
+  <div class="prow"><label><input type="checkbox" id="pjHarm"> Harmoniques (zone D)</label> <label><input type="checkbox" id="pjAbc"> ABC</label> <label><input type="checkbox" id="pjImp"> Impulsion</label> <label><input type="checkbox" id="pjAbcd"> ABCD</label> <label><input type="checkbox" id="pjWxy"> WXY</label> <label><input type="checkbox" id="pjFib"> Fibonacci (replis + extensions)</label></div>
+  <div id="pjLiveFeat" class="prow"></div>
+  <div id="pjInfo" class="prow"></div>
+</div>
+
+<div id="zonePanel" class="panel" hidden>
+  <div class="phead"><b>Zones et vagues</b><button id="znX" class="btn s">✕</button></div>
+  <div class="prow"><b>FVG</b> <span class="mut">écart de 3 bougies</span></div>
+  <div class="prow"><label><input type="checkbox" id="fvOn"> Afficher</label> <label>Écart min. <input id="fvGap" type="number" value="0.5" step="0.1" min="0.1" max="5" style="width:56px"> ATR</label> <label>Max <input id="fvMax" type="number" value="6" min="1" max="40" style="width:50px"></label></div>
+  <div class="prow"><label>Fin de vie <select id="fvMode"><option value="fillclose">comblé par une clôture au-delà</option><option value="fill">comblé par une mèche (strict)</option><option value="touch">touché (retour dans l'écart)</option><option value="never">jamais</option></select></label> <label><input type="checkbox" id="fvDone"> montrer les terminés</label></div>
+  <div class="prow"><b>Order blocks</b> <span class="mut">dernière bougie opposée avant un déplacement qui casse la structure</span></div>
+  <div class="prow"><label><input type="checkbox" id="obOn"> Afficher</label> <label>Déplacement min. <input id="obDisp" type="number" value="1.5" step="0.1" min="0.5" max="6" style="width:56px"> ATR</label> <label>Max <input id="obMax" type="number" value="4" min="1" max="40" style="width:50px"></label></div>
+  <div class="prow"><label>Fin de vie <select id="obMode"><option value="touch">mitigé (retour du prix)</option><option value="close">clôture au-delà</option><option value="never">jamais</option></select></label> <label><input type="checkbox" id="obDone"> montrer les terminés</label></div>
+  <div class="prow"><b>Reprise en V et en U</b> <span class="mut">V : chute rapide puis remontée rapide (creux en pointe) · U : fond arrondi et large ; confirmés quand la remontée a eu lieu</span></div>
+  <div class="prow"><label><input type="checkbox" id="vOn"> Afficher</label> <label>Chute min. <input id="vDrop" type="number" value="4" step="0.5" min="1" max="20" style="width:50px"> ATR</label> <label>en au plus <input id="vDown" type="number" value="12" min="3" max="60" style="width:46px"> bougies</label></div>
+  <div class="prow"><label>Regagner <input id="vRec" type="number" value="80" min="30" max="150" style="width:50px"> % de la chute</label> <label>en au plus <input id="vUp" type="number" value="15" min="2" max="80" style="width:46px"> bougies</label> <label>V par sens <input id="vCount" type="number" value="3" min="1" max="10" style="width:46px"></label> <label><input type="checkbox" id="vInv"> aussi les formes inversées (V et U)</label></div>
+  <div class="prow"><label><input type="checkbox" id="uOn"> Afficher les U</label> <label>Profondeur min. <input id="uDepth" type="number" value="3" step="0.5" min="1" max="20" style="width:50px"> ATR</label> <label>Durée <input id="uMin" type="number" value="20" min="8" max="200" style="width:46px"> à <input id="uMax" type="number" value="60" min="10" max="300" style="width:46px"> bougies</label></div>
+  <div class="prow"><label>Regagner <input id="uRec" type="number" value="80" min="30" max="150" style="width:50px"> % de la baisse</label> <label>U par sens <input id="uCount" type="number" value="3" min="1" max="10" style="width:46px"></label> <span class="mut">fond large exigé (≥ 35 % des clôtures près du bas), parabole R² ≥ 0,6</span></div>
+  <div class="prow"><b>Vagues</b> <span class="mut">à partir des pivots ZigZag confirmés</span></div>
+  <div class="prow"><label><input type="checkbox" id="wvOn"> Afficher</label> <label>Seuil ZigZag <input id="wvMult" type="number" value="3" step="0.5" min="0.5" max="20" style="width:56px"> × ATR</label></div>
+  <div class="prow"><label>Tolérance des rapports <input id="wvTol" type="number" value="10" min="0" max="40" style="width:50px"> %</label> <label>Motifs par type <input id="wvCount" type="number" value="2" min="1" max="10" style="width:50px"></label> <label><input type="checkbox" id="wvLab"> lettres</label></div>
+  <div class="prow"><label><input type="checkbox" id="wvAbc"> Correction ABC</label> <label><input type="checkbox" id="wvAbcd"> ABCD</label> <label><input type="checkbox" id="wvHarm"> Harmoniques (Gartley, Bat, Butterfly, Crab)</label></div>
+  <div class="prow"><label><input type="checkbox" id="wvWxy"> WXY / WXYXZ</label> <label><input type="checkbox" id="wvImp"> Impulsion 1-2-3-4-5</label> <label><input type="checkbox" id="wvTri"> Triangle ABCDE</label></div>
+  <div class="prow mut">Ce sont des détecteurs géométriques : ils décrivent la forme du prix, ils ne prédisent rien (les tests sur FVG et order blocks n'ont montré aucun avantage net des frais).</div>
+  <div id="znInfo" class="prow"></div>
+</div>
+
+<script src="lightweight-charts.js"></script>
+<script src="indicators.js"></script>
+<script src="zones_calc.js"></script>
+<script src="proj_calc.js"></script>
+<script src="macro_data.js"></script>
+<script src="data.js"></script>
+<script src="app_core.js"></script>
+<script src="app_zones.js"></script>
+<script src="app_live_feat.js"></script>
+<script src="app_proj.js"></script>
+<script src="app_keys.js"></script>
+<script src="nav.js"></script>
+<script src="app_tabs.js"></script>
+<script src="events_data.js"></script>
+<script src="app_events.js"></script>
+<script src="fibs_data.js"></script>
+<script src="fibt_data.js"></script>
+<script src="app_fibs.js"></script>
+<script src="app_prev.js"></script>
+<script src="bot_engine.js"></script>
+<script src="app_bot.js"></script>
+<script src="strat_engine.js"></script>
+<script src="app_strat.js"></script>
+<script src="ui_float.js"></script>
+</body>
+</html>
