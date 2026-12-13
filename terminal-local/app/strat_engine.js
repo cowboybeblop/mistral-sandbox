@@ -67,7 +67,7 @@ function portfolio(markets, opt) {
   for (const t of all) {
     closeUntil(t.tIn);
     if (open.length >= maxPos) { skipped.full++; continue; }
-    const riskUsd = eq * risk * (t.mult || 1), notional = Math.min(riskUsd / (t.stopDist + 2 * cost), lev * eq - open.reduce((s, p) => s + p.notional, 0));
+    const riskUsd = eq * risk * (t.mult || 1), want = opt.frac ? eq * opt.frac * (t.mult || 1) : riskUsd / (t.stopDist + 2 * cost), notional = Math.min(want, lev * eq - open.reduce((s, p) => s + p.notional, 0));   // frac : part fixe du capital par position (au lieu d'un risque fixe)
     if (!(notional > 0)) { skipped.full++; continue; }
     open.push(Object.assign({}, t, { notional, riskUsd, eqBefore: eq }));
   }
