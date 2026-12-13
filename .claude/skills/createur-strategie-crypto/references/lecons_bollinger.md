@@ -20,6 +20,8 @@ Chiffres tirés des rapports de `terminal-local/docs/`. Chaque leçon dit ce qu'
 | Filtre « fraîcheur » (≤ 5 % sur 7 jours) | Excellent 2020-2025 en 1h, échec sur n° 31-100 et 2026 | Un filtre qui améliore le R peut dégrader la pire baisse |
 | Momentum entre cryptos | +2 250 % en 2020-2023, −71 % en 2024-2025 | Les régimes changent : exiger chaque année positive |
 | Retest après bougie d'épuisement (1h) | Excellent avant 2026, s'effondre en 2026 | Idem |
+| Étude de 1000 + 1000 mouvements (4h, top 30, 2020-2023) avec FVG, OB, Fibonacci, pivots, profil de volume, Ichimoku, chandeliers | Lifts 0,8-1,5 contre les faux départs ; meilleur indice : la mèche de rejet (AUC 0,64) ; test à l'aveugle 17/40 | Comparer aux faux départs (mêmes extrêmes sans mouvement), pas au hasard |
+| Règles tirées des mouvements : bougie forte dans la tendance, rejet d'extrême, rebond sur FVG/OB/Fibo | Une seule retenue (bougie forte, stop au bas de la bougie : +0,19 R, t 2,9), puis −0,04 R en validation 2024-2025 (ventes −0,63 R) | Même renversement 2024 que le momentum ; les zones ne battent pas le hasard (+0,01 R sur 7 800 trades) |
 | Petits horizons (15m, 5m) | Toujours négatifs avec les frais | Viser 1h-4h minimum avec frais taker |
 
 ## Erreurs de méthode corrigées en route
@@ -28,6 +30,9 @@ Chiffres tirés des rapports de `terminal-local/docs/`. Chaque leçon dit ce qu'
 - Trades à la même heure : +361 % ou +393 % selon l'ordre de tri (rang vs nom). Ordre fixé : heure d'entrée, rang de volume, nom. Un écart de quelques points entre deux variantes peut venir de là.
 - Premier simulateur trop optimiste avec les stops suiveurs (absents pendant la 1re bougie) ; vérifié ensuite contre un rejeu en 1 minute.
 - Un test final sur 11 mois ne tranche pas un écart de 5-10 points : sur 3 ans les scores t restent entre −0,2 et +1,5. Calculer avant l'effet minimum détectable (≈ 580 trades par groupe pour 0,15 R à t = 2 avec un écart-type de ~2,5 R).
+
+- Étude des mouvements : le stop suiveur codé sur les seules bougies après l'entrée au lieu des « 10 dernières bougies » écrites au protocole → relire le code contre le texte du protocole avant de juger.
+- Jumeau au hasard décalé de ±10-50 bougies : biaisé pour les signaux d'événement (il entre avant l'événement). Repêchage annoncé et daté, la validation restant intacte.
 
 ## Réglages du portefeuille de référence
 

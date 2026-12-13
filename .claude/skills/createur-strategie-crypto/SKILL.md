@@ -28,10 +28,11 @@ Répondre et documenter en français. Les leçons détaillées, avec les chiffre
 Une règle n'est retenue en sélection que si **toutes** ces conditions tiennent (les adapter dans le protocole, jamais après) :
 
 - au moins ~300 trades sur la période de sélection (sinon le bruit domine) ;
+- garde-fous *relatifs* à la stratégie de référence quand ils le doivent : une stratégie de tendance est presque toujours négative sans ses 5 % meilleurs trades (la cassure de Bollinger fait −0,14 R), donc « pas plus fragile que le bot », pas « positive sans eux » ;
 - R moyen net de frais > 0 avec t ≥ 2 ; mieux que son témoin au hasard d'au moins 0,1 R ;
 - portefeuille : rendement et MAR meilleurs que la référence, pire baisse pas plus de 5 points au-dessus ;
 - ≥ 9 semestres positifs sur 12 (ou proportion équivalente) ;
-- aucune crypto ne fait plus de 30 % du gain ; toujours positive sans les 5 % meilleurs trades ;
+- aucune crypto ne fait plus de 30 % du gain ; pas plus fragile que la référence sans les 5 % meilleurs trades ;
 - longs et shorts (ou les deux groupes étudiés) positifs séparément ;
 - les réglages voisins marchent aussi (un plateau, pas un pic).
 
@@ -48,7 +49,9 @@ En validation / test final : mêmes règles, aucune retouche. Si elle échoue, o
 7. **Régimes qui s'inversent** : le momentum croisé (+2 250 % en 2020-2023) a perdu 71 % en 2024-2025 ; l'effet « fraîcheur » s'est inversé en 2026. Exiger plusieurs années positives séparément.
 8. **Survivants** : l'univers de chaque année = top 30 par volume en décembre de l'année précédente (`study/univers_top100.json`), jamais les cryptos d'aujourd'hui.
 9. **Un an ne tranche pas** : il faut ~580 trades par groupe pour qu'un effet de 0,15 R atteigne t = 2 ; calculer l'effet minimum détectable avant de conclure.
-10. **Ordre des trades à égalité** : trier par heure d'entrée puis rang de volume, jamais par heure de sortie (ce serait regarder l'avenir).
+10. **Jumeau au hasard qui regarde l'avenir** : décaler le signal de ±N bougies place la moitié des jumeaux *avant* l'événement (une bougie forte, par exemple), qu'ils « attrapent » alors. Tirer le jumeau au hasard dans la même crypto, la même année et la même condition de tendance, jamais autour de l'événement.
+11. **Les yeux ne battent pas le hasard** : sur 40 graphiques coupés au moment de décider (20 vrais départs de mouvement, 20 faux), une lecture experte (tendance, balayage, FVG/OB, Fibonacci, volume) a eu 17/40. Ne jamais valider une idée sur une galerie ; si on veut mesurer l'apport visuel, faire ce test à l'aveugle.
+12. **Ordre des trades à égalité** : trier par heure d'entrée puis rang de volume, jamais par heure de sortie (ce serait regarder l'avenir).
 
 ## Rendre une règle « botable »
 
