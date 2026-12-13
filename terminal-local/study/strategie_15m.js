@@ -20,8 +20,8 @@ function adx(h, l, c, p) { const n = c.length, o = new Array(n).fill(NaN); let t
   for (let i = 1; i < n; i++) { const t = Math.max(h[i] - l[i], Math.abs(h[i] - c[i - 1]), Math.abs(l[i] - c[i - 1])), u = h[i] - h[i - 1], d = l[i - 1] - l[i], P = u > d && u > 0 ? u : 0, M = d > u && d > 0 ? d : 0;
     tr = i <= p ? tr + t : tr - tr / p + t; pd = i <= p ? pd + P : pd - pd / p + P; md = i <= p ? md + M : md - md / p + M;
     if (i >= p) { const di1 = 100 * pd / tr, di2 = 100 * md / tr, x = di1 + di2 ? 100 * Math.abs(di1 - di2) / (di1 + di2) : 0; ax = nn(ax) ? (ax * (p - 1) + x) / p : x; o[i] = ax; } } return o; }
-function load(f) {
-  const r = fs.readFileSync(path.join(DIR, f), 'utf8').trim().split('\n').map(l => l.split(',').map(Number)).filter(x => x[4] > 0);
+function load(f, folder) {
+  const r = fs.readFileSync(path.join(folder || DIR, f), 'utf8').trim().split('\n').map(l => l.split(',').map(Number)).filter(x => x[4] > 0);
   const k = r.map(x => ({ time: x[0], open: x[1], high: x[2], low: x[3], close: x[4], volume: x[5], tbv: x[6] }));
   const X = { sym: f.split('-')[0], k, t: r.map(x => x[0]), o: r.map(x => x[1]), h: r.map(x => x[2]), l: r.map(x => x[3]), c: r.map(x => x[4]), v: r.map(x => x[5]), tb: r.map(x => x[6]) }; X.n = X.c.length;
   X.A = ST.atr(X.h, X.l, X.c, 14); X.e800 = ema(X.c, 800); X.s200 = sma(X.c, 200); X.s20 = sma(X.c, 20); X.s5 = sma(X.c, 5); X.r2 = rsi(X.c, 2); X.r14 = rsi(X.c, 14); X.adx = adx(X.h, X.l, X.c, 14); X.v20 = sma(X.v, 20);
@@ -42,7 +42,7 @@ function exitLoop(X, i, s, sl0, cost, maxBars, step) {   // step(q, st) → { ex
   }
   const q = Math.min(X.n - 1, i + maxBars); return { j: q, ret: s * (X.c[q] / px - 1) - 2 * cost, R1 };
 }
-const mk = (X, i, s, e) => ({ i, side: s, tIn: X.t[i], ret: e.ret, R: e.ret / e.R1, j: e.j });
+const mk = (X, i, s, e) => ({ i, side: s, tIn: X.t[i], ret: e.ret, R: e.ret / e.R1, R1: e.R1, j: e.j });
 const S_ = {
   B1: (X, cost) => ST.trades(X.k, { period: 20, mult: 2.5, cost, from: 1000, exit: 'mid' }).map(t => Object.assign({}, t, { ret: t.ret - 2 * cost })),
   B2: (X, cost) => ST.trades(X.k, { period: 65, mult: 2.9, cost, from: 1000, exit: 'mid' }).map(t => Object.assign({}, t, { ret: t.ret - 2 * cost })),
@@ -85,6 +85,9 @@ const FILT = {
 const S = (v) => { const n = v.length; if (!n) return { n: 0, m: NaN, t: 0 }; const m = v.reduce((a, b) => a + b, 0) / n, sd = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / Math.max(1, n - 1)); return { n, m, t: sd ? m / sd * Math.sqrt(n) : 0 }; };
 const fR = (v) => { const s = S(v); return s.n ? `${(s.m >= 0 ? '+' : '') + s.m.toFixed(2)} R <small>(t ${s.t.toFixed(1)}, ${s.n})</small>` : '—'; };
 const fBp = (v) => { const s = S(v); return s.n ? `${(s.m >= 0 ? '+' : '') + (s.m * 1e4).toFixed(1)} pb` : '—'; };
+module.exports = { load, exitLoop, mk, S_, NAMES, FILT };
+if (require.main === module) main();
+function main() {
 const SER = fs.readdirSync(DIR).filter(f => /-15m\.csv$/.test(f)).map(f => { const X = load(f); process.stderr.write(X.sym + ' '); return X; }); process.stderr.write('\n');
 const L = ['# Stratégies en 15 minutes : Bollinger, stratégies connues et filtres d’indicateurs\n',
   `Archives Binance spot 15m : ${SER.map(X => X.sym).join(', ')}, de janvier 2023 à novembre 2026. **Calibration : 2023-2024 ; vérification : 2025-2026.** R = résultat net de frais ÷ risque initial du trade (pour le momentum intrajournalier, ÷ 1 ATR). « pb » = résultat moyen par trade en points de base (0,01 %), frais compris. Script : \`study/strategie_15m.js\`.\n`];
@@ -108,3 +111,4 @@ for (const key of ['B1', 'B2', 'D', 'T', 'O']) {
     L.push(`| **Les 2 meilleurs sur 2023-2024 : « ${top[0].fn} » + « ${top[1].fn} »** | ${fR(K.filter(t => t.tIn < SPLIT).map(t => t.R))} | **${fR(K.filter(t => t.tIn >= SPLIT).map(t => t.R))}** | | |`); }
 }
 fs.writeFileSync(OUT, L.join('\n') + '\n'); console.log(L.join('\n'));
+}
