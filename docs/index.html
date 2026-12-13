@@ -64,7 +64,7 @@ function render() {
   document.getElementById('refus').textContent = D.refus.length ? 'Écartées : ' + D.refus.join(', ') : '';
 }
 /* graphique d'un trade : bougies Binance chargées depuis le navigateur */
-const TFS = { '1h': 3600, '4h': 14400 }, HOSTS = ['https://data-api.binance.vision', 'https://api.binance.com'];
+const TFS = { '15m': 900, '1h': 3600, '4h': 14400 }, HOSTS = ['https://data-api.binance.vision', 'https://api.binance.com'];
 function fermer() { document.getElementById('pop').classList.remove('on'); }
 async function klines(sym, tf, t0, t1) {
   let err; for (const h of HOSTS) { try {

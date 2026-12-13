@@ -18,7 +18,7 @@
 const fs = require('fs'), path = require('path'), ST = require('../app/strat_engine.js');
 const DIR = __dirname, OUTD = process.env.BOT_SORTIE || DIR, PAGE = process.env.BOT_SORTIE ? path.join(OUTD, 'page') : path.join(DIR, '..', '..', 'docs');
 const CFG = JSON.parse(fs.readFileSync(path.join(DIR, 'config.json'), 'utf8')), F_ETAT = path.join(OUTD, 'etat.json'), F_RAP = path.join(OUTD, 'RAPPORT.md');
-const NOW = process.env.BOT_MAINTENANT ? Date.parse(process.env.BOT_MAINTENANT) / 1000 : Date.now() / 1000, OFF = { '4h': process.env.BOT_DONNEES, '1h': process.env.BOT_DONNEES_1H }, TFS = { '1h': 3600, '4h': 14400 };
+const NOW = process.env.BOT_MAINTENANT ? Date.parse(process.env.BOT_MAINTENANT) / 1000 : Date.now() / 1000, OFF = { '4h': process.env.BOT_DONNEES, '1h': process.env.BOT_DONNEES_1H, '15m': process.env.BOT_DONNEES_15M }, TFS = { '15m': 900, '1h': 3600, '4h': 14400 };
 const HOSTS = ['https://data-api.binance.vision', 'https://api.binance.com', 'https://api1.binance.com'];
 const STABLES = new Set(['USDC', 'FDUSD', 'TUSD', 'USDP', 'DAI', 'BUSD', 'USDE', 'USD1', 'RLUSD', 'PYUSD', 'EURI', 'EUR', 'AEUR', 'XUSD', 'BFUSD', 'U', 'USDS', 'PAXG', 'XAUT', 'WBTC', 'WBETH', 'BNSOL']);
 const isLev = (b) => /(UP|DOWN|BULL|BEAR)$/.test(b) && b.length > 4;
