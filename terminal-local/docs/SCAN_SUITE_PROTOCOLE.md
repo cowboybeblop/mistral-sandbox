@@ -28,3 +28,11 @@ H1 : un nouvel extrême de 20 bougies tiré au hasard dans la même crypto, la m
 Information seulement : part des trades en commun avec la cassure de Bollinger 4h du bot, et portefeuille commun (8 places).
 
 Rapports : `SCAN_SUITE_SELECTION.md`, puis `SCAN_SUITE_VALIDATION.md` et `SCAN_SUITE_FINAL.md` si une règle passe.
+
+## Ajout du 13 décembre 2026 — après la sélection, avant toute validation (repêchage annoncé)
+
+Sélection 2020-2023 (`SCAN_SUITE_SELECTION.md`) : H1 perd nettement (−0,44 R) et est abandonnée. **H2, réglage par défaut, échoue à un seul critère** : sans ses 5 % meilleurs trades, elle fait −0,20 R contre −0,14 R pour la cassure de Bollinger. Tous les autres critères tiennent (+0,20 R, t hebdo 3,1, témoin +0,06, 8 semestres positifs sur 8, achats et ventes positifs), et ses 3 voisins sont positifs. Le voisin **« H2 · stop 3 ATR » remplit tous les critères** (+0,16 R, t hebdo 3,4, pire baisse 15 %, MAR 2,19).
+
+Ce protocole réservait les voisins à la vérification du plateau : selon la lettre, **aucune règle n'est retenue**, et ce verdict reste publié. Comme pour l'étude des mouvements, on lance quand même **une seule** validation, sur « H2 · stop 3 ATR », annoncée comme **repêchage** : c'est un choix fait après avoir vu la sélection (1 réglage parmi 4). La validation 2024-2025 et le test final, jamais regardés, restent les seuls juges, avec les critères écrits plus haut et sans aucune retouche. Seuils figés : `SCAN_SUITE_SEUILS.json` (S4 = 0,367).
+
+Point à surveiller, noté avant la validation : une partie des signaux de H2 naît au changement de jambe (quand le ZigZag confirme un nouveau sommet, le retracement est recalculé sur une jambe plus grande et peut passer sous le seuil d'un coup). C'est causal (aucune information future), mais cela fait de H2 en partie une entrée « au début d'un repli » plutôt qu'« au retour près du sommet ».
