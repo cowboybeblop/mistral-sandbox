@@ -1,6 +1,6 @@
 # Contexte : entrer en direct pendant la bougie sans prendre les mauvais trades
 
-But : reprendre ce chantier sans tout relire. Mis à jour le 13/12/2026.
+But : reprendre ce chantier sans tout relire. Mis à jour le 13/12/2026 (après l’autocritique 200 gagnants / 200 perdants, `AUTOCRITIQUE_ENTREE_LIVE.md`).
 
 ## La question
 
@@ -33,13 +33,22 @@ Stratégie 4h, entrée dès la 1re clôture 5 min au-delà du seuil, juillet 202
 | Re-cassure du piège (ordre stop sur l’extrême) | 1h : petit plus en 2026, mais fragile | `PIEGE_RECASSE.md` |
 | Retest après une bougie d’épuisement | 1h : excellent avant 2026, s’effondre en 2026 | `INVERSES_2_3.md`, `DIAGNOSTIC_2026.md` |
 | Retournement quand le bot est stoppé | Perd chaque année | `INVERSES_2_3.md` |
+| Sortie dès qu’une clôture 5 min revient dans la bande, ou stop sur la bande (ancienne piste 1) | Bien pire, trade par trade : 60 % des gagnants 4h repassent aussi dans la bande avant la clôture | `AUTOCRITIQUE_ENTREE_LIVE.md` |
+| Sortie à la clôture si mèche de rejet, ou si le trade est à −0,5 R | Moins bien ou pareil : un gagnant vaut +2,8 R, couper coûte plus que ça ne sauve | `AUTOCRITIQUE_ENTREE_LIVE.md` |
+| 26 mesures au moment d’entrer (flux d’ordres, heure, dépassement, BTC, etc.) | Presque rien ne sépare gagnants et perdants ; seule la tendance sur 7 jours tient bien | `AUTOCRITIQUE_ENTREE_LIVE.md` |
 
 ## Pistes pas encore testées (par ordre d’intérêt)
 
-1. **Gérer après l’entrée plutôt que filtrer avant.** Une fausse cassure se voit quand le prix revient dans la bande. Sortir **tout de suite**, dès la 1re clôture 5 min revenue dedans, sans attendre la clôture de la bougie. Ou, ce qui revient au même, mettre le stop de l’entrée anticipée **sur la bande** au lieu de l’extrême de la bougie − 0,5 ATR. Seule la sortie à la clôture a été testée.
-2. **Entrée en deux temps :** une moitié de la position tôt, l’autre moitié à la clôture si la bougie confirme. Le risque sur les fausses cassures est divisé par deux, et on garde une partie du meilleur prix.
-3. **Taille réduite pour l’entrée tôt**, par exemple 0,5 % de risque au lieu de 0,75 %, puis complément si la clôture confirme.
-4. Un score qui combine plusieurs mesures, en dernier recours : gros risque d’apprentissage par cœur.
+Détail et chiffres : `AUTOCRITIQUE_ENTREE_LIVE.md`. Les chiffres viennent d’un tri trade par trade sur 2020-2025, pas encore d’un portefeuille.
+
+1. **H1 fraîcheur du mouvement :** entrer tôt seulement si la crypto a fait ≤ 5 % dans le sens du trade sur 7 jours ; sinon, attendre la clôture.
+   - 4h : +0,37 R par trade contre +0,30 R pour le bot, total +449 R contre +204 R, mieux 6 années sur 6.
+   - Variantes à figer avant le test : 10 %, puis le même mouvement mesuré en ATR (H1c).
+   - La même règle pourrait aussi améliorer le bot à la clôture (H1b).
+2. **H2 volume déjà là (4h) :** entrer tôt seulement si le volume de la bougie atteint déjà 1,5 fois une bougie moyenne.
+3. **H3 stop plus large** pour l’entrée anticipée (au moins 2 ATR en 4h) plutôt que plus serré.
+4. **Entrée en deux temps ou taille réduite**, combinée avec H1 : une moitié tôt, l’autre moitié à la clôture si elle confirme.
+5. Un score qui combine plusieurs mesures, en dernier recours : gros risque d’apprentissage par cœur.
 
 ## Contraintes et méthode
 
@@ -60,7 +69,7 @@ Stratégie 4h, entrée dès la 1re clôture 5 min au-delà du seuil, juillet 202
 
 C’est **la piste de recherche la plus prometteuse** : l’enjeu est d’environ +150 R sur 2,5 ans en 4h, et on garde le rythme. Ce n’est pourtant **pas la première chose à faire** :
 1. d’abord s’assurer que le bot fictif tourne bien toutes les heures et le comparer au backtest pendant quelques semaines ;
-2. ensuite tester la piste 1, qui est la plus simple et la plus logique ;
+2. ensuite tester H1 en portefeuille (2020-2025, garde-fous), puis sur les cryptos n° 31 à 100 ;
 3. ne construire l’outil temps réel que si une règle passe tous les garde-fous.
 
 ## Pour reprendre

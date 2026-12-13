@@ -15,6 +15,7 @@
    4. Critique : chaque constat est revérifié sur le CONTRÔLE et année par année. Un constat qui ne tient pas est écarté.
    5. Hypothèses d'amélioration (non testées ici en portefeuille : ce sera l'étape suivante, sur les cryptos n° 31-100 et en direct).
 
+   La synthèse en tête du document (« En bref », hypothèses) est écrite à la main dans study/autocritique_entree_live_synthese.md.
    Usage : node study/autocritique_entree_live.js <dossier 4h> <dossier 1h> <dossier 5m> <univers.json> [dossier de sortie CSV] */
 'use strict';
 const fs = require('fs'), path = require('path'), ST = require('../app/strat_engine.js');
@@ -136,6 +137,9 @@ function run(S, sym, m5) {
         if (mode === 'niveau' && (s > 0 ? m5.c[z] <= entry.bnd : m5.c[z] >= entry.bnd)) return s * (m5.c[z] / pE - 1);
       }
       if (mode === 'nonconf' && !atClose.ok) return s * (c[i] / pE - 1);
+      if (mode === 'meche' && atClose.why === 'mèche') return s * (c[i] / pE - 1);
+      if (mode === 'mecheFausse' && (atClose.why === 'mèche' || fausse)) return s * (c[i] / pE - 1);
+      if (mode === 'perte' && s * (c[i] - pE) / R1 <= -0.5) return s * (c[i] / pE - 1);
       for (let jj = i + 1; jj <= Math.min(n - 1, i + S.maxB); jj++) {
         if (s > 0 ? l[jj] <= sl : h[jj] >= sl) return s * ((s > 0 ? Math.min(sl, o[jj]) : Math.max(sl, o[jj])) / pE - 1);
         if (s > 0 ? c[jj] < B.mid[jj] : c[jj] > B.mid[jj]) return s * (c[jj] / pE - 1); }
@@ -147,7 +151,8 @@ function run(S, sym, m5) {
     const slB = entry.bnd - s * 0.25 * Ap; V.stopBande = s * (px - slB) > 0 ? RR(sim(px, slB, q + 1, ''), px, slB) : V.tot;   // stop sur la bande − 0,25 ATR
     V.nonconf = RR(sim(px, sl0, q + 1, 'nonconf'), px, sl0);             // sortie à la clôture si la bougie ne confirme pas
     V.cloture = atClose.ok ? RR(sim(c[i], atClose.sl0, q0 + nSub, ''), c[i], atClose.sl0) : 0;   // bot actuel : entrée à la clôture seulement
-    V.moitie = 0.5 * V.tot + 0.5 * V.cloture;                            // moitié tôt + moitié à la clôture si elle confirme
+    V.moitie = 0.5 * V.tot + 0.5 * V.cloture;
+    for (const md of ['meche', 'mecheFausse', 'perte']) V[md] = RR(sim(px, sl0, q + 1, md), px, sl0);                            // moitié tôt + moitié à la clôture si elle confirme
     /* clôture de la bougie d'entrée, en R (où en était le trade à la clôture) */
     const rClose = stopIn ? -1 : s * (c[i] - px) / R1;
     out.push({ sym, rank: rk, i, tIn: m5.t[q] + 300, side: s, px, sl0, R: net / stopDist, why, bars: j - i, y: new Date(tt[i] * 1000).getUTCFullYear(), F, V,
@@ -197,6 +202,7 @@ const L = ['# Autocritique de l’entrée pendant la bougie : 200 gagnants et 20
   'Suite de `ENTREE_INTRABOUGIE.md`, `FAUSSES_CASSURES.md` et `CONTEXTE_ENTREE_LIVE.md`. Script : `study/autocritique_entree_live.js`.\n',
   '**Population :** stratégies du bot (★ 4h et ★ 1h, tous les filtres), entrée dès la 1re clôture 5 min au-delà de la bande (bougie provisoire), **seuls les trades entrés avant la clôture**. BTC + top 30 de chaque année, **2020-2025 uniquement**, frais OKX. **2026 et les cryptos n° 31 à 100 ne sont pas utilisés** (données 2026 même pas téléchargées).\n',
   '**Boucle :** (1) tirage de 200 gagnants et 200 perdants par stratégie (graine fixe) = l’échantillon regardé ; (2) diagnostic de chaque trade ; (3) constats sur l’échantillon ; (4) chaque constat est revérifié sur **tous les autres trades 2020-2025 jamais regardés** (contrôle) et année par année ; (5) hypothèses. Aucune règle n’est testée en portefeuille ici.\n'];
+{ const fz = path.join(__dirname, 'autocritique_entree_live_synthese.md'); if (fs.existsSync(fz)) L.push(fs.readFileSync(fz, 'utf8')); }   // synthèse écrite à la main
 const CSV = ['strat,sym,rank,tIn,side,R,why,bars,diag,' + FEATS.map(f => f[0]).join(',') + ',mfe,mae,mfe1,mae1,mfeIn,maeIn,back,backBand,stopIn,fausse,closeOk,closeWhy,rClose,V_cloture,V_nonconf,V_bande,V_niveau,V_stopBande,V_moitie'];
 const RES = {};
 for (const S of STRATS) {
@@ -265,6 +271,22 @@ for (const S of STRATS) {
   const yT = (k) => YEARS.map(y => sum(T.filter(t => t.y === y).map(t => t.V[k])));
   const base = yT('tot');
   for (const [k, nm] of VARS) { const ys = yT(k); L.push(`| ${nm} | ${f0(sum(W.map(t => t.V[k])))} | ${f0(sum(Lo.map(t => t.V[k])))} | ${f0(sum(SM.map(t => t.V[k])))} | ${f0(sum(CTL.map(t => t.V[k])))} | ${ys.map(f0).join(' | ')} | ${k === 'tot' ? '—' : ys.filter((v, q) => v > base[q]).length + '/6'} |`); }
+  L.push('');
+  /* 6. deuxième tour : règles tirées du diagnostic, seuils ronds fixés avant ce calcul */
+  const R2 = [
+    ['Entrée tôt, gestion actuelle', t => t.V.tot], ['Bot actuel (clôture seulement)', t => t.V.cloture],
+    ['M1 à la clôture : sortie si refus « mèche »', t => t.V.meche], ['M2 à la clôture : sortie si refus « mèche » ou fausse cassure', t => t.V.mecheFausse],
+    ['M3 à la clôture : sortie si le trade est à −0,5 R ou pire', t => t.V.perte],
+    ['E1 tôt seulement si volume déjà ≥ 1,5 bougie moyenne (sinon clôture)', t => t.F.volR >= 1.5 ? t.V.tot : t.V.cloture],
+    ['E2 tôt seulement si tendance 7 j dans le sens ≤ 5 % (sinon clôture)', t => t.F.trend <= 5 ? t.V.tot : t.V.cloture],
+    ['E3 tôt seulement si bougie provisoire ≥ 1,5 ATR (sinon clôture)', t => t.F.rgA >= 1.5 ? t.V.tot : t.V.cloture]];
+  L.push('### 6. Deuxième tour : règles tirées du diagnostic\n', 'Seuils ronds fixés avant ce calcul. Toujours trade par trade (sans portefeuille ni ré-entrée), sur **toute** la population 2020-2025. « E » = filtre à l’entrée (sinon on attend la clôture comme le bot) ; « M » = gestion à la clôture de la bougie d’entrée. Comparaison avec l’entrée tôt sans règle.\n',
+    '| Règle | Trades | Moy. R | Total R | Contrôle seul | ' + YEARS.join(' | ') + ' | Années > entrée tôt | Années > bot (clôture) | BTC + top 10 | n° 11-30 |', '|---|---|---|---|---|' + YEARS.map(() => '---').join('|') + '|---|---|---|---|');
+  const yc = YEARS.map(y => sum(T.filter(t => t.y === y).map(R2[1][1])));
+  const yb = YEARS.map(y => sum(T.filter(t => t.y === y).map(R2[0][1]))), g1 = sum(T.filter(t => t.rank <= 10).map(R2[0][1])), g2 = sum(T.filter(t => t.rank > 10).map(R2[0][1]));
+  for (const [nm, f] of R2) { const ys = YEARS.map(y => sum(T.filter(t => t.y === y).map(f))), a = sum(T.filter(t => t.rank <= 10).map(f)), b = sum(T.filter(t => t.rank > 10).map(f));
+    const nTr = T.filter(t => f(t) !== 0).length;
+    L.push(`| ${nm} | ${nTr} | ${f2(sum(T.map(f)) / nTr)} | ${f0(sum(T.map(f)))} | ${f0(sum(CTL.map(f)))} | ${ys.map(f0).join(' | ')} | ${nm.startsWith('Entrée') ? '—' : ys.filter((v, q) => v > yb[q]).length + '/6'} | ${nm.startsWith('Bot') ? '—' : ys.filter((v, q) => v > yc[q]).length + '/6'} | ${f0(a)}${nm.startsWith('Entrée') ? '' : a > g1 ? ' ✓' : ''} | ${f0(b)}${nm.startsWith('Entrée') ? '' : b > g2 ? ' ✓' : ''} |`); }
   L.push('');
 }
 fs.writeFileSync(OUT, L.join('\n') + '\n'); console.log('écrit', OUT);
