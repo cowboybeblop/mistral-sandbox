@@ -12,24 +12,42 @@ function atr(h, l, c, p) { const n = c.length, out = new Array(n).fill(NaN); let
 function bands(c, p, m) { const n = c.length, up = new Array(n).fill(NaN), lo = up.slice(), mid = up.slice(); let s = 0, q = 0; for (let i = 0; i < n; i++) { s += c[i]; q += c[i] * c[i]; if (i >= p) { s -= c[i - p]; q -= c[i - p] * c[i - p]; } if (i >= p - 1) { const mm = s / p, sd = Math.sqrt(Math.max(0, q / p - mm * mm)); mid[i] = mm; up[i] = mm + m * sd; lo[i] = mm - m * sd; } } return { up, lo, mid }; }
 /* score du bot à la bougie i dans le sens s : moyenne des mouvements prévus (ATR) aux horizons 2 à 4 de la tactique */
 function botScore(bot, i, s) { if (!bot) return null; const q = i - bot.ws; if (q < 0 || !bot.mu[1] || q >= bot.mu[1].length) return null; const v = [1, 2, 3].map(h => bot.mu[h][q]).filter(nn); return v.length ? s * v.reduce((a, b) => a + b, 0) / v.length : null; }
-/* trades d'un marché. k : bougies {time, open, high, low, close}. opt : { period (20 par défaut), mult, cost, from (indice de départ), bot, useBot: { filter, size, be }, filterMin } */
+/* trades d'un marché. k : bougies {time, open, high, low, close}.
+   opt : { period (20 par défaut), mult, cost, from (indice de départ), bot, useBot: { filter, size, be }, filterMin,
+           exit : 'mid'  = règle d'origine : stop de l'autre côté de la bougie de cassure + 0,5 ATR, sortie à la clôture de l'autre côté de la moyenne (40 bougies max) ;
+                  'band' = stop quand le prix retouche la bande opposée à celle cassée (bande de la bougie précédente, connue à l'avance), pas de sortie à la moyenne ;
+                  'bandClose' = sortie à la 1re clôture au-delà de la bande opposée ;
+           ratchet : avec 'band' / 'bandClose', le niveau de sortie ne fait que se resserrer (il ne recule pas quand les bandes s'écartent) ;
+           maxBars : durée maximale (40 pour 'mid', 150 sinon) ;
+           pre : filtre avant la cassure { minRank, maxRank (rang de la largeur des bandes parmi ses 250 dernières valeurs, 0 à 1), minSlope, maxSlope
+                 (pente de la moyenne des bandes sur 10 bougies, en ATR, comptée dans le sens de la cassure) } } */
 function trades(k, opt) {
   const o = k.map(x => x.open), h = k.map(x => x.high), l = k.map(x => x.low), c = k.map(x => x.close), n = c.length, A = atr(h, l, c, 14), B = bands(c, opt.period || 20, opt.mult || 2.5), cost = opt.cost || 0.0005, U = opt.useBot || {}, out = [];
+  const EX = opt.exit || 'mid', maxBars = opt.maxBars || (EX === 'mid' ? 40 : 150), pre = opt.pre || null;
+  let rank = null;
+  if (pre || opt.feat) { const bw = c.map((_, i) => nn(B.up[i]) ? (B.up[i] - B.lo[i]) / B.mid[i] : NaN); rank = new Array(n).fill(NaN); for (let i = 270; i < n; i++) { let b = 0, m = 0; for (let q = i - 250; q < i; q++) if (nn(bw[q])) { m++; if (bw[q] < bw[i]) b++; } rank[i] = m ? b / m : NaN; } }
   for (let i = Math.max(130, opt.from || 0); i < n - 1; i++) {
     if (!(A[i] > 0) || !nn(B.up[i - 1])) continue;
     const s = c[i] > B.up[i] && c[i - 1] <= B.up[i - 1] ? 1 : c[i] < B.lo[i] && c[i - 1] >= B.lo[i - 1] ? -1 : 0; if (!s) continue;
+    const rk = rank ? rank[i - 1] : null, slope = i >= 11 && A[i - 1] > 0 ? s * (B.mid[i - 1] - B.mid[i - 11]) / A[i - 1] : NaN;
+    if (pre && (!(rk <= (pre.maxRank ?? 1)) || !(rk >= (pre.minRank ?? 0)) || !(slope >= (pre.minSlope ?? -Infinity)) || !(slope <= (pre.maxSlope ?? Infinity)))) continue;
     const score = botScore(opt.bot, i, s); let mult = 1;
     if (U.filter && score !== null && score < (opt.filterMin ?? -0.05)) continue;
     if (U.size && score !== null) mult = score > 0.1 ? 1.5 : score < 0 ? 0.5 : 1;
-    const px = c[i], a = A[i], sl0 = (s > 0 ? l[i] : h[i]) - s * 0.5 * a, fee = px * (1 + s * (2 * cost + 0.0002)); let sl = sl0, x = null, j = i, why = 'durée (40 bougies)', be = false;
-    for (j = i + 1; j <= Math.min(n - 1, i + 40); j++) {
-      if (s > 0 ? l[j] <= sl : h[j] >= sl) { x = s > 0 ? Math.min(sl, o[j]) : Math.max(sl, o[j]); why = be ? 'stop au point mort après frais' : 'stop'; break; }
-      if (s > 0 ? c[j] < B.mid[j] : c[j] > B.mid[j]) { x = c[j]; why = 'retour à la moyenne des bandes'; break; }
+    const px = c[i], a = A[i], opp = (q) => s > 0 ? B.lo[q] : B.up[q];
+    const sl0 = EX === 'mid' ? (s > 0 ? l[i] : h[i]) - s * 0.5 * a : opp(i), fee = px * (1 + s * (2 * cost + 0.0002));
+    if (!(s * (px - sl0) > 0)) continue;
+    let sl = sl0, x = null, j = i, why = `durée (${maxBars} bougies)`, be = false;
+    for (j = i + 1; j <= Math.min(n - 1, i + maxBars); j++) {
+      if (EX === 'band') { const lv = opp(j - 1); sl = (opt.ratchet || be) ? (s * (lv - sl) > 0 ? lv : sl) : lv; }   // après la protection, la bande ne peut que resserrer le stop
+      if (EX !== 'bandClose' || be) { if (s > 0 ? l[j] <= sl : h[j] >= sl) { x = s > 0 ? Math.min(sl, o[j]) : Math.max(sl, o[j]); why = be ? 'stop au point mort après frais' : EX === 'band' ? 'bande opposée touchée' : 'stop'; break; } }
+      if (EX === 'mid' && (s > 0 ? c[j] < B.mid[j] : c[j] > B.mid[j])) { x = c[j]; why = 'retour à la moyenne des bandes'; break; }
+      if (EX === 'bandClose') { const lv = opt.ratchet ? (s * (opp(j) - sl) > 0 ? opp(j) : sl) : opp(j); if (opt.ratchet) sl = lv; if (s > 0 ? c[j] < lv : c[j] > lv) { x = c[j]; why = 'clôture au-delà de la bande opposée'; break; } }
       if (U.be && !be && s * (c[j] - px) >= a) { be = true; if (s * (fee - sl) > 0) sl = fee; }
     }
-    if (x === null) { j = Math.min(n - 1, i + 40); x = c[j]; }
+    if (x === null) { j = Math.min(n - 1, i + maxBars); x = c[j]; }
     const stopDist = Math.abs(px - sl0) / px, ret = s * (x / px - 1);
-    out.push({ i, j, tIn: k[i].time, tOut: k[j].time, side: s, entry: px, exit: x, sl: sl0, why, ret, stopDist, R: (ret - 2 * cost) / stopDist, atrPct: a / px, score, mult });
+    out.push({ i, j, tIn: k[i].time, tOut: k[j].time, side: s, entry: px, exit: x, sl: sl0, why, ret, stopDist, R: (ret - 2 * cost) / stopDist, atrPct: a / px, score, mult, rank: rk, slope });
     i = j;   // un trade à la fois sur ce marché
   }
   return out;

@@ -171,3 +171,10 @@ VERSION V9.10 — COMPRESSION + CASSURE, MÉTHODE DE ZONE
   Zone conseillée : période 60 à 70, multiplicateur 2,8 à 3 (docs/BOLLINGER_REGLAGES.md). Le replay affiche les bandes du réglage choisi.
 - Cryptos à bas prix : l'axe des prix et les panneaux gardent assez de décimales (plus de « 0.01 » partout).
 - Un Fibonacci manuel reste attaché à son symbole (il ne s'affiche plus sur une autre crypto avec des pourcentages absurdes).
+
+VERSION V9.11 — STOP À LA BANDE OPPOSÉE, FILTRE « COMPRESSION FAIBLE »
+- Onglet « Stratégie Bollinger », choix de la sortie : retour à la moyenne (d'origine), stop à la bande opposée à celle cassée (suit les
+  bandes), stop à la bande opposée qui ne recule jamais, ou clôture au-delà de la bande opposée (150 bougies max pour ces trois).
+- Case « Seulement après une compression faible » : rang de la largeur des bandes ≤ X % (50 % par défaut) et pente de la moyenne des
+  bandes entre deux valeurs (0,3 à 2 ATR sur 10 bougies, dans le sens de la cassure). Changer la sortie ou le filtre recalcule tout de
+  suite (sans retélécharger) ; la méthode de zone et le replay en tiennent compte. Mesures : docs/BOLLINGER_BANDE_OPPOSEE.md.

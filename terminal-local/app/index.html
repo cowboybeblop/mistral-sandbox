@@ -177,7 +177,14 @@
         </fieldset>
         <fieldset><legend>Règle</legend>
           <label>Bandes : période <input id="stPer" type="number" min="5" max="300" step="1" style="width:60px"> × <input id="stMult" type="number" min="0.5" max="5" step="0.01" style="width:60px"></label>
-          <div class="bt-small bt-dim">Entrée à la 1re clôture hors bande, dans le sens de la sortie. Stop initial : autre côté de la bougie de sortie + 0,5 ATR. Sortie : clôture de l’autre côté de la moyenne des bandes, ou 40 bougies.</div>
+          <label>Sortie <select id="stExit">
+            <option value="mid">Retour à la moyenne (stop : bougie de cassure + 0,5 ATR, 40 bougies max)</option>
+            <option value="band">Stop à la bande opposée (suit les bandes, 150 bougies max)</option>
+            <option value="bandR">Stop à la bande opposée, qui ne recule jamais</option>
+            <option value="bandClose">Clôture au-delà de la bande opposée</option></select></label>
+          <label class="bt-ck"><input id="stPre" type="checkbox"> Seulement après une compression faible</label>
+          <label class="bt-small">rang de la largeur ≤ <input id="stPreRank" type="number" min="1" max="100" step="1" style="width:52px"> % · pente de la moyenne de <input id="stPreS0" type="number" step="0.1" style="width:52px"> à <input id="stPreS1" type="number" step="0.1" style="width:52px"> ATR (10 bougies, sens de la cassure)</label>
+          <div class="bt-small bt-dim">Entrée à la 1re clôture hors bande, dans le sens de la sortie. « Compression faible » : bandes plutôt serrées (rang de leur largeur parmi les 250 dernières bougies) et prix qui monte ou baisse lentement dans le sens de la cassure. Mesures : docs/BOLLINGER_BANDE_OPPOSEE.md (avec 20 × 2, le stop à la bande opposée fait mieux que la sortie à la moyenne ; le filtre réduit la pire baisse).</div>
         </fieldset>
         <fieldset><legend>Méthode de zone</legend>
           <label>Période de <input id="stZp0" type="number" min="5" max="300" step="1" style="width:56px"> à <input id="stZp1" type="number" min="5" max="300" step="1" style="width:56px"></label>
