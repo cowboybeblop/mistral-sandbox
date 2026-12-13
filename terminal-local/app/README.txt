@@ -106,6 +106,10 @@ VERSION V9.1 — TACTIQUES DU BOT, RECHERCHE SUR DONNÉES RÉELLES
 - Recherches dans docs/ (archives réelles Binance, calibration / hors échantillon, témoins au hasard) : voir docs/SYNTHESE_RECHERCHE.md.
   Scripts dans study/ (Node, sans dépendance) ; tests dans tests/.
 - Agents critiques réutilisables dans .claude/agents/ (ergonomie pro, bot et environnement de trade).
+
+VERSION V9.2 — PROJECTION RÉANCRÉE
+- Mode projection : « Prévision à 1 bougie réancrée sur la dernière clôture » (par défaut). L’ancienne ligne moyenne faisait la moyenne
+  de recalculs pris à des prix différents et traînait derrière le marché (elle semblait parier contre la dernière bougie). Voir docs/PROJECTION_AMELIORATIONS.md.
 - Relancer les recherches chez soi (Node 18+, depuis le dossier terminal-local) :
     node study/telecharger.js BTCUSDT 1h 2019 donnees      (répéter pour 4h, 15m, 5m, ETHUSDT…)
     node study/zones_research.js donnees                     → docs/RECHERCHE_FVG_OB_FIBO.md

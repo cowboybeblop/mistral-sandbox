@@ -7,7 +7,7 @@
 (function () {
   const $ = (s) => document.querySelector(s), CORE = window.CORE, PC = window.PC;
   if (!CORE || !PC) return;
-  const DEF = { H: 20, K: 60, mult: 3, tol: 10, thr: 1, liveDelta: 0.25, scen: true, proj: true, letters: true, types: { harm: true, abc: true, imp: true, abcd: false, wxy: false, fib: true } };
+  const DEF = { anchor1: true, H: 20, K: 60, mult: 3, tol: 10, thr: 1, liveDelta: 0.25, scen: true, proj: true, letters: true, types: { harm: true, abc: true, imp: true, abcd: false, wxy: false, fib: true } };
   const S = CORE.S, P = S.proj = Object.assign({}, DEF, S.proj || {}, { types: Object.assign({}, DEF.types, (S.proj || {}).types) });
   P.liveDelta = [0.25, 0.5].includes(+P.liveDelta) ? +P.liveDelta : 0.25;
   const FINAL_WINDOW_SEC = 30;
@@ -277,6 +277,8 @@
       const add = (k, c) => { r.n[k]++; ['o', 'h', 'l', 'c'].forEach((key, i) => r.v[k][i] += c[key]); };
       M.scen.slice(0, 3).forEach((s, k) => add(k, s.candles[t]));
       const m = {}; ['o', 'h', 'l', 'c'].forEach(key => m[key] = M.scen.reduce((a, s) => a + s.prob * s.candles[t][key], 0) / w); add(3, m);
+      /* prévision à 1 bougie : on garde le MOUVEMENT prévu (prix − prix de départ du calcul), pour le réancrer ensuite sur la vraie clôture précédente */
+      if (t === 0) { if (!r.l1) r.l1 = { n: 0, d: [0, 1, 2, 3].map(() => [0, 0, 0, 0]) }; r.l1.n++; [0, 1, 2, 3].forEach(k => { const c = k === 3 ? m : M.scen[k] ? M.scen[k].candles[0] : m; ['o', 'h', 'l', 'c'].forEach((key, i) => r.l1.d[k][i] += c[key] - M.base); }); }
     }
     /* prédiction de la bougie EN COURS (pas encore clôturée) : sa clôture est estimée À PARTIR DE L'ÉVOLUTION RÉELLE
        DE SON PRIX : extrapolation de la tendance courante (pente depuis l'open, bornée à ±1 ATR sur le temps restant),
@@ -404,12 +406,23 @@
     const b = J.books.get(jKey()); if (!b) return;
     cs.slice(0, -1).forEach(c => { const r = b.rows.get(c.time); if (r) r.real = { open: c.open, high: c.high, low: c.low, close: c.close }; });
   }
+  /* Ligne réancrée : clôture réelle de la bougie précédente (ou prix actuel si elle est en cours) + mouvement moyen prévu à 1 bougie.
+     Sans cela, la moyenne de milliers de recalculs faits à des prix différents devient une moyenne mobile des prix passés :
+     elle traîne derrière le marché et semble toujours parier contre la dernière bougie (pente mesurée ≈ −0,86 × son corps sur BTC 15m). */
+  const anchorOn = () => P.anchor1 !== false;
+  function anchorRow(r, closeAt, step, live) {
+    if (!anchorOn() || !r.l1 || !r.l1.n) return r;
+    const ref = closeAt.has(r.t - step) ? closeAt.get(r.t - step) : live; if (!Number.isFinite(ref)) return r;
+    const n = r.l1.n; return Object.assign({}, r, { n: [n, n, n, n], v: r.l1.d.map(a => a.map(x => (ref + x / n) * n)), base: ref, bn: 1, anchored: true });
+  }
+  const closeMap = () => { const cs = CORE.T.cs; return { m: new Map(cs.map(c => [c.time, c.close])), live: cs.length ? cs[cs.length - 1].close : NaN, step: window.DATA.TF[S.tf] }; };
   function journal() {
     fillReal(); const b = J.books.get(jKey()), last = CORE.T.cs.length ? CORE.T.cs[CORE.T.cs.length - 1].time : 0;
     // les bougies passées sans clôture réelle connue sont écartées ; on montre l'horizon à venir
     const rows = b ? [...b.rows.values()].filter(r => r.real || r.t >= last).sort((a, c) => a.t - c.t) : [];
     if (b) rows.forEach(r => { r.frozen = b.frozen.get(r.t) || null; r.samples = b.samples.get(r.t) || null; });
-    return { id: jKey(), start: J.start, calcs: b ? b.calcs : 0, rows, current: !CORE.T.loading };
+    const cm = closeMap();
+    return { id: jKey(), start: J.start, calcs: b ? b.calcs : 0, rows: rows.map(r => anchorRow(r, cm.m, cm.step, cm.live)), current: !CORE.T.loading, anchored: anchorOn() };
   }
   /* état des prévisions intra-bougie : échantillons seconde par seconde + valeurs figées, pour l'onglet Prévisions */
   function snap() {
@@ -448,12 +461,14 @@
   function averages() {   // heure visée → [haut, médian, bas, moyenne pondérée, prix de départ moyen]
     const acc = new Map();
     L.hist.forEach((e, t0) => e.paths[3].forEach((_, t) => {
+      if (anchorOn() && t > 0) return;   // mode réancré : seulement la prévision à 1 bougie, faite à la clôture de la bougie précédente
       const key = t0 + (t + 1) * e.step; let a = acc.get(key); if (!a) acc.set(key, a = { s: [0, 0, 0, 0, 0], n: [0, 0, 0, 0, 0] });
       e.paths.concat([null]).forEach((p, k) => { const v = k === 4 ? e.base : p && p[t]; if (Number.isFinite(v)) { a.s[k] += v; a.n[k]++; } });
     }));
     const out = new Map([...acc.keys()].map(k => [k, acc.get(k).s.map((v, i) => acc.get(k).n[i] ? v / acc.get(k).n[i] : null)]));
     const b = J.books.get(jKey());   // depuis le clic, la traînée est la moyenne de tous les recalculs
-    if (b) b.rows.forEach((r, t) => out.set(t, [0, 1, 2, 3].map(k => r.n[k] ? r.v[k][3] / r.n[k] : null).concat(r.base / r.bn)));
+    const cm = closeMap();
+    if (b) b.rows.forEach((r0, t) => { const r = anchorRow(r0, cm.m, cm.step, cm.live); if (anchorOn() && !r.anchored) return; out.set(t, [0, 1, 2, 3].map(k => r.n[k] ? r.v[k][3] / r.n[k] : null).concat(r.base / r.bn)); });
     return new Map([...out].sort((a, b) => a[0] - b[0]));
   }
   function trails() {
@@ -545,12 +560,12 @@
 
   function wire() {
     const num = (id, lo, hi, d) => { const v = parseFloat($('#' + id).value); return Math.min(hi, Math.max(lo, Number.isFinite(v) ? v : d)); };
-    const toUI = () => { $('#pjH').value = P.H; $('#pjK').value = P.K; $('#pjMult').value = P.mult; $('#pjTol').value = P.tol; $('#pjThr').value = P.thr; $('#pjDelta').value = String(P.liveDelta); $('#pjScen').checked = P.scen; $('#pjProj').checked = P.proj; $('#pjLab').checked = P.letters;
+    const toUI = () => { $('#pjAnchor').checked = P.anchor1 !== false; $('#pjH').value = P.H; $('#pjK').value = P.K; $('#pjMult').value = P.mult; $('#pjTol').value = P.tol; $('#pjThr').value = P.thr; $('#pjDelta').value = String(P.liveDelta); $('#pjScen').checked = P.scen; $('#pjProj').checked = P.proj; $('#pjLab').checked = P.letters;
       Object.entries({ pjHarm: 'harm', pjAbc: 'abc', pjImp: 'imp', pjAbcd: 'abcd', pjWxy: 'wxy', pjFib: 'fib' }).forEach(([id, k]) => $('#' + id).checked = !!P.types[k]); };
-    const fromUI = () => { P.H = Math.round(num('pjH', 5, 60, 20)); P.K = Math.round(num('pjK', 20, 300, 60)); P.mult = num('pjMult', 0.5, 20, 3); P.tol = num('pjTol', 0, 40, 10); P.thr = num('pjThr', 0.3, 5, 1); P.liveDelta = [0.25, 0.5].includes(parseFloat($('#pjDelta').value)) ? parseFloat($('#pjDelta').value) : 0.25; P.scen = $('#pjScen').checked; P.proj = $('#pjProj').checked; P.letters = $('#pjLab').checked;
+    const fromUI = () => { P.anchor1 = $('#pjAnchor').checked; P.H = Math.round(num('pjH', 5, 60, 20)); P.K = Math.round(num('pjK', 20, 300, 60)); P.mult = num('pjMult', 0.5, 20, 3); P.tol = num('pjTol', 0, 40, 10); P.thr = num('pjThr', 0.3, 5, 1); P.liveDelta = [0.25, 0.5].includes(parseFloat($('#pjDelta').value)) ? parseFloat($('#pjDelta').value) : 0.25; P.scen = $('#pjScen').checked; P.proj = $('#pjProj').checked; P.letters = $('#pjLab').checked;
       P.types = { harm: $('#pjHarm').checked, abc: $('#pjAbc').checked, imp: $('#pjImp').checked, abcd: $('#pjAbcd').checked, wxy: $('#pjWxy').checked, fib: $('#pjFib').checked }; S.proj = P; CORE.save(); if (M.on) setRange(); update(); };
     toUI(); window.PROJ.syncUI = toUI; window.PROJ.view = setRange;
-    ['pjH', 'pjK', 'pjMult', 'pjTol', 'pjThr', 'pjDelta', 'pjScen', 'pjProj', 'pjLab', 'pjHarm', 'pjAbc', 'pjImp', 'pjAbcd', 'pjWxy', 'pjFib'].forEach(id => $('#' + id).onchange = fromUI);
+    ['pjAnchor', 'pjH', 'pjK', 'pjMult', 'pjTol', 'pjThr', 'pjDelta', 'pjScen', 'pjProj', 'pjLab', 'pjHarm', 'pjAbc', 'pjImp', 'pjAbcd', 'pjWxy', 'pjFib'].forEach(id => $('#' + id).onchange = fromUI);
     $('#bProj').onclick = () => { const p = $('#projPanel'); p.hidden = !p.hidden; renderPanel(); };
     const syncPred = () => { const b = $('#bHidePred'); b.classList.toggle('on', !!S.hidePred); b.textContent = S.hidePred ? 'Afficher la prédiction' : 'Masquer la prédiction'; b.setAttribute('aria-pressed', !!S.hidePred); };
     $('#bHidePred').onclick = () => { S.hidePred = !S.hidePred; CORE.save(); syncPred(); render(); };
