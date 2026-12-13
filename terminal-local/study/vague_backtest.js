@@ -1,5 +1,7 @@
 /* Grande vague de backtests du bot : N paramétrages (par défaut 1 000), choisis sur une période, vérifiés sur la suivante.
    Usage : node study/vague_backtest.js <dossier des CSV> [paramétrages = 1000] [cœurs = tous] [bougies reprévues max par marché = 120000]
+           options : --frais=0.05 (% par côté) · --k=20,40,80 (voisins) · --tactiques=scalp,swing · --marches=15m,1h,4h (timeframes à garder)
+           ex. pistes « frais limites, horizons longs, plus de voisins » : --frais=0.02 --k=80,150,300 --marches=15m,1h,4h
    Le dossier contient des CSV « SYMBOLE-TF.csv » (study/telecharger.js ou study/importer_archives.js). Tous sont testés.
 
    Périodes, automatiques d'après les dates des fichiers : les 3 000 premières bougies (au moins) servent d'historique de départ ;
@@ -14,15 +16,16 @@
 'use strict';
 const { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
 const fs = require('fs'), path = require('path'), os = require('os');
-const COST = 0.0005, TFS = { '1s': 1, '1m': 60, '3m': 180, '5m': 300, '15m': 900, '30m': 1800, '1h': 3600, '2h': 7200, '4h': 14400, '6h': 21600, '8h': 28800, '12h': 43200, '1d': 86400 };
+const OPT = Object.fromEntries(process.argv.filter(x => x.startsWith('--')).map(x => x.slice(2).split('='))), ARGS = process.argv.filter(x => !x.startsWith('--'));
+const COST = (+(OPT.frais || 0.05)) / 100, KS = (OPT.k || '20,40,80').split(',').map(Number), TACS = (OPT.tactiques || 'scalp,swing').split(','), KEEP = OPT.marches ? OPT.marches.split(',') : null, TFS = { '1s': 1, '1m': 60, '3m': 180, '5m': 300, '15m': 900, '30m': 1800, '1h': 3600, '2h': 7200, '4h': 14400, '6h': 21600, '8h': 28800, '12h': 43200, '1d': 86400 };
 
 if (isMainThread) {
-  const DIR = process.argv[2], N = +(process.argv[3] || 1000), CORES = +(process.argv[4] || os.cpus().length), MAXW = +(process.argv[5] || 120000), t0 = Date.now();
+  const DIR = ARGS[2], N = +(ARGS[3] || 1000), CORES = +(ARGS[4] || os.cpus().length), MAXW = +(ARGS[5] || 120000), t0 = Date.now();
   if (!DIR) { console.error('Usage : node study/vague_backtest.js <dossier des CSV> [paramétrages] [cœurs]'); process.exit(1); }
-  const markets = fs.readdirSync(DIR).map(f => f.match(/^([A-Z0-9]+)-(\w+)\.csv$/i)).filter(m => m && TFS[m[2]]).map(m => [m[0].replace(/\.csv$/i, ''), TFS[m[2]]]);
+  const markets = fs.readdirSync(DIR).map(f => f.match(/^([A-Z0-9]+)-(\w+)\.csv$/i)).filter(m => m && TFS[m[2]] && (!KEEP || KEEP.includes(m[2]))).map(m => [m[0].replace(/\.csv$/i, ''), TFS[m[2]]]);
   if (!markets.length) { console.error('Aucun fichier SYMBOLE-TF.csv dans ' + DIR); process.exit(1); }
   console.log('Marchés : ' + markets.map(m => m[0]).join(', '));
-  const jobs = []; for (const [file, tf] of markets) for (const tactic of ['scalp', 'swing']) for (const K of [20, 40, 80]) jobs.push({ file, tf, tactic, K, maxw: MAXW });
+  const jobs = []; for (const [file, tf] of markets) for (const tactic of TACS) for (const K of KS) jobs.push({ file, tf, tactic, K, maxw: MAXW, cost: COST });
   const per = Math.ceil(N / jobs.length); jobs.forEach((j, k) => { j.nPol = per; j.seed = 1000 + k; });
   console.log(`${jobs.length} configurations de prévision × ${per} politiques = ${jobs.length * per} paramétrages, sur ${CORES} cœur(s)…`);
   const results = []; let next = 0, running = 0, done = 0;
@@ -47,9 +50,9 @@ if (isMainThread) {
   const rng = E.mulberry(d.seed), pick = (arr) => arr[Math.floor(rng() * arr.length)], out = [];
   const stats = (r) => ({ n: r.n, win: r.winRate, avgR: r.avgR, avgRet: r.avgRet, total: r.total, dd: r.maxDD, pf: r.pf === Infinity ? 99 : r.pf, t: r.t });
   function vsRandom(pol, x, y) {   // part des traders au hasard dont le rendement moyen par trade est inférieur à celui du bot
-    const bot = E.simulate(st, x, y, pol, COST, { record: true, risk: 0.01, lev: 10 }); if (bot.n < 10) return { bot, pct: null };
+    const bot = E.simulate(st, x, y, pol, d.cost, { record: true, risk: 0.01, lev: 10 }); if (bot.n < 10) return { bot, pct: null };
     let below = 0; for (let q = 0; q < 100; q++) { const r2 = E.mulberry(q * 7919 + 1), sd = bot.sides.slice(); for (let i = sd.length - 1; i > 0; i--) { const j = Math.floor(r2() * (i + 1)); [sd[i], sd[j]] = [sd[j], sd[i]]; }
-      const r = E.simulate(st, x, y, pol, COST, { rng: r2, sides: sd, entries: bot.entries, risk: 0.01, lev: 10 }); if (r.n && r.avgRet < bot.avgRet) below++; }
+      const r = E.simulate(st, x, y, pol, d.cost, { rng: r2, sides: sd, entries: bot.entries, risk: 0.01, lev: 10 }); if (r.n && r.avgRet < bot.avgRet) below++; }
     return { bot, pct: below / 100 };
   }
   const acc = E.accuracy(st, a, sp), accH = E.accuracy(st, sp, b);
@@ -64,7 +67,7 @@ if (isMainThread) {
 }
 
 function report(R, t0) {
-  const OUT = path.join(__dirname, '..', 'docs', 'VAGUE_BACKTEST.md'), d = (s) => new Date(s * 1000).toISOString().slice(0, 10);
+  const OUT = path.join(__dirname, '..', 'docs', OPT.nom ? `VAGUE_${OPT.nom}.md` : 'VAGUE_BACKTEST.md'), d = (s) => new Date(s * 1000).toISOString().slice(0, 10);
   fs.writeFileSync(OUT.replace(/\.md$/, '.json'), JSON.stringify(R));
   const ok = R.filter(r => r.cal.n >= 30), pc = (v) => v === null ? '—' : (v * 100).toFixed(0) + ' %', f = (s) => `${s.n} · ${(s.win * 100).toFixed(0)} % · ${s.avgR >= 0 ? '+' : ''}${s.avgR.toFixed(3)} R · ${(s.total * 100).toFixed(1)} % · t ${s.t.toFixed(2)}`;
   const corr = (x, y) => { const n = x.length, mx = x.reduce((a, b) => a + b, 0) / n, my = y.reduce((a, b) => a + b, 0) / n; let s = 0, sx = 0, sy = 0; x.forEach((v, i) => { s += (v - mx) * (y[i] - my); sx += (v - mx) ** 2; sy += (y[i] - my) ** 2; }); return s / Math.sqrt(sx * sy); };
@@ -75,7 +78,7 @@ function report(R, t0) {
   const med = (v) => { const s = v.slice().sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : NaN; };
   const per = [...new Map(R.map(r => [r.file, r.span])).entries()].map(([f, sp]) => `${f} : choix ${d(sp[0])} → ${d(sp[1])}, vérification → ${d(sp[2])}`).join(' · ');
   const L = [`# Vague de backtests : ${R.length} paramétrages du bot\n`,
-    `Durée : ${((Date.now() - t0) / 60000).toFixed(1)} min. Frais + glissement 0,05 % par côté. Périodes : ${per}. La vérification n'est jamais utilisée pour choisir. Script : \`study/vague_backtest.js\`.\n`,
+    `Durée : ${((Date.now() - t0) / 60000).toFixed(1)} min. Frais + glissement ${(COST * 100).toFixed(3).replace('.', ',')} % par côté. Voisins : ${KS.join(', ')}. Périodes : ${per}. La vérification n'est jamais utilisée pour choisir. Script : \`study/vague_backtest.js\`.\n`,
     '## Résumé\n',
     `- Paramétrages avec au moins 30 trades sur la période de choix : **${ok.length}**.`,
     `- Positifs sur la période de choix avec t ≥ 2 : **${posCal}** (${pc(posCal / (ok.length || 1))}). Avec autant d’essais, environ 2,5 % y arrivent par pur hasard.`,

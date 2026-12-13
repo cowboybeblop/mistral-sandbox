@@ -136,3 +136,7 @@ VERSION V9.6 — REMBOURSER LES FRAIS PUIS LAISSER COURIR
 - Vague de backtests : LANCER_VAGUE_BACKTEST.bat, ligne « set "ARCHIVES=…" » pour utiliser tes archives (study/importer_archives.js
   convertit les zip/csv de data.binance.vision et les exports .json du terminal) ; périodes choisies automatiquement d'après les dates
   (60 % pour choisir, 40 % pour vérifier).
+
+VAGUE « PISTES » (LANCER_VAGUE_PISTES.bat)
+- Frais d'ordres limites 0,02 % par côté, timeframes 15m + 1h + 4h, 80 / 150 / 300 voisins, tactiques scalp et swing. Rapport : docs/VAGUE_PISTES.md.
+- Options de study/vague_backtest.js : --frais=0.02 --k=80,150,300 --tactiques=scalp,swing --marches=15m,1h,4h --nom=XXX.

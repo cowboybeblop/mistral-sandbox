@@ -115,7 +115,8 @@ function BotEngineFactory() {
     if (hi - lo < 60) return null;
     const c = st.c, A = st.A;
     st.subsets.forEach((s, si) => {
-      const Kmax = Math.max(...st.Ks), cnt = knn(st.mats[si], qs[si], lo, hi, Kmax, KB.idx, KB.d);
+      const Kmax = Math.max(...st.Ks); if (Kmax > KB.idx.length) { KB.idx = new Int32Array(Kmax); KB.d = new Float64Array(Kmax); }
+      const cnt = knn(st.mats[si], qs[si], lo, hi, Kmax, KB.idx, KB.d);
       st.Ks.forEach(K => {
         const k = Math.min(K, cnt), dK = Math.sqrt(KB.d[k - 1]) * 1.0001 + 1e-9, mu = new Float64Array(HM), pu = new Float64Array(HM), sd = new Float64Array(HM);
         let W = 0;
