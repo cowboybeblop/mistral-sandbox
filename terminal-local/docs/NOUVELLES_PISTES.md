@@ -13,6 +13,7 @@ Suite de l’autocritique de l’entrée pendant la bougie. Chaque piste a eu so
 | **Financement : risque selon la foule (F3), 4h** | `FINANCEMENT_FILTRE.md` | +444 % contre +361 % (pour information) | **2026 : +72 % contre +65 %, même baisse** | **Oui, à suivre en direct fictif** |
 | Mouvements (1000 + 1000) et indicateurs visuels : bougie forte dans la tendance, rejet d’extrême, rebond sur FVG / OB / Fibonacci | `MOUVEMENTS_1000.md`, `MOUVEMENTS_STRATEGIES.md` | 1 réglage retenu après repêchage (+0,19 R, t 2,9) | Validation 2024-2025 : −0,04 R ; « R1 achats » (pré-enregistrée ensuite) : 2026 −0,04 R, n° 31-100 −0,01 R | Non |
 | Mouvements en 15 min + vagues du terminal, focus ABCD | `M15_OBSERVATION.md`, `M15_CONTRE_EPREUVES.md` | Aucune règle ne passe les contre-épreuves (t par semaine, placebo apparié) | — (validation et final intacts) | Non |
+| Passage complet sur tous les indicateurs du terminal ; suite : continuation près de l’extrémité de la jambe (4h) | `SCAN_INDICATEURS.md`, `SCAN_SUITE_*.md` | Repêchage (stop 3 ATR) : +0,16 R, t hebdo 3,4 ; validation +0,11 R | 2026 +0,06 R (= témoin), n° 31-100 +0,04 R ; avec le bot, 2026 tombe de +67 % à 0 % | Non (passe à la lettre, inutilisable) |
 | Financement : risque selon la foule (F3), 1h | `FINANCEMENT_FILTRE.md` | +401 % contre +307 % | 2026 : +66 % contre +62 %, baisse 7 % contre 6 % | Non, de justesse |
 
 ## Vérification sur 3 ans (`VERIF_3ANS.md`)

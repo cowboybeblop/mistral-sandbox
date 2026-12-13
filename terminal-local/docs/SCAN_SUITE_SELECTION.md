@@ -2,6 +2,11 @@
 
 Protocole figé avant le premier lancement : `SCAN_SUITE_PROTOCOLE.md`. Script : `study/scan_suite.js`. Seuils calculés sur 2020-2023 et figés (`SCAN_SUITE_SEUILS.json`) : **S15 = -0.469** (pente HMA, tiers haut ; médiane -0.693), **S4 = 0.367** (retracement, tiers bas ; médiane 0.566). t hebdo = t des sommes de R par semaine.
 
+## En bref
+
+- **H1 (15 min, retournement avec Hull MA qui tourne) : abandonnée.** −0,44 R sur 125 000 trades, comme son témoin (−0,43 R) : les frais et les stops serrés l'écrasent, et la pente de la HMA n'ajoute rien.
+- **H2 (4h, continuation près de l'extrémité de la jambe) : un vrai signal en 2020-2023.** Réglage par défaut : +0,20 R, t hebdo 3,1, témoin +0,06, 8 semestres positifs sur 8, achats et ventes positifs, et seulement 2 % de trades en commun avec la cassure de Bollinger. Les 4 réglages sont positifs (+0,11 à +0,20 R).
+- Le réglage par défaut échoue pourtant à un seul critère, de justesse : sans ses 5 % meilleurs trades, il fait −0,20 R contre −0,14 R pour le bot. Le voisin « stop 3 ATR » passe tout (+0,16 R, t hebdo 3,4, pire baisse 15 %, MAR 2,19). Selon la lettre du protocole, aucune règle n'est retenue. La validation porte sur ce voisin, en **repêchage annoncé** (ajout daté du protocole).
 
 ## Top 30, 2020-2023
 
