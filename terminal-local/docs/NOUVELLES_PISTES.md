@@ -1,0 +1,28 @@
+# Nouvelles pistes — synthèse (13 décembre 2026)
+
+Suite de l’autocritique de l’entrée pendant la bougie. Chaque piste a eu son protocole figé et publié **avant** le premier lancement, une sélection sur 2020-2025 (top 30) et un test final regardé une seule fois.
+
+| Piste | Document | Sélection 2020-2025 | Test final | Verdict |
+|---|---|---|---|---|
+| Entrée pendant la bougie avec filtre « fraîcheur » (H1 à H4) | `TEST_HYPOTHESES_ENTREE_LIVE.md` | 1h : retenues ; 4h : H3 seule | Cryptos n° 31-100 et 2026 : échec | Non |
+| Risque selon la « fraîcheur » de la cassure | `PISTES_PORTEFEUILLE.md` | 4h : +450 % contre +361 % | 2026 : +53 % contre +65 % | Non |
+| Places réservées aux cassures fraîches | `PISTES_PORTEFEUILLE.md` | Moins bien que le bot | — | Non |
+| Portefeuille commun 4h + 1h (8 places à 0,5 %) + risque selon la fraîcheur | `PISTES_PORTEFEUILLE.md` | +664 %, baisse 17 % | 2026 : +74 % contre +65 %, mais baisse 8 % contre 7 % | Non, de justesse |
+| Momentum entre cryptos (une 2e stratégie à mélanger au bot) | `MOMENTUM_CRYPTOS.md` | 2020-2023 : +2250 % | 2024-2025 : −71 % | Non |
+| Financement : refuser les trades « avec la foule » (F1, F2) | `FINANCEMENT_FILTRE.md` | Moins bien (trop de trades retirés) | — | Non |
+| **Financement : risque selon la foule (F3), 4h** | `FINANCEMENT_FILTRE.md` | +444 % contre +361 % (pour information) | **2026 : +72 % contre +65 %, même baisse** | **Oui, à suivre en direct fictif** |
+| Financement : risque selon la foule (F3), 1h | `FINANCEMENT_FILTRE.md` | +401 % contre +307 % | 2026 : +66 % contre +62 %, baisse 7 % contre 6 % | Non, de justesse |
+
+## Ce qu’on retient
+
+1. **Une seule piste passe le test final : F3 en 4h.** Le principe : 1 % de risque quand la foule (le financement des perpétuels) n’est pas déjà du côté du trade, 0,5 % sinon. Le gain est modeste : il faut le suivre en direct fictif avant de l’adopter.
+2. **Changer la taille des positions marche mieux que filtrer ou ajouter des trades.** C’est le portefeuille (5 places, pire baisse) qui limite le bot, pas le nombre de signaux.
+3. **Les effets « évidents » sur les prix varient avec les années** : la fraîcheur du mouvement en 4h, le momentum entre cryptos. Seules les données nouvelles (ici le financement) ont donné quelque chose qui tient sur 2026.
+4. **Bug corrigé** dans `app/strat_engine.js` : `ST.portfolio` comptait les frais deux fois quand on lui passait `cost: 0`, ce qui touchait les études et le **bot fictif en direct**. Les pourcentages des anciennes études étaient sous-estimés (4h 2020-2025 : +361 % au lieu de +307 %), mais leurs comparaisons restent valables.
+5. **L’ordre des trades qui arrivent à la même heure pèse lourd** (4h : +361 % ou +393 % selon qu’on trie par rang ou par nom). Une partie de l’écart entre deux variantes peut venir de ce hasard.
+
+## Prochaines étapes proposées
+
+1. Ajouter **F3 (4h)** au bot fictif, dans son propre onglet, en lisant le financement sur l’API des contrats à terme de Binance à chaque signal.
+2. Suivre en direct fictif, dans le même onglet ou un autre : le portefeuille commun 4h + 1h, et H4 en 1h.
+3. Enregistrer en direct les autres données des contrats à terme (positions ouvertes, liquidations, écart spot/perpétuel). Ce sont les seules qui n’ont pas encore été « usées » par nos études.

@@ -83,4 +83,8 @@ if (!kept.length) L.push('Aucune règle retenue : rien à tester.\n');
 else { L.push('| Stratégie | Règle | Trades | Portefeuille | Baisse | Rendement / baisse | Bot : portefeuille · baisse · rendement/baisse | Réussi ? |', '|---|---|---|---|---|---|---|---|');
   for (const [S, q] of kept) { const T = tradesOf(S, S.nom === '4h' ? D4b : D1b, Y26, END), r = pfx(q === 'F3' ? T.map(F3) : T.filter(RULES[q][1])), b = pfx(T), ok = r.mar > b.mar && r.dd <= b.dd + 0.05, nm = q === 'F3' ? 'F3 risque selon la foule' : RULES[q][0];
     L.push(`| ${S.nom} | ${nm} | ${r.n} | ${pc(r.ret)} | ${(r.dd * 100).toFixed(0)} % | ${r.mar.toFixed(1)} | ${pc(b.ret)} · ${(b.dd * 100).toFixed(0)} % · ${b.mar.toFixed(1)} | ${ok ? '**oui**' : 'non'} |`); console.log('FINAL', S.nom, nm, pc(r.ret), (r.dd * 100).toFixed(0), r.mar.toFixed(1), '| bot', pc(b.ret), (b.dd * 100).toFixed(0), b.mar.toFixed(1), ok ? 'RÉUSSI' : 'échec'); } L.push(''); }
+L.push('**Constat descriptif 2026** (après le test, ne sert à aucune décision) : moyenne par trade du bot selon la foule.\n', '| Stratégie | Trades 2026 | Avec donnée | Contre la foule : trades · moy. R | Foule du même côté : trades · moy. R |', '|---|---|---|---|---|');
+for (const S of STRATS) { const T = tradesOf(S, S.nom === '4h' ? D4b : D1b, Y26, END), W = T.filter(t => nn(t.f)), A = W.filter(t => t.side * (t.f - 0.0001) <= 0), B = W.filter(t => t.side * (t.f - 0.0001) > 0);
+  L.push(`| ${S.nom} | ${T.length} | ${W.length} | ${A.length} · ${f2(mean(A.map(t => t.R)))} | ${B.length} · ${f2(mean(B.map(t => t.R)))} |`); console.log('2026', S.nom, T.length, W.length, A.length, f2(mean(A.map(t => t.R))), B.length, f2(mean(B.map(t => t.R)))); }
+L.push('');
 fs.writeFileSync(OUT, L.join('\n') + '\n'); console.log('écrit', OUT);
