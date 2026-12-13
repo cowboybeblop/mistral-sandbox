@@ -176,8 +176,15 @@
           <label>Données <select id="stMkt"><option value="spot">Spot</option><option value="fut">Perpétuel</option></select></label>
         </fieldset>
         <fieldset><legend>Règle</legend>
-          <label>Bandes 20 × <select id="stMult"><option value="2">2</option><option value="2.5">2,5</option><option value="3">3</option></select></label>
+          <label>Bandes : période <input id="stPer" type="number" min="5" max="300" step="1" style="width:60px"> × <input id="stMult" type="number" min="0.5" max="5" step="0.01" style="width:60px"></label>
           <div class="bt-small bt-dim">Entrée à la 1re clôture hors bande, dans le sens de la sortie. Stop initial : autre côté de la bougie de sortie + 0,5 ATR. Sortie : clôture de l’autre côté de la moyenne des bandes, ou 40 bougies.</div>
+        </fieldset>
+        <fieldset><legend>Méthode de zone</legend>
+          <label>Période de <input id="stZp0" type="number" min="5" max="300" step="1" style="width:56px"> à <input id="stZp1" type="number" min="5" max="300" step="1" style="width:56px"></label>
+          <label>Multiplicateur de <input id="stZm0" type="number" min="0.5" max="5" step="0.01" style="width:56px"> à <input id="stZm1" type="number" min="0.5" max="5" step="0.01" style="width:56px"></label>
+          <label>Valeurs par côté <select id="stZn"><option value="3">3 (9 réglages)</option><option value="4">4 (16 réglages)</option><option value="5">5 (25 réglages)</option><option value="6">6 (36 réglages)</option></select></label>
+          <button id="stZone" class="bt-btn">▦ Tester la zone</button>
+          <div class="bt-small bt-dim">Simule tous les réglages de la zone sur les mêmes bougies. Une zone qui gagne partout est plus fiable qu’un seul réglage. Zone conseillée par docs/BOLLINGER_REGLAGES.md : période 60 à 70, multiplicateur 2,8 à 3 (grosses cryptos).</div>
         </fieldset>
         <fieldset><legend>Gestion du risque</legend>
           <label>Capital <input id="stCap" type="number" min="100" step="100"> $</label>
@@ -199,6 +206,9 @@
           <div class="bt-card"><div class="bt-h"><h4>Courbe de capital</h4><span class="bt-dim bt-small">gris : sans bot · vert : avec bot · échelle logarithmique</span></div><div id="stEq" class="bt-eq"></div></div>
           <div class="bt-card"><h4>Résultat par année</h4><div id="stYears"></div></div>
         </div>
+        <div class="bt-card" id="stZoneCard" hidden><div class="bt-h"><h4>Zone de réglages</h4><div class="seg" id="stZView"><button data-v="bot" class="on">Avec bot</button><button data-v="plain">Sans bot</button></div>
+          <div class="seg" id="stZPer"><button data-v="all" class="on">Toute la période</button><button data-v="cal">Avant juillet 2024</button><button data-v="hold">Après</button></div><span class="bt-dim bt-small">cliquer une case affiche ses trades</span></div>
+          <div id="stZoneSum" class="bt-small"></div><div id="stZoneGrid"></div></div>
         <div class="bt-card"><div class="bt-h"><h4>Tous les trades</h4><div class="seg" id="stView"><button data-v="bot" class="on">Avec bot</button><button data-v="plain">Sans bot</button></div>
           <label class="bt-small">Tri <select id="stSort"><option value="tIn">plus récents</option><option value="R">meilleurs R</option><option value="pnl">meilleurs résultats</option></select></label><span id="stCount" class="bt-dim bt-small"></span></div>
           <div id="stTrades" class="st-trades"></div></div>
@@ -207,18 +217,20 @@
         <div class="sq-cfg">
           <label>Symboles <input id="sqSyms" type="text" style="width:300px"></label>
           <label>Timeframe <select id="sqTf"><option value="4h">4h</option><option value="1h">1h</option></select></label>
-          <label>Seuil <select id="sqP"><option value="0.05">5 % les plus étroites</option><option value="0.1">10 %</option><option value="0.2">20 %</option></select></label>
+          <label>Événement <select id="sqMode"><option value="break">Chaque cassure pendant une compression</option><option value="start">Début de compression (1re étude)</option></select></label>
+          <label id="sqDurL">Compression depuis au moins <input id="sqDur" type="number" min="0" max="200" step="1" style="width:56px"> bougies</label>
+          <label>Seuil <select id="sqP"><option value="0.05">5 % les plus étroites</option><option value="0.1">10 %</option><option value="0.2">20 %</option><option value="0.3">30 %</option></select></label>
           <label>Historique <select id="sqBars"><option value="5000">5 000 bougies</option><option value="8000">8 000 bougies</option><option value="15000">15 000 bougies</option><option value="40000">40 000 bougies</option></select></label>
           <label>Frais grosses <input id="sqCostL" type="number" min="0" max="1" step="0.01" style="width:60px"> %</label>
           <label>Frais petites <input id="sqCostS" type="number" min="0" max="1" step="0.01" style="width:60px"> %</label>
           <button id="sqRun" class="bt-btn bt-primary">▶ Lister les compressions</button><button id="sqCsv" class="bt-btn">CSV</button>
         </div>
-        <div class="bt-small bt-dim">Compression : largeur des bandes 20 × 2 sous le centile choisi de ses 250 dernières valeurs (1re bougie seulement, puis attente que la largeur repasse au-dessus de la médiane). « Petite » crypto : moins de 50 M$ échangés par jour en moyenne sur la période (données spot).</div>
+        <div class="bt-small bt-dim">Compression : largeur des bandes 20 × 2 sous le rang choisi parmi ses 250 dernières valeurs. « Chaque cassure » : toute 1re clôture hors bande alors que les bandes étaient serrées juste avant, même après une fausse cassure (docs/BOLLINGER_COMPRESSION_CASSURE.md). « Début de compression » : 1re bougie seulement, puis attente que la largeur repasse au-dessus de la médiane (docs/BOLLINGER_SQUEEZE.md). « Petite » crypto : moins de 50 M$ échangés par jour en moyenne sur la période (données spot).</div>
         <div id="sqMsg" class="bt-msg bt-small"></div>
         <div id="sqSum"></div>
         <div class="bt-h sq-filters"><div class="seg" id="sqGrp"><button data-v="all" class="on">Toutes</button><button data-v="small">Petites</button><button data-v="large">Grosses</button></div>
           <label class="bt-small">Marché <select id="sqMk"><option value="">tous</option></select></label>
-          <label class="bt-small">Tri <select id="sqSort"><option value="time">plus récentes</option><option value="amp">plus grand mouvement</option><option value="rank">plus étroites</option></select></label><span id="sqCount" class="bt-dim bt-small"></span></div>
+          <label class="bt-small">Tri <select id="sqSort"><option value="time">plus récentes</option><option value="amp">plus grand mouvement</option><option value="rank">plus étroites</option><option value="dur">plus longues compressions</option></select></label><span id="sqCount" class="bt-dim bt-small"></span></div>
         <div id="sqList" class="st-trades"></div>
       </div>
       <div class="bt-foot">Simulation sur données passées : aucun ordre n’est envoyé. Le financement des perpétuels et le glissement sur les gros mouvements ne sont pas comptés.</div>

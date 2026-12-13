@@ -12,9 +12,21 @@ Portefeuille : BTCUSDT-1h, BTCUSDT-4h, ETHUSDT-1h, ETHUSDT-4h ; capital 10 000 $
 4. **Choisir « le meilleur réglage » sur le passé ne sert à rien.** Sur le portefeuille BTC/ETH, le n° 1 de la calibration (70 × 2,17, +0,37 R) ne fait plus que −0,01 R ensuite. Les 10 premiers tombent entre −0,01 et +0,22 R. Le classement des réglages ne se conserve qu’à moitié d’une période à l’autre (corrélation 0,33). Avec 100 essais, le meilleur score passé est en grande partie de la chance.
 5. **Les zones à éviter :** p = 10 (perd partout ; avec 3 × l’écart-type sur 10 bougies, la bande ne peut même pas être franchie : 0 trade), et les bandes étroites (m ≤ 1,83) avec p ≤ 23. Celles-ci donnent beaucoup de trades, de fortes baisses (60 à 100 %) et une espérance nulle.
 
-**Conseil pratique :** garder une zone plutôt qu’un point, par exemple **p entre 40 et 60, m entre 2,3 et 2,7**, sur les grosses cryptos en 4h (et en 1h avec moins d’attentes). 20 × 2,5 reste correct mais se situe au bord du plateau. Ne pas l’utiliser sur les petites cryptos.
+**Conseil pratique :** garder une zone plutôt qu’un point. Le choix par voisinage ci-dessous désigne **p 60 à 70, m 2,8 à 3** sur les grosses cryptos (4h, et 1h avec moins d’attentes). 20 × 2,5 reste correct mais en dessous. Ne pas utiliser la stratégie sur les petites cryptos.
 
-*Les résultats du capital (+5 000 % et plus) sont composés sur 2017-2026 à 1 % de risque par trade avec levier 5. Ils servent à comparer les réglages entre eux, pas à prévoir un gain réel : glissement sur gros mouvements, financement et taille de marché réelle ne sont pas comptés.*
+*Les résultats du capital (+5 000 % et plus) sont composés sur 2017-2026 à 1 % de risque par trade avec levier 5. Ils servent à comparer les réglages entre eux, pas à prévoir un gain réel : glissement sur gros mouvements, financement et taille de marché réelle ne sont pas comptés.*## Y a-t-il un réglage meilleur que les autres ? (choix honnête par voisinage)
+
+Pour ne pas choisir un point chanceux, chaque réglage est noté par la moyenne de ses voisins (le carré 3 × 3 autour de lui), **sur la calibration seulement**. On regarde ensuite ce que ce choix donne après juillet 2024.
+
+| Mesure | Zone choisie sur la calibration | Calibration (voisinage) | Vérification (voisinage) |
+|---|---|---|---|
+| Grosses cryptos 4h, par trade | 63 à 70 × 2,83 à 3 | +0,46 à +0,48 R | +0,24 à +0,26 R |
+| Grosses cryptos 1h, par trade | 63 à 70 × 2,67 à 3 | +0,15 R | +0,14 à +0,17 R |
+| Portefeuille BTC/ETH 4h + 1h | 70 × 2 à 2,83 | +0,31 à +0,32 R | +0,01 à +0,13 R |
+
+Sur les grosses cryptos, la zone **période longue (60 à 70) et bandes larges (m 2,8 à 3)** sort en tête en calibration et le reste ensuite. Elle fait environ +0,25 R par trade en 4h et +0,15 R en 1h après juillet 2024, contre +0,21 R et +0,02 R pour 20 × 2,5. C’est le meilleur choix honnête de cette grille. Il est au bord de la grille (p 70, m 3), donc l’optimum peut se trouver un peu au-delà. Il donne aussi moins de trades (environ 1 300 à 1 500 sur le portefeuille, contre 2 100 pour 20 × 2,5). Pour le portefeuille, le choix fait sur la calibration tient mal après juillet 2024 (sauf m ≥ 2,83).
+
+
 
 ## Réglage de référence 20 × 2,5
 

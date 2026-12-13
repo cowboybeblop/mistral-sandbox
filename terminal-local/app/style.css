@@ -278,3 +278,6 @@ span.bt-side{font-weight:700;font-size:11px;padding:2px 8px;border-radius:5px}sp
 #sqList td.ok{color:#26a69a}#sqList td.ko{color:#ef5350}#sqList td.nz{color:#8a93a8}
 #sqSum table{margin-top:6px}
 #sqList tr[data-k]{cursor:pointer}
+.st-zone td.st-zc{cursor:pointer;text-align:center;line-height:1.35}.st-zone td.st-zc:hover{outline:1px solid #4fc3f7}.st-zone td.cur{outline:2px solid #f7c948}
+#stZoneSum{margin:6px 0}
+.st-zone th:first-child{width:150px;white-space:nowrap}.st-zone th{text-align:center}

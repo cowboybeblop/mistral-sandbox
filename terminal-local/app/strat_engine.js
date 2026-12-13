@@ -98,6 +98,33 @@ function squeezes(k, opt) {
   }
   return { events: ev, ctl, ampMedRandom: ampAll.length ? ampAll.slice().sort((a, b) => a - b)[Math.floor(ampAll.length / 2)] : null };
 }
-const API = { trades, portfolio, bands, atr, botScore, squeezes };
+
+/* ---------- Cassures pendant une compression (study/bollinger_compression_cassure.js) ----------
+   Chaque 1re clôture hors des bandes 20 × 2 dont la largeur, à la bougie précédente, était sous le rang p de ses 250 dernières valeurs.
+   dur : nombre de bougies consécutives sous le rang 20 % avant la cassure. Stop initial : autre côté de la bougie + 0,5 ATR (= 1 R).
+   mfeR : jusqu'où le prix est allé dans le sens de la cassure avant le stop (50 bougies), en R. Deux sorties (frais compris) :
+   « moyenne » = clôture de l'autre côté de la moyenne des bandes (40 bougies max) ; « courir » = stop suiveur 3 ATR sous la meilleure clôture (100 bougies max).
+   opt : { p, cost, minDur } */
+function squeezeBreaks(k, opt) {
+  const P = opt.p || 0.2, cost = opt.cost === undefined ? 0.0005 : opt.cost, minDur = opt.minDur || 0;
+  const o = k.map(x => x.open), h = k.map(x => x.high), l = k.map(x => x.low), c = k.map(x => x.close), n = c.length, A = atr(h, l, c, 14), B = bands(c, 20, 2);
+  const bw = c.map((_, i) => nn(B.up[i]) ? (B.up[i] - B.lo[i]) / B.mid[i] : NaN), rank = new Array(n).fill(NaN);
+  for (let i = 270; i < n; i++) { let b = 0, m = 0; for (let q = i - 250; q < i; q++) if (nn(bw[q])) { m++; if (bw[q] < bw[i]) b++; } rank[i] = m ? b / m : NaN; }
+  const ev = []; let dur = 0;
+  for (let i = 300; i < n; i++) {
+    dur = rank[i - 1] <= 0.2 ? dur + 1 : 0;
+    if (!(A[i] > 0) || !(rank[i - 1] <= P) || dur < minDur) continue;
+    const s = c[i] > B.up[i] && c[i - 1] <= B.up[i - 1] ? 1 : c[i] < B.lo[i] && c[i - 1] >= B.lo[i - 1] ? -1 : 0; if (!s) continue;
+    const px = c[i], sl = (s > 0 ? l[i] : h[i]) - s * 0.5 * A[i], R1 = Math.abs(px - sl) / px, Rof = (x) => (s * (x / px - 1) - 2 * cost) / R1, hit = (q, st) => s > 0 ? l[q] <= st : h[q] >= st, fill = (q, st) => s > 0 ? Math.min(st, o[q]) : Math.max(st, o[q]);
+    let mfe = 0, mfeT = null; for (let q = i + 1; q <= Math.min(n - 1, i + 50); q++) { if (hit(q, sl)) break; const f = s * ((s > 0 ? h[q] : l[q]) / px - 1); if (f > mfe) { mfe = f; mfeT = k[q].time; } }
+    let mid = null; for (let q = i + 1; q <= Math.min(n - 1, i + 40) && !mid; q++) { if (hit(q, sl)) mid = { R: Rof(fill(q, sl)), t: k[q].time, px: fill(q, sl), why: 'stop' }; else if (s > 0 ? c[q] < B.mid[q] : c[q] > B.mid[q]) mid = { R: Rof(c[q]), t: k[q].time, px: c[q], why: 'retour à la moyenne' }; }
+    if (!mid && i + 40 < n) mid = { R: Rof(c[i + 40]), t: k[i + 40].time, px: c[i + 40], why: '40 bougies' };
+    let run = null, st = sl, best = px; for (let q = i + 1; q <= Math.min(n - 1, i + 100) && !run; q++) { if (hit(q, st)) { run = { R: Rof(fill(q, st)), t: k[q].time, px: fill(q, st), why: st === sl ? 'stop' : 'stop suiveur' }; break; } best = s > 0 ? Math.max(best, c[q]) : Math.min(best, c[q]); const ns = best - s * 3 * A[q]; if (s * (ns - st) > 0) st = ns; }
+    if (!run && i + 100 < n) run = { R: Rof(c[i + 100]), t: k[i + 100].time, px: c[i + 100], why: '100 bougies' };
+    ev.push({ i, time: k[i].time, t0: k[Math.max(0, i - dur)].time, side: s, close: px, sl, up: B.up[i - 1], lo: B.lo[i - 1], bw: bw[i - 1], rank: rank[i - 1], dur, R1, mfeR: mfe / R1, mfeP: mfe, mfeT, done: i + 50 < n, mid, run });
+  }
+  return ev;
+}
+const API = { trades, portfolio, bands, atr, botScore, squeezes, squeezeBreaks };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.STRAT = API;
 })(typeof window !== 'undefined' ? window : globalThis);

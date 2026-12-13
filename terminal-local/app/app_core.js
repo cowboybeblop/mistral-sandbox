@@ -7,7 +7,7 @@ const UP = '#26a69a', DN = '#ef5350', PAL = ['#f7c948', '#42a5f5', '#ab47bc', '#
 const nn = (v) => v !== null && v !== undefined && !Number.isNaN(v);
 
 const fmt = {
-  p(v, d) { if (!nn(v)) return '—'; d = d === undefined ? (Math.abs(v) >= 1000 ? 1 : Math.abs(v) >= 10 ? 2 : 4) : d; return v.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }); },
+  p(v, d) { if (!nn(v)) return '—'; d = d === undefined ? (Math.abs(v) >= 1000 ? 1 : Math.abs(v) >= 10 ? 2 : 4) : d; if (v !== 0 && Math.abs(v) < 1) d = Math.min(10, Math.max(d, Math.ceil(-Math.log10(Math.abs(v))) + 3));  /* cryptos à bas prix : au moins 4 chiffres significatifs */ return v.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }); },
   n(v, d) { return nn(v) ? v.toLocaleString('fr-FR', { maximumFractionDigits: d === undefined ? 2 : d, minimumFractionDigits: d === undefined ? 0 : d }) : '—'; },
   k(v) { if (!nn(v)) return '—'; const a = Math.abs(v); return a >= 1e9 ? (v / 1e9).toFixed(2) + ' G' : a >= 1e6 ? (v / 1e6).toFixed(2) + ' M' : a >= 1e3 ? (v / 1e3).toFixed(1) + ' k' : v.toFixed(2); },
   pct(v, d) { return nn(v) ? (v >= 0 ? '+' : '') + v.toFixed(d === undefined ? 2 : d) + ' %' : '—'; },
@@ -265,6 +265,8 @@ function rebuild() {
   paneLabels = [];
   // données de base
   candleSeries.setData(T.cs.map(c => ({ time: c.time, open: c.open, high: c.high, low: c.low, close: c.close })));
+  { const last = T.cs.length ? T.cs[T.cs.length - 1].close : 0, prec = !(last > 0) ? 2 : last >= 1000 ? 1 : last >= 10 ? 2 : Math.min(8, Math.max(2, 3 - Math.floor(Math.log10(last)) + 1));   // cryptos à bas prix : assez de décimales sur l'axe
+    if (candleSeries.__prec !== prec) { candleSeries.applyOptions({ priceFormat: { type: 'price', precision: prec, minMove: Math.pow(10, -prec) } }); candleSeries.__prec = prec; } }
   volSeries.setData(T.cs.map(c => ({ time: c.time, value: c.volume, color: c.close >= c.open ? UP + '55' : DN + '55' })));
   defs.forEach(d => {
     const P = paramsOf(d); let res; try { res = d.calc(X, P); } catch (e) { console.warn('indicateur', d.id, e); return; }
@@ -371,7 +373,7 @@ function renderLegend(param) {
    Chaque jambe va du pivot précédent (A) au pivot suivant (B) ; tEnd = fin du repli qui suit B (null pour la plus récente). */
 function currentLegs() {
   const F = S.fib, cs = T.cs; if (cs.length < 30) return null;
-  if (F.mode === 'manual' && F.manual && F.manual.A && F.manual.B) return { legs: [{ A: F.manual.A, B: F.manual.B, manual: true, tEnd: null }], zz: null };
+  if (F.mode === 'manual' && F.manual && F.manual.A && F.manual.B && (!F.manual.sym || F.manual.sym === S.sym)) return { legs: [{ A: F.manual.A, B: F.manual.B, manual: true, tEnd: null }], zz: null };
   const X = makeX(), zz = zigzagFor(X, F.mult), legs = [], count = Math.max(1, F.count | 0);
   for (let j = 0; j < count; j++) {
     const k = zz.length - 1 - F.back - j; if (k < 1) break;
@@ -407,7 +409,7 @@ function onChartClick(param) {
   const price = candleSeries.coordinateToPrice(param.point.y), c = T.cs.find(x => x.time === param.time) || null; if (!nn(price)) return;
   const snap = c ? (Math.abs(price - c.high) < Math.abs(price - c.low) ? c.high : c.low) : price;
   const pt = { time: param.time, price: snap };
-  if (T.picking === 1) { F.manual = { A: pt, B: null }; T.picking = 2; $('#fibHelp').textContent = 'A placé. Clique maintenant le point B.'; }
+  if (T.picking === 1) { F.manual = { A: pt, B: null, sym: S.sym }; T.picking = 2; $('#fibHelp').textContent = 'A placé. Clique maintenant le point B.'; }
   else { F.manual.B = pt; T.picking = 0; F.mode = 'manual'; $('#fibMode').value = 'manual'; $('#fibHelp').textContent = 'Fibonacci manuel placé.'; chartEl.style.cursor = ''; }
   save(); updateFib();
 }
@@ -643,7 +645,7 @@ async function showFib(f, tf, mult) {
   try { T.cs = await D.klinesMany('BTCUSDT', tf, total, 'spot', (f.tD + after * ts) * 1000); }
   catch (e) { banner('Chargement impossible : ' + e.message); return; }
   const F = S.fib; fibBackup = { on: F.on, mode: F.mode, manual: F.manual, ext: F.ext, zz: F.zz };
-  F.on = true; F.mode = 'manual'; F.ext = false; F.zz = false; F.manual = { A: { time: f.tA, price: f.A }, B: { time: f.tB, price: f.B } };
+  F.on = true; F.mode = 'manual'; F.ext = false; F.zz = false; F.manual = { A: { time: f.tA, price: f.A }, B: { time: f.tB, price: f.B }, sym: S.sym };
   T.der = null; evState = { fib: f }; rebuild();
   const up = f.B > f.A, leg = Math.abs(f.B - f.A), s = up ? 1 : -1;
   [1, 1.272, 1.618, 2, 2.618].forEach(e => evLines.push(candleSeries.createPriceLine({ price: f.C + s * leg * e, color: '#b39ddb', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'ext ' + e })));
@@ -666,7 +668,7 @@ async function showFibTrade(t, tf, mult, lvl, q, rule, cost) {
   try { T.cs = await D.klinesMany('BTCUSDT', tf, total, 'spot', (last + after * ts) * 1000); }
   catch (e) { banner('Chargement impossible : ' + e.message); return; }
   const F = S.fib; fibBackup = { on: F.on, mode: F.mode, manual: F.manual, ext: F.ext, zz: F.zz };
-  F.on = true; F.mode = 'manual'; F.ext = false; F.zz = false; F.manual = { A: { time: t.tA, price: t.A }, B: { time: t.tB, price: t.B } };
+  F.on = true; F.mode = 'manual'; F.ext = false; F.zz = false; F.manual = { A: { time: t.tA, price: t.A }, B: { time: t.tB, price: t.B }, sym: S.sym };
   const [sk, tk] = rule.split('-'), S0 = sk === 'nxt' ? t.st[0] : t.st[1], leg = Math.abs(t.B - t.A), risk = Math.abs(t.L - S0);
   const T0 = tk === 'B' ? t.B : tk === 'E127' ? t.B + t.s * leg * 0.272 : t.L + t.s * (tk === '1R' ? 1 : 2) * risk;
   T.der = null; evState = { trade: t, exit: x }; rebuild();

@@ -158,3 +158,16 @@ VERSION V9.9 — COMPRESSIONS DES BANDES (SQUEEZE) DANS L'ONGLET « STRATÉGIE B
   (%B, RSI, SMA 50, flux acheteur) avec son témoin hors compression, résultats des trades « sur la cassure » et « anticipé ».
 - Liste de toutes les compressions (filtre petites / grosses / marché, tri, export CSV). Cliquer une ligne la rejoue dans le graphique :
   bandes de Bollinger et leur largeur affichées, marqueurs compression / cassure / sortie, bandes au moment de la compression en lignes.
+
+VERSION V9.10 — COMPRESSION + CASSURE, MÉTHODE DE ZONE
+- Carte « Compressions » : nouveau mode « Chaque cassure pendant une compression » (par défaut, rang 20 %) : toute 1re clôture hors des
+  bandes 20 × 2 alors que les bandes étaient serrées juste avant, même après une fausse cassure, avec la durée de la compression,
+  jusqu'où le prix est allé avant le stop (en R et en %), et deux sorties (retour à la moyenne / laisser courir, stop suiveur 3 ATR).
+  Filtre « compression depuis au moins N bougies ». Replay : début de compression, cassure, plus loin avant le stop, sorties, lignes 1 R / 3 R / 10 R.
+  L'ancien mode « Début de compression » reste disponible. Étude : docs/BOLLINGER_COMPRESSION_CASSURE.md.
+- Onglet « Stratégie Bollinger » : période et multiplicateur des bandes libres. « Méthode de zone » : simule tous les réglages d'une zone
+  (période de… à…, multiplicateur de… à…, 3 à 6 valeurs par côté) sur les mêmes bougies, en grille colorée (avec / sans bot, toute la
+  période / avant juillet 2024 / après), avec le nombre de réglages gagnants et le meilleur voisinage. Cliquer une case affiche ses trades.
+  Zone conseillée : période 60 à 70, multiplicateur 2,8 à 3 (docs/BOLLINGER_REGLAGES.md). Le replay affiche les bandes du réglage choisi.
+- Cryptos à bas prix : l'axe des prix et les panneaux gardent assez de décimales (plus de « 0.01 » partout).
+- Un Fibonacci manuel reste attaché à son symbole (il ne s'affiche plus sur une autre crypto avec des pourcentages absurdes).
