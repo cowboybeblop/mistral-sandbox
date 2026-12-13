@@ -196,19 +196,21 @@
           </fieldset>
           <fieldset><legend>Comportement</legend>
             <label>Politique <select id="btMode"><option value="auto">Optimisée (choisie sur la calibration)</option><option value="manual">Manuelle</option></select></label>
+            <label class="bt-ck"><input id="btForceFees" type="checkbox"> Toujours : rembourser les frais d’abord (trade prolongé si besoin), puis laisser courir sans objectif en rendant au plus <input id="btGive" type="number" min="0.05" max="5" step="0.05" style="width:60px"> % depuis le plus haut</label>
             <label class="bt-ck"><input id="btGate" type="checkbox"> Garde-fou : n’entrer seul que si l’avantage est validé hors échantillon</label>
             <label class="bt-ck"><input id="btIntra" type="checkbox"> Ajustements en cours de bougie (stop rapproché si la prévision se retourne, objectif repoussé) — <b>non simulés</b> : le direct ne suit alors plus exactement la politique validée</label>
           </fieldset>
           <fieldset id="btManual"><legend>Politique manuelle</legend>
             <label>Seuil <input id="btThr" type="number" min="0" max="2" step="0.05"> ATR au-delà des frais</label>
             <label>Horizon <select id="btHz"><option value="0">meilleur (1 à 5)</option><option value="1">1 bougie</option><option value="2">2 bougies</option><option value="3">3 bougies</option><option value="4">4 bougies</option><option value="5">5 bougies</option></select></label>
-            <label>Objectif <input id="btTp" type="number" min="0" max="10" step="0.25"> ATR <small>(0 = aucun)</small></label>
+            <label>Objectif <input id="btTp" type="number" min="0" max="10" step="0.25"> ATR <small>(0 = aucun ; jamais plus près que le stop : ratio 1:1 minimum)</small></label>
             <label>Stop <input id="btSl" type="number" min="0.2" max="10" step="0.25"> ATR</label>
             <label>Stop suiveur <input id="btTrail" type="number" min="0" max="10" step="0.25"> ATR <small>(0 = non)</small></label>
             <label>Point mort à <input id="btBe" type="number" min="0" max="10" step="0.25"> ATR <small>(0 = non)</small></label>
             <label class="bt-ck"><input id="btFlip" type="checkbox"> Sortir si la prévision se retourne</label>
             <label class="bt-ck"><input id="btExt" type="checkbox"> Prolonger si elle reste favorable</label>
             <label class="bt-ck"><input id="btAgree" type="checkbox"> Exiger des horizons concordants</label>
+            <label class="bt-ck"><input id="btFees" type="checkbox"> Rembourser les frais puis laisser courir</label>
           </fieldset>
         </div>
         <div class="bt-cfgbar"><button id="btExport" class="bt-btn">Exporter le journal (JSON)</button><button id="btReset" class="bt-btn bt-danger">Effacer le journal</button></div>

@@ -8,7 +8,7 @@
   const CORE = window.CORE, D = window.DATA, PC = window.PC, IND = window.IND, LW = window.LightweightCharts;
   if (!CORE || !D || !window.BotEngineFactory) return;
   const ENG = window.BotEngineFactory(), HM = 5, KEY = 'bot_v3';
-  const DEF = { tactic: 'auto', hist: 10000, K: 40, walk: 5000, cost: 0.05, risk: 1, lev: 10, capital: 10000, mode: 'auto', manual: { thr: 0.1, h: 0, tp: 1.5, sl: 1, trail: 0, be: 0, flip: 1, ext: 0, agree: 0 }, gate: true, intra: false, chartExpert: true, v: 2 };
+  const DEF = { tactic: 'auto', hist: 10000, K: 40, walk: 5000, cost: 0.05, risk: 1, lev: 10, capital: 10000, mode: 'auto', manual: { thr: 0.1, h: 0, tp: 1.5, sl: 1, trail: 0, be: 0, flip: 1, ext: 0, agree: 0, fees: 1, give: 0.25 }, gate: true, intra: false, chartExpert: true, forceFees: true, give: 0.25, v: 2 };
   const store = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
   const cfg = Object.assign({}, DEF, store.cfg || {}); cfg.manual = Object.assign({}, DEF.manual, (store.cfg || {}).manual);
   if (cfg.v !== 2) { cfg.intra = false; cfg.walk = Math.max(cfg.walk, 5000); cfg.v = 2; }   // V9.1 : ajustements en cours de bougie (non simulés) désactivés par défaut
@@ -35,7 +35,7 @@
     box.hidden = false; $('#btProgBar').style.width = (Math.max(0, Math.min(1, f)) * 100).toFixed(1) + '%'; $('#btProgTxt').textContent = label + ' · ' + Math.round(f * 100) + ' %';
   }
   const polText = (p) => !p ? '—' : [p.h ? `horizon ${nbB(bars(p.h))}` : `meilleur horizon (${HS()[0]} à ${HS()[4]} bougies)`, `seuil ${p.thr.toFixed(2)} ATR au-delà des frais`, p.tp ? `objectif ${p.tp} ATR` : 'sans objectif fixe', `stop ${p.sl} ATR`,
-    p.trail ? `stop suiveur ${p.trail} ATR` : null, p.be ? `point mort à +${p.be} ATR` : null, p.flip ? 'sortie si la prévision se retourne' : null, p.ext ? 'prolongation si elle reste favorable' : null, p.agree ? 'horizons concordants exigés' : null].filter(Boolean).join(' · ');
+    p.trail ? `stop suiveur ${p.trail} ATR` : null, p.be ? `point mort à +${p.be} ATR` : null, p.flip ? 'sortie si la prévision se retourne' : null, p.ext ? 'prolongation si elle reste favorable' : null, p.agree ? 'horizons concordants exigés' : null, p.fees ? `frais remboursés d’abord, puis on laisse courir (au plus ${p.give || 0.25} % rendus)` : null, p.tp ? 'ratio minimum 1:1' : null].filter(Boolean).join(' · ');
 
   /* ---------- Worker ---------- */
   function makeWorker(onMsg) {
@@ -49,7 +49,7 @@
       return { post: (m) => setTimeout(() => core(m), 0), kill: () => core({ type: 'stop' }), kind: 'page (Worker indisponible)' };
     }
   }
-  const engCfg = () => ({ tactic: cfg.tactic === 'auto' ? ENG.tacticFor(R.tfs) : cfg.tactic, tf: R.tfs, K: cfg.K, pool: 10000, walk: cfg.walk, cost: cost(), risk: cfg.risk / 100, lev: cfg.lev, mode: cfg.mode, manual: Object.assign({}, cfg.manual) });
+  const engCfg = () => ({ tactic: cfg.tactic === 'auto' ? ENG.tacticFor(R.tfs) : cfg.tactic, tf: R.tfs, K: cfg.K, pool: 10000, walk: cfg.walk, cost: cost(), risk: cfg.risk / 100, lev: cfg.lev, mode: cfg.mode, manual: Object.assign({}, cfg.manual), forceFees: cfg.forceFees, give: cfg.give });
 
   /* ---------- indicateurs du graphique principal comme expert supplémentaire ---------- */
   function mkX(k) {
@@ -188,7 +188,7 @@
 
   /* ---------- gestion de la position ---------- */
   function logPos(P, text, kind) { P.log.push({ t: Date.now(), text, kind: kind || '' }); if (P.log.length > 80) P.log.splice(1, 1); }
-  function applyMoves(P, moves) { (moves || []).forEach(mv => logPos(P, mv.what === 'durée' ? `Durée ${mv.from} → ${mv.to} bougies : ${mv.why}` : `${mv.what} ${fx(mv.from)} → ${fx(mv.to)} : ${mv.why}`, 'move')); }
+  function applyMoves(P, moves) { (moves || []).forEach(mv => logPos(P, mv.what === 'durée' ? `Durée ${mv.from} → ${mv.to} bougies : ${mv.why}` : mv.what === 'TP' && !mv.to ? `Objectif ${fx(mv.from)} retiré : ${mv.why}` : `${mv.what} ${fx(mv.from)} → ${fx(mv.to)} : ${mv.why}`, 'move')); }
   function tickManage(f) {
     const P = acct.pos; if (!P || P.sym !== R.sym) return;
     let hi = f.close, lo = f.close;
@@ -247,14 +247,14 @@
   }
   function openTrade(side, px, atr, pol, k, it, forced) {
     if (!(atr > 0) || !(px > 0)) return; const H = bars(k);
-    const P = ENG.openPos(side, px, atr, pol, H), c = cost(), dist = Math.abs(px - P.sl0), risk = acct.eq * cfg.risk / 100;
+    const P = ENG.openPos(side, px, atr, pol, H, cost()), c = cost(), dist = Math.abs(px - P.sl0), risk = acct.eq * cfg.risk / 100;
     const notional = Math.min(risk / (dist + 2 * c * px) * px, cfg.lev * acct.eq), qty = notional / px, cur = R.forming ? R.forming.time : Math.floor(Date.now() / 1000 / R.tfs) * R.tfs;
     Object.assign(P, { id: ++acct.seq, sym: R.sym, tf: R.tf, t: Date.now(), barStart: forced ? cur + R.tfs : cur, qty, notional, riskUsd: qty * (dist + 2 * c * px), pol: Object.assign({}, pol), forced: !!forced, log: [], evals: [], tpExt: 0, lastPx: px,
       mu0: it && it.mu ? it.mu.slice() : null, p0: it && it.p ? it.p[k - 1] : null, hs: HS().slice() });
     acct.pos = P;
     const pUp = it && it.p ? it.p[k - 1] : null;
     logPos(P, `${forced ? 'Entrée FORCÉE' : 'Entrée'} ${side > 0 ? 'ACHAT' : 'VENTE'} à ${fx(px)} · horizon ${nbB(H)} · mouvement attendu ${it && it.mu ? sgn(it.mu[k - 1]) : '—'} ATR` +
-      (pUp !== null ? ` · hausse ${pc(pUp, 0)}` : '') + ` · stop ${fx(P.sl0)}` + (P.tp ? ` · objectif ${fx(P.tp0)}` : '') + ` · exposition ${usd(notional)} (levier effectif ×${(notional / acct.eq).toFixed(2)})` +
+      (pUp !== null ? ` · hausse ${pc(pUp, 0)}` : '') + ` · stop ${fx(P.sl0)}` + (P.tp ? ` · objectif ${fx(P.tp0)}` : '') + (pol.fees ? ` · frais remboursés à ${fx(P.fee)}` : '') + ` · exposition ${usd(notional)} (levier effectif ×${(notional / acct.eq).toFixed(2)})` +
       (it ? ` · experts moteurs : ${topReasons(it, side, k) || 'poids égaux'}` : '') + (it && it.scen ? ` · scénario visé : ${it.scen.list[it.scen.bet].name} (${pc(it.scen.list[it.scen.bet].prob, 0)} des voisins)` : ''), 'open');
     save(true); renderAll();
   }
@@ -486,19 +486,19 @@
   const F = (id) => $('#' + id);
   function cfgToUI() {
     F('btTactic').value = cfg.tactic; F('btHist').value = String(cfg.hist); F('btK').value = cfg.K; F('btWalk').value = String(cfg.walk); F('btCost').value = cfg.cost; F('btRisk').value = cfg.risk; F('btLev').value = cfg.lev; F('btCap').value = cfg.capital;
-    F('btMode').value = cfg.mode; F('btGate').checked = cfg.gate; F('btIntra').checked = cfg.intra; F('btChartExp').checked = cfg.chartExpert;
-    const m = cfg.manual; F('btThr').value = m.thr; F('btHz').value = String(m.h); F('btTp').value = m.tp; F('btSl').value = m.sl; F('btTrail').value = m.trail; F('btBe').value = m.be; F('btFlip').checked = !!m.flip; F('btExt').checked = !!m.ext; F('btAgree').checked = !!m.agree;
+    F('btMode').value = cfg.mode; F('btForceFees').checked = !!cfg.forceFees; F('btGive').value = cfg.give; F('btGate').checked = cfg.gate; F('btIntra').checked = cfg.intra; F('btChartExp').checked = cfg.chartExpert;
+    const m = cfg.manual; F('btThr').value = m.thr; F('btHz').value = String(m.h); F('btTp').value = m.tp; F('btSl').value = m.sl; F('btTrail').value = m.trail; F('btBe').value = m.be; F('btFlip').checked = !!m.flip; F('btExt').checked = !!m.ext; F('btAgree').checked = !!m.agree; F('btFees').checked = !!m.fees;
     $('#btManual').classList.toggle('off', cfg.mode !== 'manual');
   }
   function cfgFromUI() {
     const num = (id, lo, hi, d) => { const v = parseFloat(F(id).value); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
     const before = JSON.stringify([cfg.tactic, cfg.hist, cfg.K, cfg.walk, cfg.chartExpert]);
-    Object.assign(cfg, { tactic: F('btTactic').value, hist: +F('btHist').value, K: Math.round(num('btK', 10, 150, 40)), walk: +F('btWalk').value, cost: num('btCost', 0, 1, 0.05), risk: num('btRisk', 0.1, 10, 1), lev: num('btLev', 1, 50, 10), mode: F('btMode').value, gate: F('btGate').checked, intra: F('btIntra').checked, chartExpert: F('btChartExp').checked });
+    Object.assign(cfg, { tactic: F('btTactic').value, hist: +F('btHist').value, K: Math.round(num('btK', 10, 150, 40)), walk: +F('btWalk').value, cost: num('btCost', 0, 1, 0.05), risk: num('btRisk', 0.1, 10, 1), lev: num('btLev', 1, 50, 10), mode: F('btMode').value, gate: F('btGate').checked, forceFees: F('btForceFees').checked, give: num('btGive', 0.05, 5, 0.25), intra: F('btIntra').checked, chartExpert: F('btChartExp').checked });
     const cap = num('btCap', 100, 1e9, 10000); if (cap !== cfg.capital && !acct.trades.length && !acct.pos) { cfg.capital = cap; acct.eq = acct.peak = cap; }
-    cfg.manual = { thr: num('btThr', 0, 2, 0.1), h: +F('btHz').value, tp: num('btTp', 0, 10, 1.5), sl: num('btSl', 0.2, 10, 1), trail: num('btTrail', 0, 10, 0), be: num('btBe', 0, 10, 0), flip: F('btFlip').checked ? 1 : 0, ext: F('btExt').checked ? 1 : 0, agree: F('btAgree').checked ? 1 : 0 };
+    cfg.manual = { thr: num('btThr', 0, 2, 0.1), h: +F('btHz').value, tp: num('btTp', 0, 10, 1.5), sl: num('btSl', 0.2, 10, 1), trail: num('btTrail', 0, 10, 0), be: num('btBe', 0, 10, 0), flip: F('btFlip').checked ? 1 : 0, ext: F('btExt').checked ? 1 : 0, agree: F('btAgree').checked ? 1 : 0, fees: F('btFees').checked ? 1 : 0, give: num('btGive', 0.05, 5, 0.25) };
     $('#btManual').classList.toggle('off', cfg.mode !== 'manual'); save(true);
     const restart = before !== JSON.stringify([cfg.tactic, cfg.hist, cfg.K, cfg.walk, cfg.chartExpert]);
-    if (R.w && R.ready) { R.w.post({ type: 'config', cfg: { cost: cost(), risk: cfg.risk / 100, lev: cfg.lev, mode: cfg.mode, manual: Object.assign({}, cfg.manual) } }); }
+    if (R.w && R.ready) { R.w.post({ type: 'config', cfg: { cost: cost(), risk: cfg.risk / 100, lev: cfg.lev, mode: cfg.mode, manual: Object.assign({}, cfg.manual), forceFees: cfg.forceFees, give: cfg.give } }); }
     msg(restart && (R.on || R.busy) ? 'Réglages enregistrés : tactique, historique, voisins et indicateurs seront pris en compte au prochain démarrage.' : 'Réglages appliqués.');
     renderAll();
   }

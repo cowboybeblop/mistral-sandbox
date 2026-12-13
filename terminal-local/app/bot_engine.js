@@ -176,10 +176,12 @@ function BotEngineFactory() {
     return best;
   }
   /* ouverture : entrée au prix px, ATR a, horizon H */
-  function openPos(side, px, a, pol, H) {
+  /* cost : frais + glissement par côté (fraction). Ratio minimum 1:1 : l'objectif est au moins aussi loin que le stop.
+     pos.fee = prix à partir duquel les frais aller-retour sont remboursés (+ 0,02 % de marge). */
+  function openPos(side, px, a, pol, H, cost) {
     let sl = px - side * pol.sl * a; if (pol.trail > 0) { const tr = px - side * pol.trail * a; if (side * (tr - sl) > 0) sl = tr; }   // stop suiveur actif dès l'entrée
-    const tp = pol.tp > 0 ? px + side * pol.tp * a : 0;
-    return { side, entry: px, a, sl, sl0: sl, tp, tp0: tp, H, age: 0, best: px, ext: 0, moves: 0 };
+    const tp = pol.tp > 0 ? px + side * Math.max(pol.tp * a, Math.abs(px - sl)) : 0, c = cost || 0;
+    return { side, entry: px, a, sl, sl0: sl, tp, tp0: tp, H, H0: H, age: 0, best: px, ext: 0, moves: 0, fee: px * (1 + side * (2 * c + 0.0002)), paid: false, extFee: 0 };
   }
   /* un morceau de prix (bougie complète ou bougie en cours) postérieur à l'entrée : touche du stop ou de l'objectif EN VIGUEUR.
      Le stop est testé avant l'objectif (hypothèse prudente quand les deux sont touchés dans la même bougie). Retour : { exit, why } ou {} */
@@ -201,7 +203,16 @@ function BotEngineFactory() {
     const move = (v, why) => { if (s * (v - pos.sl) > 1e-12) { moves.push({ what: 'SL', from: pos.sl, to: v, why }); pos.sl = v; pos.moves++; } };
     if (pol.be > 0 && s * (pos.best - pos.entry) >= pol.be * pos.a) move(pos.entry * (1 + s * 2 * cost), 'gain ≥ ' + pol.be + ' ATR : point mort');
     if (pol.trail > 0) move(pos.best - s * pol.trail * pos.a, 'stop suiveur ' + pol.trail + ' ATR');
-    if (moves.length && (s > 0 ? b.c <= pos.sl : b.c >= pos.sl)) return { exit: b.c, why: 'stop protégé', moves };
+    /* stratégie « rembourser les frais puis laisser courir » : dès que le prix a dépassé le seuil de remboursement des frais,
+       le stop passe au moins à ce seuil, l'objectif est retiré, et le stop suit le meilleur prix à « give » % près */
+    if (pol.fees && pos.fee) {
+      if (!pos.paid && s * (pos.best - pos.fee) >= 0) {
+        pos.paid = true; move(pos.fee, 'frais remboursés : stop au seuil de remboursement');
+        if (pos.tp) { moves.push({ what: 'TP', from: pos.tp, to: 0, why: 'frais remboursés : on laisse courir' }); pos.tp = 0; }
+      }
+      if (pos.paid) move(Math.max(s * pos.fee, s * pos.best * (1 - s * (pol.give || 0.25) / 100)) * s, 'gain protégé : au plus ' + (pol.give || 0.25) + ' % rendus depuis le plus haut');
+    }
+    if (moves.length && (s > 0 ? b.c <= pos.sl : b.c >= pos.sl)) return { exit: b.c, why: pos.paid ? 'gain encaissé' : 'stop protégé', moves };
     return { moves };
   }
   /* clôture d'une bougie avec position ouverte : sig = décision du moteur à cette clôture (ou null). Retour : { exit, why } ou { moves } */
@@ -209,6 +220,8 @@ function BotEngineFactory() {
     pos.age++;
     if (pol.flip && sig && sig.side === -pos.side) return { exit: c, why: 'prévision retournée' };
     if (pos.age >= pos.H) {
+      /* frais pas encore remboursés mais trade en gain : on le garde plus longtemps (une fois, durée doublée) */
+      if (pol.fees && !pos.paid && pos.extFee < 1 && pos.side * (c - pos.entry) > 0) { pos.extFee++; const add = pos.H0 || pos.H; pos.H += add; return { moves: [{ what: 'durée', from: pos.H - add, to: pos.H, why: 'en gain mais frais pas encore remboursés : trade prolongé' }] }; }
       if (pol.ext && pos.ext < 2 && sig && sig.side === pos.side) { const add = sig.bars || sig.h; pos.H += add; pos.ext++; return { moves: [{ what: 'durée', from: pos.H - add, to: pos.H, why: 'prévision toujours favorable : prolongée de ' + add + ' bougie(s)' }] }; }
       return { exit: c, why: 'durée écoulée' };
     }
@@ -240,8 +253,8 @@ function BotEngineFactory() {
         if (r.exit !== undefined) close(i, r.exit, r.why);
       }
       if (!pos && i < b - 1) {
-        if (rnd) { let hh = opt.entries[i - a]; if (hh) { let sd; if (opt.sides) { const pr = opt.sides[sp++ % opt.sides.length]; sd = pr[0]; hh = pr[1]; } else sd = opt.rng() < 0.5 ? 1 : -1; pos = openPos(sd, C[i], A[i], pol2, hh); pos.i = i; pos.H0 = hh; } }
-        else { if (sig === undefined) sig = sigAt(i); if (sig) { pos = openPos(sig.side, C[i], A[i], pol2, sig.bars); pos.i = i; pos.H0 = sig.bars; if (entries) { entries[i - a] = sig.bars; sides.push([sig.side, sig.bars]); } } }
+        if (rnd) { let hh = opt.entries[i - a]; if (hh) { let sd; if (opt.sides) { const pr = opt.sides[sp++ % opt.sides.length]; sd = pr[0]; hh = pr[1]; } else sd = opt.rng() < 0.5 ? 1 : -1; pos = openPos(sd, C[i], A[i], pol2, hh, cost); pos.i = i; pos.H0 = hh; } }
+        else { if (sig === undefined) sig = sigAt(i); if (sig) { pos = openPos(sig.side, C[i], A[i], pol2, sig.bars, cost); pos.i = i; pos.H0 = sig.bars; if (entries) { entries[i - a] = sig.bars; sides.push([sig.side, sig.bars]); } } }
       }
       if (curve) curve[i - a] = eq;
     }
@@ -257,19 +270,19 @@ function BotEngineFactory() {
     const out = [];
     if (tactic === 'swing') {   // trades longs : stop large, objectif modeste, ratio R:R pas forcément favorable
       for (const thr of [0, 0.1, 0.25, 0.5]) for (const h of [0, 2, 3, 4, 5]) for (const tp of [0, 1, 1.5, 2.5]) for (const sl of [1.5, 2.5, 4]) for (const trail of [0, 1.5]) for (const be of [0, 1]) for (const flip of [0, 1]) for (const ext of [0, 1])
-        out.push({ thr, h, tp, sl, trail, be, flip, ext, agree: 0 });
+        for (const fees of [0, 1]) out.push({ thr, h, tp, sl, trail, be, flip, ext, agree: 0, fees, give: 0.25 });
       return out;
     }
     for (const thr of [0, 0.05, 0.1, 0.2, 0.35]) for (const h of [0, 1, 2, 3, 5]) for (const tp of [0, 1, 1.5, 2.5]) for (const sl of [0.75, 1.25, 2]) for (const trail of [0, 1]) for (const be of [0, 1]) for (const flip of [0, 1]) for (const ext of [0, 1])
-      out.push({ thr, h, tp, sl, trail, be, flip, ext, agree: 0 });
+      for (const fees of [0, 1]) out.push({ thr, h, tp, sl, trail, be, flip, ext, agree: 0, fees, give: 0.25 });
     return out;
   }
   function mutate(p, rng) {
     const q = Object.assign({}, p), j = (v, s, lo, hi) => Math.round(Math.min(hi, Math.max(lo, v + (rng() - 0.5) * 2 * s)) * 100) / 100;
-    switch (Math.floor(rng() * 8)) {
+    switch (Math.floor(rng() * 9)) {
       case 0: q.thr = j(q.thr, 0.08, 0, 1); break; case 1: q.h = Math.floor(rng() * 6); break; case 2: q.tp = rng() < 0.15 ? 0 : j(q.tp || 1.5, 0.6, 0.3, 5); break;
       case 3: q.sl = j(q.sl, 0.4, 0.3, 6); break; case 4: q.trail = rng() < 0.3 ? 0 : j(q.trail || 1, 0.4, 1, 4); break; case 5: q.be = rng() < 0.3 ? 0 : j(q.be || 1, 0.3, 0.5, 3); break;
-      case 6: q.flip = 1 - q.flip; break; default: q.agree = 1 - (q.agree || 0);
+      case 6: q.flip = 1 - q.flip; break; case 7: q.fees = 1 - (q.fees || 0); q.give = q.give || 0.25; break; default: q.agree = 1 - (q.agree || 0);
     }
     return q;
   }
@@ -380,7 +393,7 @@ function BotEngineFactory() {
     /* ---- calibration / hors échantillon ---- */
     function splits() { const n = st.c.length, a = st.ws + Math.min(300, Math.floor((n - st.ws) * 0.15)), sp = a + Math.floor((n - a) * 0.6); return { a, sp, b: n }; }
     async function searchPolicies(my, withProgress) {
-      const { a, sp } = splits(), cost = st.cfg.cost, G = grid(st.tactic).concat(S.search ? S.search.top.concat(S.search.cand ? [S.search.cand] : []) : []); let best = null, bs = -Infinity, t0 = Date.now(); const top = [];
+      const { a, sp } = splits(), cost = st.cfg.cost, G = grid(st.tactic).concat(S.search ? S.search.top.concat(S.search.cand ? [S.search.cand] : []) : []).map(p => st.cfg.forceFees ? Object.assign({}, p, { fees: 1, give: st.cfg.give || 0.25 }) : p); let best = null, bs = -Infinity, t0 = Date.now(); const top = [];
       for (let g = 0; g < G.length; g++) {
         if (my !== job) return;
         const r = simulate(st, a, sp, G[g], cost, { risk: st.cfg.risk, lev: st.cfg.lev }), o = objective(r);
@@ -391,7 +404,8 @@ function BotEngineFactory() {
       S.search = { best: best || G[0], score: bs, top: top.slice(0, 12).map(x => x[1]), tried: G.length, improved: 0, rngSeed: 7 };
       S.rand = null; st.nJudge = (st.nJudge || 0) + 1; evalHoldout();
     }
-    function policy() { return st.cfg.mode === 'manual' ? st.cfg.manual : S.search.best; }
+    const force = (p) => st.cfg.forceFees ? Object.assign({}, p, { fees: 1, give: st.cfg.give || 0.25 }) : p;
+    function policy() { return force(st.cfg.mode === 'manual' ? st.cfg.manual : S.search.best); }
     function evalHoldout() {
       const { a, sp, b } = splits(), pol = policy(), cost = st.cfg.cost, o = { risk: st.cfg.risk, lev: st.cfg.lev };
       const cal = simulate(st, a, sp, pol, cost, o), hold = simulate(st, sp, b, pol, cost, Object.assign({ curve: true, record: true, trades: true }, o));
@@ -517,7 +531,7 @@ function BotEngineFactory() {
         else if (m.type === 'append') append(m);
         else if (m.type === 'query') query(m);
         else if (m.type === 'config') {
-          const research = ['cost', 'risk', 'lev'].some(k => k in m.cfg && m.cfg[k] !== st.cfg[k]); Object.assign(st.cfg, m.cfg);
+          const research = ['cost', 'risk', 'lev', 'forceFees', 'give'].some(k => k in m.cfg && m.cfg[k] !== st.cfg[k]); Object.assign(st.cfg, m.cfg);
           if (research) { stopBg(); const my = ++job; searchPolicies(my, false).then(() => { if (my === job) { post({ type: 'ready', summary: summary(), note: 'Politique recherchée à nouveau avec les nouveaux frais.' }); startBg(); } }); }
           else { st.nJudge = (st.nJudge || 0) + 1; evalHoldout(); post({ type: 'ready', summary: summary() }); }
         }

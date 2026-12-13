@@ -126,3 +126,13 @@ VERSION V9.3 — CARNET ET DÉRIVÉS DONNÉS À LA PRÉDICTION
 - Carnet d'ordres (déséquilibre ±0,25 % et ±1 %, premier niveau, écart) et liquidations : pas d'historique chez Binance, donc mesurés
   automatiquement chaque seconde pendant que le terminal est ouvert et gardés dans le navigateur. La projection les utilise dès
   qu'il y a assez de bougies mesurées (≈ 200-250) ; avant, elle les ignore toute seule. Le carnet n'est pas reçu en mode léger (Top 5 / Top 100).
+
+VERSION V9.6 — REMBOURSER LES FRAIS PUIS LAISSER COURIR
+- Ratio minimum 1:1 : l'objectif n'est jamais plus près que le stop.
+- Stratégie « rembourser les frais puis laisser courir » (Réglages du bot > Comportement, cochée par défaut ; aussi dans la politique manuelle
+  et testée par la recherche de politique) : un trade en gain mais pas encore remboursé est prolongé (durée doublée une fois) ; dès que le prix
+  dépasse le seuil de remboursement des frais (aller-retour + 0,02 %), le stop passe à ce seuil, l'objectif est retiré et le stop suit le plus
+  haut en rendant au plus 0,25 % (réglable). Déplacements à la clôture des bougies, comme en simulation.
+- Vague de backtests : LANCER_VAGUE_BACKTEST.bat, ligne « set "ARCHIVES=…" » pour utiliser tes archives (study/importer_archives.js
+  convertit les zip/csv de data.binance.vision et les exports .json du terminal) ; périodes choisies automatiquement d'après les dates
+  (60 % pour choisir, 40 % pour vérifier).
