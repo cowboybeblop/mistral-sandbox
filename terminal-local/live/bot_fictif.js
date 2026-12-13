@@ -6,9 +6,14 @@
      3. trades recalculés avec le moteur du logiciel (app/strat_engine.js) : un trade terminé est inscrit pour de bon dans le journal,
         un trade en cours est une position ouverte ;
      4. portefeuille fictif séparé par stratégie (10 000 $ chacun ; risque, positions, levier, wallet saver, frais OKX) ;
-     5. écrit live/RAPPORT.md, live/journal_<tf>.csv, live/etat.json et les données du tableau de bord (docs/data/tableau.json à la racine du dépôt).
+     5. écrit live/RAPPORT.md, live/journal_<tf>.csv, live/etat.json et les données du tableau de bord (docs/data/tableau.json à la racine du dépôt) ;
+     6. VARIANTES EN TEST (config.json « variantes ») : mêmes signaux que les stratégies, mais portefeuille à part avec une taille de position différente :
+        « foule » = risque × 4/3 si le financement du perpétuel (moyenne des 3 derniers taux avant l'entrée) n'est pas du côté du trade
+        (achat : ≤ +0,01 % ; vente : ≥ +0,01 %), × 2/3 sinon, × 1 sans donnée (docs/FINANCEMENT_FILTRE.md, VERIF_3ANS.md) ;
+        « fraicheur » = risque × 4/3 si la crypto a fait ≤ 5 % dans le sens du trade sur les 7 jours avant la cassure, × 2/3 sinon (docs/PISTES_PORTEFEUILLE.md).
+        Financement : API des perpétuels Binance (fapi), sinon OKX (taux du swap USDT) ; mis en cache dans etat.json.
    Node 18+ (fetch intégré), sans dépendance. Données : API publique de Binance (data-api.binance.vision, données de marché seulement).
-   Hors ligne (tests) : BOT_DONNEES=<dossier CSV 4h> BOT_DONNEES_1H=<dossier CSV 1h> BOT_MAINTENANT=<date ISO> BOT_SORTIE=<dossier>. */
+   Hors ligne (tests) : BOT_DONNEES=<dossier CSV 4h> BOT_DONNEES_1H=<dossier CSV 1h> BOT_MAINTENANT=<date ISO> BOT_SORTIE=<dossier> [BOT_FINANCEMENT=<dossier CSV financement>]. */
 'use strict';
 const fs = require('fs'), path = require('path'), ST = require('../app/strat_engine.js');
 const DIR = __dirname, OUTD = process.env.BOT_SORTIE || DIR, PAGE = process.env.BOT_SORTIE ? path.join(OUTD, 'page') : path.join(DIR, '..', '..', 'docs');
@@ -39,6 +44,16 @@ function corrBTC(k, btc) { const bt = new Map(btc.map((x, i) => [x.time, i])), x
   for (let i = Math.max(1, k.length - 180); i < k.length; i++) { const b = bt.get(k[i].time); if (!b) continue; xs.push(Math.log(k[i].close / k[i - 1].close)); ys.push(Math.log(btc[b].close / btc[b - 1].close)); }
   const n = xs.length; if (n < 60) return NaN; const mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n; let c = 0, vx = 0, vy = 0;
   for (let i = 0; i < n; i++) { c += (xs[i] - mx) * (ys[i] - my); vx += (xs[i] - mx) ** 2; vy += (ys[i] - my) ** 2; } return vx && vy ? c / Math.sqrt(vx * vy) : NaN; }
+/* financement du perpétuel : moyenne des 3 derniers taux versés avant l'instant t (s) ; null si indisponible */
+async function financement(sym, t) {
+  if (OFF['4h']) { const d = process.env.BOT_FINANCEMENT; if (!d) return null; for (const nm of [sym, '1000' + sym]) { const f = path.join(d, `${nm}-funding.csv`); if (!fs.existsSync(f)) continue;
+      const F = fs.readFileSync(f, 'utf8').trim().split('\n').map(l => l.split(',').map(Number)).filter(r => r[0] < t && r[0] > t - 30 * 3600); if (F.length >= 3) return { f: F.slice(-3).reduce((a, r) => a + r[1], 0) / 3, src: 'archives Binance' }; } return null; }
+  for (const nm of [sym, '1000' + sym]) { try { const r = await fetch(`https://fapi.binance.com/fapi/v1/fundingRate?symbol=${nm}&startTime=${(t - 30 * 3600) * 1000}&endTime=${t * 1000}&limit=10`, { headers: { 'User-Agent': 'bot-fictif' } });
+      if (r.ok) { const a = (await r.json()).filter(x => x.fundingTime < t * 1000); if (a.length >= 3) return { f: a.slice(-3).reduce((s, x) => s + +x.fundingRate, 0) / 3, src: 'Binance' }; } } catch (e) { } }
+  try { const base = sym.replace(/USDT$/, ''), r = await fetch(`https://www.okx.com/api/v5/public/funding-rate-history?instId=${base}-USDT-SWAP&after=${t * 1000}&limit=3`, { headers: { 'User-Agent': 'bot-fictif' } });
+    if (r.ok) { const a = ((await r.json()).data || []).filter(x => +x.fundingTime < t * 1000); if (a.length >= 3) return { f: a.slice(0, 3).reduce((s, x) => s + +(x.realizedRate || x.fundingRate), 0) / 3, src: 'OKX' }; } } catch (e) { }
+  return null;
+}
 const fmtD = (t) => new Date(t * 1000).toISOString().slice(0, 16).replace('T', ' '), usd = (v) => (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('fr-FR', { maximumFractionDigits: 0 }) + ' $';
 const fmtP = (v) => v >= 1000 ? v.toFixed(1) : v >= 1 ? v.toFixed(4) : v.toPrecision(4);
 /* radar : à quelle distance (en ATR) chaque crypto suivie est-elle de déclencher un signal, sur la dernière bougie clôturée */
@@ -60,7 +75,7 @@ function radar(k, S, sym, rang) {
   for (const r of await topList()) { if (top.length >= CFG.top) break; if (r.sym === 'BTCUSDT') { top.push(r); continue; }
     const k = await candles(r.sym, '4h'); if (k.length < 400) { refus.push(`${r.base} (historique court)`); continue; } const c = corrBTC(k, btc4);
     if (!(c >= CFG.correlation_min)) { refus.push(`${r.base} (corrélation BTC ${Number.isFinite(c) ? c.toFixed(2) : '?'})`); continue; } top.push(r); }
-  const rangNow = new Map(top.map((r, i) => [r.sym, i + 1])), PAGE_DATA = { maj: Math.floor(NOW), debut: etat.debut, top: top.map(r => r.base), refus, strategies: [] }, RAP = [];
+  const rangNow = new Map(top.map((r, i) => [r.sym, i + 1])), PAGE_DATA = { maj: Math.floor(NOW), debut: etat.debut, top: top.map(r => r.base), refus, strategies: [], variantes: [] }, RAP = [], SIGNAUX = {};
   for (const S of CFG.strategies) {
     const tf = S.tf, TF = TFS[tf], E = etat.strategies[S.nom] = etat.strategies[S.nom] || { debut: Math.floor(NOW / TF) * TF, suivis: {}, journal: [] };
     for (const [i, r] of top.entries()) { const s = E.suivis[r.sym]; if (!s) E.suivis[r.sym] = { depuis: Math.floor(NOW / TF) * TF, jusqua: null, rang: i + 1 }; else { s.jusqua = null; s.rang = i + 1; } }
@@ -72,15 +87,18 @@ function radar(k, S, sym, rang) {
       const opt = { period: S.periode, mult: S.multiplicateur, cost: 0, from: 300, exit: 'mid', live: true, maxBars: maxB, stopATR: S.stop_atr ?? 0.5,
         pre: { minBeyond20: 0.3, trend200: true, antiClimax: !!S.anti_epuisement, trueBreak: !!S.vraie_cassure, fresh: S.premiere_cassure || 0, minVolR: S.volume_min || 0 } };
       if (S.protection_btc && sym !== 'BTCUSDT') { opt.exitFn = ST.btcGuard(k, btc); opt.exitWhy = 'protection BTC'; }
+      const n7 = 7 * 86400 / TF;
       for (const t of ST.trades(k, opt)) {
         if (t.tIn < Math.max(E.debut, s.depuis) || (s.jusqua && t.tIn >= s.jusqua)) continue;
         const enCours = t.j === n - 1 && /^durée/.test(t.why) && t.j - t.i < maxB, net = t.ret - 2 * (fees.taker + slip(rk));
-        const rec = { sym, rang: rk, tIn: t.tIn, side: t.side, entry: t.entry, sl: t.sl, stopDist: t.stopDist, tOut: t.tOut, exit: t.exit, why: t.why, ret: net, R: net / t.stopDist };
+        const frais = t.i > n7 ? t.side * (k[t.i - 1].close / k[t.i - 1 - n7].close - 1) * 100 <= 5 : null;
+        const rec = { sym, rang: rk, tIn: t.tIn, side: t.side, entry: t.entry, sl: t.sl, stopDist: t.stopDist, tOut: t.tOut, exit: t.exit, why: t.why, ret: net, R: net / t.stopDist, frais };
         if (enCours) ouverts.push(Object.assign(rec, { bougies: t.j - t.i, why: 'en cours' }));
         else if (!known.has(sym + ':' + t.tIn)) { E.journal.push(rec); known.add(sym + ':' + t.tIn); }
       }
     }
     E.journal.sort((a, b) => a.tIn - b.tIn);
+    SIGNAUX[S.nom] = { tf, TF, periode: S.periode, mult: S.multiplicateur, trades: E.journal.concat(ouverts), prix };
     const P = ST.portfolio([{ sym: '', tf, market: 'spot', trades: E.journal.concat(ouverts.map(o => Object.assign({}, o, { tOut: NOW }))).map(t => Object.assign({ rank: t.rang }, t)) }],
       { capital: CFG.capital, risk: CFG.risque_pct, maxPos: CFG.positions_max, lev: CFG.levier_max, cost: 0, ws: CFG.wallet_saver_pct / 100 });
     const st = P.stats, fermes = P.trades.filter(t => t.why !== 'en cours'), opens = P.trades.filter(t => t.why === 'en cours'), pris = new Set(P.trades.map(t => t.sym + ':' + t.tIn));
@@ -102,6 +120,37 @@ function radar(k, S, sym, rang) {
       radar: radarL.map(r => Object.assign(r, { pos: opens.some(o => o.sym === r.sym) })).sort((a, b) => (a.bloque !== 0) - (b.bloque !== 0) || a.dist - b.dist) });
     console.log(`[${S.nom}] passage ${fmtD(NOW)} : total ${usd(st.capital)} (WS ${usd(st.ws)}), ${opens.length} position(s) ouverte(s), ${fermes.length} trade(s) terminé(s)`);
   }
+  /* ---------- variantes en test : mêmes signaux, autre taille de position, portefeuille à part ---------- */
+  const FIN = etat.financement = etat.financement || {}; let finKo = 0;
+  const RAPV = [];
+  for (const V of CFG.variantes || []) {
+    const sig = []; for (const nm of V.sources) { const G = SIGNAUX[nm]; if (!G) continue; for (const t of G.trades) sig.push(Object.assign({}, t, { tf: G.tf, TF: G.TF, periode: G.periode, mult0: G.mult, prixNow: G.prix[t.sym] })); }
+    for (const t of sig) {
+      const tE = t.tIn + t.TF, key = t.sym + ':' + tE;   // entrée à la clôture de la bougie de signal
+      if (V.taille === 'foule' && !FIN[key]) { const r = await financement(t.sym, tE); if (r) FIN[key] = r; else finKo++; }
+      const fz = FIN[key], contre = fz ? t.side * (fz.f - 0.0001) <= 0 : null;
+      t.mult = V.taille === 'foule' ? (contre === null ? 1 : contre ? 4 / 3 : 2 / 3) : V.taille === 'fraicheur' ? (t.frais === null ? 1 : t.frais ? 4 / 3 : 2 / 3) : 1;
+      t.info = V.taille === 'foule' ? (contre === null ? 'financement inconnu' : `financement ${(fz.f * 100).toFixed(4)} % (${fz.src}) : foule ${contre ? 'pas du côté du trade' : 'du même côté'}`) : t.frais === null ? '' : t.frais ? 'cassure fraîche' : 'cassure non fraîche';
+      t.tInC = t.tIn; t.tIn = tE; if (t.why !== 'en cours') t.tOut += t.TF; else t.tOut = NOW;   // heures réelles d'entrée et de sortie (4h et 1h mélangées)
+    }
+    sig.sort((a, b) => a.tIn - b.tIn);
+    const P = ST.portfolio([{ sym: '', tf: V.sources.join('+'), market: 'spot', trades: sig.map(t => Object.assign({ rank: t.rang }, t)) }],
+      { capital: CFG.capital, risk: V.risque_pct, maxPos: V.positions_max, lev: CFG.levier_max, cost: 0, ws: CFG.wallet_saver_pct / 100 });
+    const st = P.stats, fermes = P.trades.filter(t => t.why !== 'en cours'), opens = P.trades.filter(t => t.why === 'en cours');
+    const back = (t) => ({ sym: t.sym, tf: t.tf, periode: t.periode, mult: t.mult0, side: t.side, tIn: t.tInC, tOut: t.why === 'en cours' ? NOW : t.tOut - t.TF, entry: t.entry, sl: t.sl, exit: t.exit, why: t.why, R: t.R, pnl: t.pnl, risque: +(V.risque_pct * t.mult).toFixed(2), info: t.info, prix: t.prixNow, bougies: t.bougies });
+    const slug = V.nom.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').toLowerCase();
+    fs.writeFileSync(path.join(OUTD, `journal_variante_${slug}.csv`), ['entree_utc,crypto,tf,sens,prix_entree,stop,sortie_utc,prix_sortie,raison,R,risque_pct,detail,resultat_usd'].concat(fermes.map(t => { const b = back(t);
+      return [fmtD(b.tIn), b.sym, b.tf, b.side > 0 ? 'achat' : 'vente', b.entry, b.sl.toFixed(6), fmtD(b.tOut), b.exit, `"${b.why}"`, b.R.toFixed(3), b.risque, `"${b.info}"`, t.pnl.toFixed(2)].join(','); })).join('\n') + '\n');
+    const curve = [{ t: etat.debut, v: CFG.capital, ws: 0 }].concat(P.curve.filter(p => p.time).map(p => ({ t: p.time, v: +p.value.toFixed(2), ws: +(p.ws || 0).toFixed(2) })));
+    PAGE_DATA.variantes.push({ nom: V.nom, tf: V.sources.join(' + '), desc: V.description, periode: SIGNAUX[V.sources[0]].periode, mult: SIGNAUX[V.sources[0]].mult, reference: V.reference, debut: etat.debut,
+      stats: { total: st.capital, ws: st.ws, trading: st.trading, ret: st.ret, maxDD: st.maxDD, n: fermes.length, win: fermes.length ? fermes.filter(t => t.pnl > 0).length / fermes.length : null, avgR: fermes.length ? fermes.reduce((a, t) => a + t.R, 0) / fermes.length : null },
+      curve, ouvertes: opens.map(back), trades: fermes.slice(-60).reverse().map(back) });
+    RAPV.push(`| ${V.nom} | **${usd(st.capital)}** | ${(st.ret >= 0 ? '+' : '') + (st.ret * 100).toFixed(1)} % | ${(st.maxDD * 100).toFixed(1)} % | ${fermes.length} | ${opens.length} | ${V.reference} |`);
+    console.log(`[variante ${V.nom}] total ${usd(st.capital)}, ${opens.length} position(s) ouverte(s), ${fermes.length} trade(s) terminé(s)`);
+  }
+  if (finKo) console.log(`financement indisponible pour ${finKo} trade(s) : taille normale (× 1) en attendant`);
+  PAGE_DATA.financementKo = finKo;
+  if (RAPV.length) RAP.push('## Variantes en test (même signaux, autre taille de position)\n', '| Variante | Total | Résultat | Pire baisse | Trades terminés | Ouvertes | À comparer avec |', '|---|---|---|---|---|---|---|', ...RAPV, finKo ? `\nFinancement indisponible pour ${finKo} trade(s) : taille normale en attendant.\n` : '');
   etat.passages++; etat.dernier = Math.floor(NOW);
   fs.writeFileSync(F_ETAT, JSON.stringify(etat, null, 1));
   fs.writeFileSync(F_RAP, [`# Bot de trading fictif — rapport\n`, `**Dernier passage : ${fmtD(NOW)} UTC** · démarré le ${fmtD(etat.debut)} UTC · ${etat.passages} passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de ${usd(CFG.capital)} (risque ${CFG.risque_pct} %, ${CFG.positions_max} positions max, levier max ${CFG.levier_max}, wallet saver ${CFG.wallet_saver_pct} %, frais OKX).\n`,

@@ -27,7 +27,7 @@
 </head>
 <body><main>
 <div class="top"><h1>Bot de trading fictif</h1><span id="maj" class="mut">chargement…</span></div>
-<div class="mut">Simulation en direct avec les prix réels de Binance — <b>aucun ordre réel</b>. Stratégies Bollinger 4h et 1h sur le top 30 du moment, un portefeuille fictif de 10 000 $ par stratégie, frais OKX. Mise à jour toutes les heures ; la page se recharge seule.</div>
+<div class="mut">Simulation en direct avec les prix réels de Binance — <b>aucun ordre réel</b>. Stratégies Bollinger 4h et 1h sur le top 30 du moment, un portefeuille fictif de 10 000 $ par stratégie, frais OKX. Onglet « Variantes » : les mêmes signaux avec une autre taille de position, en test. Mise à jour toutes les heures ; la page se recharge seule.</div>
 <div class="card" id="resume"></div>
 <div class="tabs" id="tabs"></div>
 <div id="strat"></div>
@@ -37,7 +37,8 @@
 <script>
 const usd = v => (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('fr-FR', { maximumFractionDigits: 0 }) + ' $', pc = (v, d = 1) => (v >= 0 ? '+' : '') + (v * 100).toFixed(d).replace('.', ',') + ' %';
 const dt = t => new Date(t * 1000).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }), px = v => v >= 1000 ? v.toFixed(1) : v >= 1 ? v.toFixed(4) : v.toPrecision(4);
-const cls = v => v >= 0 ? 'up' : 'dn'; let D = null, cur = 0;
+const cls = v => v >= 0 ? 'up' : 'dn'; let D = null, cur = 0, vcur = 0;
+const sel = () => cur === 'v' ? (D.variantes || [])[vcur] : D.strategies[cur];
 function chart(c) {
   if (!c || c.length < 2) return '<div class="mut">La courbe apparaîtra après les premiers trades.</div>';
   const W = 1000, H = 260, t0 = c[0].t, t1 = c[c.length - 1].t || t0 + 1, vs = c.map(p => p.v), lo = Math.min(...vs, 10000) * 0.99, hi = Math.max(...vs, 10000) * 1.01, wsMax = Math.max(1, ...c.map(p => p.ws));
@@ -51,13 +52,14 @@ function render() {
   document.getElementById('maj').textContent = 'Dernier passage : ' + new Date(D.maj * 1000).toLocaleString('fr-FR') + ' · démarré le ' + new Date(D.debut * 1000).toLocaleDateString('fr-FR');
   const tot = S.reduce((a, s) => a + s.stats.total, 0), ws = S.reduce((a, s) => a + s.stats.ws, 0), cap0 = 10000 * S.length;
   document.getElementById('resume').innerHTML = `<h2>Ensemble des stratégies</h2><div class="kpis"><div class="kpi"><span>Total</span><b>${usd(tot)}</b></div><div class="kpi"><span>Résultat</span><b class="${cls(tot - cap0)}">${pc(tot / cap0 - 1)}</b></div><div class="kpi ws"><span>Wallet saver</span><b>${usd(ws)}</b></div><div class="kpi"><span>Positions ouvertes</span><b>${S.reduce((a, s) => a + s.ouvertes.length, 0)}</b></div></div>`;
-  document.getElementById('tabs').innerHTML = S.map((s, i) => `<button class="${i === cur ? 'on' : ''}" onclick="cur=${i};render()">Stratégie ${s.nom}</button>`).join('');
-  const s = S[cur], st = s.stats;
-  document.getElementById('strat').innerHTML = `<div class="card"><h2>Stratégie ${s.nom}</h2><div class="mut" style="font-size:12px">${s.desc}</div>
+  const VV = D.variantes || []; if (cur === 'v' && !VV.length) cur = 0;
+  document.getElementById('tabs').innerHTML = S.map((s, i) => `<button class="${i === cur ? 'on' : ''}" onclick="cur=${i};render()">Stratégie ${s.nom}</button>`).join('') + (VV.length ? `<button class="${cur === 'v' ? 'on' : ''}" onclick="cur='v';render()">Variantes (test)</button>` : '');
+  const V = cur === 'v', s = sel(), st = s.stats;
+  document.getElementById('strat').innerHTML = (V ? varCard(S, VV) : '') + `<div class="card"><h2>${V ? 'Variante' : 'Stratégie'} ${s.nom}</h2><div class="mut" style="font-size:12px">${s.desc}</div>
     <div class="kpis"><div class="kpi"><span>Total</span><b>${usd(st.total)}</b></div><div class="kpi ws"><span>Wallet saver</span><b>${usd(st.ws)}</b></div><div class="kpi"><span>Résultat</span><b class="${cls(st.ret)}">${pc(st.ret)}</b></div><div class="kpi"><span>Pire baisse</span><b class="dn">${pc(-st.maxDD)}</b></div>
     <div class="kpi"><span>Trades terminés</span><b>${st.n}</b></div><div class="kpi"><span>Gagnants</span><b>${st.win === null ? '—' : Math.round(st.win * 100) + ' %'}</b></div><div class="kpi"><span>Moyenne par trade</span><b class="${cls(st.avgR || 0)}">${st.avgR === null ? '—' : (st.avgR >= 0 ? '+' : '') + st.avgR.toFixed(2) + ' R'}</b></div></div>${chart(s.curve)}</div>
-    ${radarCard(s)}<div class="card"><h2>Positions ouvertes (${s.ouvertes.length})</h2>${s.ouvertes.length ? '<div class="hint">Touchez une ligne pour voir le graphique.</div>' : ''}${s.ouvertes.length ? `<div class="scroll"><table><tr><th>Crypto</th><th>Sens</th><th>Entrée</th><th>Prix d’entrée</th><th>Stop</th><th>Dernier prix</th><th>Depuis</th><th>Latent</th></tr>${s.ouvertes.map((o, i) => `<tr class="clic" onclick="voir('o',${i})"><td>${o.sym.replace('USDT', '')}</td><td class="${o.side > 0 ? 'up' : 'dn'}">${o.side > 0 ? 'Achat' : 'Vente'}</td><td>${dt(o.tIn)}</td><td>${px(o.entry)}</td><td>${px(o.sl)}</td><td>${px(o.prix)}</td><td>${o.bougies} b.</td><td class="${cls(o.R)}">${(o.R >= 0 ? '+' : '') + o.R.toFixed(2)} R · ${usd(o.pnl)}</td></tr>`).join('')}</table></div>` : '<div class="mut">Aucune position ouverte pour l’instant.</div>'}${s.ignores ? `<div class="mut" style="font-size:12px">${s.ignores} signal(aux) non pris : positions max atteintes.</div>` : ''}</div>
-    <div class="card"><h2>Derniers trades terminés</h2>${s.trades.length ? '<div class="hint">Touchez une ligne pour voir le graphique.</div>' : ''}${s.trades.length ? `<div class="scroll"><table><tr><th>Crypto</th><th>Sens</th><th>Entrée</th><th>Sortie</th><th>Raison</th><th>R</th><th>Résultat</th></tr>${s.trades.map((t, i) => `<tr class="clic" onclick="voir('t',${i})"><td>${t.sym.replace('USDT', '')}</td><td class="${t.side > 0 ? 'up' : 'dn'}">${t.side > 0 ? 'Achat' : 'Vente'}</td><td>${dt(t.tIn)}</td><td>${dt(t.tOut)}</td><td>${t.why}</td><td class="${cls(t.R)}">${(t.R >= 0 ? '+' : '') + t.R.toFixed(2)}</td><td class="${cls(t.pnl)}">${usd(t.pnl)}</td></tr>`).join('')}</table></div>` : '<div class="mut">Pas encore de trade terminé.</div>'}</div>`;
+    ${radarCard(s)}<div class="card"><h2>Positions ouvertes (${s.ouvertes.length})</h2>${s.ouvertes.length ? '<div class="hint">Touchez une ligne pour voir le graphique.</div>' : ''}${s.ouvertes.length ? `<div class="scroll"><table><tr><th>Crypto</th><th>Sens</th><th>Entrée</th><th>Prix d’entrée</th><th>Stop</th><th>Dernier prix</th><th>Depuis</th><th>Latent</th>${V ? '<th>Risque</th><th>Détail</th>' : ''}</tr>${s.ouvertes.map((o, i) => `<tr class="clic" onclick="voir('o',${i})"><td>${o.sym.replace('USDT', '')}${V ? ' <span class="mut">' + o.tf + '</span>' : ''}</td><td class="${o.side > 0 ? 'up' : 'dn'}">${o.side > 0 ? 'Achat' : 'Vente'}</td><td>${dt(o.tIn)}</td><td>${px(o.entry)}</td><td>${px(o.sl)}</td><td>${px(o.prix)}</td><td>${o.bougies} b.</td><td class="${cls(o.R)}">${(o.R >= 0 ? '+' : '') + o.R.toFixed(2)} R · ${usd(o.pnl)}</td>${V ? `<td>${o.risque} %</td><td class="mut" style="text-align:left">${o.info}</td>` : ''}</tr>`).join('')}</table></div>` : '<div class="mut">Aucune position ouverte pour l’instant.</div>'}${s.ignores ? `<div class="mut" style="font-size:12px">${s.ignores} signal(aux) non pris : positions max atteintes.</div>` : ''}</div>
+    <div class="card"><h2>Derniers trades terminés</h2>${s.trades.length ? '<div class="hint">Touchez une ligne pour voir le graphique.</div>' : ''}${s.trades.length ? `<div class="scroll"><table><tr><th>Crypto</th><th>Sens</th><th>Entrée</th><th>Sortie</th><th>Raison</th><th>R</th><th>Résultat</th>${V ? '<th>Risque</th><th>Détail</th>' : ''}</tr>${s.trades.map((t, i) => `<tr class="clic" onclick="voir('t',${i})"><td>${t.sym.replace('USDT', '')}${V ? ' <span class="mut">' + t.tf + '</span>' : ''}</td><td class="${t.side > 0 ? 'up' : 'dn'}">${t.side > 0 ? 'Achat' : 'Vente'}</td><td>${dt(t.tIn)}</td><td>${dt(t.tOut)}</td><td>${t.why}</td><td class="${cls(t.R)}">${(t.R >= 0 ? '+' : '') + t.R.toFixed(2)}</td><td class="${cls(t.pnl)}">${usd(t.pnl)}</td>${V ? `<td>${t.risque} %</td><td class="mut" style="text-align:left">${t.info}</td>` : ''}</tr>`).join('')}</table></div>` : '<div class="mut">Pas encore de trade terminé.</div>'}</div>`;
   document.getElementById('topl').innerHTML = D.top.map((b, i) => `<span>${i + 1}. ${b}</span>`).join('');
   document.getElementById('refus').textContent = D.refus.length ? 'Écartées : ' + D.refus.join(', ') : '';
 }
@@ -73,7 +75,7 @@ async function klines(sym, tf, t0, t1) {
   throw err;
 }
 async function voir(kind, i) {
-  const S = D.strategies[cur], t = kind === 'o' ? S.ouvertes[i] : S.trades[i], tf = S.tf, TF = TFS[tf] || 14400, P = S.periode || 65, M = S.mult || 2.9;
+  const S = sel(), t = kind === 'o' ? S.ouvertes[i] : S.trades[i], tf = t.tf || S.tf, TF = TFS[tf] || 14400, P = t.periode || S.periode || 65, M = t.mult || S.mult || 2.9;
   const ouvert = kind === 'o', tOut = ouvert ? D.maj : t.tOut, avant = 60, apres = ouvert ? 0 : 15;
   const box = document.getElementById('popc'); document.getElementById('pop').classList.add('on');
   const titre = `<h2>${t.sym.replace('USDT', '')} · ${t.side > 0 ? '<span class="up">Achat</span>' : '<span class="dn">Vente</span>'} · ${tf} ${ouvert ? '· <span class="mut">en cours</span>' : ''}</h2>`;
@@ -103,6 +105,15 @@ async function voir(kind, i) {
   box.innerHTML = titre + info + svg;
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') fermer(); });
+/* variantes en test : comparaison avec les stratégies du bot, puis détail de la variante choisie */
+function varCard(S, VV) {
+  const ref = (v) => S.find(s => 'Stratégie ' + s.nom === v.reference);
+  const row = (x, isV) => { const st = x.stats, r = isV ? ref(x) : null, d = r ? st.ret - r.stats.ret : null;
+    return `<tr${isV ? ' class="clic"' : ''}${isV ? ` onclick="vcur=${VV.indexOf(x)};render()"` : ''}><td>${isV ? (VV.indexOf(x) === vcur ? '▶ ' : '') + '<b>' + x.nom + '</b>' : 'Stratégie ' + x.nom}</td><td>${usd(st.total)}</td><td class="${cls(st.ret)}">${pc(st.ret)}</td><td class="dn">${pc(-st.maxDD)}</td><td>${st.n}</td><td>${st.win === null ? '—' : Math.round(st.win * 100) + ' %'}</td><td>${x.ouvertes.length}</td><td>${r ? `<span class="${cls(d)}">${(d >= 0 ? '+' : '') + (d * 100).toFixed(1).replace('.', ',')} pts</span> <span class="mut">vs ${r.nom}</span>` : '—'}</td></tr>`; };
+  return `<div class="card"><h2>Variantes en test</h2><div class="hint">Mêmes signaux que les stratégies du bot, mais une autre taille de position et un portefeuille à part de 10 000 $. Elles servent à vérifier en direct des règles que les tests passés ne peuvent pas trancher (voir docs NOUVELLES_PISTES et VERIF_3ANS). Touchez une variante pour son détail.</div>
+    <div class="scroll"><table><tr><th>Portefeuille</th><th>Total</th><th>Résultat</th><th>Pire baisse</th><th>Trades</th><th>Gagnants</th><th>Ouvertes</th><th>Écart avec la référence</th></tr>${S.map(x => row(x, false)).join('')}${VV.map(x => row(x, true)).join('')}</table></div>
+    ${D.financementKo ? `<div class="mut" style="font-size:12px;margin-top:6px">Financement indisponible pour ${D.financementKo} trade(s) : taille normale en attendant.</div>` : ''}</div>`;
+}
 /* radar : qui est le plus proche de casser sa bande et de déclencher un trade */
 let radarAll = false;
 const coulR = d => d <= 1 ? '#ef5350' : d <= 2.5 ? '#ff9800' : d <= 4 ? '#f7c948' : '#4fc3f7';
@@ -121,7 +132,7 @@ function radarCard(S) {
     ${vis.map(ligne).join('')}<div style="margin-top:8px"><button class="x" style="float:none" onclick="radarAll=!radarAll;render()">${radarAll ? 'Voir les 8 plus proches' : `Voir les ${R.length} cryptos (dont ${R.length - libres.length} bloquées)`}</button></div></div>`;
 }
 async function voirRadar(i) {
-  const S = D.strategies[cur], r = S.radar[i], tf = S.tf, TF = TFS[tf] || 14400, P = S.periode || 65, M = S.mult || 2.9, nb = 120;
+  const S = sel(), r = S.radar[i], tf = S.tf, TF = TFS[tf] || 14400, P = S.periode || 65, M = S.mult || 2.9, nb = 120;
   const box = document.getElementById('popc'); document.getElementById('pop').classList.add('on');
   const titre = `<h2>${r.sym.replace('USDT', '')} · ${tf} · ${r.s > 0 ? '<span class="up">guette la cassure haute</span>' : '<span class="dn">guette la cassure basse</span>'}</h2>`;
   box.innerHTML = titre + '<div class="mut">Chargement des bougies…</div>';

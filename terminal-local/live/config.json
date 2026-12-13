@@ -14,5 +14,13 @@
     { "nom": "4h", "tf": "4h", "periode": 65, "multiplicateur": 2.9, "duree_max": 40, "stop_atr": 0.5, "anti_epuisement": true, "vraie_cassure": true, "premiere_cassure": 25, "volume_min": 0, "protection_btc": false },
     { "nom": "1h", "tf": "1h", "periode": 260, "multiplicateur": 2.9, "duree_max": 160, "stop_atr": 2, "anti_epuisement": true, "vraie_cassure": true, "premiere_cassure": 100, "volume_min": 2, "protection_btc": false }
   ],
+  "variantes": [
+    { "nom": "4h foule", "sources": ["4h"], "taille": "foule", "risque_pct": 0.75, "positions_max": 5, "reference": "Stratégie 4h",
+      "description": "Mêmes trades que la stratégie 4h. Risque 1 % quand la foule (financement du perpétuel) n'est pas du côté du trade, 0,5 % quand elle l'est, 0,75 % sans donnée. Validée au test 2026 ; sur 2024-2026 : +246 % contre +201 % (écart pas encore distinguable du hasard)." },
+    { "nom": "1h foule", "sources": ["1h"], "taille": "foule", "risque_pct": 0.75, "positions_max": 5, "reference": "Stratégie 1h",
+      "description": "Mêmes trades que la stratégie 1h. Risque 1 % quand la foule n'est pas du côté du trade, 0,5 % quand elle l'est. Échec de justesse au test 2026 ; sur 2024-2026 : +128 % contre +97 %." },
+    { "nom": "4h + 1h fraîcheur", "sources": ["4h", "1h"], "taille": "fraicheur", "risque_pct": 0.5, "positions_max": 8, "reference": "Stratégie 4h",
+      "description": "Trades 4h et 1h dans un seul portefeuille de 8 places. Risque 0,67 % si la cassure arrive après ≤ 5 % de mouvement sur 7 jours, 0,33 % sinon. Échec de justesse au test 2026 ; sur 2024-2026 : +245 % contre +201 % pour la 4h seule." }
+  ],
   "frais": { "maker": 0.0008, "taker": 0.001, "glissement_top10": 0.0001, "glissement": 0.0003 }
 }

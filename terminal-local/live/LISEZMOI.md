@@ -17,6 +17,18 @@ Le bot applique les deux stratégies conseillées du logiciel, **4h et 1h**, en 
    - `journal_4h.csv`, `journal_1h.csv` : tous les trades ;
    - `etat.json` : la mémoire du bot.
 
+## Variantes en test (onglet « Variantes » du tableau de bord)
+
+Elles reprennent **exactement les signaux** des stratégies 4h et 1h, mais avec une autre taille de position et **un portefeuille à part** de 10 000 $. Elles ne changent rien au bot.
+
+| Variante | Règle | Pourquoi |
+|---|---|---|
+| 4h foule | Risque 1 % quand la foule n’est pas du côté du trade, 0,5 % quand elle l’est (0,75 % sans donnée). « Foule » = moyenne des 3 derniers taux de financement du perpétuel avant l’entrée ; achat favorable si ≤ +0,01 %, vente favorable si ≥ +0,01 %. | Validée au test 2026 ; 2024-2026 : +246 % contre +201 %. |
+| 1h foule | Même règle sur la stratégie 1h. | Échec de justesse en 2026 ; 2024-2026 : +128 % contre +97 %. |
+| 4h + 1h fraîcheur | Trades 4h et 1h dans un seul portefeuille de 8 places ; risque 0,67 % si la crypto a fait ≤ 5 % dans le sens du trade sur 7 jours, 0,33 % sinon. | Échec de justesse en 2026 ; 2024-2026 : +245 % contre +201 % pour la 4h seule. |
+
+Aucun de ces écarts n’est encore distinguable du hasard (`docs/VERIF_3ANS.md`) : c’est le but du suivi en direct. Le financement est lu sur l’API des perpétuels Binance, sinon sur OKX, et gardé dans `etat.json`. Si aucune des deux ne répond (serveurs GitHub aux États-Unis), le trade garde la taille normale et le tableau de bord le signale. Journaux : `journal_variante_*.csv`. Réglages : `"variantes"` dans `config.json`.
+
 ## Le mettre en marche
 
 1. Fusionner la branche dans `main` : GitHub ne lance les tâches programmées que depuis la branche par défaut.
