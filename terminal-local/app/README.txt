@@ -230,3 +230,7 @@ VERSION V9.20 — 1H AMÉLIORÉE (AUTOCRITIQUE) ET ENTRÉE 1H DES TRADES 4H
 - Stratégie Bollinger : réglages « stop = bougie + X ATR », « durée max » et « volume de cassure ≥ X × la moyenne 24 bougies ».
   Nouvelle stratégie prête « ★ 1h » (260 × 2,9 + filtres, volume ≥ 2 ×, stop 2 ATR, 160 bougies). Études : docs/AUTOCRITIQUE_1H.md,
   docs/ENTREE_1H.md (placer l'entrée 4h en 1h n'apporte rien).
+
+VERSION V9.21 — « PREMIÈRE CASSURE » (3E AUTOCRITIQUE, GARDE-FOUS ANTI-SURAPPRENTISSAGE)
+- Réglage « première cassure » : aucune clôture au-delà de la bande dans les N bougies précédentes (25 en 4h, 100 en 1h, activé dans les
+  stratégies ★ et dans le bot en direct). 4h : +140 % → +156 % depuis juillet 2024 ; 1h : +60 % → +90 %. Étude : docs/AUTOCRITIQUE_1H_3.md.

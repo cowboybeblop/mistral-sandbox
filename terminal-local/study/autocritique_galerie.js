@@ -5,7 +5,7 @@
    Usage : node study/autocritique_galerie.js <dossier CSV 4h> <univers.json> <dossier de sortie> */
 'use strict';
 const fs = require('fs'), path = require('path'), ST = require('../app/strat_engine.js');
-const [DIR, UFILE, OUTD] = process.argv.slice(2), NW = +(process.argv[5] || 20), NL = +(process.argv[6] || 50), FILT2 = process.argv[7] === 'filtres', PER = +(process.argv[8] || 10), COLS = PER > 10 ? 4 : 2, U = JSON.parse(fs.readFileSync(UFILE, 'utf8')), A0 = Date.UTC(2024, 6, 1) / 1000, A1 = Date.UTC(2026, 0, 1) / 1000, nn = Number.isFinite;
+const [DIR, UFILE, OUTD] = process.argv.slice(2), NW = +(process.argv[5] || 20), NL = +(process.argv[6] || 50), FILT2 = process.argv[7] === 'filtres', PER = +(process.argv[8] || 10), COLS = PER > 10 ? 4 : 2, U = JSON.parse(fs.readFileSync(UFILE, 'utf8')), A0 = process.env.GAL_A0 ? Date.parse(process.env.GAL_A0) / 1000 : Date.UTC(2024, 6, 1) / 1000, A1 = process.env.GAL_A1 ? Date.parse(process.env.GAL_A1) / 1000 : Date.UTC(2026, 0, 1) / 1000, nn = Number.isFinite;
 const rankOf = (sym, t) => { const L = U[String(new Date(t * 1000).getUTCFullYear())]; if (!L) return 0; const r = L.indexOf(sym); return r < 0 ? 0 : r + 1; };
 const ema = (a, p) => { const o = new Array(a.length).fill(NaN), k = 2 / (p + 1); let e = NaN; for (let i = 0; i < a.length; i++) { e = nn(e) ? e + k * (a[i] - e) : a[i]; if (i >= p - 1) o[i] = e; } return o; };
 let seed = 11; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
@@ -14,7 +14,7 @@ const GTF = process.env.GAL_TF || '4h', GP = +(process.env.GAL_P || 65), GMAX = 
 for (const f of fs.readdirSync(DIR).filter(f => f.endsWith(`-${GTF}.csv`))) {
   const sym = f.split('-')[0], r = fs.readFileSync(path.join(DIR, f), 'utf8').trim().split('\n').map(l => l.split(',').map(Number)).filter(x => x[4] > 0); if (r.length < 400) continue;
   const k = r.map(x => ({ time: x[0], open: x[1], high: x[2], low: x[3], close: x[4], volume: x[5] }));
-  ST.trades(k, { period: GP, mult: 2.9, cost: 0, from: GTF === '1h' ? 1000 : 300, maxBars: GMAX, exit: 'mid', pre: FILT2 ? { minBeyond20: 0.3, trend200: true, antiClimax: true } : { minBeyond20: 0.3, trend200: true } }).forEach(t => {
+  ST.trades(k, { period: GP, mult: 2.9, cost: 0, from: GTF === '1h' ? 1000 : 300, maxBars: GMAX, stopATR: +(process.env.GAL_SL || 0.5), exit: 'mid', pre: FILT2 ? Object.assign({ minBeyond20: 0.3, trend200: true, antiClimax: true }, process.env.GAL_TB ? { trueBreak: true } : {}, process.env.GAL_VOL ? { minVolR: +process.env.GAL_VOL } : {}) : { minBeyond20: 0.3, trend200: true } }).forEach(t => {
     if (t.tIn < A0 || t.tIn >= A1) return; const rk = rankOf(sym, t.tIn); if (!rk || rk > 30) return;
     const net = t.ret - 2 * (0.001 + (rk <= 10 ? 0.0001 : 0.0003)); T.push(Object.assign({}, t, { sym, rk, R: net / t.stopDist, r, k })); });
 }

@@ -58,7 +58,7 @@ const fmtP = (v) => v >= 1000 ? v.toFixed(1) : v >= 1 ? v.toFixed(4) : v.toPreci
   for (const [sym, s] of Object.entries(etat.suivis)) {
     const k = sym === 'BTCUSDT' ? btc : (top.find(r => r.sym === sym) || {}).k || await candles(sym); if (k.length < 400) continue;
     prix[sym] = k[k.length - 1].close; const n = k.length, rk = s.rang || 30;
-    const opt = { period: S.periode, mult: S.multiplicateur, cost: 0, from: 300, exit: 'mid', live: true, pre: { minBeyond20: 0.3, trend200: true, antiClimax: S.anti_epuisement, trueBreak: S.vraie_cassure } };
+    const opt = { period: S.periode, mult: S.multiplicateur, cost: 0, from: 300, exit: 'mid', live: true, pre: { minBeyond20: 0.3, trend200: true, antiClimax: S.anti_epuisement, trueBreak: S.vraie_cassure, fresh: S.premiere_cassure || 0 } };
     if (CFG.protection_btc && sym !== 'BTCUSDT') { opt.exitFn = ST.btcGuard(k, btc); opt.exitWhy = 'protection BTC'; }
     for (const t of ST.trades(k, opt)) {
       if (t.tIn < Math.max(etat.debut, s.depuis) || (s.jusqua && t.tIn >= s.jusqua)) continue;
@@ -78,7 +78,7 @@ const fmtP = (v) => v >= 1000 ? v.toFixed(1) : v >= 1 ? v.toFixed(4) : v.toPreci
   fs.writeFileSync(F_CSV, ['entree_utc,crypto,sens,prix_entree,stop,sortie_utc,prix_sortie,raison,R,resultat_usd,pris_en_portefeuille'].concat(etat.journal.map(t => { const p = P.trades.find(x => x.sym === t.sym && x.tIn === t.tIn);
     return [fmtD(t.tIn), t.sym, t.side > 0 ? 'achat' : 'vente', t.entry, t.sl.toFixed(6), fmtD(t.tOut), t.exit, `"${t.why}"`, t.R.toFixed(3), p ? p.pnl.toFixed(2) : '', pris.has(t.sym + ':' + t.tIn) ? 'oui' : 'non (positions max)'].join(','); })).join('\n') + '\n');
   const L = [`# Bot de trading fictif — rapport\n`, `**Dernier passage : ${fmtD(NOW)} UTC** · démarré le ${fmtD(etat.debut)} UTC · ${etat.passages} passage(s). Aucun ordre réel : simulation avec les prix réels de Binance.\n`,
-    `Stratégie : Bollinger ${S.periode} × ${S.multiplicateur} en 4h, sortie à la moyenne (40 bougies max), filtres cassure franche, anti-épuisement${S.vraie_cassure ? ', vraie cassure' : ''}${CFG.protection_btc ? ', protection BTC' : ''}. Risque ${CFG.risque_pct} % par trade, ${CFG.positions_max} positions max, levier max ${CFG.levier_max}, wallet saver ${CFG.wallet_saver_pct} %, frais OKX.\n`,
+    `Stratégie : Bollinger ${S.periode} × ${S.multiplicateur} en 4h, sortie à la moyenne (40 bougies max), filtres cassure franche, anti-épuisement${S.vraie_cassure ? ', vraie cassure' : ''}${S.premiere_cassure ? ', première cassure' : ''}${CFG.protection_btc ? ', protection BTC' : ''}. Risque ${CFG.risque_pct} % par trade, ${CFG.positions_max} positions max, levier max ${CFG.levier_max}, wallet saver ${CFG.wallet_saver_pct} %, frais OKX.\n`,
     '## Capital\n', '| Total | dont wallet saver (à l’abri) | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |', '|---|---|---|---|---|---|---|',
     `| **${usd(st.capital)}** | **${usd(st.ws)}** | ${usd(st.trading)} | ${(st.ret >= 0 ? '+' : '') + (st.ret * 100).toFixed(1)} % | ${(st.maxDD * 100).toFixed(1)} % | ${fermes.length} | ${fermes.length ? (fermes.filter(t => t.pnl > 0).length / fermes.length * 100).toFixed(0) + ' %' : '—'} |\n`,
     `## Positions ouvertes (${opens.length})\n`, '| Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | En cours depuis | Résultat latent |', '|---|---|---|---|---|---|---|---|',
