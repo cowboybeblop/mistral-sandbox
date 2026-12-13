@@ -13,6 +13,10 @@ Suite de l’autocritique de l’entrée pendant la bougie. Chaque piste a eu so
 | **Financement : risque selon la foule (F3), 4h** | `FINANCEMENT_FILTRE.md` | +444 % contre +361 % (pour information) | **2026 : +72 % contre +65 %, même baisse** | **Oui, à suivre en direct fictif** |
 | Financement : risque selon la foule (F3), 1h | `FINANCEMENT_FILTRE.md` | +401 % contre +307 % | 2026 : +66 % contre +62 %, baisse 7 % contre 6 % | Non, de justesse |
 
+## Vérification sur 3 ans (`VERIF_3ANS.md`)
+
+Refaite à la demande, parce qu’un test final sur 11 mois est trop court. Résultat : **même 3 ans ne suffisent pas à trancher** (scores t entre −0,2 et +1,5). Le risque selon la foule (F3) ne fait jamais moins bien que le bot, aucune année, en 4h comme en 1h : 3 ans +246 % contre +201 % en 4h, +128 % contre +97 % en 1h. Mais pour prouver statistiquement un effet de cette taille, il faudrait environ 8 ans de trades.
+
 ## Ce qu’on retient
 
 1. **Une seule piste passe le test final : F3 en 4h.** Le principe : 1 % de risque quand la foule (le financement des perpétuels) n’est pas déjà du côté du trade, 0,5 % sinon. Le gain est modeste : il faut le suivre en direct fictif avant de l’adopter.
