@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-13 22:23 UTC** · démarré le 2026-12-13 16:00 UTC · 7 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-13 23:23 UTC** · démarré le 2026-12-13 16:00 UTC · 8 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -38,6 +38,24 @@ Bollinger 260 × 2.9 en 1h, sortie à la moyenne (160 bougies max), stop 2 ATR, 
 | Crypto | Sens | Entrée | Sortie | Raison | R | Résultat |
 |---|---|---|---|---|---|---|
 
+## Stratégie 15m expérimental
+
+Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, filtres cassure franche, anti-épuisement, vraie cassure, première cassure (50 b.), volume ≥ 2 ×, risque 0.25 % par trade. EXPÉRIMENTALE, PERDANTE ATTENDUE : meilleur des 54 réglages 15 min, mais aucun ne gagne en 2020-2023 ; vérifiée à −36 % sur 2024-2025 et −37 % en 2026 au risque de 0,75 % (docs/M15_BOT_EXPERIMENTAL.md). Suivie pour l'animation, avec un risque réduit.
+
+| Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
+|---|---|---|---|---|---|---|
+| **10 000 $** | **0 $** | 10 000 $ | +0.0 % | 0.0 % | 0 | — |
+
+**Positions ouvertes (0)**
+
+| Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
+|---|---|---|---|---|---|---|---|
+
+**10 derniers trades terminés**
+
+| Crypto | Sens | Entrée | Sortie | Raison | R | Résultat |
+|---|---|---|---|---|---|---|
+
 ## Variantes en test (même signaux, autre taille de position)
 
 | Variante | Total | Résultat | Pire baisse | Trades terminés | Ouvertes | À comparer avec |
@@ -48,7 +66,7 @@ Bollinger 260 × 2.9 en 1h, sortie à la moyenne (160 bougies max), stop 2 ATR, 
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. HYPE · 7. BNB · 8. UNI · 9. DOGE · 10. NEAR · 11. TRX · 12. PEPE · 13. LTC · 14. ETC · 15. ENA · 16. CFX · 17. SUI · 18. WLD · 19. AAVE · 20. XPL · 21. TAO · 22. ADA · 23. TNSR · 24. LINK · 25. AVAX · 26. PUMP · 27. QNT · 28. XLM · 29. ARK · 30. TRUMP
+1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. HYPE · 7. BNB · 8. UNI · 9. DOGE · 10. TRX · 11. NEAR · 12. PEPE · 13. LTC · 14. ETC · 15. ENA · 16. WLD · 17. CFX · 18. XPL · 19. SUI · 20. AAVE · 21. TAO · 22. ADA · 23. TNSR · 24. LINK · 25. PUMP · 26. AVAX · 27. XLM · 28. ARK · 29. QNT · 30. TRUMP
 
 
 Écartées : EDEN (corrélation BTC 0.19), INIT (corrélation BTC 0.09), AT (corrélation BTC 0.10), STRK (corrélation BTC 0.05), RWUSD (historique court), EUL (corrélation BTC 0.25), PREDICT (historique court), MON (historique court), BARD (corrélation BTC 0.27), SHELL (corrélation BTC 0.27), PORTAL (corrélation BTC 0.13).
