@@ -1,371 +1,512 @@
-/* Portefeuille fictif : petit réseau de neurones (entrées → 16 → 6) qui estime la chance d'atteindre le TP avant le SL, puis trade « pour de faux ». Aucun ordre réel. */
+/* Bot de trading fictif (v3) : interface, flux en direct et gestion de la position. Aucun ordre réel.
+   Les calculs lourds (walk-forward, recherche de politique, traders au hasard) tournent en continu dans un Web Worker (bot_engine.js).
+   La page suit le prix toutes les 400 ms : stop et objectif vérifiés à chaque mise à jour, stop suiveur, et une nouvelle prévision
+   « comme si la bougie fermait maintenant » plusieurs fois par seconde pour ajuster la position en cours de bougie. */
 'use strict';
 (function () {
-  const $ = (s) => document.querySelector(s), CORE = window.CORE, D = window.DATA; if (!CORE || !D) return;
-  const COMBOS = [1, -1].flatMap(side => [2, 3, 4].map(tp => ({ side, tp, sl: 1.5 }))), H = 48, COST = 0.0007, RISK = 0.02, THR = 0.1, DAY = 86400, KEY = 'bot_v2';
-  let data = null, F = null, net = null, live = null, test = null, rnd = null, timer = 0, busy = false, forceReq = false, bchart = null, bseries = null, bmark = null, blines = [];
-  const arch = { k: new Map(), metrics: [], funding: [], depth: [], liq: [], basis: [] };
-  const say = (t) => { $('#botStatus').textContent = t; }, pause = () => new Promise(r => setTimeout(r, 0));
-  /* barre de progression : f entre 0 et 1 ; null la masque ; temps écoulé et temps restant estimé */
-  const prog = { t0: 0 };
+  const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const CORE = window.CORE, D = window.DATA, PC = window.PC, IND = window.IND, LW = window.LightweightCharts;
+  if (!CORE || !D || !window.BotEngineFactory) return;
+  const ENG = window.BotEngineFactory(), HM = 5, KEY = 'bot_v3';
+  const DEF = { hist: 10000, K: 40, walk: 3000, cost: 0.05, risk: 1, lev: 10, capital: 10000, mode: 'auto', manual: { thr: 0.1, h: 0, tp: 1.5, sl: 1, trail: 0, be: 0, flip: 1, ext: 0, agree: 0 }, gate: true, intra: true, chartExpert: true };
+  const store = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
+  const cfg = Object.assign({}, DEF, store.cfg || {}); cfg.manual = Object.assign({}, DEF.manual, (store.cfg || {}).manual);
+  const freshAcct = () => ({ eq: cfg.capital, peak: cfg.capital, dd: 0, start: Date.now(), trades: [], pos: null, sym: null, tf: null, market: null, seq: 0 });
+  let acct = Object.assign(freshAcct(), store.acct || {});
+  const R = { on: false, ready: false, busy: false, sym: null, tf: null, market: null, tfs: 60, hist: [], w: null, sum: null, live: null, lastClosed: null, ext: null,
+    timer: 0, querying: false, appending: false, lastQ: 0, qN: 0, qT0: Date.now(), qps: 0, restAt: 0, rest: null, price: null, forming: null, src: '', lineSig: '', mkSig: '', eqMode: 'live', note: '' };
+
+  /* ---------- outils ---------- */
+  const cost = () => cfg.cost / 100;
+  const fx = (v, d) => CORE.fmt.p(v, d), sgn = (v, d = 2) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(d);
+  const pc = (v, d = 1) => (v * 100).toFixed(d).replace('.', ',') + ' %', spc = (v, d = 2) => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(d).replace('.', ',') + ' %';
+  const usd = (v) => (v >= 0 ? '' : '−') + Math.abs(v).toLocaleString('fr-FR', { maximumFractionDigits: 2, minimumFractionDigits: 2 }) + ' $';
+  const when = (s) => new Date(s * 1000).toISOString().slice(5, 16).replace('T', ' ');
+  const clock = (ms) => new Date(ms).toLocaleTimeString('fr-FR');
+  const esc = (t) => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+  const pause = () => new Promise(r => setTimeout(r, 0));
+  let saveT = 0; const save = (now) => { clearTimeout(saveT); const f = () => { try { localStorage.setItem(KEY, JSON.stringify({ cfg, acct })); } catch (e) { msg('Mémoire du navigateur pleine : exporte puis efface le journal.'); } }; if (now) f(); else saveT = setTimeout(f, 800); };
+  const msg = (t) => { const el = $('#btMsg'); if (el) el.textContent = t; };
   function progress(f, label) {
-    const box = $('#botProg'); if (!box) return;
-    if (f === null) { box.style.display = 'none'; return; }
-    if (f <= 0) prog.t0 = Date.now();
-    const x = Math.max(0, Math.min(1, f)), el = (Date.now() - prog.t0) / 1000, eta = x > 0.02 ? el * (1 - x) / x : null;
-    const fmtT = (q) => q >= 60 ? `${Math.floor(q / 60)} min ${Math.round(q % 60)} s` : `${Math.round(q)} s`;
-    box.style.display = 'block'; $('#botProgBar').style.width = (x * 100).toFixed(1) + '%';
-    $('#botProgTxt').textContent = `${label} · ${(x * 100).toFixed(0)} % · écoulé ${fmtT(el)}` + (eta !== null && x < 1 ? ` · reste environ ${fmtT(eta)}` : '');
+    const box = $('#btProg'); if (!box) return;
+    if (f === null) { box.hidden = true; return; }
+    box.hidden = false; $('#btProgBar').style.width = (Math.max(0, Math.min(1, f)) * 100).toFixed(1) + '%'; $('#btProgTxt').textContent = label + ' · ' + Math.round(f * 100) + ' %';
   }
-  const sym = () => CORE.S.sym, tfSec = () => D.TF[$('#botTf').value];
+  const polText = (p) => !p ? '—' : [p.h ? `horizon ${p.h} bougie${p.h > 1 ? 's' : ''}` : 'meilleur horizon (1 à 5)', `seuil ${p.thr.toFixed(2)} ATR au-delà des frais`, p.tp ? `objectif ${p.tp} ATR` : 'sans objectif fixe', `stop ${p.sl} ATR`,
+    p.trail ? `stop suiveur ${p.trail} ATR` : null, p.be ? `point mort à +${p.be} ATR` : null, p.flip ? 'sortie si la prévision se retourne' : null, p.ext ? 'prolongation si elle reste favorable' : null, p.agree ? 'horizons concordants exigés' : null].filter(Boolean).join(' · ');
 
-  /* ---- archives data.binance.vision (.zip ou .csv) ---- */
-  async function textOf(file) {
-    const buf = await file.arrayBuffer(); if (!file.name.endsWith('.zip')) return new TextDecoder().decode(buf);
-    const v = new DataView(buf), start = 30 + v.getUint16(26, true) + v.getUint16(28, true), body = new Uint8Array(buf, start, v.getUint32(18, true));
-    return v.getUint16(8, true) === 0 ? new TextDecoder().decode(body) : new Response(new Blob([body]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  /* ---------- Worker ---------- */
+  function makeWorker(onMsg) {
+    try {
+      const src = 'var BotEngineFactory = ' + window.BotEngineFactory.toString() + ';\nvar core = BotEngineFactory().create(function (m) { self.postMessage(m); });\nself.onmessage = function (e) { core(e.data); };';
+      const url = URL.createObjectURL(new Blob([src], { type: 'application/javascript' })), w = new Worker(url);
+      w.onmessage = (e) => onMsg(e.data); w.onerror = (e) => onMsg({ type: 'error', message: 'Worker : ' + (e.message || 'erreur') });
+      return { post: (m) => w.postMessage(m), kill: () => w.terminate(), kind: 'Web Worker' };
+    } catch (e) {
+      const core = window.BotEngineFactory().create(m => setTimeout(() => onMsg(m), 0));
+      return { post: (m) => setTimeout(() => core(m), 0), kill: () => core({ type: 'stop' }), kind: 'page (Worker indisponible)' };
+    }
   }
-  /* convertit une bougie JSON (tableau façon Binance ou objet {time, open, high, low, close, volume}) en bougie du timeframe demandé */
-  function toCandle(r, tf) {
-    const g = Array.isArray(r) ? null : r, num = (x) => +x;
-    const rawT = g ? (g.time ?? g.t ?? g.openTime ?? g.open_time ?? g.timestamp) : r[0];
-    let ts = typeof rawT === 'string' && isNaN(+rawT) ? Date.parse(rawT) : +rawT;
-    if (!Number.isFinite(ts)) return null;
-    const s = ts > 1e14 ? ts / 1e6 : ts > 1e11 ? ts / 1e3 : ts, t = Math.floor(s / tf) * tf;
-    const o = g ? num(g.open ?? g.o) : num(r[1]), h = g ? num(g.high ?? g.h) : num(r[2]), l = g ? num(g.low ?? g.l) : num(r[3]), c = g ? num(g.close ?? g.c) : num(r[4]);
-    const v = g ? num(g.volume ?? g.v ?? 0) : num(r[5] ?? 0), tbv = g ? num(g.tbv ?? g.takerBuyVolume ?? 0) : num(r[9] ?? 0);
-    if ([o, h, l, c].some(x => !Number.isFinite(x))) return null;
-    return { time: t, open: o, high: h, low: l, close: c, volume: v || 0, tbv: tbv || 0 };
+  const engCfg = () => ({ tf: R.tfs, K: cfg.K, pool: 10000, walk: cfg.walk, cost: cost(), risk: cfg.risk / 100, lev: cfg.lev, mode: cfg.mode, manual: Object.assign({}, cfg.manual) });
+
+  /* ---------- indicateurs du graphique principal comme expert supplémentaire ---------- */
+  function mkX(k) {
+    const tf = R.tfs, col = (f) => k.map(f), X = { cs: k, n: k.length, der: null, tfMin: tf / 60, ppy: 365 * 86400 / tf, o: col(c => c.open), h: col(c => c.high), l: col(c => c.low), c: col(c => c.close), v: col(c => c.volume), t: col(c => c.time), tbv: col(c => c.tbv) };
+    X.timeAt = (i) => X.t[0] + i * tf; return X;
   }
-  async function importFiles(files) {
-    const tf = tfSec(); let used = 0, skipped = 0, i = 0; arch.k.clear(); arch.metrics = []; arch.funding = []; arch.depth = [];
-    for (const file of [...files].sort((a, b) => a.name.localeCompare(b.name))) {
-      /* bougies exportées par le terminal (SYMBOLE_TF_spot.json) : même timeframe que celui choisi uniquement */
-      const jm = file.name.match(/^([A-Z0-9]+)_(1s|1m|3m|5m|15m|30m|1h|2h|4h|1d)_(spot|fut|perp)\.json$/i);
-      if (jm) {
-        if (++i % 20 === 0) { say(`Lecture des archives : ${i} / ${files.length}`); await pause(); }
-        if (jm[1].toUpperCase() !== sym() || jm[2] !== $('#botTf').value) { skipped++; continue; }
-        try {
-          const raw = JSON.parse(await file.text()), list = Array.isArray(raw) ? raw : (raw.data || raw.klines || raw.candles || []);
-          list.forEach(r => { const c = toCandle(r, tf); if (c) arch.k.set(c.time, c); });
-          used++;
-        } catch (e) { console.error(file.name, e); skipped++; }
-        continue;
+  function extSpec() {
+    let defs = CORE.activeDefs().filter(d => !d.needDer && !['pat', 'zz', 'vp'].includes(d.id));
+    if (!defs.length) defs = ['ema1', 'rsi', 'macd'].map(id => CORE.REG.find(d => d.id === id)).filter(Boolean);
+    return { defs: defs.map(d => ({ id: d.id, P: Object.assign({}, CORE.paramsOf(d)) })), fib: (CORE.S.proj && CORE.S.proj.mult) || 3 };
+  }
+  function extCompute(k, spec) {
+    const X = mkX(k), atr = IND.atr(X.h, X.l, X.c, 14), series = [], names = [];
+    spec.defs.forEach(s => {
+      const d = CORE.REG.find(r => r.id === s.id); if (!d) return; let res; try { res = d.calc(X, s.P); } catch (e) { return; }
+      if (!res || res.special || !res.series) return;
+      res.series.forEach(sp => { if (!sp.arr || !sp.arr.length) return; series.push({ arr: sp.arr, overlay: !d.sub }); names.push(d.name + (res.series.length > 1 ? ' ' + (sp.label || '') : '')); });
+    });
+    const cols = PC.buildFeatures(series, X.c, atr), fb = PC.fibFeatures(X.h, X.l, X.c, atr, spec.fib); cols.push(...fb.cols); names.push(...fb.names);
+    return { cols, names };
+  }
+  /* garde-fou : une colonne qui change quand on ajoute des bougies (elle « voit le futur ») ou quand on la calcule sur une queue de 1 500 bougies est retirée */
+  function extBuild(k) {
+    const spec = extSpec(), full = extCompute(k, spec), n = k.length, bad = new Set(), diff = (a, b) => (Number.isFinite(a) !== Number.isFinite(b)) || (Number.isFinite(a) && Math.abs(a - b) > 1e-3 * (1 + Math.abs(a)));
+    const cut = n - 200, part = extCompute(k.slice(0, cut), spec);
+    for (let j = cut - 150; j < cut; j++) full.cols.forEach((col, q) => { if (diff(col[j], part.cols[q][j])) bad.add(q); });
+    [n - 1, n - 301].forEach(i => { const t = extCompute(k.slice(Math.max(0, i - 1499), i + 1), spec), m = t.cols[0] ? t.cols[0].length - 1 : 0; full.cols.forEach((col, q) => { if (diff(col[i], t.cols[q][m])) bad.add(q); }); });
+    const keep = full.names.map((_, q) => q).filter(q => !bad.has(q));
+    return { spec, keep, names: keep.map(q => full.names[q]), removed: [...bad].map(q => full.names[q]), cols: keep.map(q => Float32Array.from(full.cols[q], v => Number.isFinite(v) ? v : NaN)) };
+  }
+  /* lignes « graphique » des dernières bougies de k (calculées sur une queue de 1 500 bougies) */
+  function extRows(k, count) {
+    if (!R.ext || !R.ext.keep.length) return null;
+    const t = extCompute(k.slice(Math.max(0, k.length - 1500 - count)), R.ext.spec), m = t.cols[0] ? t.cols[0].length : 0, out = [];
+    for (let r = m - count; r < m; r++) out.push(R.ext.keep.map(q => { const v = t.cols[q] ? t.cols[q][r] : NaN; return Number.isFinite(v) ? v : NaN; }));
+    return out;
+  }
+
+  /* ---------- démarrage ---------- */
+  const slim = (c) => ({ time: c.time, open: c.open, high: c.high, low: c.low, close: c.close, volume: c.volume || 0, tbv: c.tbv || 0 });
+  async function start() {
+    if (R.busy) return;
+    const S = CORE.S;
+    if (S.tf === '30s') { msg('Le bot ne fonctionne pas sur le 30s agrégé : choisis 1s, 1m ou plus dans la barre des timeframes.'); return; }
+    if (acct.pos && (acct.pos.sym !== S.sym || acct.pos.tf !== S.tf)) { msg(`Une position est ouverte sur ${acct.pos.sym} ${acct.pos.tf} : remets le graphique sur ce marché ou clôture-la.`); return; }
+    R.busy = true; R.ready = false; R.on = false; stopLoop(); if (R.w) { R.w.kill(); R.w = null; }
+    R.sym = S.sym; R.tf = S.tf; R.market = S.market; R.tfs = D.TF[S.tf];
+    if (acct.sym !== R.sym || acct.tf !== R.tf) { if (acct.trades.length && acct.sym) R.note = `Nouveau marché (${R.sym} ${R.tf}) : le journal précédent (${acct.sym} ${acct.tf}) est conservé.`; acct.sym = R.sym; acct.tf = R.tf; acct.market = R.market; }
+    renderHead();
+    try {
+      progress(0.01, `Téléchargement de ${cfg.hist.toLocaleString('fr-FR')} bougies ${R.sym} ${R.tf}`); msg('Téléchargement de l’historique…');
+      const now = Date.now() / 1000, k = (await D.klinesMany(R.sym, R.tf, cfg.hist, R.market)).filter(c => c.time + R.tfs <= now).map(slim);
+      if (k.length < 2000) throw new Error(`historique insuffisant (${k.length} bougies, il en faut 2 000)`);
+      R.hist = k; R.ext = null;
+      if (cfg.chartExpert) {
+        progress(0.04, 'Indicateurs du graphique (contrôle anti-triche)'); await pause();
+        try { R.ext = extBuild(k); } catch (e) { console.warn('expert graphique', e); R.ext = null; }
       }
-      const m = file.name.match(/^([A-Z0-9]+)-(1s|1m|3m|5m|15m|30m|1h|2h|4h|metrics|fundingRate|bookDepth|liq|premiumIndexKlines-15m)-\d{4}-\d\d(-\d\d)?\.(zip|csv)$/);
-      if (++i % 20 === 0) { say(`Lecture des archives : ${i} / ${files.length}`); await pause(); }
-      const prem = /premiumIndex/i.test(file.webkitRelativePath || '') || (m && m[2].startsWith('premium'));   // les archives de l'écart futures / indice portent le même nom que les bougies
-      if (!m || m[1] !== sym() || (D.TF[m[2]] > tf)) { skipped++; continue; }
-      try {
-        const rows = (await textOf(file)).split('\n').map(l => l.trim().split(',')).filter(r => /^\d/.test(r[0])), sec = (x) => x.includes('-') ? Date.parse(x.replace(' ', 'T') + 'Z') / 1000 : Math.floor(+x > 1e14 ? +x / 1e6 : +x / 1e3);
-        if (m[2] === 'metrics') rows.forEach(r => arch.metrics.push({ time: sec(r[0]), oi: +r[2], top: +r[5], lsr: +r[6], taker: +r[7] }));
-        else if (m[2] === 'fundingRate') rows.forEach(r => arch.funding.push({ time: sec(r[0]), value: +r[2] }));
-        else if (m[2] === 'bookDepth') { const g = new Map(); rows.forEach(r => { if (Math.abs(+r[1]) !== 1) return; const t = Math.floor(sec(r[0]) / tf) * tf; let x = g.get(t); if (!x) g.set(t, x = { b: 0, a: 0 }); x[+r[1] < 0 ? 'b' : 'a'] += +r[3]; }); g.forEach((x, t) => arch.depth.push({ time: t + tf - 1, value: (x.b - x.a) / (x.b + x.a || 1) })); }
-        else if (m[2] === 'liq') rows.forEach(r => arch.liq.push({ time: sec(r[0]), value: +r[1] }));
-        else if (prem) rows.forEach(r => arch.basis.push({ time: sec(r[6]), value: +r[4] }));
-        else rows.forEach(r => { const s = sec(r[0]), t = Math.floor(s / tf) * tf, p = arch.k.get(t); if (!p) arch.k.set(t, { time: t, open: +r[1], high: +r[2], low: +r[3], close: +r[4], volume: +r[5], tbv: +r[9] }); else { p.high = Math.max(p.high, +r[2]); p.low = Math.min(p.low, +r[3]); p.close = +r[4]; p.volume += +r[5]; p.tbv += +r[9]; } });
-        used++;
-      } catch (e) { console.error(file.name, e); skipped++; }
-    }
-    ['metrics', 'funding', 'depth', 'liq', 'basis'].forEach(k => arch[k].sort((a, b) => a.time - b.time));
-    try { await db('readwrite', st => st.put(Object.assign({ symbol: sym() }, arch), 'arch')); } catch (e) { console.warn('archives non mémorisées', e); }
-    say(`${used} fichier(s) lus, ${skipped} ignoré(s) (autre symbole, autre type ou illisible). ${arch.k.size} bougies ${$('#botTf').value}. Clique « Entraîner ».`);
+      R.w = makeWorker(onWorker);
+      R.w.post({ type: 'init', candles: k, ext: R.ext && R.ext.cols.length ? { names: R.ext.names, cols: R.ext.cols } : null, cfg: engCfg() });
+      msg(`Calcul en cours (${R.w.kind}) : chaque bougie des ${cfg.walk.toLocaleString('fr-FR')} dernières est reprévue avec les seules données de l’époque…`);
+    } catch (e) { console.error(e); progress(null); msg('Échec du démarrage : ' + e.message); R.busy = false; renderHead(); }
   }
-
-  const db = (mode, fn) => new Promise((ok, ko) => { const o = indexedDB.open('bot', 1); o.onupgradeneeded = () => o.result.createObjectStore('s'); o.onerror = () => ko(o.error); o.onsuccess = () => { const t = o.result.transaction('s', mode), q = fn(t.objectStore('s')); t.oncomplete = () => ok(q.result); t.onerror = () => ko(t.error); }; });
-
-  /* ---- corrélations (ETH, SOL), écart futures / indice (basis), volatilité implicite (DVOL) ; complétés à chaque nouvelle bougie ---- */
-  const extra = { key: '', ETHUSDT: [], SOLUSDT: [], basis: [], dvol: [] };
-  async function loadExtra(total) {
-    const tf = D.TF[data.tf], key = data.sym + data.tf; if (extra.key !== key) Object.assign(extra, { key, ETHUSDT: [], SOLUSDT: [], basis: [], dvol: [] });
-    const merge = (name, rows) => { const m = new Map(extra[name].map(r => [r.time, r])); rows.forEach(r => m.set(r.time, r)); extra[name] = [...m.values()].sort((a, b) => a.time - b.time); };
-    const need = (name) => extra[name].length ? 100 : total;
-    for (const s of ['ETHUSDT', 'SOLUSDT']) try { merge(s, (await D.klinesMany(s, data.tf, need(s), 'perp')).filter(c => c.time + tf <= Date.now() / 1000)); } catch (e) { console.warn(s, e); }
-    try { let end = Date.now(), left = need('basis'); merge('basis', arch.basis); while (left > 0) { const p = await D.jget(`https://fapi.binance.com/fapi/v1/premiumIndexKlines?symbol=${data.sym}&interval=${data.tf}&limit=1500&endTime=${end}`); if (!p.length) break; merge('basis', p.filter(r => r[6] < Date.now()).map(r => ({ time: Math.floor(r[6] / 1000), value: +r[4] }))); end = p[0][0] - 1; left -= p.length; } } catch (e) { console.warn('basis', e); }
-    try { let end = Date.now(); const start = end - (extra.dvol.length ? 3 : 730) * DAY * 1000, cur = data.sym.replace('USDT', ''); for (let i = 0; i < 30 && end > start; i++) { const r = (await D.jget(`https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=${cur}&start_timestamp=${start}&end_timestamp=${end}&resolution=3600`)).result.data; if (!r.length) break; merge('dvol', r.map(x => ({ time: Math.floor(x[0] / 1000) + 3599, value: x[4] }))); if (r[0][0] >= end) break; end = r[0][0] - 1; } } catch (e) { console.warn('dvol', e); }
+  function stop() {
+    R.on = false; R.ready = false; R.busy = false; stopLoop(); if (R.w) { R.w.kill(); R.w = null; } progress(null);
+    CORE.botLines([]); R.lineSig = ''; prim.set(null); msg(acct.pos ? 'Bot arrêté : la position reste ouverte mais n’est plus gérée.' : 'Bot arrêté.'); renderAll();
   }
-
-  /* ---- données : archives + complément REST jusqu'à maintenant (2 ans au minimum) ---- */
-  async function load(offline) {
-    const tf = tfSec(), name = $('#botTf').value, now = Math.floor(Date.now() / 1000), have = [...arch.k.values()].sort((a, b) => a.time - b.time);
-    let k, funding, metrics;
-    if (offline) {
-      /* mode hors ligne : aucune requête Binance, seules les archives importées sont utilisées */
-      if (have.length < 3000) throw new Error(`il faut au moins 3000 bougies importées (${have.length} trouvées)`);
-      say('Hors ligne : utilisation des seules archives importées…');
-      k = have.filter(c => c.time + tf <= now); funding = arch.funding.slice(); metrics = arch.metrics.slice();
-    } else {
-      say('Téléchargement des bougies manquantes…');
-      const missing = have.length > 1000 ? Math.ceil((now - have[have.length - 1].time) / tf) + 2 : Math.ceil(730 * DAY / tf);
-      const map = new Map(have.map(c => [c.time, c])); (await D.klinesMany(sym(), name, missing, 'perp')).forEach(c => map.set(c.time, c));
-      k = [...map.values()].sort((a, b) => a.time - b.time).filter(c => c.time + tf <= now);
-      funding = arch.funding.slice(); let from = funding.length ? funding[funding.length - 1].time + 1 : k[0].time;
-      try { for (;;) { const p = await D.jget(`https://fapi.binance.com/fapi/v1/fundingRate?symbol=${sym()}&startTime=${from * 1000}&limit=1000`); p.forEach(x => funding.push({ time: Math.floor(x.fundingTime / 1000), value: +x.fundingRate })); if (p.length < 1000) break; from = funding[funding.length - 1].time + 1; } } catch (e) { console.warn('funding', e); }
-      metrics = arch.metrics.slice();
-      try { const d = await D.derivs(sym(), name), last = metrics.length ? metrics[metrics.length - 1].time : 0, at = (a) => new Map(a.map(x => [x.time, x.value])), l = at(d.lsr), tp = at(d.topPos), tk = at(d.taker); d.oi.forEach(x => { if (x.time > last) metrics.push({ time: x.time, oi: x.coins, lsr: l.get(x.time), top: tp.get(x.time), taker: tk.get(x.time) }); }); } catch (e) { console.warn('dérivés', e); }
-    }
-    /* limite de bougies : au-delà, le calcul des indicateurs bloque la page */
-    const cap = +($('#botMax') ? $('#botMax').value : 0);
-    if (cap > 0 && k.length > cap) k = k.slice(-cap);
-    data = { k, funding, metrics, depth: arch.depth, liq: arch.liq, sym: sym(), tf: name };
-    if (offline) {
-      Object.assign(extra, { key: data.sym + data.tf, ETHUSDT: [], SOLUSDT: [], basis: arch.basis.slice(), dvol: [] });
-    } else {
-      say('Corrélations, basis, volatilité implicite…'); await loadExtra(k.length);
-    }
-  }
-
-  /* ---- entrées du réseau : tous les indicateurs calculables sur les bougies, FVG, OB, Fibonacci, V, U, dérivés, carnet, VIX ---- */
-  function features(k, keep) {
-    const n = k.length, tf = D.TF[data.tf], col = (f) => k.map(f), X = { cs: k, n, der: null, tfMin: tf / 60, ppy: 365 * DAY / tf, o: col(c => c.open), h: col(c => c.high), l: col(c => c.low), c: col(c => c.close), v: col(c => c.volume), t: col(c => c.time), tbv: col(c => c.tbv), timeAt: (i) => X.t[0] + i * tf };
-    const atr = window.IND.atr(X.h, X.l, X.c, 14), series = [], names = [], cols = [];
-    CORE.REG.forEach(d => { if (d.needDer || ['pat', 'zz', 'vp'].includes(d.id)) return; try { const r = d.calc(X, CORE.paramsOf(d)); (r && !r.special && r.series || []).forEach(s => { series.push({ arr: s.arr, overlay: !d.sub }); names.push(d.name + ' ' + (s.label || '')); }); } catch (e) { console.warn(d.id, e); } });
-    cols.push(...window.PC.buildFeatures(series, X.c, atr));
-    const add = (name, arr) => { names.push(name); cols.push(arr); };
-    const Z = CORE.S.zones || {}, zf = window.PC.zoneFeatures(X.o, X.h, X.l, X.c, atr, Object.assign({}, Z.fvg, { on: true }), Object.assign({}, Z.ob, { on: true })); zf.cols.forEach((c, i) => add(zf.names[i], c));
-    [2, 3, 5].forEach(m => window.PC.fibFeatures(X.h, X.l, X.c, atr, m).cols.forEach((c, i) => add(`Fibo ×${m} ${['position', 'sens', 'écart'][i]}`, c)));
-    const shape = (name, ev) => { const a = new Array(n).fill(0); ev.forEach(e => { for (let i = e.j; i < Math.min(n, e.j + 30); i++) a[i] = e.dir * (1 - (i - e.j) / 30); }); add(name, a); };
-    try { shape('Reprise en V', window.ZC.detectV(X, Object.assign({ down: 20, drop: 4, rec: 60, up: 20 }, Z.v))); shape('Reprise en U', window.ZC.detectU(X, Object.assign({ depth: 4, min: 20, max: 60, rec: 60 }, Z.u))); } catch (e) { console.warn('V/U', e); }
-    const side = (name, rows, get, maxAge, change) => { let i = -1; const raw = X.t.map(t => { const end = t + tf; while (i + 1 < rows.length && rows[i + 1].time < end) i++; if (i < 0 || end - rows[i].time > maxAge) return 0; const v = get(rows[i]), p = change && i >= 48 ? get(rows[i - 48]) : null; return change ? (p ? (v / p - 1) * 100 : 0) : (Number.isFinite(v) ? v : 0); }); add(name, raw); };
-    side('Funding', data.funding, r => r.value * 1000, DAY); side('Open interest (variation)', data.metrics, r => r.oi, 3600, true);
-    side('Ratio long/short', data.metrics, r => r.lsr - 1, 3600); side('Ratio top traders', data.metrics, r => r.top - 1, 3600); side('Ratio taker', data.metrics, r => r.taker - 1, 3600);
-    side('Carnet (déséquilibre 1 %)', data.depth, r => r.value, 3600);
-    side('VIX (veille)', ((window.MACRO_CACHE || {}).vix || []).map(x => ({ time: x.time + DAY, value: x.value })), r => (r.value - 18) / 6, 6 * DAY);
-    for (const s of ['ETHUSDT', 'SOLUSDT']) { const r = extra[s]; [16, 96].forEach(w => side(`${s.slice(0, 3)} variation ${w} bougies`, r.map((x, i) => ({ time: x.time, value: i >= w ? (x.close / r[i - w].close - 1) * 100 : 0 })), x => x.value, 3 * tf)); }
-    side('Basis', extra.basis, r => r.value * 1000, 3 * tf); side('DVOL', extra.dvol, r => (r.value - 55) / 15, DAY); side('Liquidations', data.liq, r => Math.sign(r.value) * Math.log10(1 + Math.abs(r.value)), tf);
-    Object.entries((window.MACRO_CACHE || {}).fred || {}).forEach(([id, r]) => side('Macro ' + id, r.map((x, i) => ({ time: x.time + 2 * DAY, value: i >= 5 && r[i - 5].value ? (x.value - r[i - 5].value) / Math.abs(r[i - 5].value) * 100 : 0 })), x => x.value, 10 * DAY));
-    // figures ABC et harmoniques : signalées seulement à la confirmation de leur dernier pivot
-    try { [2, 4].forEach(mult => { const P = CORE.zigzagFor(X, mult).filter(p => !p.pending).map(p => ({ i: p.i, t: X.t[p.i], price: p.price, hi: p.type === 'H', conf: p.conf })); for (const [nm, fn] of [['ABC', window.ZC.detectABC], ['Harmonique', window.ZC.detectHarmonic]]) shape(`${nm} ×${mult}`, fn(P, 0.1).map(w => { const q = P[w.start + w.n - 1]; return q && q.conf !== undefined ? { j: q.conf, dir: q.hi ? -1 : 1 } : null; }).filter(Boolean)); }); } catch (e) { console.warn('figures', e); }
-    const use = keep || cols.map((_, i) => i), rows = k.map((_, j) => Float32Array.from(use, i => Number.isFinite(cols[i][j]) ? cols[i][j] : 0));
-    return { k, atr, names: use.map(i => names[i]), rows };
-  }
-
-  /* garde-fou anti-triche : une entrée dont la valeur passée change quand on ajoute les bougies suivantes « voit le futur » (ex. Chikou) : elle est retirée */
-  function causal(k, full) {
-    const bad = new Set();
-    for (const cut of [Math.floor(k.length * 0.6), Math.floor(k.length * 0.8), k.length - 100]) {
-      const part = features(k.slice(0, cut));
-      for (let j = cut - 80; j < cut; j++) full.rows[j].forEach((v, i) => { if (Math.abs(v - part.rows[j][i]) > 1e-3 * (1 + Math.abs(v))) bad.add(i); });
-    }
-    return { keep: full.names.map((_, i) => i).filter(i => !bad.has(i)), removed: [...bad].map(i => full.names[i].trim()) };
-  }
-
-  /* ---- réseau ---- */
-  const sig = (x) => 1 / (1 + Math.exp(-x));
-  const norm = (m, r) => r.map((v, i) => Math.max(-5, Math.min(5, (v - m.mu[i]) / m.sd[i])));
-  function forward(m, x) { const h = m.W.map((w, j) => { let s = m.b[j]; for (let i = 0; i < x.length; i++) s += w[i] * x[i]; return Math.tanh(s); }); return { h, p: m.V.map((v, o) => sig(v.reduce((s, w, j) => s + w * h[j], m.c[o]))) }; }
-  const predict = (m, r) => forward(m, norm(m, r)).p;
-  const label = (j, C) => { const k = F.k, a = F.atr[j], e = k[j].close, tp = e + C.side * C.tp * a, sl = e - C.side * C.sl * a; for (let i = j + 1; i <= j + H; i++) { if (C.side > 0 ? k[i].low <= sl : k[i].high >= sl) return 0; if (C.side > 0 ? k[i].high >= tp : k[i].low <= tp) return 1; } return 0; };
-  const loss = (m, set) => set.reduce((s, q) => s + predict(m, F.rows[q.j]).reduce((a, p, o) => a - Math.log(Math.max(1e-6, q.y[o] ? p : 1 - p)), 0), 0) / set.length;
-  async function train() {
-    const n = F.k.length, a = 1000, b = Math.floor(n * 0.7), c = Math.floor(n * 0.85), set = (x, y) => { const s = []; for (let j = x; j < y - H; j++) if (F.atr[j] > 0) s.push({ j, y: COMBOS.map(C => label(j, C)) }); return s; };
-    const tr = set(a, b), va = set(b, c), d = F.names.length, mu = new Array(d).fill(0), sd = new Array(d).fill(0);
-    tr.forEach(q => F.rows[q.j].forEach((v, i) => mu[i] += v / tr.length)); tr.forEach(q => F.rows[q.j].forEach((v, i) => sd[i] += (v - mu[i]) ** 2 / tr.length));
-    const r = () => (Math.random() - 0.5) * 0.1, m = { mu, sd: sd.map(v => Math.sqrt(v) || 1), names: F.names, W: Array.from({ length: 16 }, () => Array.from({ length: d }, r)), b: Array(16).fill(0), V: COMBOS.map(() => Array.from({ length: 16 }, r)), c: COMBOS.map((_, o) => { const p = tr.reduce((s, q) => s + q.y[o], 0) / tr.length; return Math.log(p / (1 - p)); }) };
-    let best = null, bl = Infinity;
-    for (let ep = 0; ep < 8; ep++) {
-      say(`Entraînement, passe ${ep + 1} / 8…`); progress(0.3 + 0.6 * ep / 8, `Entraînement, passe ${ep + 1} / 8`); await pause(); const lr = 0.003 / (1 + ep);
-      for (let t = 0; t < tr.length; t++) {
-        const q = tr[Math.floor(Math.random() * tr.length)], x = norm(m, F.rows[q.j]), { h, p } = forward(m, x), e = p.map((v, o) => v - q.y[o]);
-        const gh = h.map((v, j) => (1 - v * v) * e.reduce((s, ev, o) => s + ev * m.V[o][j], 0));
-        e.forEach((ev, o) => { h.forEach((v, j) => m.V[o][j] -= lr * ev * v); m.c[o] -= lr * ev; });
-        gh.forEach((g, j) => { const w = m.W[j]; for (let i = 0; i < d; i++) w[i] -= lr * (g * x[i] + 0.001 * w[i]); m.b[j] -= lr * g; });
-        if (t % 8000 === 7999) { progress(0.3 + 0.6 * (ep + t / tr.length) / 8, `Entraînement, passe ${ep + 1} / 8`); await pause(); }
-      }
-      const l = loss(m, va); if (l < bl) { bl = l; best = JSON.parse(JSON.stringify(m)); } else break;
-    }
-    return { m: best, va, testFrom: c };
-  }
-
-  /* ---- portefeuille : même moteur pour le test sur le passé et le direct ---- */
-  const fresh = () => ({ eq: 100, peak: 100, dd: 0, pos: null, trades: [] });
-  const best = (p, price, atr) => COMBOS.map((C, o) => ({ C, o, p: p[o], ev: p[o] * C.tp / C.sl - (1 - p[o]) - 2 * COST * price / (C.sl * atr) })).sort((x, y) => y.ev - x.ev)[0];
-  const px = (v) => v.toFixed(v < 10 ? 4 : 1), pct = (v) => Math.round(v * 100) + ' %', when = (t) => new Date(t * 1000).toISOString().slice(0, 16).replace('T', ' ');
-  function reasons(r, o) { const base = predict(net, r)[o]; return net.names.map((nm, i) => { const z = r.slice(); z[i] = net.mu[i]; return [nm, base - predict(net, z)[o]]; }).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3).map(([nm, v]) => `${nm.trim()} (${v >= 0 ? '+' : ''}${Math.round(v * 100)} pts)`).join(', '); }
-  function close(S, price, why, time) {
-    const P = S.pos, ret = P.side * (price / P.entry - 1) - 2 * COST, gain = P.notional * ret - P.funding; S.eq += gain; S.peak = Math.max(S.peak, S.eq); S.dd = Math.max(S.dd, 1 - S.eq / S.peak); S.pos = null;
-    const R = gain / P.risk, near = S.trades.filter(t => Math.abs(t.p0 - P.p0) < 0.05);
-    let lesson = R > 0 ? 'Sens correct.' : P.mfe >= 1 ? `A été à +${P.mfe.toFixed(1)}R avant de perdre : protection trop tardive.` : P.mae >= 0.8 && P.mfe < 0.3 ? 'Sens faux dès l’entrée.' : 'Le mouvement n’a pas eu lieu.';
-    if (near.length >= 10) lesson += ` Sur ${near.length} trades à confiance proche : ${pct(near.filter(t => t.gain > 0).length / near.length)} gagnants, ${pct(P.p0)} de TP attendu.`;
-    const ev = P.evals || [], flips = ev.filter((p, i) => i && (R > 0 ? p - ev[i - 1] >= 0.3 : ev[i - 1] - p >= 0.3)).length; if (flips) { lesson += ` ★ Brillant : ${flips} retournement(s) d’évaluation d’au moins 30 pts confirmé(s) par le résultat.`; P.log.push('★ Brillant'); }
-    S.trades.push(Object.assign(P, { exit: price, why, out: time, gain, R, eq: S.eq, lesson })); if (S.trades.length > 500) S.trades.shift();
-  }
-  function step(S, j, rand, force) {
-    const c = F.k[j], a = F.atr[j], P = S.pos, tf = D.TF[data.tf];
-    if (P) {
-      const hitSl = P.side > 0 ? c.low <= P.sl : c.high >= P.sl, hitTp = P.side > 0 ? c.high >= P.tp : c.low <= P.tp, unit = Math.abs(P.entry - P.sl0);
-      data.funding.length && Math.floor(c.time / 28800) !== Math.floor((c.time - tf) / 28800) && (P.funding += P.side * P.notional * fundingAt(c.time));
-      P.age++; P.mfe = Math.max(P.mfe, P.side * ((P.side > 0 ? c.high : c.low) - P.entry) / unit); P.mae = Math.max(P.mae, -P.side * ((P.side > 0 ? c.low : c.high) - P.entry) / unit);
-      if (hitSl) return close(S, P.side > 0 ? Math.min(P.sl, c.open) : Math.max(P.sl, c.open), 'SL', c.time);   // SL d'abord si les deux sont touchés
-      if (hitTp) return close(S, P.tp, 'TP', c.time);
-      const p = rand ? P.p0 : predict(net, F.rows[j])[P.o], d = p - P.p; P.p = p; (P.evals || (P.evals = [P.p0])).push(p);
-      const tag = d <= -0.15 ? 'Gaffe' : d <= -0.05 ? 'Imprécision' : d >= 0.15 ? 'Excellent' : d >= 0.05 ? 'Bon coup' : '';
-      const note = (t) => { if (!rand) P.log.push(`${when(c.time)} · ${tag ? tag + ' · ' : ''}éval. ${pct(p)} · ${t}`); };
-      const tighten = (v, why) => { if (P.side * (v - P.sl) > 0 && P.side * (c.close - v) > 0) { P.sl = v; note(`SL → ${px(v)} (${why})`); } };
-      if (p < P.p0 * 0.5) { note('sortie : confiance effondrée'); return close(S, c.close, 'confiance', c.time); }
-      if (P.age >= H) return close(S, c.close, 'temps écoulé', c.time);
-      if (p < P.p0 - 0.15) tighten((P.sl + c.close) / 2, 'confiance en baisse');
-      if (P.side * (c.close - P.entry) >= unit) tighten(P.entry * (1 + P.side * 2 * COST), 'gain ≥ 1R, protégé');
-      if (p > P.peakP + 0.1) { P.peakP = p; P.tp += P.side * 0.5 * a; note(`TP → ${px(P.tp)} (confiance en hausse)`); } else if (tag) note('niveaux inchangés');
+  function onWorker(m) {
+    if (m.type === 'progress') { progress(0.06 + 0.94 * m.f, m.label); return; }
+    if (m.type === 'error') { if (m.soft) return; console.error('moteur', m.message); msg('Moteur : ' + m.message); if (!R.ready) { R.busy = false; progress(null); renderHead(); } return; }
+    if (m.type === 'ready' || m.type === 'bg') {
+      const first = !R.ready; R.sum = m.summary;
+      if (m.note) R.note = m.note;
+      if (first) { R.ready = true; R.on = true; R.busy = false; progress(null); startLoop(); msg(R.sum.validated ? 'Prêt : avantage validé hors échantillon, le bot trade.' : (cfg.gate ? 'Prêt : aucun avantage prouvé hors échantillon pour l’instant, le bot observe (garde-fou actif).' : 'Prêt : avantage non prouvé, le bot trade quand même (garde-fou désactivé).')); }
+      if (first || m.type === 'ready') renderSummary(); else renderCounters();
       return;
     }
-    if (!(a > 0) || S.eq <= 1) return;
-    let q; if (rand) { if (Math.random() >= rand) return; const o = Math.floor(Math.random() * 6); q = { C: COMBOS[o], o, p: 0.4, ev: THR }; } else { q = best(predict(net, F.rows[j]), c.close, a); if (q.ev < THR && !force) return; }
-    const C = q.C, slPct = C.sl * a / c.close, lev = Math.max(1, Math.min(5, 1 + Math.floor((q.ev - THR) / 0.08))), notional = Math.min(lev * S.eq, RISK * S.eq / (slPct + 2 * COST)), sl = c.close - C.side * C.sl * a;
-    S.pos = { side: C.side, o: q.o, t: c.time, entry: c.close, tp: c.close + C.side * C.tp * a, sl, sl0: sl, lev, eff: notional / S.eq, notional, risk: RISK * S.eq, p0: q.p, p: q.p, peakP: q.p, funding: 0, age: 0, mfe: 0, mae: 0, log: [] };
-    if (!rand) S.pos.log.push(`${when(c.time)} · ${C.side > 0 ? 'ACHAT' : 'VENTE'} · ${pct(q.p)} de TP avant SL, espérance ${q.ev.toFixed(2)}R, levier ${lev} (exposition réelle ×${(notional / S.eq).toFixed(2)}, plafonnée par les 2 % de risque). Pèse surtout : ${reasons(F.rows[j], q.o)}`);
-  }
-  function fundingAt(t) { let a = 0, b = data.funding.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (data.funding[m].time <= t) a = m; else b = m - 1; } return data.funding[a].value; }
-
-  /* ---- objectif libre : les 500 situations passées les plus proches (vues par la couche cachée du réseau), lequel des deux prix a été touché en premier ? ---- */
-  function freePrice() {
-    const tp = +$('#botTp').value, sl = +$('#botSl').value, N = +$('#botN').value || 192, out = $('#botFree');
-    if (!F || !net) { out.textContent = 'Entraîne d’abord le réseau.'; return; }
-    const e = F.k.length - 1, price = F.k[e].close, side = Math.sign(tp - price);
-    if (!side || Math.sign(price - sl) !== side) { out.textContent = `L’objectif et le stop doivent encadrer le prix actuel (${px(price)}).`; return; }
-    const up = tp / price - 1, dn = sl / price - 1, now = forward(net, norm(net, F.rows[e])).h, near = [];
-    for (let j = 1000; j < e - N; j++) near.push([forward(net, norm(net, F.rows[j])).h.reduce((s, v, i) => s + (v - now[i]) ** 2, 0), j]);
-    const count = (list) => { const n = [0, 0, 0]; list.forEach(j => { const p = F.k[j].close, T = p * (1 + up), S = p * (1 + dn); let r = 2; for (let i = j + 1; i <= j + N; i++) { const c = F.k[i]; if (side > 0 ? c.low <= S : c.high >= S) { r = 1; break; } if (side > 0 ? c.high >= T : c.low <= T) { r = 0; break; } } n[r]++; }); return n.map(x => pct(x / (list.length || 1))); };
-    const a = count(near.sort((x, y) => x[0] - y[0]).slice(0, 500).map(x => x[1])), all = count(near.map(x => x[1]));
-    out.innerHTML = `<b>Objectif d’abord : ${a[0]}</b> · stop d’abord : ${a[1]} · ni l’un ni l’autre en ${N} bougies : ${a[2]}<br><span class="mut">Toutes situations confondues : ${all[0]} / ${all[1]} / ${all[2]}. Estimation sur des situations proches, dont beaucoup se chevauchent : ordre de grandeur seulement.</span>`;
+    if (m.type === 'closed') { R.appending = false; onClosed(m.list); sendQuery(); return; }
+    if (m.type === 'live') { R.querying = false; if (!m.error) onLive(m); sendQuery(); return; }
   }
 
-  /* ---- lignes du bot sur le graphique : entrée, TP, SL de la position en cours ---- */
-  function drawBot() {
-    if (!window.CORE || !CORE.botLines) return;
-    const P = live && live.on && live.pos;
-    if (!P || live.sym !== CORE.S.sym) { CORE.botLines([]); return; }
-    CORE.botLines([
-      { price: P.entry, color: '#4fc3f7', title: 'bot entrée ' + (P.side > 0 ? 'ACHAT' : 'VENTE'), style: 0 },
-      { price: P.tp, color: '#26a69a', title: 'bot TP', style: 2 },
-      { price: P.sl, color: '#ef5350', title: 'bot SL', style: 2 }
-    ]);
+  /* ---------- flux en direct ---------- */
+  function chartOk() {
+    const S = CORE.S, T = CORE.T;
+    if (S.sym !== R.sym || S.tf !== R.tf || S.market !== R.market || T.loading || !T.cs.length) return false;
+    if (CORE.replaying && CORE.replaying()) return false;
+    if (window.PROJ && window.PROJ.state && window.PROJ.state.on) return false;   // mode projection : le futur est caché sur le graphique
+    const last = T.cs[T.cs.length - 1], now = Date.now() / 1000; return last.time + 2 * R.tfs > now;
   }
-
-  /* ---- graphique principal déplacé ici (onglet Portefeuille) : marqueurs des trades ; les lignes TP/SL sont dessinées par drawBot ---- */
-  function drawBotChart() {
-    if (!window.CORE || !CORE.setBotMarkers || !data || !data.k || !data.k.length) return;
-    const first = data.k[Math.max(0, data.k.length - 300)].time, last = Math.max(data.k[data.k.length - 1].time, live && live.pos ? live.pos.t : 0), inside = (t) => t >= first && t <= last, mk = [];
-    (live ? live.trades.slice(-60) : []).forEach(t => {
-      mk.push({ time: t.t, position: t.side > 0 ? 'belowBar' : 'aboveBar', color: t.side > 0 ? '#4fc3f7' : '#ffb300', shape: t.side > 0 ? 'arrowUp' : 'arrowDown', text: (t.side > 0 ? 'A ' : 'V ') + (t.R >= 0 ? '+' : '') + t.R.toFixed(2) + 'R' });
-      mk.push({ time: t.out, position: 'inBar', color: t.R > 0 ? '#26a69a' : '#ef5350', shape: 'circle', text: t.why });
-    });
-    if (live && live.on && live.pos) mk.push({ time: live.pos.t, position: live.pos.side > 0 ? 'belowBar' : 'aboveBar', color: '#4fc3f7', shape: live.pos.side > 0 ? 'arrowUp' : 'arrowDown', text: 'position ouverte' });
-    CORE.setBotMarkers(mk.filter(m => inside(m.time)).sort((x, y) => x.time - y.time));
-  }
-
-  /* ---- barre d'évaluation du trade : vert à gauche = probabilité que le TP soit touché avant le SL ---- */
-  function drawBotBar(pr) {
-    const el = $('#botBar'); if (!el) return;
-    if (pr == null || !Number.isFinite(pr) || !live || !live.pos) { el.innerHTML = '<span class="mut">Barre d’évaluation : aucune position ouverte.</span>'; return; }
-    const w = Math.round(pr * 100);
-    el.innerHTML = `<div style="position:relative;height:26px;border-radius:4px;overflow:hidden;background:#ef5350">` +
-      `<div style="position:absolute;left:0;top:0;bottom:0;width:${w}%;background:#26a69a;transition:width .4s"></div>` +
-      `<span style="position:absolute;left:8px;top:4px;font-size:12px;color:#fff;font-weight:600">TP avant SL : ${w} %</span>` +
-      `<span style="position:absolute;right:8px;top:4px;font-size:12px;color:#fff;font-weight:600">SL : ${100 - w} %</span></div>` +
-      `<div class="mut" style="font-size:11px;margin-top:2px">Probabilité du modèle, mise à jour à chaque cycle</div>`;
-  }
-
-  /* ---- trade forcé : ouverture immédiate au prix affiché, direction, levier, TP et SL calculés par le réseau ---- */
-  function openForced(px) {
-    const tf = D.TF[data.tf], t0 = Math.floor(Date.now() / 1000 / tf) * tf;
-    const closed = data.k.filter(c => c.time < t0).slice(-3000), prev = closed[closed.length - 1];
-    const o = prev ? prev.close : px, fc = { time: t0, open: o, high: Math.max(o, px), low: Math.min(o, px), close: px, volume: 0, tbv: 0 };
-    const G = features(closed.concat([fc]), net.keep), j = G.k.length - 1;
-    if (G.names.length !== net.names.length) throw new Error('les entrées ont changé : réentraîne');
-    const p = predict(net, G.rows[j]), a = G.atr[j];
-    if (!(a > 0)) throw new Error('ATR indisponible');
-    const q = best(p, px, a), C = q.C, slPct = C.sl * a / px;
-    const lev = Math.max(1, Math.min(5, 1 + Math.floor((q.ev - THR) / 0.08)));
-    const notional = Math.min(lev * live.eq, RISK * live.eq / (slPct + 2 * COST)), sl = px - C.side * C.sl * a;
-    live.pos = { side: C.side, o: q.o, t: t0, entry: px, tp: px + C.side * C.tp * a, sl, sl0: sl, lev, eff: notional / live.eq, notional, risk: RISK * live.eq, p0: q.p, p: q.p, peakP: q.p, funding: 0, age: 0, mfe: 0, mae: 0, log: [] };
-    live.pos.log.push(`${when(t0)} · ${C.side > 0 ? 'ACHAT' : 'VENTE'} FORCÉ à ${px} · ${pct(q.p)} de TP avant SL, espérance ${q.ev.toFixed(2)} R, levier ${lev} · contexte : ${reasons(G.rows[j], q.o)}`);
-    drawBot(); drawBotChart(); drawBotBar(p[q.o]); save();
-    say(`Trade forcé ouvert à ${px} (${C.side > 0 ? 'achat' : 'vente'}, levier ${lev}).`);
-  }
-
-  /* ---- actions ---- */
-  async function run(retrain, offline) {
-    if (busy) return; busy = true;
-    try {
-      progress(0, offline ? 'Chargement hors ligne' : 'Chargement des bougies'); await load(!!offline); progress(0.05, 'Calcul des entrées'); say('Calcul des entrées (indicateurs, zones, Fibonacci, dérivés)…'); await pause(); const all = features(data.k);
-      progress(0.15, 'Contrôle anti-triche'); say('Contrôle : aucune entrée ne doit voir le futur…'); await pause(); const chk = causal(data.k, all); progress(0.25, 'Préparation du réseau'); F = features(data.k, chk.keep);
-      if (F.k.length < 3000) throw new Error('il faut au moins 3000 bougies');
-      const old = retrain && net && net.keep ? net : null, t = await train(); let msg = '';
-      t.m.keep = chk.keep; t.m.removed = chk.removed;
-      if (old && old.keep.join() === chk.keep.join() && loss(old, t.va) <= loss(t.m, t.va)) { net = old; msg = 'Nouveau modèle pas meilleur : ancien conservé. '; } else net = t.m;
-      progress(0.92, 'Simulation sur la période jamais vue'); say('Simulation sur la période jamais vue…'); await pause(); test = fresh(); for (let j = t.testFrom; j < F.k.length; j++) step(test, j);
-      const rate = test.trades.length / Math.max(1, F.k.length - t.testFrom - test.trades.reduce((s, x) => s + x.age, 0)); rnd = [];
-      for (let i = 0; i < 30; i++) { const S = fresh(); for (let j = t.testFrom; j < F.k.length; j++) step(S, j, rate); rnd.push(S.eq); }
-      drawBotChart(); progress(1, 'Terminé'); say(`${msg}Prêt : ${F.k.length} bougies ${data.tf}, ${F.names.length} entrées, test depuis le ${when(F.k[t.testFrom].time)}.` + (chk.removed.length ? ` Retirées car elles voyaient le futur : ${chk.removed.join(', ')}.` : '')); save(); render();
-    } catch (e) { console.error(e); progress(null); say('Échec : ' + e.message); } finally { busy = false; }
+  async function source() {
+    const now = Date.now() / 1000, tf = R.tfs;
+    if (chartOk()) {
+      const cs = CORE.T.cs, n = cs.length, last = cs[n - 1], lastDone = last.time + tf + 3 <= now;
+      R.src = 'graphique (flux temps réel)';
+      return { closed: cs.slice(Math.max(0, n - 60), lastDone ? n : n - 1).map(slim), forming: lastDone ? null : slim(last) };
+    }
+    R.src = 'Binance REST (le graphique affiche un autre marché)';
+    if (Date.now() - R.restAt > 2000) {
+      R.restAt = Date.now();
+      const lastT = R.hist[R.hist.length - 1].time, gap = Math.ceil((now - lastT) / tf) + 3;
+      try { R.rest = (await D.klinesMany(R.sym, R.tf, Math.min(1000, Math.max(3, gap)), R.market)).map(slim); } catch (e) { msg('Flux REST indisponible : ' + e.message); }
+    }
+    const k = R.rest || [], done = k.filter(c => c.time + tf <= now), cur = k.find(c => c.time + tf > now);
+    return { closed: done, forming: cur || null };
   }
   async function tick() {
-    if (busy || !net || !live || !live.on) return; busy = true;
-    try {
-      $('#botEval').textContent = 'Direct : cycle en cours… ' + new Date().toLocaleTimeString('fr-FR');
-      if (!data || data.sym !== live.sym || data.tf !== live.tf) { if (sym() !== live.sym) throw new Error('remets le symbole ' + live.sym); $('#botTf').value = live.tf; await load(); }
-      const tf = D.TF[data.tf], recent = await D.klinesMany(data.sym, data.tf, 100, 'perp'), now = Date.now() / 1000, last = data.k[data.k.length - 1].time;
-      const added = recent.filter(c => c.time > last && c.time + tf <= now); added.forEach(c => data.k.push(c));
-      if (added.length) {
-        await loadExtra(data.k.length);
-        const after = (a) => a.length ? a[a.length - 1].time : 0;
-        try { (await D.jget(`https://fapi.binance.com/fapi/v1/fundingRate?symbol=${data.sym}&limit=20`)).forEach(x => { const t = Math.floor(x.fundingTime / 1000); if (t > after(data.funding)) data.funding.push({ time: t, value: +x.fundingRate }); });
-          const d = await D.derivs(data.sym, data.tf), at = (a) => new Map(a.map(x => [x.time, x.value])), l = at(d.lsr), tp = at(d.topPos), tk = at(d.taker); d.oi.forEach(x => { if (x.time > after(data.metrics)) data.metrics.push({ time: x.time, oi: x.coins, lsr: l.get(x.time), top: tp.get(x.time), taker: tk.get(x.time) }); }); } catch (e) { console.warn('dérivés', e); }
+    if (!R.on || !R.ready) return;
+    let s; try { s = await source(); } catch (e) { return; }
+    const tf = R.tfs, lastT = R.hist[R.hist.length - 1].time;
+    let fresh = s.closed.filter(c => c.time > lastT);
+    if (fresh.length && fresh[0].time > lastT + tf) {   // trou (onglet en veille…) : on complète par REST
+      try { const fill = (await D.klinesMany(R.sym, R.tf, Math.min(1000, Math.ceil((fresh[0].time - lastT) / tf) + 3), R.market)).map(slim), m = new Map(fill.concat(fresh).map(c => [c.time, c])); fresh = [...m.values()].filter(c => c.time > lastT && c.time + tf <= Date.now() / 1000).sort((a, b) => a.time - b.time); } catch (e) { return; }
+    }
+    if (fresh.length && !R.appending) {
+      fresh.forEach(c => R.hist.push(c)); if (R.hist.length > cfg.hist + 5000) R.hist.splice(0, R.hist.length - cfg.hist - 5000);
+      R.pendingBars = fresh; R.appending = true;
+      R.w.post({ type: 'append', candles: fresh, extRows: extRows(R.hist, fresh.length) });
+    }
+    const f = s.forming; R.forming = f; R.price = f ? f.close : R.hist[R.hist.length - 1].close;
+    if (acct.pos && f) tickManage(f);
+    sendQuery();
+    renderLive();
+  }
+  /* prévision « comme si la bougie fermait maintenant » : relancée dès que la précédente est revenue (au plus 4 par seconde) */
+  function sendQuery() {
+    const f = R.forming; if (!R.on || !R.ready || !R.w || !f || R.querying || R.appending) return;
+    const wait = 250 - (Date.now() - R.lastQ); if (wait > 0) { clearTimeout(R.qTimer); R.qTimer = setTimeout(sendQuery, wait); return; }
+    R.querying = true; R.lastQ = Date.now();
+    let row = null; if (R.ext && R.ext.keep.length) { try { row = extRows(R.hist.concat([f]), 1)[0]; } catch (e) { row = null; } }
+    R.w.post({ type: 'query', id: R.lastQ, forming: f, extRow: row });
+  }
+  function startLoop() { stopLoop(); R.timer = setInterval(tick, 400); tick(); }
+  function stopLoop() { clearInterval(R.timer); R.timer = 0; clearTimeout(R.qTimer); R.querying = false; R.appending = false; }
+
+  /* ---------- gestion de la position ---------- */
+  function logPos(P, text, kind) { P.log.push({ t: Date.now(), text, kind: kind || '' }); if (P.log.length > 80) P.log.splice(1, 1); }
+  function applyMoves(P, moves) { (moves || []).forEach(mv => logPos(P, mv.what === 'durée' ? `Durée ${mv.from} → ${mv.to} bougies : ${mv.why}` : `${mv.what} ${fx(mv.from)} → ${fx(mv.to)} : ${mv.why}`, 'move')); }
+  function tickManage(f) {
+    const P = acct.pos; if (!P || P.sym !== R.sym) return;
+    let hi = f.close, lo = f.close;
+    if (f.time >= P.barStart) { const prev = P.seen && P.seen.t === f.time ? P.seen : null; hi = prev ? (f.high > prev.h ? f.high : f.close) : f.high; lo = prev ? (f.low < prev.l ? f.low : f.close) : f.low; P.seen = { t: f.time, h: f.high, l: f.low }; }
+    const r = ENG.onPrice(P, { o: P.lastPx || f.close, h: Math.max(hi, f.close), l: Math.min(lo, f.close), c: f.close, tick: true }, P.pol, cost());
+    P.lastPx = f.close;
+    applyMoves(P, r.moves);
+    if (r.exit !== undefined) closeTrade(r.exit, r.why); else if (r.moves && r.moves.length) save();
+  }
+  function onClosed(list) {
+    const bars = R.pendingBars || []; R.pendingBars = null;
+    list.forEach((it, q) => {
+      const bar = bars.find(b => b.time === it.time) || null, P = acct.pos;
+      if (P && bar && P.sym === R.sym && bar.time >= P.barStart) {
+        let r = { moves: [] };
+        if (!(P.seen && P.seen.t === bar.time)) r = ENG.onPrice(P, { o: bar.open, h: bar.high, l: bar.low, c: bar.close }, P.pol, cost());
+        else { const hi = bar.high > P.seen.h ? bar.high : bar.close, lo = bar.low < P.seen.l ? bar.low : bar.close; r = ENG.onPrice(P, { o: P.lastPx || bar.close, h: Math.max(hi, bar.close), l: Math.min(lo, bar.close), c: bar.close, tick: true }, P.pol, cost()); }
+        applyMoves(P, r.moves);
+        if (r.exit !== undefined) closeTrade(r.exit, r.why);
+        else {
+          const r2 = ENG.onClose(P, bar.close, it.sig, P.pol); applyMoves(P, r2.moves);
+          if (r2.exit !== undefined) closeTrade(r2.exit, r2.why);
+          else if (it.sig) logPos(P, `Clôture ${when(bar.time + R.tfs)} : moteur ${it.sig.side === P.side ? 'toujours favorable' : 'défavorable'} (${sgn(it.sig.mu)} ATR à ${it.sig.h} bougie${it.sig.h > 1 ? 's' : ''})`, 'eval');
+        }
       }
-      F = features(data.k.slice(-3000).concat(recent.filter(c => c.time + tf > now)), net.keep);
-      if (F.names.length !== net.names.length) throw new Error('les entrées ont changé : réentraîne');
-      if (forceReq) { forceReq = false; let jj = F.k.length - 1; while (jj > 0 && F.k[jj].time + tf > now) jj--; if (!live.pos && F.k.length) step(live, jj, undefined, true); }
-      F.k.forEach((c, j) => { if (c.time > live.seen && c.time + tf <= now) { step(live, j); live.seen = c.time; } });
-      const e = F.k.length - 1, p = predict(net, F.rows[e]), bar = (C) => { const q = Math.max(...p.filter((_, o) => COMBOS[o].side === C)); return `<b class="${C > 0 ? 'up' : 'dn'}">${C > 0 ? 'Achat' : 'Vente'} ${pct(q)}</b>`; };
-      let depth = ''; try { const d = await D.depthSnapshot(data.sym, 'perp'), s = (a) => a.slice(0, 100).reduce((x, r) => x + +(r[1] || r.qty || 0), 0), bid = s(d.bids), ask = s(d.asks); depth = ` · carnet en direct ${pct(bid / (bid + ask))} acheteurs`; } catch (er) { /* carnet indisponible */ }
-      try { drawBot(); drawBotChart(); drawBotBar(live.pos ? p[live.pos.o] : null); } catch (er) { console.warn('graphique du bot', er); }
-      const bb = best(p, F.k[e].close, F.atr[e]), diag = live.pos ? 'position ouverte' : `pas de trade : meilleure espérance ${bb.ev.toFixed(2)} R, seuil ${THR.toFixed(2)} R` + (bb.ev < THR ? ' (« Forcer un trade » pour tester)' : '');
-      $('#botEval').innerHTML = `Évaluation en direct (meilleur TP avant SL) : ${bar(1)} · ${bar(-1)}${depth}<br><span class="mut">${diag} · bougie ${new Date(F.k[e].time * 1000).toISOString().slice(11, 16)} UTC</span>`; say('Direct actif, mis à jour à ' + new Date().toLocaleTimeString('fr-FR')); save(); render();
-    } catch (e) { console.error(e); say('Direct : ' + e.message); $('#botEval').innerHTML = `<span class="dn">Direct en erreur : ${e.message}</span>`; } finally { busy = false; }
+      if (q === list.length - 1) {
+        R.lastClosed = it;
+        const auto = it.validated || !cfg.gate;
+        if (!acct.pos && it.sig && auto) openTrade(it.sig.side, R.price || it.price, it.atr, it.policy, it.sig.h, it, false);
+      }
+    });
+    renderAll();
   }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ net, live })); } catch (e) { say('Mémoire du navigateur pleine : exporte le journal.'); } };
-  function card(name, S) {
-    if (!S) return ''; const w = S.trades.filter(t => t.gain > 0).length;
-    return `<div class="kpi"><div class="l">${name}</div><div class="v">${S.eq.toFixed(2)} %</div><div class="s">${S.trades.length} trades · ${S.trades.length ? pct(w / S.trades.length) : '—'} gagnants · pire baisse ${pct(S.dd)}</div></div>`;
+  function onLive(m) {
+    R.live = m; R.qN++; const dt = (Date.now() - R.qT0) / 1000; if (dt > 3) { R.qps = R.qN / dt; R.qN = 0; R.qT0 = Date.now(); }
+    const P = acct.pos;
+    if (P && cfg.intra && P.sym === R.sym && R.forming && R.forming.time >= P.barStart) {
+      const left = Math.max(1, Math.min(HM, P.H - P.age)), mu = m.mu[left - 1], edge = Math.abs(mu) - m.costATR, px = m.price, c2 = 2 * cost(), bar = R.forming.time;
+      P.evals.push([Date.now(), P.side * mu]); if (P.evals.length > 240) P.evals.shift();
+      if (Math.sign(mu) === -P.side && edge >= P.pol.thr && P.intraBar !== bar) {
+        P.intraBar = bar; let v = P.sl + (px - P.sl) * 0.5;
+        if (P.side * (px - P.entry) > 0) v = P.side > 0 ? Math.max(v, P.entry * (1 + c2)) : Math.min(v, P.entry * (1 - c2));
+        if (P.side * (v - P.sl) > 0 && P.side * (px - v) > 0) { logPos(P, `SL ${fx(P.sl)} → ${fx(v)} : prévision retournée en cours de bougie (${sgn(mu)} ATR à ${left} bougie${left > 1 ? 's' : ''})`, 'move'); P.sl = v; save(); }
+      }
+      if (Math.sign(mu) === P.side && edge >= P.pol.thr && P.tp && (P.tpExt || 0) < 2 && Math.abs(P.tp - px) < 0.25 * P.a) {
+        const v = P.tp + P.side * 0.5 * P.a; logPos(P, `TP ${fx(P.tp)} → ${fx(v)} : objectif presque atteint et prévision toujours favorable`, 'move'); P.tp = v; P.tpExt = (P.tpExt || 0) + 1; save();
+      }
+    } else if (P) { P.evals = P.evals || []; }
+    renderLive();
   }
-  const item = (t) => `<details><summary>${when(t.t)} · ${t.side > 0 ? 'Achat' : 'Vente'} ×${t.lev} · ${t.why ? `<span class="${t.gain > 0 ? 'up' : 'dn'}">${t.gain > 0 ? '+' : ''}${t.gain.toFixed(2)} % (${t.why})</span>` : 'en cours'} · entrée ${px(t.entry)} · TP ${px(t.tp)} · SL ${px(t.sl)}</summary><div class="mut">${t.log.join('<br>')}${t.lesson ? '<br><b>Retour : ' + t.lesson + '</b>' : ''}</div></details>`;
-  function render() {
-    const better = rnd && test ? rnd.filter(v => v < test.eq).length / rnd.length : null;
-    $('#botCards').innerHTML = card('Test sur période jamais vue', test) + card('Portefeuille en direct', live) + (better === null ? '' : `<div class="kpi"><div class="l">Contre 30 traders au hasard</div><div class="v">${pct(better)}</div><div class="s">battus par le réseau sur le test</div></div>`);
-    const list = (title, S) => S ? `<h3>${title}</h3>` + (S.pos ? item(S.pos) : '') + S.trades.slice(-60).reverse().map(item).join('') : '';
-    $('#botLog').innerHTML = list('Journal en direct', live) + list('Journal du test (60 derniers)', test);
+  function topReasons(it, side, h) {
+    if (!it || !it.experts) return '';
+    return it.experts.map(e => ({ n: `${e.name} (${e.K} v.)`, w: e.w[h - 1], mu: e.mu[h - 1] })).filter(e => e.w > 0).sort((a, b) => b.w - a.w).slice(0, 3)
+      .map(e => `${e.n} ${sgn(e.mu)} ATR`).join(', ');
   }
+  function openTrade(side, px, atr, pol, H, it, forced) {
+    if (!(atr > 0) || !(px > 0)) return;
+    const P = ENG.openPos(side, px, atr, pol, H), c = cost(), dist = Math.abs(px - P.sl0), risk = acct.eq * cfg.risk / 100;
+    const notional = Math.min(risk / (dist + 2 * c * px) * px, cfg.lev * acct.eq), qty = notional / px, cur = R.forming ? R.forming.time : Math.floor(Date.now() / 1000 / R.tfs) * R.tfs;
+    Object.assign(P, { id: ++acct.seq, sym: R.sym, tf: R.tf, t: Date.now(), barStart: forced ? cur + R.tfs : cur, qty, notional, riskUsd: qty * (dist + 2 * c * px), pol: Object.assign({}, pol), forced: !!forced, log: [], evals: [], tpExt: 0, lastPx: px,
+      mu0: it && it.mu ? it.mu.slice() : null, p0: it && it.p ? it.p[H - 1] : null });
+    acct.pos = P;
+    const pUp = it && it.p ? it.p[H - 1] : null;
+    logPos(P, `${forced ? 'Entrée FORCÉE' : 'Entrée'} ${side > 0 ? 'ACHAT' : 'VENTE'} à ${fx(px)} · horizon ${H} bougie${H > 1 ? 's' : ''} · mouvement attendu ${it && it.mu ? sgn(it.mu[H - 1]) : '—'} ATR` +
+      (pUp !== null ? ` · hausse ${pc(pUp, 0)}` : '') + ` · stop ${fx(P.sl0)}` + (P.tp ? ` · objectif ${fx(P.tp0)}` : '') + ` · exposition ${usd(notional)} (levier effectif ×${(notional / acct.eq).toFixed(2)})` +
+      (it ? ` · experts moteurs : ${topReasons(it, side, H) || 'poids égaux'}` : ''), 'open');
+    save(true); renderAll();
+  }
+  function closeTrade(px, why) {
+    const P = acct.pos; if (!P) return; const c = cost();
+    const gross = P.side * P.qty * (px - P.entry), fees = c * (P.notional + P.qty * px), pnl = gross - fees;
+    acct.eq += pnl; acct.peak = Math.max(acct.peak, acct.eq); acct.dd = Math.max(acct.dd, 1 - acct.eq / acct.peak);
+    const R0 = pnl / (P.riskUsd || 1), dur = (Date.now() - P.t) / 1000;
+    let lesson = pnl > 0 ? 'Gagnant.' : P.side * (P.best - P.entry) >= Math.abs(P.entry - P.sl0) ? 'Était en gain d’au moins 1 R avant de perdre : protection trop tardive.' : 'Le mouvement prévu n’a pas eu lieu.';
+    logPos(P, `Sortie ${why} à ${fx(px)} · ${usd(pnl)} (${sgn(R0)} R) · ${lesson}`, pnl > 0 ? 'win' : 'loss');
+    acct.trades.push(Object.assign({}, P, { exit: px, why, tOut: Date.now(), pnl, fees, R: R0, ret: pnl / P.notional, eqAfter: acct.eq, dur, evals: undefined, seen: undefined }));
+    if (acct.trades.length > 400) acct.trades.splice(0, acct.trades.length - 400);
+    acct.pos = null; save(true); renderAll();
+  }
+  function force(dir) {
+    if (!R.on || !R.ready) { msg('Démarre d’abord le bot.'); return; }
+    if (acct.pos) { msg('Une position est déjà ouverte : clôture-la d’abord.'); return; }
+    const L = R.live || R.lastClosed; if (!L) { msg('Attends la première prévision en direct.'); return; }
+    let side = dir, H = (L.policy && L.policy.h) || 2;
+    if (!dir) { const s = ENG.decide(L.mu, L.costATR, Object.assign({}, L.policy, { thr: -Infinity, agree: 0 })); if (!s) { msg('Prévision nulle : aucun sens à prendre.'); return; } side = s.side; H = s.h; }
+    openTrade(side, R.price || L.price, L.atr, L.policy, H, L, true);
+  }
+
+  /* ---------- trajectoire prévue dessinée sur le graphique principal ---------- */
+  class BotPrim {
+    constructor() { this.d = null; }
+    attached(p) { this.chart = p.chart; this.series = p.series; this.req = p.requestUpdate; }
+    detached() { }
+    set(d) { this.d = d; this.req && this.req(); }
+    updateAllViews() { }
+    paneViews() { return [{ zOrder: () => 'top', renderer: () => ({ draw: (t) => this.draw(t) }) }]; }
+    draw(target) {
+      const d = this.d; if (!d) return;
+      target.useBitmapCoordinateSpace((s) => {
+        const ctx = s.context, hr = s.horizontalPixelRatio, vr = s.verticalPixelRatio, ts = this.chart.timeScale();
+        const X = (i) => { const c = ts.logicalToCoordinate(i); return c === null ? null : c * hr; }, Y = (p) => { const c = this.series.priceToCoordinate(p); return c === null ? null : c * vr; };
+        const up = [], dn = [], mid = []; for (let h = 0; h <= HM; h++) { const x = X(d.i + h); if (x === null) return; const m = h ? d.mu[h - 1] : 0, sd = h ? d.sd[h - 1] * 0.674 : 0; up.push([x, Y(d.p + (m + sd) * d.a)]); dn.push([x, Y(d.p + (m - sd) * d.a)]); mid.push([x, Y(d.p + m * d.a)]); }
+        if (mid.some(q => q[1] === null)) return;
+        const col = d.mu[d.h - 1] >= 0 ? [38, 166, 154] : [239, 83, 80], rgb = (a) => `rgba(${col[0]},${col[1]},${col[2]},${a})`;
+        ctx.beginPath(); up.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); dn.slice().reverse().forEach(([x, y]) => ctx.lineTo(x, y)); ctx.closePath(); ctx.fillStyle = rgb(0.13); ctx.fill();
+        ctx.setLineDash([5 * hr, 3 * hr]); ctx.lineWidth = 2 * hr; ctx.strokeStyle = rgb(0.95); ctx.beginPath(); mid.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); ctx.setLineDash([]);
+        mid.forEach(([x, y], k) => { if (!k) return; ctx.beginPath(); ctx.arc(x, y, (k === d.h ? 3.6 : 2.2) * hr, 0, 6.283); ctx.fillStyle = k === d.h ? '#fff' : rgb(1); ctx.fill(); });
+        const [xe, ye] = mid[d.h]; ctx.font = `600 ${10.5 * vr}px system-ui,sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = rgb(1);
+        ctx.fillText(`bot h${d.h} ${spc(d.mu[d.h - 1] * d.a / d.p)}`, xe + 7 * hr, ye);
+      });
+    }
+  }
+  const prim = new BotPrim(); let primHost = null;
+  function drawPrim() {
+    const ser = CORE.series && CORE.series(); if (!ser) return;
+    if (primHost !== ser) { try { if (primHost) primHost.detachPrimitive(prim); } catch (e) { } ser.attachPrimitive(prim); primHost = ser; }
+    const L = R.live; if (!R.on || !L || !chartOk() || CORE.S.hidePred) { prim.set(null); return; }
+    const best = ENG.decide(L.mu, 0, { thr: -Infinity, h: (L.policy && L.policy.h) || 0 }), h = best ? best.h : 1;
+    prim.set({ i: CORE.T.cs.length - 1, p: L.price, a: L.atr, mu: L.mu, sd: L.sd, h });
+  }
+  function drawLines() {
+    const P = acct.pos, show = P && P.sym === CORE.S.sym && P.tf === CORE.S.tf, sig = show ? [P.entry, P.sl, P.tp].join() : '';
+    if (sig === R.lineSig) return; R.lineSig = sig;
+    if (!show) { CORE.botLines([]); return; }
+    CORE.botLines([{ price: P.entry, color: '#4fc3f7', title: 'bot ' + (P.side > 0 ? 'ACHAT' : 'VENTE'), style: 0 }, { price: P.sl, color: '#ef5350', title: 'bot stop', style: 2 }].concat(P.tp ? [{ price: P.tp, color: '#26a69a', title: 'bot objectif', style: 2 }] : []));
+  }
+  function drawMarkers() {
+    const tf = D.TF[CORE.S.tf], bar = (ms) => Math.floor(ms / 1000 / tf) * tf, list = acct.trades.filter(t => t.sym === CORE.S.sym && t.tf === CORE.S.tf).slice(-60);
+    const sig = list.length + '|' + (acct.pos ? acct.pos.id : '') + CORE.S.sym + CORE.S.tf; if (sig === R.mkSig) return; R.mkSig = sig;
+    const mk = [];
+    list.forEach(t => { mk.push({ time: bar(t.t), position: t.side > 0 ? 'belowBar' : 'aboveBar', color: t.side > 0 ? '#4fc3f7' : '#ffb300', shape: t.side > 0 ? 'arrowUp' : 'arrowDown', text: (t.side > 0 ? 'A ' : 'V ') + sgn(t.R) + 'R' }); mk.push({ time: bar(t.tOut), position: 'inBar', color: t.pnl > 0 ? '#26a69a' : '#ef5350', shape: 'circle', text: '' }); });
+    if (acct.pos && acct.pos.sym === CORE.S.sym) mk.push({ time: bar(acct.pos.t), position: acct.pos.side > 0 ? 'belowBar' : 'aboveBar', color: '#4fc3f7', shape: acct.pos.side > 0 ? 'arrowUp' : 'arrowDown', text: 'bot' });
+    const first = CORE.T.cs.length ? CORE.T.cs[0].time : 0; CORE.setBotMarkers(mk.filter(m => m.time >= first).sort((a, b) => a.time - b.time));
+  }
+
+  /* ---------- rendu ---------- */
+  function stats() {
+    const T = acct.trades.filter(t => t.sym === acct.sym && t.tf === acct.tf), n = T.length, w = T.filter(t => t.pnl > 0), gp = w.reduce((s, t) => s + t.pnl, 0), gl = -T.filter(t => t.pnl <= 0).reduce((s, t) => s + t.pnl, 0);
+    return { T, n, win: n ? w.length / n : 0, avgR: n ? T.reduce((s, t) => s + t.R, 0) / n : 0, pf: gl > 0 ? gp / gl : (gp > 0 ? Infinity : 0), fees: T.reduce((s, t) => s + (t.fees || 0), 0) };
+  }
+  function upnl() { const P = acct.pos; if (!P || !R.price || P.sym !== R.sym) return null; const c = cost(), g = P.side * P.qty * (R.price - P.entry), f = c * (P.notional + P.qty * R.price); return { pnl: g - f, R: (g - f) / (P.riskUsd || 1) }; }
+  function renderHead() {
+    const pill = $('#btPill'), st = R.busy ? ['Calcul', 'run'] : !R.on ? ['Arrêté', ''] : acct.pos ? ['En position', 'pos'] : (R.sum && (R.sum.validated || !cfg.gate)) ? ['À l’affût', 'ok'] : ['Observation', 'obs'];
+    pill.textContent = st[0]; pill.className = 'bt-pill ' + st[1];
+    $('#btStart').textContent = R.on || R.busy ? '■ Arrêter' : '▶ Démarrer'; $('#btStart').classList.toggle('bt-stop', R.on || R.busy);
+    const S = CORE.S; $('#btMkt').innerHTML = R.on || R.busy ? `<b>${R.sym}</b> ${R.tf} · ${R.market === 'spot' ? 'spot' : 'perp'}` : `<b>${S.sym}</b> ${S.tf} · ${S.market === 'spot' ? 'spot' : 'perp'} <span class="bt-dim">(graphique)</span>`;
+    ['btForce', 'btBuy', 'btSell'].forEach(id => { $('#' + id).disabled = !R.on || !!acct.pos; }); $('#btClose').disabled = !acct.pos;
+    renderCounters();
+  }
+  function renderCounters() {
+    const c = R.sum && R.sum.counters, el = $('#btCount'); if (!el) return;
+    el.innerHTML = c ? `<span title="Prévisions d’experts calculées depuis le démarrage">🧮 ${c.preds.toLocaleString('fr-FR')} prévisions</span><span title="Politiques testées sur la période de calibration">⚙ ${c.policies.toLocaleString('fr-FR')} politiques</span><span title="Traders au hasard simulés sur la période hors échantillon">🎲 ${(R.sum.nRand || 0).toLocaleString('fr-FR')} hasards</span><span title="Prévisions en direct par seconde">⚡ ${R.qps.toFixed(1)}/s</span>` + (R.src && R.on ? `<span class="bt-dim">source : ${R.src}</span>` : '') : '';
+  }
+  function kpi(label, value, sub, cls, tip) { return `<div class="bt-kpi ${cls || ''}" ${tip ? `title="${esc(tip)}"` : ''}><span>${label}</span><b>${value}</b><small>${sub || ''}</small></div>`; }
+  function renderKpis() {
+    const s = stats(), u = upnl(), tot = acct.eq / cfg.capital - 1, Sm = R.sum;
+    $('#btKpis').innerHTML = kpi('Capital fictif', usd(acct.eq + (u ? u.pnl : 0)), `départ ${usd(cfg.capital)}${u ? ' · latent ' + usd(u.pnl) : ''}`) +
+      kpi('Résultat réalisé', spc(tot), `${usd(acct.eq - cfg.capital)} · frais ${usd(s.fees)}`, tot >= 0 ? 'up' : 'dn') +
+      kpi('Trades', String(s.n), s.n ? `${pc(s.win, 0)} gagnants` : 'aucun pour l’instant') +
+      kpi('Espérance', s.n ? sgn(s.avgR) + ' R' : '—', 'gain moyen par trade, en risque initial', s.avgR > 0 ? 'up' : s.avgR < 0 ? 'dn' : '') +
+      kpi('Profit factor', s.n ? (s.pf === Infinity ? '∞' : s.pf.toFixed(2)) : '—', 'gains / pertes') +
+      kpi('Pire baisse', pc(acct.dd), 'depuis le plus haut') +
+      kpi('Hors échantillon', Sm ? spc(Sm.hold.total) : '—', Sm ? `${Sm.hold.n} trades simulés · t = ${Sm.hold.t.toFixed(2)}` : 'lance le bot', Sm ? (Sm.hold.total > 0 ? 'up' : 'dn') : '', 'Résultat de la politique sur la période la plus récente, jamais utilisée pour la choisir') +
+      kpi('Contre le hasard', Sm && Sm.pct !== null ? pc(Sm.pct, 0) : '—', Sm && Sm.pct !== null ? `des traders au hasard battus · p = ${Sm.pval.toFixed(3)}` : 'mêmes instants, sens tiré au sort', Sm && Sm.validated ? 'up' : '', 'Part des traders qui entrent aux mêmes instants dans un sens tiré à pile ou face et font moins bien');
+  }
+  function renderLadder() {
+    const L = R.live || R.lastClosed, el = $('#btLadder');
+    if (!L) { el.innerHTML = '<div class="bt-empty">Prévisions à 1, 2, 3, 4 et 5 bougies : elles apparaissent ici une fois le bot démarré.</div>'; return; }
+    const pol = L.policy || {}, best = ENG.decide(L.mu, L.costATR, Object.assign({}, pol, { thr: -Infinity, agree: 0 })), acc = R.sum ? R.sum.acc : [];
+    el.innerHTML = `<div class="bt-lhead"><b>Prévision ${R.live ? 'en direct' : 'à la clôture'}</b><span>prix ${fx(L.price)} · ATR ${fx(L.atr)} · frais aller-retour ${L.costATR.toFixed(2)} ATR</span></div><div class="bt-cells">` +
+      L.mu.map((m, k) => {
+        const h = k + 1, mv = m * L.atr / L.price, edge = Math.abs(m) - L.costATR, a = acc[k], on = best && best.h === h, int = Math.min(1, Math.abs(m) / 0.6);
+        const bg = m >= 0 ? `rgba(38,166,154,${0.08 + 0.32 * int})` : `rgba(239,83,80,${0.08 + 0.32 * int})`;
+        return `<div class="bt-cell ${on ? 'on' : ''}" style="background:${bg}"><small>${h} bougie${h > 1 ? 's' : ''}${pol.h === h ? ' · politique' : ''}</small><b class="${m >= 0 ? 'up' : 'dn'}">${m >= 0 ? '▲' : '▼'} ${spc(mv, 3)}</b>` +
+          `<span>${sgn(m)} ATR · hausse ${pc(L.p[k], 0)}</span><span class="${edge > 0 ? 'up' : 'bt-dim'}">avantage net ${sgn(edge)} ATR</span>` +
+          (a && a.n ? `<em title="Justesse du sens sur la période hors échantillon (intervalle à 95 %)">juste ${pc(a.hit)} ± ${pc(a.ci)}</em>` : '') + `</div>`;
+      }).join('') + '</div>';
+  }
+  function renderSignal() {
+    const el = $('#btSig'), L = R.lastClosed, Lv = R.live;
+    if (!R.on) { el.innerHTML = '<h4>Décision</h4><div class="bt-empty">Bot arrêté.</div>'; return; }
+    const pol = (Lv || L || {}).policy, gateOk = R.sum && (R.sum.validated || !cfg.gate);
+    let h = '<h4>Décision</h4>';
+    if (Lv) {
+      const s = ENG.decide(Lv.mu, Lv.costATR, pol), b = ENG.decide(Lv.mu, Lv.costATR, Object.assign({}, pol, { thr: -Infinity, agree: 0 })), edge = b ? b.edge : 0, thr = pol.thr, span = Math.max(0.6, thr * 2, Math.abs(edge) * 1.2);
+      const x = (v) => Math.max(0, Math.min(100, 50 + 50 * v / span));
+      h += `<div class="bt-gauge"><div class="bt-gz" style="left:${x(-thr)}%;width:${x(thr) - x(-thr)}%"></div><i style="left:${x(b ? b.side * edge : 0)}%" class="${b && b.side > 0 ? 'up' : 'dn'}"></i><span style="left:${x(thr)}%">seuil</span></div>`;
+      h += `<div class="bt-sigtxt">${s ? `<b class="${s.side > 0 ? 'up' : 'dn'}">${s.side > 0 ? 'ACHAT' : 'VENTE'}</b> si la bougie fermait maintenant (horizon ${s.h}, avantage ${s.edge.toFixed(2)} ATR)` : `Pas de signal en cours de bougie : meilleur avantage net ${edge.toFixed(2)} ATR < seuil ${thr.toFixed(2)} ATR`}</div>`;
+    }
+    if (L) h += `<div class="bt-dim">Dernière clôture (${when(L.time + R.tfs)}) : ${L.sig ? `${L.sig.side > 0 ? 'achat' : 'vente'} à ${L.sig.h} bougie(s), avantage ${L.sig.edge.toFixed(2)} ATR` : 'aucun signal'}.</div>`;
+    h += `<div class="bt-gate ${gateOk ? 'ok' : 'no'}">${R.sum && R.sum.validated ? '✔ Avantage validé hors échantillon : entrées automatiques actives.' : cfg.gate ? '⏸ Garde-fou : pas d’avantage prouvé hors échantillon, le bot observe (entrées forcées possibles).' : '⚠ Garde-fou désactivé : le bot trade sans avantage prouvé.'}</div>`;
+    h += `<div class="bt-pol"><small>Politique ${cfg.mode === 'manual' ? 'manuelle' : 'choisie sur la calibration'}</small>${polText(pol)}</div>`;
+    el.innerHTML = h;
+  }
+  function spark(vals, w, h) {
+    if (!vals || vals.length < 2) return ''; const lo = Math.min(0, ...vals), hi = Math.max(0, ...vals), y = (v) => h - 2 - (v - lo) / ((hi - lo) || 1) * (h - 4);
+    const pts = vals.map((v, i) => `${(i / (vals.length - 1) * w).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    return `<svg width="${w}" height="${h}" class="bt-spark"><line x1="0" x2="${w}" y1="${y(0)}" y2="${y(0)}" stroke="#3a4157" stroke-dasharray="3 3"/><polyline points="${pts}" fill="none" stroke="${vals[vals.length - 1] >= 0 ? '#26a69a' : '#ef5350'}" stroke-width="1.6"/></svg>`;
+  }
+  function renderPos() {
+    const el = $('#btPos'), P = acct.pos;
+    if (!P) { el.innerHTML = `<h4>Position</h4><div class="bt-empty">Aucune position ouverte.${R.on ? ' Le bot entre à la clôture d’une bougie quand l’avantage dépasse le seuil.' : ''}</div>`; return; }
+    const px = P.sym === R.sym && R.price ? R.price : P.lastPx, u = upnl(), lo = Math.min(P.sl, P.tp || P.entry + P.side * 3 * P.a, px, P.entry), hi = Math.max(P.sl, P.tp || P.entry + P.side * 3 * P.a, px, P.entry), X = (v) => ((v - lo) / ((hi - lo) || 1) * 100).toFixed(1);
+    const left = Math.max(0, P.H - P.age), ev = (P.evals || []).map(e => e[1]);
+    el.innerHTML = `<div class="bt-poshead"><h4>Position ${P.forced ? '<span class="bt-tag">forcée</span>' : ''}</h4><span class="bt-side ${P.side > 0 ? 'buy' : 'sell'}">${P.side > 0 ? 'ACHAT' : 'VENTE'}</span></div>` +
+      `<div class="bt-pnl ${u && u.pnl >= 0 ? 'up' : 'dn'}">${u ? usd(u.pnl) : '—'} <small>${u ? sgn(u.R) + ' R' : ''}</small></div>` +
+      `<div class="bt-track"><div class="bt-zone sl" style="left:${Math.min(X(P.sl), X(P.entry))}%;width:${Math.abs(X(P.entry) - X(P.sl))}%"></div>${P.tp ? `<div class="bt-zone tp" style="left:${Math.min(X(P.tp), X(P.entry))}%;width:${Math.abs(X(P.tp) - X(P.entry))}%"></div>` : ''}` +
+      `<i class="e" style="left:${X(P.entry)}%" title="entrée"></i><i class="p" style="left:${X(px)}%" title="prix"></i></div>` +
+      `<div class="bt-lv"><span class="dn">stop ${fx(P.sl)}</span><span>entrée ${fx(P.entry)}</span><span class="up">${P.tp ? 'objectif ' + fx(P.tp) : 'sans objectif'}</span></div>` +
+      `<div class="bt-grid"><span>Prix<b>${fx(px)}</b></span><span>Exposition<b>${usd(P.notional)}</b></span><span>Risque<b>${usd(P.riskUsd)}</b></span><span>Bougies restantes<b>${left} / ${P.H}</b></span><span>Ajustements<b>${P.moves + (P.log || []).filter(l => l.kind === 'move' && /cours de bougie|presque/.test(l.text)).length}</b></span><span>Ouverte<b>${clock(P.t)}</b></span></div>` +
+      (ev.length > 1 ? `<div class="bt-evals"><small>Avantage prévu dans le sens de la position (ATR), mis à jour en direct</small>${spark(ev, 260, 38)}</div>` : '') +
+      `<div class="bt-plog">${P.log.slice(-6).reverse().map(l => `<div class="${l.kind}"><time>${clock(l.t)}</time>${esc(l.text)}</div>`).join('')}</div>`;
+  }
+  function renderExperts() {
+    const el = $('#btExp'), Sm = R.sum; if (!Sm) { el.innerHTML = '<h4>Experts</h4><div class="bt-empty">—</div>'; return; }
+    const hf = Sm.hFocus || 1, L = R.live, list = Sm.experts.map((e, k) => Object.assign({ live: L && L.experts[k] ? L.experts[k].mu[hf - 1] : null }, e)), W = list.reduce((s, e) => s + e.w[hf - 1], 0) || 1, Wm = Math.max(...list.map(e => e.w[hf - 1])) || 1;
+    el.innerHTML = `<h4>Experts <small class="bt-dim">poids à ${hf} bougie${hf > 1 ? 's' : ''}</small></h4><table class="bt-t"><tr><th>Expert</th><th>Poids</th><th title="Ratio d’information récent : gain moyen / écart-type quand on suit son sens">Qualité h1…h5</th><th>Avis</th></tr>` +
+      list.sort((a, b) => b.w[hf - 1] - a.w[hf - 1]).map(e => `<tr><td>${e.name}<small> ${e.K} v.</small></td><td title="${(e.w[hf - 1] / W * 100).toFixed(1)} % du vote"><div class="bt-bar"><i style="width:${(e.w[hf - 1] / Wm * 100).toFixed(0)}%"></i></div></td><td class="bt-irs">${e.ir.map(v => `<i style="background:${v > 0 ? `rgba(38,166,154,${Math.min(1, v * 8)})` : `rgba(239,83,80,${Math.min(1, -v * 8)})`}" title="${v.toFixed(3)}"></i>`).join('')}</td><td class="${e.live > 0 ? 'up' : 'dn'}">${e.live === null ? '—' : sgn(e.live)}</td></tr>`).join('') + '</table>' +
+      (Sm.extNames && Sm.extNames.length ? `<div class="bt-dim bt-small">Indicateurs du graphique utilisés : ${Sm.extNames.join(', ')}${R.ext && R.ext.removed.length ? ` · retirés (voient le futur) : ${R.ext.removed.join(', ')}` : ''}.</div>` : '');
+  }
+  function renderVal() {
+    const el = $('#btVal'), Sm = R.sum; if (!Sm) { el.innerHTML = '<h4>Validation hors échantillon</h4><div class="bt-empty">Démarre le bot pour lancer le walk-forward.</div>'; return; }
+    const row = (k, f) => `<tr><td>${k}</td><td>${f(Sm.cal)}</td><td>${f(Sm.hold)}</td></tr>`;
+    el.innerHTML = `<div class="bt-h"><h4>Validation hors échantillon</h4><span class="bt-badge ${Sm.validated ? 'ok' : 'no'}">${Sm.validated ? 'avantage validé' : 'pas d’avantage prouvé'}</span></div>` +
+      `<div class="bt-dim bt-small">Walk-forward sur ${(Sm.n - Sm.ws).toLocaleString('fr-FR')} bougies (depuis le ${when(Sm.tWs)}). Calibration : ${when(Sm.tA)} → ${when(Sm.tSp)} · hors échantillon : ${when(Sm.tSp)} → ${when(Sm.tEnd)}. Frais ${cfg.cost.toLocaleString('fr-FR')} % par côté inclus.</div>` +
+      `<table class="bt-t bt-tv"><tr><th></th><th>Calibration<br><small>(sert à choisir)</small></th><th>Hors échantillon<br><small>(jamais vue)</small></th></tr>` +
+      row('Trades', r => r.n) + row('Gagnants', r => r.n ? pc(r.winRate, 0) : '—') + row('Espérance', r => r.n ? sgn(r.avgR) + ' R' : '—') + row('Profit factor', r => r.n ? (r.pf === Infinity || r.pf === null ? '∞' : r.pf.toFixed(2)) : '—') +
+      row('Résultat (risque ' + cfg.risk + ' %)', r => `<span class="${r.total >= 0 ? 'up' : 'dn'}">${spc(r.total)}</span>`) + row('Pire baisse', r => pc(r.maxDD)) + row('t de Student', r => r.t.toFixed(2)) + '</table>' +
+      `<div class="bt-pol"><small>Politique retenue</small>${polText(Sm.policy)}</div>` +
+      (Sm.cal.total <= 0 && cfg.mode !== 'manual' ? `<div class="bt-warn">Même sur la calibration, aucune des ${Sm.counters.policies.toLocaleString('fr-FR')} politiques testées n’est rentable après frais : le coût aller-retour (${R.live ? R.live.costATR.toFixed(2) + ' ATR' : 'frais'}) dépasse le mouvement que le bot sait prévoir sur ce marché et ce timeframe. Un timeframe plus long ou des frais plus bas (ordres limites) changent la donne.</div>` : '') +
+      `<div class="bt-dim bt-small">Critère « validé » : au moins 30 trades hors échantillon, résultat positif après frais, t ≥ 1,5 et mieux que 95 % des traders au hasard. La calibration est toujours flatteuse (la politique y a été choisie parmi des milliers) : seule la colonne de droite compte.</div>`;
+  }
+  function renderAcc() {
+    const el = $('#btAcc'), Sm = R.sum; if (!Sm) { el.innerHTML = '<h4>Justesse par horizon</h4><div class="bt-empty">—</div>'; return; }
+    el.innerHTML = `<h4>Justesse par horizon <small class="bt-dim">hors échantillon, prévision combinée</small></h4><table class="bt-t"><tr><th>Horizon</th><th>Prévisions</th><th>Sens juste</th><th>20 % les plus sûres</th><th>Corrélation</th><th title="Gain moyen en ATR si on suivait le sens de chaque prévision, avant frais">Gain / prévision</th><th title="Erreur absolue moyenne de la prévision / erreur en supposant que le prix ne bouge pas">Erreur vs « prix inchangé »</th></tr>` +
+      Sm.acc.map(a => !a.n ? `<tr><td>${a.h}</td><td colspan="6">—</td></tr>` : `<tr><td>${a.h} bougie${a.h > 1 ? 's' : ''}</td><td>${a.n}</td><td class="${a.hit - a.ci > 0.5 ? 'up' : a.hit + a.ci < 0.5 ? 'dn' : ''}">${pc(a.hit)} <small>± ${pc(a.ci)}</small></td><td>${pc(a.hitTop)} <small>(${a.nTop})</small></td><td>${a.corr.toFixed(3)}</td><td class="${a.gain > 0 ? 'up' : 'dn'}">${sgn(a.gain, 3)}</td><td class="${a.mae < a.mae0 ? 'up' : 'dn'}">${(a.mae / a.mae0 * 100).toFixed(1)} %</td></tr>`).join('') + '</table>' +
+      `<div class="bt-dim bt-small">Vert : la justesse dépasse 50 % même en bas de l’intervalle à 95 %. Une erreur sous 100 % bat l’hypothèse « le prix ne bouge pas ». Les prévisions à 2 bougies et plus se chevauchent : l’intervalle réel est un peu plus large.</div>`;
+  }
+  function renderRand() {
+    const cv = $('#btRand'), Sm = R.sum, txt = $('#btRandTxt'); if (!cv) return;
+    const w = cv.clientWidth || 400, h = 200, dpr = window.devicePixelRatio || 1; cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px'; const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, w, h);
+    if (!Sm || !Sm.randHist.length) { txt.innerHTML = '<div class="bt-empty">Les traders au hasard apparaissent après la validation.</div>'; return; }
+    const v = Sm.randHist, bot = Sm.hold.total, lo = Math.min(v[0], bot), hi = Math.max(v[v.length - 1], bot), B = 40, bins = new Array(B).fill(0), X = (x) => 10 + (x - lo) / ((hi - lo) || 1) * (w - 20);
+    v.forEach(x => bins[Math.min(B - 1, Math.floor((x - lo) / ((hi - lo) || 1) * B))]++); const mx = Math.max(...bins);
+    bins.forEach((b, k) => { const x0 = 10 + k / B * (w - 20), bw = (w - 20) / B - 1, bh = b / mx * (h - 40); ctx.fillStyle = (lo + (k + 0.5) / B * (hi - lo)) < bot ? '#3a4a6b' : '#5b6b8f'; ctx.fillRect(x0, h - 22 - bh, bw, bh); });
+    ctx.strokeStyle = '#3a4157'; ctx.beginPath(); ctx.moveTo(X(0), 8); ctx.lineTo(X(0), h - 22); ctx.stroke();
+    ctx.strokeStyle = bot >= 0 ? '#26a69a' : '#ef5350'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(X(bot), 6); ctx.lineTo(X(bot), h - 22); ctx.stroke(); ctx.lineWidth = 1;
+    ctx.fillStyle = '#d1d4dc'; ctx.font = '600 11px system-ui,sans-serif'; ctx.textAlign = X(bot) > w - 90 ? 'right' : 'left'; ctx.fillText('bot ' + spc(bot, 1), X(bot) + (ctx.textAlign === 'right' ? -5 : 5), 16);
+    ctx.fillStyle = '#787b86'; ctx.font = '10px system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.fillText(spc(lo, 0), 10, h - 6); ctx.textAlign = 'right'; ctx.fillText(spc(hi, 0), w - 10, h - 6); ctx.textAlign = 'center'; ctx.fillText('0 %', X(0), h - 6);
+    txt.innerHTML = `<div class="bt-randtxt"><b class="${Sm.validated ? 'up' : ''}">${pc(Sm.pct, 1)}</b> des ${Sm.nRand.toLocaleString('fr-FR')} traders au hasard font moins bien que le bot (p = ${Sm.pval.toFixed(3)}). Ils entrent aux mêmes instants que lui, avec la même gestion (stop, objectif, durée), mais choisissent le sens à pile ou face : l’écart mesure uniquement la qualité de la prévision du sens.</div>`;
+  }
+  let eqChart = null, eqS = {};
+  function renderEq() {
+    const el = $('#btEq'); if (!el || !LW || !el.clientWidth) return;
+    if (!eqChart) {
+      eqChart = LW.createChart(el, { autoSize: true, layout: { background: { type: 'solid', color: 'transparent' }, textColor: '#9aa0ae', fontSize: 11 }, grid: { vertLines: { color: '#20253a' }, horzLines: { color: '#20253a' } }, rightPriceScale: { borderColor: '#2a2e39' }, timeScale: { borderColor: '#2a2e39', timeVisible: true, secondsVisible: false }, crosshair: { mode: 0 } });
+      const ln = (color, w, st) => eqChart.addSeries(LW.LineSeries, { color, lineWidth: w, lineStyle: st || 0, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+      eqS = { p95: ln('#5b6b8f', 1, 2), p50: ln('#8a93a8', 1, 2), p5: ln('#5b6b8f', 1, 2), bot: eqChart.addSeries(LW.AreaSeries, { lineColor: '#26a69a', topColor: '#26a69a44', bottomColor: '#26a69a00', lineWidth: 2, priceLineVisible: false }) };
+    }
+    const uniq = (pts) => { const m = new Map(); pts.forEach(p => m.set(p.time, p)); return [...m.values()].sort((a, b) => a.time - b.time); }, note = $('#btEqNote');
+    if (R.eqMode === 'val' && R.sum && R.sum.band) {
+      const b = R.sum.band; eqS.bot.setData(uniq(b.map(r => ({ time: r[0], value: (r[1] - 1) * 100 })))); ['p5', 'p50', 'p95'].forEach((k, q) => eqS[k].setData(uniq(b.map(r => ({ time: r[0], value: (r[2 + q] - 1) * 100 })))));
+      note.textContent = 'Période hors échantillon (%) : courbe pleine = politique du bot ; pointillés = 5e, 50e et 95e centiles des traders au hasard.';
+    } else {
+      const T = stats().T, pts = [{ time: Math.floor(acct.start / 1000), value: 0 }].concat(T.map(t => ({ time: Math.floor(t.tOut / 1000), value: (t.eqAfter / cfg.capital - 1) * 100 })));
+      const u = upnl(); if (u) pts.push({ time: Math.floor(Date.now() / 1000), value: ((acct.eq + u.pnl) / cfg.capital - 1) * 100 });
+      eqS.bot.setData(uniq(pts)); ['p5', 'p50', 'p95'].forEach(k => eqS[k].setData([]));
+      note.textContent = R.eqMode === 'val' ? 'Validation pas encore disponible.' : 'Capital fictif en direct (%), latent compris.';
+    }
+    try { eqChart.timeScale().fitContent(); } catch (e) { }
+  }
+  function renderLog() {
+    const el = $('#btLog'), T = acct.trades.slice(-120).reverse();
+    el.innerHTML = `<div class="bt-h"><h4>Journal des trades</h4><span class="bt-dim">${acct.trades.length} trade(s) enregistrés · cliquer une ligne pour le détail</span></div>` +
+      (!T.length ? '<div class="bt-empty">Aucun trade clôturé.</div>' : `<div class="bt-logs"><div class="bt-lrow bt-lhd"><span>Ouverture</span><span>Marché</span><span>Sens</span><span>Entrée</span><span>Sortie</span><span>Raison</span><span>Durée</span><span>R</span><span>Résultat</span></div>` +
+        T.map(t => `<details class="bt-lrow-d"><summary class="bt-lrow"><span>${new Date(t.t).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span><span>${t.sym} ${t.tf}</span><span class="bt-side ${t.side > 0 ? 'buy' : 'sell'}">${t.side > 0 ? 'Achat' : 'Vente'}${t.forced ? ' *' : ''}</span><span>${fx(t.entry)}</span><span>${fx(t.exit)}</span><span>${t.why}</span><span>${t.dur >= 3600 ? (t.dur / 3600).toFixed(1) + ' h' : t.dur >= 60 ? Math.round(t.dur / 60) + ' min' : Math.round(t.dur) + ' s'}</span><span class="${t.R >= 0 ? 'up' : 'dn'}">${sgn(t.R)}</span><span class="${t.pnl >= 0 ? 'up' : 'dn'}">${usd(t.pnl)}</span></summary>` +
+          `<div class="bt-plog">${(t.log || []).map(l => `<div class="${l.kind}"><time>${clock(l.t)}</time>${esc(l.text)}</div>`).join('')}</div></details>`).join('') + '</div>');
+  }
+  function renderLive() { renderHead(); renderKpis(); renderLadder(); renderSignal(); renderPos(); drawPrim(); drawLines(); }
+  function renderSummary() { renderHead(); renderExperts(); renderVal(); renderAcc(); renderRand(); renderEq(); renderLadder(); renderSignal(); renderKpis(); if (R.note) { msg(R.note); R.note = ''; } }
+  function renderAll() { renderLive(); renderExperts(); renderVal(); renderAcc(); renderRand(); renderEq(); renderLog(); drawMarkers(); }
+
+  /* ---------- réglages ---------- */
+  const F = (id) => $('#' + id);
+  function cfgToUI() {
+    F('btHist').value = String(cfg.hist); F('btK').value = cfg.K; F('btWalk').value = String(cfg.walk); F('btCost').value = cfg.cost; F('btRisk').value = cfg.risk; F('btLev').value = cfg.lev; F('btCap').value = cfg.capital;
+    F('btMode').value = cfg.mode; F('btGate').checked = cfg.gate; F('btIntra').checked = cfg.intra; F('btChartExp').checked = cfg.chartExpert;
+    const m = cfg.manual; F('btThr').value = m.thr; F('btHz').value = String(m.h); F('btTp').value = m.tp; F('btSl').value = m.sl; F('btTrail').value = m.trail; F('btBe').value = m.be; F('btFlip').checked = !!m.flip; F('btExt').checked = !!m.ext; F('btAgree').checked = !!m.agree;
+    $('#btManual').classList.toggle('off', cfg.mode !== 'manual');
+  }
+  function cfgFromUI() {
+    const num = (id, lo, hi, d) => { const v = parseFloat(F(id).value); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
+    const before = JSON.stringify([cfg.hist, cfg.K, cfg.walk, cfg.chartExpert]);
+    Object.assign(cfg, { hist: +F('btHist').value, K: Math.round(num('btK', 10, 150, 40)), walk: +F('btWalk').value, cost: num('btCost', 0, 1, 0.05), risk: num('btRisk', 0.1, 10, 1), lev: num('btLev', 1, 50, 10), mode: F('btMode').value, gate: F('btGate').checked, intra: F('btIntra').checked, chartExpert: F('btChartExp').checked });
+    const cap = num('btCap', 100, 1e9, 10000); if (cap !== cfg.capital && !acct.trades.length && !acct.pos) { cfg.capital = cap; acct.eq = acct.peak = cap; }
+    cfg.manual = { thr: num('btThr', 0, 2, 0.1), h: +F('btHz').value, tp: num('btTp', 0, 10, 1.5), sl: num('btSl', 0.2, 10, 1), trail: num('btTrail', 0, 10, 0), be: num('btBe', 0, 10, 0), flip: F('btFlip').checked ? 1 : 0, ext: F('btExt').checked ? 1 : 0, agree: F('btAgree').checked ? 1 : 0 };
+    $('#btManual').classList.toggle('off', cfg.mode !== 'manual'); save(true);
+    const restart = before !== JSON.stringify([cfg.hist, cfg.K, cfg.walk, cfg.chartExpert]);
+    if (R.w && R.ready) { R.w.post({ type: 'config', cfg: { cost: cost(), risk: cfg.risk / 100, lev: cfg.lev, mode: cfg.mode, manual: Object.assign({}, cfg.manual) } }); }
+    msg(restart && (R.on || R.busy) ? 'Réglages enregistrés : historique, voisins et indicateurs seront pris en compte au prochain démarrage.' : 'Réglages appliqués.');
+    renderAll();
+  }
+
+  /* ---------- branchement ---------- */
   window.addEventListener('load', () => {
-    try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.net && s.net.keep) { net = s.net; live = s.live; if (live) live.on = false; } } catch (e) { /* rien de sauvegardé */ }
-    $('#botFiles').onchange = $('#botDir').onchange = (e) => importFiles(e.target.files);
-    db('readonly', st => st.get('arch')).then(a => { if (!a || a.symbol !== sym()) return; Object.keys(arch).forEach(k => { if (a[k]) arch[k] = a[k]; }); say(`Archives retrouvées : ${arch.k.size} bougies. Clique « Entraîner ».`); }).catch(() => { });
-    $('#botFreeGo').onclick = freePrice;
-    $('#botTrain').onclick = () => run(true);
+    if (!$('#tab-bot') || !$('#btStart')) return;
+    cfgToUI();
+    $('#btStart').onclick = () => (R.on || R.busy) ? stop() : start();
+    $('#btForce').onclick = () => force(0); $('#btBuy').onclick = () => force(1); $('#btSell').onclick = () => force(-1);
+    $('#btClose').onclick = () => { const P = acct.pos; if (!P) return; const px = P.sym === R.sym && R.price ? R.price : (CORE.S.sym === P.sym ? CORE.livePrice() : P.lastPx); closeTrade(px, 'clôture manuelle'); };
+    $('#btCfgBtn').onclick = () => { const c = $('#btCfg'); c.hidden = !c.hidden; $('#btCfgBtn').classList.toggle('on', !c.hidden); };
+    $$('#btCfg input, #btCfg select').forEach(i => i.addEventListener('change', cfgFromUI));
+    $('#btExport').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ cfg, acct, validation: R.sum }, null, 1)], { type: 'application/json' })); a.download = `bot_fictif_${acct.sym || 'journal'}.json`; a.click(); };
+    $('#btReset').onclick = () => { const b = $('#btReset'); if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Confirmer l’effacement'; setTimeout(() => { delete b.dataset.ok; b.textContent = 'Effacer le journal'; }, 4000); return; } delete b.dataset.ok; b.textContent = 'Effacer le journal'; acct = Object.assign(freshAcct(), { sym: R.sym, tf: R.tf, market: R.market }); R.lineSig = ''; R.mkSig = ''; save(true); renderAll(); msg('Journal et capital fictif remis à zéro.'); };
+    $$('#btEqMode button').forEach(b => b.onclick = () => { R.eqMode = b.dataset.m; $$('#btEqMode button').forEach(x => x.classList.toggle('on', x === b)); renderEq(); });
     const host = $('#botChartHost');
-    if (host && window.CORE && CORE.moveChart && 'IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(en => CORE.moveChart(en.isIntersecting ? host : null))).observe(host);
-    $('#botForce').onclick = () => {
-      if (!live || !live.on || !net || !data) { say('Lance d’abord « Trader en direct (fictif) » et entraîne le réseau.'); return; }
-      if (live.pos) { say('Une position est déjà ouverte : attends sa sortie.'); return; }
-      const px = CORE.livePrice ? CORE.livePrice() : null;
-      if (!px) { say('Prix en direct indisponible : attends que le graphique affiche le cours.'); return; }
-      try { openForced(px); } catch (e) { console.error(e); say('Trade forcé impossible : ' + e.message); }
-    };
-    $('#botTrainOff').onclick = () => run(true, true);
-    $('#botLive').onclick = () => {
-      if (!net) { say('Entraîne d’abord le réseau.'); return; }
-      if (!live || live.sym !== sym() || live.tf !== (data ? data.tf : live.tf)) { if (!data) { say('Entraîne d’abord le réseau.'); return; } live = Object.assign(fresh(), { sym: data.sym, tf: data.tf, seen: data.k[data.k.length - 1].time }); }
-      live.on = !live.on; $('#botLive').textContent = live.on ? 'Arrêter le direct' : 'Trader en direct (fictif)'; clearInterval(timer);
-      if (live.on && window.CORE) { /* FVG et Fibonacci affichés sur le graphique pendant le direct */
-        const Sz = CORE.S; Sz.zones = Sz.zones || {}; Sz.zones.fvg = Object.assign({ on: true, gap: 0.5, max: 6, mode: 'fillclose', done: false }, Sz.zones.fvg, { on: true }); Sz.fib = Sz.fib || {}; Sz.fib.on = true;
-        try { CORE.save(); CORE.syncUI(); CORE.rebuild(); } catch (e) { console.warn('affichage FVG/Fibonacci', e); } }
-      if (!live.on && window.CORE && CORE.botLines) CORE.botLines([]);
-      if (!live.on) drawBotBar(null);
-      if (live.on) { timer = setInterval(tick, 20000); tick(); }
-    };
-    $('#botReset').onclick = () => { if (!$('#botReset').dataset.ok) { $('#botReset').dataset.ok = 1; $('#botReset').textContent = 'Confirmer l’effacement'; return; } localStorage.removeItem(KEY); db('readwrite', st => st.delete('arch')).finally(() => location.reload()); };
-    $('#botCsv').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ live, test }, null, 1)], { type: 'application/json' })); a.download = 'journal_reseau.json'; a.click(); };
-    $('#tabs button[data-t="bot"]').addEventListener('click', render);
+    if (host && CORE.moveChart && 'IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(en => CORE.moveChart(en.isIntersecting ? host : null))).observe(host);
+    $('#tabs button[data-t="bot"]').addEventListener('click', () => setTimeout(() => { renderAll(); if (eqChart) eqChart.applyOptions({}); }, 30));
+    window.addEventListener('resize', () => { if ($('#tab-bot').classList.contains('on')) renderRand(); });
+    renderAll();
+    if (acct.pos) msg(`Position ${acct.pos.side > 0 ? 'acheteuse' : 'vendeuse'} ouverte sur ${acct.pos.sym} ${acct.pos.tf} : elle sera gérée dès le démarrage du bot sur ce marché.`);
+    else msg('Clique « Démarrer » : le bot télécharge l’historique du marché affiché, refait toutes ses prévisions passées, puis trade en fictif.');
   });
-  window.BOT = { run, importFiles, state: () => ({ test, live, rnd, names: net && net.names }) };
+  window.BOT = { start, stop, state: () => ({ cfg, acct, R }), force };
 })();

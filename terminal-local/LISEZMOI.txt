@@ -5,8 +5,8 @@ TERMINAL LOCAL
    Une fenêtre « Serveur du terminal » s'ouvre, puis le terminal dans le navigateur (Chrome recommandé).
 3. Pour arrêter : fermer la fenêtre « Serveur du terminal ».
 
-Le dossier app contient exactement la version livrée (v13). Les archives importées et le réseau
-entraîné sont enregistrés dans le navigateur, pour l'adresse http://localhost:8000.
+Le dossier app contient la version livrée (V9 : refonte de l’onglet Trade fictif). Le journal du bot
+et ses réglages sont enregistrés dans le navigateur, pour l’adresse http://localhost:8000.
 
-Important : la page peut encore figer pendant un gros calcul, car tout tourne dans le navigateur.
-Réduire « Bougies utilisées » (60 000 par défaut) et utiliser « Entraîner sans téléchargement ».
+Important : tout tourne dans le navigateur, rien n’est envoyé à Binance à part les lectures de données publiques.
+Les calculs du bot tournent dans un Web Worker : ils ne figent plus la page. Réduire l’historique (Réglages du bot) si la machine est lente.

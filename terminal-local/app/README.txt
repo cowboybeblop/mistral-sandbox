@@ -64,3 +64,35 @@ CORRECTION DU PRIX PRÉDIT EN DIRECT — V7.1
 VERSION V8 — BOT
 - Le sélecteur Timeframe du bot propose 1m, 5m, 15m, 1h.
 - Import des bougies exportées par le terminal (SYMBOLE_TF_spot.json, ex. BTCUSDT_5m_spot.json) : lues en plus des archives Binance. Seul le timeframe sélectionné est chargé pour éviter les doublons de volume.
+
+
+VERSION V9 — REFONTE DE L'ONGLET « TRADE FICTIF » (BOT V3)
+L'ancien onglet « Portefeuille fictif » (réseau de neurones, cycle de 20 s) est remplacé.
+
+Moteur (bot_engine.js, exécuté dans un Web Worker : la page reste fluide)
+- Prévisions à 1, 2, 3, 4 et 5 bougies par analogues (k plus proches voisins), comme la prédiction du graphique principal, mais avec plusieurs
+  experts : momentum court, retour à la moyenne, bougie et flux, tendance et régime, synthèse, horaire, et indicateurs actifs du graphique
+  (+ Fibonacci), chacun avec deux tailles de voisinage.
+- Pondération en ligne : chaque expert est noté sur ses prévisions dont le résultat est connu ; seuls ceux qui gagnent récemment votent.
+- Walk-forward : les 3 000 dernières bougies (réglable) sont reprévues avec les seules données de l'époque.
+- Politique de trading (seuil, horizon, objectif, stop, stop suiveur, point mort, sortie sur retournement, prolongation) choisie parmi
+  des dizaines de milliers d'essais sur une période de calibration, puis jugée sur la période la plus récente, jamais utilisée pour le choix.
+- Contre le hasard : jusqu'à 5 000 traders qui entrent aux mêmes instants avec la même gestion, mais choisissent le sens à pile ou face.
+- Garde-fou (désactivable) : le bot n'entre seul que si l'avantage est validé hors échantillon (≥ 30 trades, résultat positif après frais,
+  t ≥ 1,5, mieux que 95 % des traders au hasard). Sinon il observe ; les trades forcés restent possibles.
+- Le calcul ne s'arrête pas : après le démarrage, le Worker continue d'explorer des politiques et de simuler des traders au hasard,
+  et la politique est réévaluée toutes les 240 nouvelles bougies.
+
+Direct
+- Prix suivi toutes les 400 ms depuis le graphique (flux WebSocket) ou, si le graphique affiche un autre marché, par Binance REST.
+- Stop et objectif vérifiés à chaque mise à jour, stop suiveur et point mort déplacés en direct.
+- Jusqu'à 4 prévisions par seconde « comme si la bougie fermait maintenant » : si elle se retourne contre la position, le stop est rapproché ;
+  si l'objectif est presque atteint et la prévision toujours favorable, il est repoussé (2 fois au plus). Chaque déplacement est journalisé.
+- Trajectoire prévue (5 bougies, bande interquartile) dessinée sur le graphique ; lignes entrée / stop / objectif ; marqueurs des trades.
+
+Interface : indicateurs clés, prévision par horizon, position (barre stop → objectif, résultat latent), décision et jauge du seuil,
+experts et leurs poids, courbe de capital (direct ou validation avec bande des traders au hasard), histogramme contre le hasard,
+justesse par horizon (avec intervalle à 95 % et comparaison « prix inchangé »), journal détaillé, réglages.
+
+Retiré : l'import d'archives data.binance.vision, le réseau de neurones et le calcul « objectif libre » de l'ancien onglet.
+L'historique vient de Binance (5 000 à 40 000 bougies selon le réglage). Le 30s agrégé n'est pas pris en charge par le bot.
