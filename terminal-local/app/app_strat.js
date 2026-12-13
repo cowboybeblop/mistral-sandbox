@@ -5,8 +5,10 @@
 (function () {
   const $ = (s) => document.querySelector(s), $$ = (s) => Array.from(document.querySelectorAll(s));
   const CORE = window.CORE, D = window.DATA, ST = window.STRAT, LW = window.LightweightCharts; if (!CORE || !D || !ST || !window.BotEngineFactory) return;
-  const KEY = 'strat_boll_v1', DEF = { syms: 'BTCUSDT,ETHUSDT', tfs: ['4h', '1h'], period: 20, mult: 2.5, exit: 'mid', pre: false, preRank: 50, preS0: 0.3, preS1: 2, minDur: 0, side: 0, align: false, zp0: 60, zp1: 70, zm0: 2.8, zm1: 3, zn: 3, bars: 8000, market: 'spot', capital: 10000, risk: 1, lev: 5, maxPos: 4, cost: 0.05, filter: true, be: true, size: false };
+  const KEY = 'strat_boll_v1', DEF = { v: 2, syms: 'BTCUSDT,ETHUSDT', tfs: ['4h'], period: 65, mult: 2.9, exit: 'mid', pre: false, preRank: 50, preS0: 0.3, preS1: 2, minDur: 0, side: 0, align: false, zp0: 60, zp1: 70, zm0: 2.8, zm1: 3, zn: 3, bars: 8000, market: 'spot', capital: 10000, risk: 1, lev: 5, maxPos: 4, cost: 0.05, filter: true, be: true, size: false };
   const cfg = Object.assign({}, DEF, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
+  /* v2 : les réglages de base deviennent les meilleurs mesurés (zone 65 × 2,9, 4h seul) ; appliqué une seule fois aux anciens réglages */
+  if (!(cfg.v >= 2)) { Object.assign(cfg, { v: 2, period: 65, mult: 2.9, exit: 'mid', pre: false, minDur: 0, side: 0, tfs: ['4h'] }); try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) { } }
   const R = { busy: false, res: null, view: 'bot', sort: 'tIn', chart: null, s1: null, s2: null, list: null, dataKey: '', zone: null, zView: 'bot', zPer: 'all' };
   const SPLIT = Date.UTC(2024, 6, 1) / 1000, dataKey = () => [cfg.syms, cfg.tfs.join('+'), cfg.bars, cfg.market].join('|');
   const usd = (v) => (v >= 0 ? '' : '−') + Math.abs(v).toLocaleString('fr-FR', { maximumFractionDigits: 0 }) + ' $', pc = (v, d = 1) => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(d).replace('.', ',') + ' %';
@@ -46,8 +48,8 @@
     return o;
   }
   const exitName = () => ({ mid: 'sortie à la moyenne', band: 'stop à la bande opposée', bandR: 'stop à la bande opposée (ne recule pas)', bandClose: 'clôture au-delà de la bande opposée', trail: 'laisser courir (stop suiveur 3 ATR)' }[cfg.exit] || '') + (cfg.pre ? `, après compression faible (rang ≤ ${cfg.preRank} %, pente ${cfg.preS0} à ${cfg.preS1} ATR)` : '') + (cfg.minDur > 0 ? `, compression ≥ ${cfg.minDur} bougies` : '') + (cfg.side ? (cfg.side > 0 ? ', achats seulement' : ', ventes seulement') : '');
-  const PRESETS = { orig: { period: 20, mult: 2.5, exit: 'mid', pre: false, minDur: 0, side: 0 }, zone: { period: 65, mult: 2.9, exit: 'mid', pre: false, minDur: 0, side: 0 },
-    long: { period: 20, mult: 2, exit: 'trail', pre: false, minDur: 20, side: 0 }, opp: { period: 20, mult: 2, exit: 'band', pre: true, preRank: 50, preS0: 0.3, preS1: 2, minDur: 0, side: 0 } };
+  const PRESETS = { orig: { period: 20, mult: 2.5, exit: 'mid', pre: false, minDur: 0, side: 0 }, zone: { period: 65, mult: 2.9, exit: 'mid', pre: false, minDur: 0, side: 0, tfs: ['4h'] },
+    long: { period: 20, mult: 2, exit: 'trail', pre: false, minDur: 20, side: 0, tfs: ['4h'] }, opp: { period: 20, mult: 2, exit: 'band', pre: true, preRank: 50, preS0: 0.3, preS1: 2, minDur: 0, side: 0 } };
   /* départ commun : avec « même période », tous les marchés commencent à la date du marché qui commence le plus tard */
   const fromOf = (m) => { if (!cfg.align || !R.list) return m.bot.ws; const t0 = Math.max(...R.list.map(x => x.candles[Math.min(x.candles.length - 1, x.bot.ws)].time)); const k = m.candles.findIndex(c => c.time >= t0); return Math.max(m.bot.ws, k < 0 ? m.candles.length : k); };
   function compute() { const r = simulate(cfg.period, cfg.mult); R.res = Object.assign(r, { period: cfg.period, mult: cfg.mult, list: R.list.map(m => `${m.sym} ${m.tf}`) }); }
@@ -145,7 +147,7 @@
   window.addEventListener('load', () => {
     if (!$('#tab-strat')) return; toUI();
     $('#stPreset').addEventListener('change', (e) => { const P = PRESETS[e.target.value]; if (!P) return; Object.assign(cfg, P); toUI(); $('#stPreset').value = ''; try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (er) { }
-      if (R.list && !R.busy) { compute(); render(); R.zone = null; $('#stZoneCard').hidden = true; msg(`Stratégie appliquée : bandes ${cfg.period} × ${cfg.mult}, ${exitName()}.`); } else msg(`Stratégie choisie : bandes ${cfg.period} × ${cfg.mult}, ${exitName()}. Clique « Lancer la simulation ».`); });
+      if (R.list && !R.busy && R.dataKey === dataKey()) { compute(); render(); R.zone = null; $('#stZoneCard').hidden = true; msg(`Stratégie appliquée : bandes ${cfg.period} × ${cfg.mult}, ${exitName()}.`); } else msg(`Stratégie choisie : bandes ${cfg.period} × ${cfg.mult}, ${exitName()}. Clique « Lancer la simulation ».`); });
     ['#stExit', '#stPre', '#stPreRank', '#stPreS0', '#stPreS1', '#stMinDur', '#stSide', '#stAlign'].forEach(id => $(id).addEventListener('change', () => { if (R.busy || !R.list || R.dataKey !== (readUI(), dataKey())) return; try { compute(); render(); R.zone = null; $('#stZoneCard').hidden = true; msg(`Recalculé : bandes ${cfg.period} × ${cfg.mult}, ${exitName()}. Relance « Tester la zone » pour la grille.`); } catch (e) { console.error(e); } }));
     $('#stRun').onclick = () => run(); $('#stCsv').onclick = exportCsv; $('#stZone').onclick = zone;
     $$('#stZView button').forEach(b => b.onclick = () => { R.zView = b.dataset.v; renderZone(); }); $$('#stZPer button').forEach(b => b.onclick = () => { R.zPer = b.dataset.v; renderZone(); });

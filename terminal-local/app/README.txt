@@ -186,3 +186,7 @@ VERSION V9.12 — LONGUE COMPRESSION, STRATÉGIES PRÊTES, DIAGNOSTIC PAR MARCH�
 - Tableau « Par marché » : date de début des trades, nombre, espérance, résultat, frais payés, stop médian et poids des frais en R.
   « Résultat par année » détaille chaque timeframe. Alerte quand les marchés ne couvrent pas la même période, et case « Même période pour
   tous les marchés » (un 1h ou un 15m couvre bien moins d'années qu'un 4h pour le même nombre de bougies).
+
+VERSION V9.13 — MEILLEURS RÉGLAGES PAR DÉFAUT
+- Onglet « Stratégie Bollinger » : réglages de base = la meilleure stratégie mesurée (bandes 65 × 2,9, sortie à la moyenne, 4h seul).
+  Appliqué une fois aux anciens réglages enregistrés. Les stratégies prêtes ★ indiquent la meilleure et la 2e.
