@@ -67,7 +67,7 @@ function trades(k, opt) {
 }
 /* portefeuille : trades de plusieurs marchés ; risque % du capital par trade (× mult du bot), levier max, positions simultanées max */
 function portfolio(markets, opt) {
-  const cap0 = opt.capital || 10000, risk = (opt.risk || 1) / 100, lev = opt.lev || 5, maxPos = opt.maxPos || 4, cost = opt.cost || 0.0005, wsRate = Math.max(0, Math.min(1, opt.ws || 0));
+  const cap0 = opt.capital || 10000, risk = (opt.risk || 1) / 100, lev = opt.lev || 5, maxPos = opt.maxPos || 4, cost = opt.cost ?? 0.0005, wsRate = Math.max(0, Math.min(1, opt.ws || 0));
   let wsBal = 0;   // wallet saver : part des gains de chaque trade gagnant mise de côté, jamais réutilisée pour trader
   const all = []; markets.forEach(m => m.trades.forEach(t => all.push(Object.assign({ sym: m.sym, tf: m.tf, market: m.market }, t))));
   all.sort((a, b) => a.tIn - b.tIn || (a.rank || 0) - (b.rank || 0) || (a.sym < b.sym ? -1 : a.sym > b.sym ? 1 : 0));   // à égalité : jamais selon la date de sortie (ce serait regarder l'avenir) ; rang de volume puis nom

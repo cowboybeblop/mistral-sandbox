@@ -5,6 +5,7 @@
    Trades = ceux du bot actuel (moteur du logiciel, entrée à la clôture, ★ 4h et ★ 1h, tous les filtres), BTC + top 30 de chaque année
    (univers = paires les plus échangées en décembre de l'année précédente : pas de biais du survivant), frais OKX.
    « Frais » = cassure qui arrive après ≤ 5 % de mouvement dans son sens sur 7 jours (clôture précédente vs 7 jours avant) — constat de AUTOCRITIQUE_ENTREE_LIVE.md.
+   À égalité d'heure d'entrée, ordre du logiciel : rang de la crypto, puis nom (corrigé au 1er lancement : l'ordre alphabétique seul changeait le résultat).
    Portefeuille de référence : 10 000 $, risque 0,75 %, 5 positions, levier 3, wallet saver 10 %.
 
    P5  Portefeuille commun 4h + 1h : (a) 5 positions à 0,75 % ; (b) 8 positions à 0,5 % (même risque total ≈ 4 %).
@@ -37,7 +38,7 @@ function tradesOf(S, dir, a, b) {
       out.push({ sym, strat: S.nom, rank: rk, tIn, tOut: t.tOut + S.tf, side: t.side, ret: net, stopDist: t.stopDist, R: net / t.stopDist, frais: tr <= 5 });
     }
   }
-  return out.sort((x, y) => x.tIn - y.tIn);
+  return out.sort((a, b) => a.tIn - b.tIn || a.rank - b.rank || (a.sym < b.sym ? -1 : a.sym > b.sym ? 1 : 0));
 }
 /* portefeuille : même comptabilité que ST.portfolio (frais déjà dans ret), avec risque par trade et plafond de places « non fraîches » */
 function pfx(T, o) {
@@ -62,8 +63,11 @@ const V = [['Bot (0,75 %, 5 places)', { maxPos: 5, rF: 0.75, rO: 0.75 }], ['P1 S
   ['P2 : au plus 3 places non fraîches', { maxPos: 5, rF: 0.75, rO: 0.75, capOld: 3 }], ['P1 S1 + P2', { maxPos: 5, rF: 1, rO: 0.5, capOld: 3 }]];
 const L = ['# Nouvelles pistes « portefeuille » : améliorer les trades du bot sans en ajouter\n', 'Protocole, variantes et critères figés dans l’en-tête de `study/pistes_portefeuille.js` avant le premier lancement. Trades = ceux du bot actuel (entrée à la clôture), BTC + top 30 de chaque année, frais OKX. « Frais » = la crypto a fait ≤ 5 % dans le sens du trade sur les 7 jours précédents.\n'];
 const TS = {}, TZ = {}; for (const S of STRATS) { TS[S.nom] = tradesOf(S, S.nom === '4h' ? D4 : D1, T0, Y26); if (FIN === 'final') TZ[S.nom] = tradesOf(S, S.nom === '4h' ? D4b : D1b, Y26, END); }
-TS.both = [...TS['4h'], ...TS['1h']].sort((a, b) => a.tIn - b.tIn); if (FIN === 'final') TZ.both = [...TZ['4h'], ...TZ['1h']].sort((a, b) => a.tIn - b.tIn);
+TS.both = [...TS['4h'], ...TS['1h']].sort((a, b) => a.tIn - b.tIn || a.rank - b.rank || (a.sym < b.sym ? -1 : a.sym > b.sym ? 1 : 0)); if (FIN === 'final') TZ.both = [...TZ['4h'], ...TZ['1h']].sort((a, b) => a.tIn - b.tIn || a.rank - b.rank || (a.sym < b.sym ? -1 : a.sym > b.sym ? 1 : 0));
 const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+/* contrôle : la comptabilité de pfx doit redonner celle du logiciel (ST.portfolio) sur les mêmes trades */
+for (const k of ['4h', '1h']) { const a = pfx(TS[k], { maxPos: 5, rF: 0.75, rO: 0.75 }), b = ST.portfolio([{ sym: '', tf: '', market: 'spot', trades: TS[k] }], { capital: 10000, cost: 0, risk: 0.75, maxPos: 5, lev: 3, ws: 0.1 }).stats;
+  console.log(`contrôle ${k} : pfx ${pc(a.ret)} baisse ${(a.dd * 100).toFixed(0)} % ${a.n} trades · logiciel ${pc(b.ret)} baisse ${(b.maxDD * 100).toFixed(0)} % ${b.n} trades`); }
 L.push('## Les trades du bot : frais contre non frais (2020-2025)\n', '| Stratégie | Trades | Frais | Moy. R frais | Moy. R non frais |', '|---|---|---|---|---|');
 for (const k of ['4h', '1h']) { const X = TS[k]; L.push(`| ${k} | ${X.length} | ${X.filter(t => t.frais).length} (${(X.filter(t => t.frais).length / X.length * 100).toFixed(0)} %) | ${f2(mean(X.filter(t => t.frais).map(t => t.R)))} | ${f2(mean(X.filter(t => !t.frais).map(t => t.R)))} |`); }
 L.push('');
@@ -95,4 +99,7 @@ else {
     console.log('FINAL 2026', k, def[0], pc(r.ret), (r.dd * 100).toFixed(0), r.mar.toFixed(1), '| réf', pc(ref.ret), (ref.dd * 100).toFixed(0), ref.mar.toFixed(1), ok ? 'RÉUSSI' : 'échec'); }
   L.push('');
 }
+L.push('**Constat descriptif 2026** (après le test, ne sert à aucune décision) : moyenne par trade du bot, cassures fraîches / autres.\n', '| Stratégie | Trades 2026 | Fraîches | Moy. R fraîches | Moy. R autres |', '|---|---|---|---|---|');
+for (const k of ['4h', '1h']) { const X = TZ[k], F = X.filter(t => t.frais); L.push(`| ${k} | ${X.length} | ${F.length} | ${F.length ? f2(mean(F.map(t => t.R))) : '—'} | ${f2(mean(X.filter(t => !t.frais).map(t => t.R)))} |`); console.log('2026', k, X.length, F.length, F.length ? f2(mean(F.map(t => t.R))) : '-', f2(mean(X.filter(t => !t.frais).map(t => t.R)))); }
+L.push('');
 fs.writeFileSync(OUT, L.join('\n') + '\n'); console.log('écrit', OUT);
