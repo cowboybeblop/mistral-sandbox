@@ -13,6 +13,10 @@
      C1 rendement / pire baisse meilleur ; C2 pire baisse au plus 5 points de plus ; C3 rendement meilleur au moins 4 années sur 6 ;
      C4 au moins 9 semestres sur 12 positifs.
    Test final 2026 (janvier-novembre, top 30 2026), une seule fois, règles retenues : rendement / baisse meilleur, baisse au plus +5 points.
+   AJOUT APRÈS LE 1er LANCEMENT (13/12/2026), avant toute lecture de 2026 : F1 et F2 retirent trop de trades. Le descriptif montre que les
+   cassures « contre la foule » (financement dans le sens du trade ≤ neutre) font mieux chaque année, en 4h comme en 1h. D'où :
+     F3 risque selon la foule : 1 % si financement dans le sens du trade ≤ neutre (achat : ≤ +0,01 % ; vente : ≥ +0,01 %), 0,5 % sinon
+        (0,75 % sans donnée). Née du descriptif 2020-2025 : seul le test 2026 compte (mêmes critères que le test final).
    Usage : node study/financement_filtre.js <4h 2019-2025> <1h 2019-2025> <4h 2025-2026> <1h 2025-2026> <dossier financement> <univers.json> [final] */
 'use strict';
 const fs = require('fs'), path = require('path'), ST = require('../app/strat_engine.js');
@@ -46,7 +50,7 @@ function pfx(T) {
     const d = new Date(p.tOut * 1000), y = d.getUTCFullYear(); ys[y] = (ys[y] || 0) + pnl; const s = y + (d.getUTCMonth() < 6 ? 'a' : 'b'); sem[s] = (sem[s] || 0) + pnl; };
   const closeUntil = (t) => { open.sort((a, b) => a.tOut - b.tOut); while (open.length && open[0].tOut <= t) book(open.shift()); };
   for (const t of T) { closeUntil(t.tIn); const y = new Date(t.tIn * 1000).getUTCFullYear(); if (y !== lastY) { start[y] = eq + wsB; lastY = y; }
-    if (open.length >= 5) continue; const notional = Math.min(eq * 0.0075 / t.stopDist, 3 * eq - open.reduce((s, p) => s + p.notional, 0)); if (notional > 0) open.push(Object.assign({ notional }, t)); }
+    if (open.length >= 5) continue; const notional = Math.min(eq * 0.0075 * (t.mult || 1) / t.stopDist, 3 * eq - open.reduce((s, p) => s + p.notional, 0)); if (notional > 0) open.push(Object.assign({ notional }, t)); }
   closeUntil(Infinity); const ret = (eq + wsB) / cap0 - 1;
   return { ret, dd, mar: ret / dd, n, yr: YEARS.map(y => start[y] ? (ys[y] || 0) / start[y] : 0), semPos: Object.values(sem).filter(v => v > 0).length, semN: Object.keys(sem).length };
 }
@@ -69,10 +73,14 @@ for (const S of STRATS) {
     console.log(S.nom, nm.padEnd(50), X.length, f2(mean(X.map(t => t.R))), pc(r.ret), (r.dd * 100).toFixed(0), r.mar.toFixed(1), r.yr.map(pc).join(' '), r.semPos, ok ? 'RETENUE' : ''); });
   L.push('');
 }
+const F3 = (t) => Object.assign({}, t, { mult: !nn(t.f) ? 1 : (t.side > 0 ? t.f <= 0.0001 : t.f >= 0.0001) ? 4 / 3 : 2 / 3 });
+L.push('## F3 : risque selon la foule (ajoutée après le 1er lancement)\n', '1 % de risque si la foule n’est pas du côté du trade, 0,5 % sinon. Idée née du descriptif ci-dessus : les chiffres 2020-2025 sont donnés pour information, **seul 2026 compte**.\n', '| Stratégie | Portefeuille 2020-2025 | Baisse | Rendement / baisse | Bot : portefeuille · baisse · rendement/baisse |', '|---|---|---|---|---|');
+for (const S of STRATS) { const T = tradesOf(S, S.nom === '4h' ? D4 : D1, T0, Y26), r = pfx(T.map(F3)), b = pfx(T); L.push(`| ${S.nom} | ${pc(r.ret)} | ${(r.dd * 100).toFixed(0)} % | ${r.mar.toFixed(1)} | ${pc(b.ret)} · ${(b.dd * 100).toFixed(0)} % · ${b.mar.toFixed(1)} |`); console.log('F3 2020-2025', S.nom, pc(r.ret), (r.dd * 100).toFixed(0), r.mar.toFixed(1), '| bot', pc(b.ret), (b.dd * 100).toFixed(0), b.mar.toFixed(1)); kept.push([S, 'F3']); }
+L.push('');
 L.push('## Test final 2026 (janvier-novembre, top 30 2026, regardé une seule fois)\n');
 if (FIN !== 'final') { fs.writeFileSync(OUT, L.join('\n') + '\n'); console.log('sélection seulement'); process.exit(0); }
 if (!kept.length) L.push('Aucune règle retenue : rien à tester.\n');
 else { L.push('| Stratégie | Règle | Trades | Portefeuille | Baisse | Rendement / baisse | Bot : portefeuille · baisse · rendement/baisse | Réussi ? |', '|---|---|---|---|---|---|---|---|');
-  for (const [S, q] of kept) { const T = tradesOf(S, S.nom === '4h' ? D4b : D1b, Y26, END), r = pfx(T.filter(RULES[q][1])), b = pfx(T), ok = r.mar > b.mar && r.dd <= b.dd + 0.05;
-    L.push(`| ${S.nom} | ${RULES[q][0]} | ${r.n} | ${pc(r.ret)} | ${(r.dd * 100).toFixed(0)} % | ${r.mar.toFixed(1)} | ${pc(b.ret)} · ${(b.dd * 100).toFixed(0)} % · ${b.mar.toFixed(1)} | ${ok ? '**oui**' : 'non'} |`); console.log('FINAL', S.nom, RULES[q][0], pc(r.ret), (r.dd * 100).toFixed(0), r.mar.toFixed(1), '| bot', pc(b.ret), (b.dd * 100).toFixed(0), b.mar.toFixed(1), ok ? 'RÉUSSI' : 'échec'); } L.push(''); }
+  for (const [S, q] of kept) { const T = tradesOf(S, S.nom === '4h' ? D4b : D1b, Y26, END), r = pfx(q === 'F3' ? T.map(F3) : T.filter(RULES[q][1])), b = pfx(T), ok = r.mar > b.mar && r.dd <= b.dd + 0.05, nm = q === 'F3' ? 'F3 risque selon la foule' : RULES[q][0];
+    L.push(`| ${S.nom} | ${nm} | ${r.n} | ${pc(r.ret)} | ${(r.dd * 100).toFixed(0)} % | ${r.mar.toFixed(1)} | ${pc(b.ret)} · ${(b.dd * 100).toFixed(0)} % · ${b.mar.toFixed(1)} | ${ok ? '**oui**' : 'non'} |`); console.log('FINAL', S.nom, nm, pc(r.ret), (r.dd * 100).toFixed(0), r.mar.toFixed(1), '| bot', pc(b.ret), (b.dd * 100).toFixed(0), b.mar.toFixed(1), ok ? 'RÉUSSI' : 'échec'); } L.push(''); }
 fs.writeFileSync(OUT, L.join('\n') + '\n'); console.log('écrit', OUT);
