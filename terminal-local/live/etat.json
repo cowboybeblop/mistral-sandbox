@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 4,
+ "passages": 5,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -43,12 +43,12 @@
     "NEARUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 8
+     "rang": 9
     },
     "UNIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 9
+     "rang": 8
     },
     "DOGEUSDT": {
      "depuis": 1797177600,
@@ -211,12 +211,12 @@
     "NEARUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 8
+     "rang": 9
     },
     "UNIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 9
+     "rang": 8
     },
     "DOGEUSDT": {
      "depuis": 1797177600,
@@ -339,5 +339,5 @@
    "wallet_saver": 0
   }
  },
- "dernier": 1797192560
+ "dernier": 1797192807
 }
