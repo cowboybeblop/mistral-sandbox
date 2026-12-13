@@ -179,7 +179,7 @@
         <fieldset><legend>Règle</legend>
           <label>Stratégie prête <select id="stPreset"><option value="">— garder mes réglages —</option>
             <option value="orig">Continuation d’origine : 20 × 2,5, sortie à la moyenne</option>
-            <option value="zone">★ Meilleure : 65 × 2,9, sortie à la moyenne (4h)</option>
+            <option value="zone">★ Meilleure : 65 × 2,9 + filtres « cassure franche » et « anti-épuisement » (4h)</option>
             <option value="long">★ 2e : longue compression (≥ 20 bougies), 20 × 2, laisser courir (4h)</option>
             <option value="opp">Stop à la bande opposée : 20 × 2 + compression faible</option></select></label>
           <label>Bandes : période <input id="stPer" type="number" min="5" max="300" step="1" style="width:60px"> × <input id="stMult" type="number" min="0.5" max="5" step="0.01" style="width:60px"></label>
@@ -191,6 +191,8 @@
             <option value="trail">Laisser courir : stop suiveur 3 ATR sous la meilleure clôture (100 bougies max)</option></select></label>
           <label>Longue compression : bandes serrées (rang ≤ 20 %) depuis au moins <input id="stMinDur" type="number" min="0" max="300" step="1" style="width:52px"> bougies <span class="bt-dim bt-small">(0 = sans condition)</span></label>
           <label>Sens <select id="stSide"><option value="0">achats et ventes</option><option value="1">achats seulement</option><option value="-1">ventes seulement</option></select></label>
+          <label class="bt-ck"><input id="stFr" type="checkbox"> Filtre « cassure franche » : clôture ≥ 0,3 ATR au-delà de la bande 20 × 2, dans le sens de l’EMA 200</label>
+          <label class="bt-ck"><input id="stAc" type="checkbox"> Filtre « anti-épuisement » : pas d’entrée sur une bougie énorme (> 2,5 ATR), un volume extrême (> 4 × la moyenne) ou une mèche contre le trade (> 30 %)</label>
           <label class="bt-ck"><input id="stPre" type="checkbox"> Seulement après une compression faible</label>
           <label class="bt-small">rang de la largeur ≤ <input id="stPreRank" type="number" min="1" max="100" step="1" style="width:52px"> % · pente de la moyenne de <input id="stPreS0" type="number" step="0.1" style="width:52px"> à <input id="stPreS1" type="number" step="0.1" style="width:52px"> ATR (10 bougies, sens de la cassure)</label>
           <div class="bt-small bt-dim">Entrée à la 1re clôture hors bande, dans le sens de la sortie. « Compression faible » : bandes plutôt serrées (rang de leur largeur parmi les 250 dernières bougies) et prix qui monte ou baisse lentement dans le sens de la cassure. Mesures : docs/BOLLINGER_BANDE_OPPOSEE.md (avec 20 × 2, le stop à la bande opposée fait mieux que la sortie à la moyenne ; le filtre réduit la pire baisse).</div>
@@ -215,7 +217,7 @@
             <select id="stMcVer"><option value="bot">avec bot</option><option value="plain">sans bot</option></select>
             <select id="stMcCrit"><option value="safe">classées par croissance ÷ pire baisse (prudent)</option><option value="tot">classées par total final</option></select>
             <button id="stMc" class="bt-btn">🎲 Lancer</button>
-            <div class="bt-small bt-dim">Stratégie fixée sur la meilleure (65 × 2,9, sortie à la moyenne, marchés 4h chargés). Seule la gestion du risque change au hasard : risque 0,25 à 5 % par trade, levier 1 à 20, 1 à 10 positions, wallet saver 0 à 50 % (si automatique).</div></div>
+            <div class="bt-small bt-dim">Stratégie fixée sur la meilleure (65 × 2,9, sortie à la moyenne, filtres « cassure franche » et « anti-épuisement », marchés 4h chargés). Seule la gestion du risque change au hasard : risque 0,25 à 5 % par trade, levier 1 à 20, 1 à 10 positions, wallet saver 0 à 50 % (si automatique).</div></div>
         </fieldset>
         <fieldset><legend>Version « avec bot »</legend>
           <label class="bt-ck"><input id="stFilter" type="checkbox"> Filtre : pas d’entrée si le bot prévoit nettement l’inverse</label>

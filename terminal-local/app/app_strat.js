@@ -5,10 +5,11 @@
 (function () {
   const $ = (s) => document.querySelector(s), $$ = (s) => Array.from(document.querySelectorAll(s));
   const CORE = window.CORE, D = window.DATA, ST = window.STRAT, LW = window.LightweightCharts; if (!CORE || !D || !ST || !window.BotEngineFactory) return;
-  const KEY = 'strat_boll_v1', DEF = { v: 2, syms: 'BTCUSDT,ETHUSDT', tfs: ['4h'], period: 65, mult: 2.9, exit: 'mid', pre: false, preRank: 50, preS0: 0.3, preS1: 2, minDur: 0, side: 0, align: false, ws: 5, wsAuto: false, nsim: 1000, mcVer: 'bot', mcCrit: 'safe', zp0: 60, zp1: 70, zm0: 2.8, zm1: 3, zn: 3, bars: 8000, market: 'spot', capital: 10000, risk: 1, lev: 5, maxPos: 4, cost: 0.05, filter: true, be: true, size: false };
+  const KEY = 'strat_boll_v1', DEF = { v: 3, fr: true, ac: true, risk: 0.75, maxPos: 5, syms: 'BTCUSDT,ETHUSDT', tfs: ['4h'], period: 65, mult: 2.9, exit: 'mid', pre: false, preRank: 50, preS0: 0.3, preS1: 2, minDur: 0, side: 0, align: false, ws: 5, wsAuto: false, nsim: 1000, mcVer: 'bot', mcCrit: 'safe', zp0: 60, zp1: 70, zm0: 2.8, zm1: 3, zn: 3, bars: 8000, market: 'spot', capital: 10000, risk: 1, lev: 5, maxPos: 4, cost: 0.05, filter: true, be: true, size: false };
   const cfg = Object.assign({}, DEF, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
   /* v2 : les réglages de base deviennent les meilleurs mesurés (zone 65 × 2,9, 4h seul) ; appliqué une seule fois aux anciens réglages */
-  if (!(cfg.v >= 2)) { Object.assign(cfg, { v: 2, period: 65, mult: 2.9, exit: 'mid', pre: false, minDur: 0, side: 0, tfs: ['4h'] }); try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) { } }
+  if (cfg.v === 2) { Object.assign(cfg, { v: 3, fr: true, ac: true }); try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) { } }   // v3 : filtres de l'autocritique activés une fois
+  if (!(cfg.v >= 2)) { Object.assign(cfg, { v: 3, period: 65, mult: 2.9, exit: 'mid', pre: false, minDur: 0, side: 0, tfs: ['4h'], fr: true, ac: true }); try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) { } }
   const R = { busy: false, res: null, view: 'bot', sort: 'tIn', chart: null, s1: null, s2: null, list: null, dataKey: '', zone: null, zView: 'bot', zPer: 'all' };
   const SPLIT = Date.UTC(2024, 6, 1) / 1000, dataKey = () => [cfg.syms, cfg.tfs.join('+'), cfg.bars, cfg.market].join('|');
   const usd = (v) => (v >= 0 ? '' : '−') + Math.abs(v).toLocaleString('fr-FR', { maximumFractionDigits: 0 }) + ' $', pc = (v, d = 1) => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(d).replace('.', ',') + ' %';
@@ -44,12 +45,12 @@
   }
   function exitOpt() {
     const o = cfg.exit === 'band' ? { exit: 'band' } : cfg.exit === 'bandR' ? { exit: 'band', ratchet: true } : cfg.exit === 'bandClose' ? { exit: 'bandClose', ratchet: true } : cfg.exit === 'trail' ? { exit: 'trail' } : { exit: 'mid' };
-    if (cfg.pre || cfg.minDur > 0 || cfg.side) { o.pre = cfg.pre ? { maxRank: cfg.preRank / 100, minSlope: cfg.preS0, maxSlope: cfg.preS1 } : {}; if (cfg.minDur > 0) o.pre.minDur = cfg.minDur; if (cfg.side) o.pre.side = cfg.side; }
+    if (cfg.pre || cfg.minDur > 0 || cfg.side || cfg.fr || cfg.ac) { o.pre = cfg.pre ? { maxRank: cfg.preRank / 100, minSlope: cfg.preS0, maxSlope: cfg.preS1 } : {}; if (cfg.minDur > 0) o.pre.minDur = cfg.minDur; if (cfg.side) o.pre.side = cfg.side; if (cfg.fr) { o.pre.minBeyond20 = 0.3; o.pre.trend200 = true; } if (cfg.ac) o.pre.antiClimax = true; }
     return o;
   }
-  const exitName = () => ({ mid: 'sortie à la moyenne', band: 'stop à la bande opposée', bandR: 'stop à la bande opposée (ne recule pas)', bandClose: 'clôture au-delà de la bande opposée', trail: 'laisser courir (stop suiveur 3 ATR)' }[cfg.exit] || '') + (cfg.pre ? `, après compression faible (rang ≤ ${cfg.preRank} %, pente ${cfg.preS0} à ${cfg.preS1} ATR)` : '') + (cfg.minDur > 0 ? `, compression ≥ ${cfg.minDur} bougies` : '') + (cfg.side ? (cfg.side > 0 ? ', achats seulement' : ', ventes seulement') : '');
-  const PRESETS = { orig: { period: 20, mult: 2.5, exit: 'mid', pre: false, minDur: 0, side: 0 }, zone: { period: 65, mult: 2.9, exit: 'mid', pre: false, minDur: 0, side: 0, tfs: ['4h'] },
-    long: { period: 20, mult: 2, exit: 'trail', pre: false, minDur: 20, side: 0, tfs: ['4h'] }, opp: { period: 20, mult: 2, exit: 'band', pre: true, preRank: 50, preS0: 0.3, preS1: 2, minDur: 0, side: 0 } };
+  const exitName = () => ({ mid: 'sortie à la moyenne', band: 'stop à la bande opposée', bandR: 'stop à la bande opposée (ne recule pas)', bandClose: 'clôture au-delà de la bande opposée', trail: 'laisser courir (stop suiveur 3 ATR)' }[cfg.exit] || '') + (cfg.pre ? `, après compression faible (rang ≤ ${cfg.preRank} %, pente ${cfg.preS0} à ${cfg.preS1} ATR)` : '') + (cfg.minDur > 0 ? `, compression ≥ ${cfg.minDur} bougies` : '') + (cfg.side ? (cfg.side > 0 ? ', achats seulement' : ', ventes seulement') : '') + (cfg.fr ? ', cassure franche' : '') + (cfg.ac ? ', anti-épuisement' : '');
+  const PRESETS = { orig: { period: 20, mult: 2.5, exit: 'mid', pre: false, minDur: 0, side: 0, fr: false, ac: false }, zone: { period: 65, mult: 2.9, exit: 'mid', pre: false, minDur: 0, side: 0, tfs: ['4h'], fr: true, ac: true },
+    long: { period: 20, mult: 2, exit: 'trail', pre: false, minDur: 20, side: 0, tfs: ['4h'], fr: false, ac: false }, opp: { period: 20, mult: 2, exit: 'band', pre: true, preRank: 50, preS0: 0.3, preS1: 2, minDur: 0, side: 0, fr: false, ac: false } };
   /* départ commun : avec « même période », tous les marchés commencent à la date du marché qui commence le plus tard */
   const fromOf = (m) => { if (!cfg.align || !R.list) return m.bot.ws; const t0 = Math.max(...R.list.map(x => x.candles[Math.min(x.candles.length - 1, x.bot.ws)].time)); const k = m.candles.findIndex(c => c.time >= t0); return Math.max(m.bot.ws, k < 0 ? m.candles.length : k); };
   /* N simulations : stratégie fixée (meilleure), gestion du risque tirée au hasard */
@@ -58,7 +59,7 @@
     R.busy = true; $('#stMc').disabled = true; $('#stRun').disabled = true;
     try {
       if (!R.list || R.dataKey !== dataKey()) { const ok = await run(true); if (!ok) return; }
-      const best = { period: 65, mult: 2.9, exit: 'mid' }, cost = cfg.cost / 100, ver = cfg.mcVer, M4 = R.list.filter(m => m.tf === '4h'), ML = M4.length ? M4 : R.list;
+      const best = { period: 65, mult: 2.9, exit: 'mid', pre: { minBeyond20: 0.3, trend200: true, antiClimax: true } }, cost = cfg.cost / 100, ver = cfg.mcVer, M4 = R.list.filter(m => m.tf === '4h'), ML = M4.length ? M4 : R.list;
       const useBot = ver === 'bot' ? { filter: cfg.filter, be: cfg.be, size: cfg.size } : {};
       const mk = ML.map(m => ({ sym: m.sym, tf: m.tf, market: cfg.market, trades: ST.trades(m.candles, Object.assign({ cost, from: fromOf(m), bot: m.bot, useBot }, best)) }));
       const SPL = Date.UTC(2024, 6, 1) / 1000, mkH = mk.map(m => Object.assign({}, m, { trades: m.trades.filter(t => t.tIn >= SPL) }));
@@ -175,23 +176,24 @@
     const num = (id, d) => { const v = parseFloat($('#' + id).value); return Number.isFinite(v) ? v : d; };
     Object.assign(cfg, { ws: Math.min(100, Math.max(0, num('stWs', 5))), wsAuto: $('#stWsAuto').checked, nsim: Math.min(10000, Math.max(1, Math.round(num('stNsim', 1000)))), mcVer: $('#stMcVer').value, mcCrit: $('#stMcCrit').value });
     Object.assign(cfg, { minDur: Math.max(0, Math.round(num('stMinDur', 0))), side: +$('#stSide').value || 0, align: $('#stAlign').checked });
+    Object.assign(cfg, { fr: $('#stFr').checked, ac: $('#stAc').checked });
     Object.assign(cfg, { exit: $('#stExit').value, pre: $('#stPre').checked, preRank: Math.min(100, Math.max(1, num('stPreRank', 50))), preS0: num('stPreS0', 0.3), preS1: num('stPreS1', 2) });
     Object.assign(cfg, { period: Math.max(5, Math.round(num('stPer', 20))), zp0: Math.max(5, Math.round(num('stZp0', 60))), zp1: Math.max(5, Math.round(num('stZp1', 70))), zm0: num('stZm0', 2.8), zm1: num('stZm1', 3), zn: +$('#stZn').value || 3 });
     Object.assign(cfg, { syms: $('#stSyms').value, tfs: $$('#stTfs input:checked').map(i => i.value), mult: Math.max(0.5, num('stMult', 2.5)), bars: +$('#stBars').value, market: $('#stMkt').value, capital: num('stCap', 10000), risk: num('stRisk', 1), lev: num('stLev', 5), maxPos: num('stMax', 4), cost: num('stCost', 0.05), filter: $('#stFilter').checked, be: $('#stBe').checked, size: $('#stSize').checked });
     try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) { }
   }
   function toUI() {
-    $('#stSyms').value = cfg.syms; $$('#stTfs input').forEach(i => { i.checked = cfg.tfs.includes(i.value); }); $('#stMult').value = String(cfg.mult); $('#stPer').value = String(cfg.period); $('#stExit').value = cfg.exit; $('#stMinDur').value = cfg.minDur; $('#stWs').value = cfg.ws; $('#stWsAuto').checked = cfg.wsAuto; $('#stNsim').value = cfg.nsim; $('#stMcVer').value = cfg.mcVer; $('#stMcCrit').value = cfg.mcCrit; $('#stSide').value = String(cfg.side); $('#stAlign').checked = cfg.align; $('#stPre').checked = cfg.pre; $('#stPreRank').value = cfg.preRank; $('#stPreS0').value = cfg.preS0; $('#stPreS1').value = cfg.preS1; $('#stZp0').value = cfg.zp0; $('#stZp1').value = cfg.zp1; $('#stZm0').value = cfg.zm0; $('#stZm1').value = cfg.zm1; $('#stZn').value = String(cfg.zn); $('#stBars').value = String(cfg.bars); $('#stMkt').value = cfg.market;
+    $('#stSyms').value = cfg.syms; $$('#stTfs input').forEach(i => { i.checked = cfg.tfs.includes(i.value); }); $('#stMult').value = String(cfg.mult); $('#stPer').value = String(cfg.period); $('#stExit').value = cfg.exit; $('#stFr').checked = !!cfg.fr; $('#stAc').checked = !!cfg.ac; $('#stMinDur').value = cfg.minDur; $('#stWs').value = cfg.ws; $('#stWsAuto').checked = cfg.wsAuto; $('#stNsim').value = cfg.nsim; $('#stMcVer').value = cfg.mcVer; $('#stMcCrit').value = cfg.mcCrit; $('#stSide').value = String(cfg.side); $('#stAlign').checked = cfg.align; $('#stPre').checked = cfg.pre; $('#stPreRank').value = cfg.preRank; $('#stPreS0').value = cfg.preS0; $('#stPreS1').value = cfg.preS1; $('#stZp0').value = cfg.zp0; $('#stZp1').value = cfg.zp1; $('#stZm0').value = cfg.zm0; $('#stZm1').value = cfg.zm1; $('#stZn').value = String(cfg.zn); $('#stBars').value = String(cfg.bars); $('#stMkt').value = cfg.market;
     $('#stCap').value = cfg.capital; $('#stRisk').value = cfg.risk; $('#stLev').value = cfg.lev; $('#stMax').value = cfg.maxPos; $('#stCost').value = cfg.cost; $('#stFilter').checked = cfg.filter; $('#stBe').checked = cfg.be; $('#stSize').checked = cfg.size;
   }
   window.addEventListener('load', () => {
     if (!$('#tab-strat')) return; toUI();
     $('#stPreset').addEventListener('change', (e) => { const P = PRESETS[e.target.value]; if (!P) return; Object.assign(cfg, P); toUI(); $('#stPreset').value = ''; try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (er) { }
       if (R.list && !R.busy && R.dataKey === dataKey()) { compute(); render(); R.zone = null; $('#stZoneCard').hidden = true; msg(`Stratégie appliquée : bandes ${cfg.period} × ${cfg.mult}, ${exitName()}.`); } else msg(`Stratégie choisie : bandes ${cfg.period} × ${cfg.mult}, ${exitName()}. Clique « Lancer la simulation ».`); });
-    ['#stExit', '#stPre', '#stPreRank', '#stPreS0', '#stPreS1', '#stMinDur', '#stSide', '#stAlign', '#stWs', '#stCap', '#stRisk', '#stLev', '#stMax', '#stCost'].forEach(id => $(id).addEventListener('change', () => { if (R.busy || !R.list || R.dataKey !== (readUI(), dataKey())) return; try { compute(); render(); R.zone = null; $('#stZoneCard').hidden = true; msg(`Recalculé : bandes ${cfg.period} × ${cfg.mult}, ${exitName()}. Relance « Tester la zone » pour la grille.`); } catch (e) { console.error(e); } }));
+    ['#stFr', '#stAc', '#stExit', '#stPre', '#stPreRank', '#stPreS0', '#stPreS1', '#stMinDur', '#stSide', '#stAlign', '#stWs', '#stCap', '#stRisk', '#stLev', '#stMax', '#stCost'].forEach(id => $(id).addEventListener('change', () => { if (R.busy || !R.list || R.dataKey !== (readUI(), dataKey())) return; try { compute(); render(); R.zone = null; $('#stZoneCard').hidden = true; msg(`Recalculé : bandes ${cfg.period} × ${cfg.mult}, ${exitName()}. Relance « Tester la zone » pour la grille.`); } catch (e) { console.error(e); } }));
     $('#stMc').onclick = monteCarlo;
     $('#stMcTab').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-k]'); if (!tr || !R.mc || R.busy) return; const r = R.mc.res[+tr.dataset.k];
-      Object.assign(cfg, { risk: r.o.risk, lev: r.o.lev, maxPos: r.o.maxPos, ws: Math.round(r.o.ws * 100), period: 65, mult: 2.9, exit: 'mid', pre: false, minDur: 0, side: 0 }); toUI(); try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (er) { }
+      Object.assign(cfg, { risk: r.o.risk, lev: r.o.lev, maxPos: r.o.maxPos, ws: Math.round(r.o.ws * 100), period: 65, mult: 2.9, exit: 'mid', pre: false, minDur: 0, side: 0, fr: true, ac: true }); toUI(); try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (er) { }
       compute(); render(); msg(`Réglages appliqués : risque ${r.o.risk} %, levier ${r.o.lev}, ${r.o.maxPos} positions, wallet saver ${Math.round(r.o.ws * 100)} %, stratégie 65 × 2,9.`); });
     $('#stRun').onclick = () => run(); $('#stCsv').onclick = exportCsv; $('#stZone').onclick = zone;
     $$('#stZView button').forEach(b => b.onclick = () => { R.zView = b.dataset.v; renderZone(); }); $$('#stZPer button').forEach(b => b.onclick = () => { R.zPer = b.dataset.v; renderZone(); });

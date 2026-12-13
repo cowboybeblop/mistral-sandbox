@@ -204,3 +204,9 @@ VERSION V9.15 — CORRECTION DU PORTEFEUILLE MULTI-CRYPTOS
   finissaient le plus vite (souvent des stops), ce qui utilisait le futur et favorisait les perdants. À égalité, ordre par rang de volume puis
   par nom. Effet négligeable avec 2 à 4 marchés, important avec beaucoup de symboles (onglet Stratégie Bollinger, tableau par année).
 - Étude top 100 avec frais OKX : docs/ETUDE_TOP100_OKX.md (la stratégie marche sur BTC + top 30, pas au-delà ; « mèche rejetée » perdante).
+
+VERSION V9.16 — FILTRES ISSUS DE L'AUTOCRITIQUE
+- Stratégie Bollinger : cases « cassure franche » (clôture ≥ 0,3 ATR au-delà de la bande 20 × 2, sens de l'EMA 200) et « anti-épuisement »
+  (pas d'entrée sur bougie > 2,5 ATR, volume > 4 × la moyenne ou mèche contre le trade > 30 %). Activées dans la stratégie ★ conseillée et
+  dans le test de N simulations. Réglages de base : risque 0,75 %, 5 positions. Étude : docs/AUTOCRITIQUE_CASSURES.md.
+- Moteur : mises fixes en dollars (stakeUsd) et risque fixe en dollars (riskUsd) dans la simulation de portefeuille (études de risque).
