@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 1,
+ "passages": 2,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -151,6 +151,11 @@
      "rang": 29
     },
     "DYMUSDT": {
+     "depuis": 1797177600,
+     "jusqua": 1797177600,
+     "rang": 30
+    },
+    "TRUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
      "rang": 30
@@ -310,6 +315,11 @@
     },
     "DYMUSDT": {
      "depuis": 1797177600,
+     "jusqua": 1797177600,
+     "rang": 30
+    },
+    "TRUMPUSDT": {
+     "depuis": 1797177600,
      "jusqua": null,
      "rang": 30
     }
@@ -319,5 +329,5 @@
    "wallet_saver": 0
   }
  },
- "dernier": 1797178934
+ "dernier": 1797179973
 }
