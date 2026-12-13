@@ -1,0 +1,12 @@
+TERMINAL LOCAL
+
+1. Installer Node.js (https://nodejs.org), version 18 ou plus. Une seule fois.
+2. Double-cliquer sur LANCER.bat.
+   Une fenêtre « Serveur du terminal » s'ouvre, puis le terminal dans le navigateur (Chrome recommandé).
+3. Pour arrêter : fermer la fenêtre « Serveur du terminal ».
+
+Le dossier app contient exactement la version livrée (v13). Les archives importées et le réseau
+entraîné sont enregistrés dans le navigateur, pour l'adresse http://localhost:8000.
+
+Important : la page peut encore figer pendant un gros calcul, car tout tourne dans le navigateur.
+Réduire « Bougies utilisées » (60 000 par défaut) et utiliser « Entraîner sans téléchargement ».
