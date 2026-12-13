@@ -71,3 +71,12 @@ Réglages voisins annoncés (vérification du plateau seulement, pas de choix) :
 Écartées faute de cas (< 300 en 2020-2023) : vente des bougies ≥ 6 ATR (78 cas), vente des bougies fortes contre l'EMA 200 (183 cas).
 
 Information seulement (pas un critère) : part des trades de chaque règle qui coïncident (± 2 bougies, même crypto, même sens) avec un trade de la cassure de Bollinger 4h du bot, et rendement d'un portefeuille commun bot + règle.
+
+## Ajout du 13 décembre 2026 (2) — correction de deux critères après le premier lancement de la sélection (repêchage annoncé)
+
+Premier lancement de la sélection 2020-2023 (après correction d'un écart au protocole dans le code : le stop suiveur ne regardait que les bougies après l'entrée au lieu des 10 dernières bougies) : **aucune règle retenue.** Ce verdict reste publié tel quel. Deux critères se sont révélés mal construits :
+
+1. **Jumeau au hasard biaisé** : décalé de 10 à 50 bougies, il tombe une fois sur deux *avant* le signal ; pour R1 il entre alors juste avant la bougie forte qu'il « connaît » (jumeau +0,84 R contre +0,23 R pour la règle). Remplacé par : bougie tirée au hasard sur la même crypto et la même année, remplissant la même condition de tendance que la règle (côté de l'EMA 200 pour R1, R3, R4 ; aucune pour R2), même sens, même stop en ATR, même sortie.
+2. **« Positif sans les 5 % meilleurs trades »** : plus strict que le garde-fou des études Bollinger (« pas plus fragile que le bot »). Remplacé par : R moyen sans les 5 % meilleurs trades ≥ celui de la cassure de Bollinger 4h du bot sur la même période.
+
+Les autres critères ne changent pas. Les 16 réglages déjà lancés sont rejugés avec ces deux critères ; c'est un **repêchage** sur des données déjà vues, donc la validation 2024-2025 (toujours jamais lancée) et le test final restent les seuls juges. Si plusieurs réglages d'une même règle passent, on retient le réglage par défaut s'il passe, sinon celui au meilleur MAR, et on le dit.
