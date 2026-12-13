@@ -1,10 +1,10 @@
 name: Bot de trading fictif
 
-# Toutes les heures, 7 minutes après la clôture des bougies (stratégies 4h et 1h, voir terminal-local/live/config.json).
+# Toutes les heures, 17 minutes après la clôture des bougies (GitHub retarde ou saute souvent les tâches programmées ; un passage manqué ne perd aucun trade : tout est recalculé depuis l'historique) (stratégies 4h et 1h, voir terminal-local/live/config.json).
 # Les tâches programmées de GitHub ne tournent que depuis la branche par défaut (main).
 on:
   schedule:
-    - cron: '7 * * * *'
+    - cron: '17 * * * *'
   workflow_dispatch: {}
 
 permissions:
