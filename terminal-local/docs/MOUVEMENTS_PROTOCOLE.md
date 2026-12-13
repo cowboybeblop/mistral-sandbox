@@ -48,3 +48,26 @@ Après la phase 1 : **au plus 8 règles**, chacune avec entrée à la clôture, 
 - Final : R moyen > 0 sur le top 30 2026 **et** sur les n° 31-100 2024-2026 ; t calculé et publié. Une règle qui passe devient une **variante** du bot fictif, pas un remplacement.
 
 Les chiffres seront publiés dans `docs/MOUVEMENTS_1000.md` (phase 1) et `docs/MOUVEMENTS_STRATEGIES.md` (phase 2), y compris les échecs.
+
+## Ajout du 13 décembre 2026 — règles de la phase 2 (écrites après la phase 1, avant tout backtest)
+
+Tirées de `MOUVEMENTS_1000.md` (2020-2023) et des galeries. Notation : s = +1 achat, −1 vente ; ATR(14) de la bougie précédente ; « dans le sens de l'EMA 200 » = s × (clôture − EMA 200) > 0. Toutes les entrées se font à la clôture de la bougie signal.
+
+**Sortie commune (sauf mention)** : stop initial propre à la règle ; ensuite stop suiveur = plus bas des 10 dernières bougies pour un achat (plus haut pour une vente), qui ne fait que se resserrer, touché en cours de bougie ; sortie forcée à la clôture après 60 bougies (10 jours). Pas d'objectif fixe (leçon : les gains viennent de quelques gros trades).
+
+| Règle | Signal à la clôture de la bougie i | Stop initial | Pourquoi (phase 1) |
+|---|---|---|---|
+| **R1 — Bougie forte dans la tendance** | corps ≥ 3 ATR et ≤ 6 ATR dans le sens s ; mèche côté sens ≤ 20 % de la bougie ; clôture au-delà du plus haut (bas) des 20 bougies précédentes ; dans le sens de l'EMA 200 | milieu du corps | +30 bougies : +1,38 ATR (bon côté de l'EMA 200, t 6,2), +1,74 ATR (clôture au plus fort) ; contre l'EMA 200 ou mèche ≥ 30 % : négatif ; corps ≥ 6 ATR : retournement |
+| **R2 — Rejet d'extrême avec volume** | nouvel extrême de 20 bougies contre s, clôture revenue au-delà de l'ancien extrême (balayage + reprise), mèche de rejet ≥ 50 %, volume ≥ 2 × la moyenne 20 | extrême de la mèche ∓ 0,2 ATR | mèche de rejet : AUC 0,64 (la meilleure) ; balayage + reprise : lift 1,1-1,2 ; galeries : départs sur mèche de capitulation / pic |
+| **R3 — Rejet d'extrême dans la tendance** | R2 + dans le sens de l'EMA 200 | idem R2 | poche dorée / EMA 200 du bon côté : meilleurs taux de départ (11,8 % contre 9,2 %) ; BTC du bon côté : lift 1,35 |
+| **R4 — Rebond sur zone dans la tendance** | EMA 50 et clôture du côté s de l'EMA 200 ; la bougie touche un FVG ou un order block actif dans le sens s, ou atteint le retracement 0,5-0,786 de la dernière jambe ZigZag (4 ATR) dans le sens s ; bougie de sens s avec mèche de rejet ≥ 40 % | extrême de la bougie ∓ 0,5 ATR | galeries : beaucoup de départs sont des rebonds sur FVG/OB/Fibonacci dans la tendance ; lifts FVG/OB 1,2-1,3 |
+
+Réglages voisins annoncés (vérification du plateau seulement, pas de choix) :
+- R1 : corps ≥ 2,5 ATR ; stop au bas de la bougie (au lieu du milieu du corps) ; stop suiveur sur 20 bougies.
+- R2 : mèche ≥ 40 % ; volume ≥ 1,5 × ; stop suiveur sur 20 bougies.
+- R3 : sans condition de volume ; stop suiveur sur 20 bougies ; + BTC du bon côté de son EMA 200.
+- R4 : FVG/OB seulement (sans Fibonacci) ; Fibonacci seulement ; stop suiveur sur 20 bougies.
+
+Écartées faute de cas (< 300 en 2020-2023) : vente des bougies ≥ 6 ATR (78 cas), vente des bougies fortes contre l'EMA 200 (183 cas).
+
+Information seulement (pas un critère) : part des trades de chaque règle qui coïncident (± 2 bougies, même crypto, même sens) avec un trade de la cassure de Bollinger 4h du bot, et rendement d'un portefeuille commun bot + règle.
