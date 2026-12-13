@@ -96,3 +96,21 @@ justesse par horizon (avec intervalle à 95 % et comparaison « prix inchangé �
 
 Retiré : l'import d'archives data.binance.vision, le réseau de neurones et le calcul « objectif libre » de l'ancien onglet.
 L'historique vient de Binance (5 000 à 40 000 bougies selon le réglage). Le 30s agrégé n'est pas pris en charge par le bot.
+
+
+VERSION V9.1 — TACTIQUES DU BOT, RECHERCHE SUR DONNÉES RÉELLES
+- Bot : deux tactiques. Scalp (horizons 1, 2, 3, 4, 5 bougies) et Swing (4, 8, 12, 20, 30 bougies : stop large, objectif modeste,
+  ratio R:R pas forcément favorable). « Automatique » choisit scalp jusqu'au 5m et swing au-delà (Réglages > Tactique).
+- Carte « Scénarios » : les 3 scénarios (haut, médian, bas) comme le mode projection, calculés sur les voisins de l'expert
+  « indicateurs du graphique », et le scénario que le bot vise.
+- Recherches dans docs/ (archives réelles Binance, calibration / hors échantillon, témoins au hasard) : voir docs/SYNTHESE_RECHERCHE.md.
+  Scripts dans study/ (Node, sans dépendance) ; tests dans tests/.
+- Agents critiques réutilisables dans .claude/agents/ (ergonomie pro, bot et environnement de trade).
+- Relancer les recherches chez soi (Node 18+, depuis le dossier terminal-local) :
+    node study/telecharger.js BTCUSDT 1h 2019 donnees      (répéter pour 4h, 15m, 5m, ETHUSDT…)
+    node study/zones_research.js donnees                     → docs/RECHERCHE_FVG_OB_FIBO.md
+    node study/scenarios_research.js donnees                 → docs/RECHERCHE_SCENARIOS.md
+    node study/bot_reel.js donnees                           → docs/BOT_DONNEES_REELLES.md
+- Corrections du simulateur après la critique (docs/CRITIQUE_BOT.md, « Suite donnée ») : stop suiveur posé dès l'entrée et déplacé à la clôture,
+  validation non rejugée en boucle (seuil durci à chaque jugement), témoin qui reprend les trades du bot à des instants tirés au hasard,
+  ajustements en cours de bougie désactivés par défaut (non simulés).

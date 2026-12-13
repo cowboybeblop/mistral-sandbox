@@ -16,6 +16,9 @@
 function BotEngineFactory() {
   'use strict';
   const HM = 5, WARM = 130, fin = Number.isFinite;
+  /* tactiques : 5 horizons (en bougies) chacune */
+  const TACTICS = { scalp: { name: 'Scalp (1 à 5 bougies)', hs: [1, 2, 3, 4, 5] }, swing: { name: 'Swing (4 à 30 bougies)', hs: [4, 8, 12, 20, 30] } };
+  const tacticFor = (tf) => tf <= 300 ? 'scalp' : 'swing';
 
   /* ---------- indicateurs de base (tableaux) ---------- */
   function ema(x, p) { const n = x.length, out = new Float64Array(n), k = 2 / (p + 1); let e = x[0]; for (let i = 0; i < n; i++) { e = i ? e + k * (x[i] - e) : x[0]; out[i] = e; } return out; }
@@ -107,7 +110,7 @@ function BotEngineFactory() {
   /* prévisions de tous les experts pour une requête d'indice iq (les voisins j vérifient j + 5 ≤ iq − 1, issue connue) */
   const KB = { idx: new Int32Array(512), d: new Float64Array(512) };
   /* hi : dernier voisin admissible (son issue à 5 bougies doit être une bougie clôturée connue au moment de la requête) */
-  function predictAll(st, qs, hi) {
+  function predictAll(st, qs, hi, keepNb) {
     const lo = Math.max(WARM, hi - st.cfg.pool + 1), out = [];
     if (hi - lo < 60) return null;
     const c = st.c, A = st.A;
@@ -119,10 +122,10 @@ function BotEngineFactory() {
         const w = new Float64Array(k); for (let m = 0; m < k; m++) { const u = Math.sqrt(KB.d[m]) / dK, x = 1 - u * u * u; w[m] = x * x * x + 1e-6; W += w[m]; }
         for (let hh = 1; hh <= HM; hh++) {
           let s1 = 0, s2 = 0, up = 0;
-          for (let m = 0; m < k; m++) { const j = KB.idx[m], y = (c[j + hh] - c[j]) / A[j]; s1 += w[m] * y; s2 += w[m] * y * y; if (y > 0) up += w[m]; }
+          const hz = st.hs[hh - 1]; for (let m = 0; m < k; m++) { const j = KB.idx[m], y = (c[j + hz] - c[j]) / A[j]; s1 += w[m] * y; s2 += w[m] * y * y; if (y > 0) up += w[m]; }
           const mm = s1 / W; mu[hh - 1] = mm; pu[hh - 1] = up / W; sd[hh - 1] = Math.sqrt(Math.max(0, s2 / W - mm * mm));
         }
-        out.push({ mu, p: pu, sd });
+        out.push(keepNb ? { mu, p: pu, sd, nb: Array.from(KB.idx.subarray(0, k)) } : { mu, p: pu, sd });
       });
     });
     st.counters.preds += out.length;
@@ -146,7 +149,7 @@ function BotEngineFactory() {
   function resolve(st, i) {
     const c = st.c, A = st.A;
     for (let hh = 1; hh <= HM; hh++) {
-      const k = i - hh, q = k - st.ws; if (q < 0) continue;
+      const k = i - st.hs[hh - 1], q = k - st.ws; if (q < 0) continue;
       const act = (c[i] - c[k]) / A[k];
       st.experts.forEach((_, e) => { const mu = st.pred[e][hh - 1][q]; if (fin(mu) && mu !== 0) upd(st.skill[e][hh - 1], Math.sign(mu) * act); });
       const em = st.ens.mu[hh - 1][q]; if (fin(em) && em !== 0) upd(st.ensSkill[hh - 1], Math.sign(em) * act);
@@ -154,7 +157,7 @@ function BotEngineFactory() {
   }
   function stepClosed(st, i, qs) {
     resolve(st, i);
-    const P = predictAll(st, qs, i - HM) || st.experts.map(() => ({ mu: new Float64Array(HM).fill(NaN), p: new Float64Array(HM).fill(0.5), sd: new Float64Array(HM) }));
+    const P = predictAll(st, qs, i - st.hs[HM - 1]) || st.experts.map(() => ({ mu: new Float64Array(HM).fill(NaN), p: new Float64Array(HM).fill(0.5), sd: new Float64Array(HM) }));
     const E = ensemble(st, P.map(x => ({ mu: x.mu.map(v => fin(v) ? v : 0), p: x.p, sd: x.sd })));
     st.experts.forEach((_, e) => { for (let hh = 0; hh < HM; hh++) { st.pred[e][hh].push(P[e].mu[hh]); } });
     for (let hh = 0; hh < HM; hh++) { st.ens.mu[hh].push(E.mu[hh]); st.ens.p[hh].push(E.p[hh]); st.ens.sd[hh].push(E.sd[hh]); }
@@ -164,38 +167,41 @@ function BotEngineFactory() {
 
   /* ---------- politique : décision d'entrée et gestion de position (communes à la simulation et au direct) ---------- */
   /* mu : mouvement attendu (ATR) aux horizons 1..5 ; costATR : coût aller-retour en ATR. Retour : { side, h, edge, mu } ou null */
-  function decide(mu, costATR, pol) {
-    let best = null; const hs = pol.h ? [pol.h] : [1, 2, 3, 4, 5];
-    for (const hh of hs) { const m = mu[hh - 1]; if (!fin(m) || m === 0) continue; const edge = Math.abs(m) - costATR, score = edge / Math.sqrt(hh); if (!best || score > best.score) best = { side: Math.sign(m), h: hh, edge, score, mu: m }; }
+  /* hz : horizons en bougies de la tactique ; best.h = rang de l'horizon (1..5), best.bars = durée en bougies */
+  function decide(mu, costATR, pol, hz) {
+    hz = hz || [1, 2, 3, 4, 5]; let best = null; const hs = pol.h ? [pol.h] : [1, 2, 3, 4, 5];
+    for (const hh of hs) { const m = mu[hh - 1]; if (!fin(m) || m === 0) continue; const edge = Math.abs(m) - costATR, score = edge / Math.sqrt(hz[hh - 1]); if (!best || score > best.score) best = { side: Math.sign(m), h: hh, bars: hz[hh - 1], edge, score, mu: m }; }
     if (!best || best.edge < pol.thr) return null;
     if (pol.agree) for (let hh = 1; hh <= best.h; hh++) if (Math.sign(mu[hh - 1]) !== best.side) return null;
     return best;
   }
   /* ouverture : entrée au prix px, ATR a, horizon H */
   function openPos(side, px, a, pol, H) {
-    const sl = px - side * pol.sl * a, tp = pol.tp > 0 ? px + side * pol.tp * a : 0;
+    let sl = px - side * pol.sl * a; if (pol.trail > 0) { const tr = px - side * pol.trail * a; if (side * (tr - sl) > 0) sl = tr; }   // stop suiveur actif dès l'entrée
+    const tp = pol.tp > 0 ? px + side * pol.tp * a : 0;
     return { side, entry: px, a, sl, sl0: sl, tp, tp0: tp, H, age: 0, best: px, ext: 0, moves: 0 };
   }
-  /* un morceau de prix (bougie complète ou bougie en cours) postérieur à l'entrée : touches SL / TP puis stop suiveur et seuil de rentabilité.
-     Le SL est testé avant le TP (hypothèse prudente quand les deux sont touchés dans la même bougie). Retour : { exit, why } ou { moves: [...] } */
+  /* un morceau de prix (bougie complète ou bougie en cours) postérieur à l'entrée : touche du stop ou de l'objectif EN VIGUEUR.
+     Le stop est testé avant l'objectif (hypothèse prudente quand les deux sont touchés dans la même bougie). Retour : { exit, why } ou {} */
   function onPrice(pos, b, pol, cost) {
-    const s = pos.side, moves = [];
+    const s = pos.side;
     if (s > 0 ? b.l <= pos.sl : b.h >= pos.sl) {
       const px = s > 0 ? Math.min(pos.sl, b.o) : Math.max(pos.sl, b.o);
       return { exit: px, why: s * (pos.sl - pos.sl0) > 1e-12 ? (s * (pos.sl - pos.entry) >= 0 ? 'stop protégé' : 'stop relevé') : 'stop' };
     }
     if (pos.tp && (s > 0 ? b.h >= pos.tp : b.l <= pos.tp)) return { exit: s > 0 ? Math.max(pos.tp, b.o) : Math.min(pos.tp, b.o), why: 'objectif' };
+    return { moves: [] };
+  }
+  /* fin de bougie : le stop suiveur et le point mort ne bougent QU'À LA CLÔTURE (à partir de l'extrême de la bougie) et valent pour les bougies suivantes.
+     Règle exécutable à l'identique en direct, sans hypothèse sur l'ordre des prix dans la bougie. Si la clôture est déjà au-delà du nouveau stop,
+     on sort au prix de clôture (ordre au marché), pas au niveau du stop. */
+  function onBarEnd(pos, b, pol, cost) {
+    const s = pos.side, moves = [];
     pos.best = s > 0 ? Math.max(pos.best, b.h) : Math.min(pos.best, b.l);
     const move = (v, why) => { if (s * (v - pos.sl) > 1e-12) { moves.push({ what: 'SL', from: pos.sl, to: v, why }); pos.sl = v; pos.moves++; } };
-    if (pol.be > 0 && s * (pos.best - pos.entry) >= pol.be * pos.a) move(pos.entry * (1 + s * 2 * cost), 'gain ≥ ' + pol.be + ' ATR : seuil de rentabilité');
+    if (pol.be > 0 && s * (pos.best - pos.entry) >= pol.be * pos.a) move(pos.entry * (1 + s * 2 * cost), 'gain ≥ ' + pol.be + ' ATR : point mort');
     if (pol.trail > 0) move(pos.best - s * pol.trail * pos.a, 'stop suiveur ' + pol.trail + ' ATR');
-    /* ordre inconnu dans la bougie : la clôture vient après l'extrême, donc une clôture au-delà du nouveau stop l'a touché ;
-       et dans une bougie de sens opposé à la position (chemin probable ouverture → extrême favorable → extrême défavorable → clôture),
-       l'extrême défavorable est supposé venir après : s'il dépasse le nouveau stop, le stop est touché (hypothèse prudente). */
-    if (moves.length && !b.tick) {
-      const against = s > 0 ? b.c < b.o : b.c > b.o, worst = s > 0 ? b.l : b.h;
-      if ((s > 0 ? b.c <= pos.sl : b.c >= pos.sl) || (against && (s > 0 ? worst <= pos.sl : worst >= pos.sl))) return { exit: pos.sl, why: 'stop protégé', moves };
-    } else if (moves.length && (s > 0 ? b.c <= pos.sl : b.c >= pos.sl)) return { exit: pos.sl, why: 'stop protégé', moves };
+    if (moves.length && (s > 0 ? b.c <= pos.sl : b.c >= pos.sl)) return { exit: b.c, why: 'stop protégé', moves };
     return { moves };
   }
   /* clôture d'une bougie avec position ouverte : sig = décision du moteur à cette clôture (ou null). Retour : { exit, why } ou { moves } */
@@ -203,7 +209,7 @@ function BotEngineFactory() {
     pos.age++;
     if (pol.flip && sig && sig.side === -pos.side) return { exit: c, why: 'prévision retournée' };
     if (pos.age >= pos.H) {
-      if (pol.ext && pos.ext < 2 && sig && sig.side === pos.side) { pos.H += sig.h; pos.ext++; return { moves: [{ what: 'durée', from: pos.H - sig.h, to: pos.H, why: 'prévision toujours favorable : prolongée de ' + sig.h + ' bougie(s)' }] }; }
+      if (pol.ext && pos.ext < 2 && sig && sig.side === pos.side) { const add = sig.bars || sig.h; pos.H += add; pos.ext++; return { moves: [{ what: 'durée', from: pos.H - add, to: pos.H, why: 'prévision toujours favorable : prolongée de ' + add + ' bougie(s)' }] }; }
       return { exit: c, why: 'durée écoulée' };
     }
     return { moves: [] };
@@ -213,10 +219,10 @@ function BotEngineFactory() {
      [a, b) : bougies clôturées ; entrée à la clôture de i ; opt.rng : pile ou face aux instants opt.entries (Int8Array : horizon ou 0). */
   function simulate(st, a, b, pol, cost, opt) {
     opt = opt || {}; const O = st.o, H = st.h, L = st.l, C = st.c, A = st.A, rnd = !!opt.rng, risk = opt.risk || 0.01, lev = opt.lev || 10;
-    const curve = opt.curve ? new Float64Array(b - a) : null, entries = opt.record ? new Int8Array(b - a) : null;
+    const curve = opt.curve ? new Float64Array(b - a) : null, entries = opt.record ? new Int8Array(b - a) : null, sides = opt.record ? [] : null; let sp = 0;
     let pos = null, eq = 1, peak = 1, dd = 0, n = 0, win = 0, sR = 0, sr = 0, sr2 = 0, gp = 0, gl = 0; const trades = opt.trades ? [] : null;
     const pol2 = rnd ? Object.assign({}, pol, { flip: 0, ext: 0 }) : pol;
-    const sigAt = (i) => { if (rnd) return null; const q = i - st.ws, mu = st.ens.mu; return decide([mu[0][q], mu[1][q], mu[2][q], mu[3][q], mu[4][q]], 2 * cost * C[i] / A[i], pol); };
+    const sigAt = (i) => { if (rnd) return null; const q = i - st.ws, mu = st.ens.mu; return decide([mu[0][q], mu[1][q], mu[2][q], mu[3][q], mu[4][q]], 2 * cost * C[i] / A[i], pol, st.hs); };
     const close = (i, px, why) => {
       const ret = pos.side * (px / pos.entry - 1) - 2 * cost, r0 = Math.abs(pos.entry - pos.sl0) / pos.entry, f = Math.min(lev, risk / (r0 + 2 * cost));
       eq *= Math.max(0, 1 + f * ret); peak = Math.max(peak, eq); dd = Math.max(dd, 1 - eq / peak);
@@ -227,27 +233,34 @@ function BotEngineFactory() {
     for (let i = a; i < b; i++) {
       let sig;
       if (pos) {
-        let r = onPrice(pos, { o: O[i], h: H[i], l: L[i], c: C[i] }, pol2, cost);
+        const bar = { o: O[i], h: H[i], l: L[i], c: C[i] };
+        let r = onPrice(pos, bar, pol2, cost);
+        if (r.exit === undefined) r = onBarEnd(pos, bar, pol2, cost);
         if (r.exit === undefined) { sig = sigAt(i); r = onClose(pos, C[i], sig, pol2); }
         if (r.exit !== undefined) close(i, r.exit, r.why);
       }
       if (!pos && i < b - 1) {
-        if (rnd) { const hh = opt.entries[i - a]; if (hh) { pos = openPos(opt.rng() < 0.5 ? 1 : -1, C[i], A[i], pol2, hh); pos.i = i; pos.H0 = hh; } }
-        else { if (sig === undefined) sig = sigAt(i); if (sig) { pos = openPos(sig.side, C[i], A[i], pol2, sig.h); pos.i = i; pos.H0 = sig.h; if (entries) entries[i - a] = sig.h; } }
+        if (rnd) { let hh = opt.entries[i - a]; if (hh) { let sd; if (opt.sides) { const pr = opt.sides[sp++ % opt.sides.length]; sd = pr[0]; hh = pr[1]; } else sd = opt.rng() < 0.5 ? 1 : -1; pos = openPos(sd, C[i], A[i], pol2, hh); pos.i = i; pos.H0 = hh; } }
+        else { if (sig === undefined) sig = sigAt(i); if (sig) { pos = openPos(sig.side, C[i], A[i], pol2, sig.bars); pos.i = i; pos.H0 = sig.bars; if (entries) { entries[i - a] = sig.bars; sides.push([sig.side, sig.bars]); } } }
       }
       if (curve) curve[i - a] = eq;
     }
     if (pos) close(b - 1, C[b - 1], 'fin de période');
     st.counters[rnd ? 'rands' : 'sims']++;
     const mean = n ? sr / n : 0, sdv = n > 1 ? Math.sqrt(Math.max(0, sr2 / n - mean * mean)) : 0;
-    return { n, win, winRate: n ? win / n : 0, avgR: n ? sR / n : 0, avgRet: mean, total: eq - 1, maxDD: dd, pf: gl > 0 ? gp / gl : (gp > 0 ? Infinity : 0), t: sdv > 0 ? mean / sdv * Math.sqrt(n) : 0, curve, entries, trades };
+    return { n, win, winRate: n ? win / n : 0, avgR: n ? sR / n : 0, avgRet: mean, total: eq - 1, maxDD: dd, pf: gl > 0 ? gp / gl : (gp > 0 ? Infinity : 0), t: sdv > 0 ? mean / sdv * Math.sqrt(n) : 0, curve, entries, sides, trades };
   }
   const objective = (r) => r.n < 15 ? -Infinity : r.t * Math.min(1, r.n / 40);
 
   /* grille de politiques */
-  function grid() {
+  function grid(tactic) {
     const out = [];
-    for (const thr of [0, 0.05, 0.1, 0.2, 0.35]) for (const h of [0, 1, 2, 3, 5]) for (const tp of [0, 1, 1.5, 2.5]) for (const sl of [0.75, 1.25, 2]) for (const trail of [0, 1]) for (const be of [0, 0.75]) for (const flip of [0, 1]) for (const ext of [0, 1])
+    if (tactic === 'swing') {   // trades longs : stop large, objectif modeste, ratio R:R pas forcément favorable
+      for (const thr of [0, 0.1, 0.25, 0.5]) for (const h of [0, 2, 3, 4, 5]) for (const tp of [0, 1, 1.5, 2.5]) for (const sl of [1.5, 2.5, 4]) for (const trail of [0, 1.5]) for (const be of [0, 1]) for (const flip of [0, 1]) for (const ext of [0, 1])
+        out.push({ thr, h, tp, sl, trail, be, flip, ext, agree: 0 });
+      return out;
+    }
+    for (const thr of [0, 0.05, 0.1, 0.2, 0.35]) for (const h of [0, 1, 2, 3, 5]) for (const tp of [0, 1, 1.5, 2.5]) for (const sl of [0.75, 1.25, 2]) for (const trail of [0, 1]) for (const be of [0, 1]) for (const flip of [0, 1]) for (const ext of [0, 1])
       out.push({ thr, h, tp, sl, trail, be, flip, ext, agree: 0 });
     return out;
   }
@@ -255,7 +268,7 @@ function BotEngineFactory() {
     const q = Object.assign({}, p), j = (v, s, lo, hi) => Math.round(Math.min(hi, Math.max(lo, v + (rng() - 0.5) * 2 * s)) * 100) / 100;
     switch (Math.floor(rng() * 8)) {
       case 0: q.thr = j(q.thr, 0.08, 0, 1); break; case 1: q.h = Math.floor(rng() * 6); break; case 2: q.tp = rng() < 0.15 ? 0 : j(q.tp || 1.5, 0.6, 0.3, 5); break;
-      case 3: q.sl = j(q.sl, 0.4, 0.3, 4); break; case 4: q.trail = rng() < 0.3 ? 0 : j(q.trail || 1, 0.4, 0.3, 3); break; case 5: q.be = rng() < 0.3 ? 0 : j(q.be || 0.75, 0.3, 0.2, 2); break;
+      case 3: q.sl = j(q.sl, 0.4, 0.3, 6); break; case 4: q.trail = rng() < 0.3 ? 0 : j(q.trail || 1, 0.4, 1, 4); break; case 5: q.be = rng() < 0.3 ? 0 : j(q.be || 1, 0.3, 0.5, 3); break;
       case 6: q.flip = 1 - q.flip; break; default: q.agree = 1 - (q.agree || 0);
     }
     return q;
@@ -266,13 +279,13 @@ function BotEngineFactory() {
   function accuracy(st, a, b) {
     const out = [];
     for (let hh = 1; hh <= HM; hh++) {
-      const P = []; for (let i = a; i + hh < b + 0 && i + hh < st.c.length; i++) { const m = st.ens.mu[hh - 1][i - st.ws]; if (!fin(m) || m === 0) continue; P.push([m, (st.c[i + hh] - st.c[i]) / st.A[i]]); }
-      const n = P.length; if (!n) { out.push({ h: hh, n: 0 }); continue; }
+      const hz = st.hs[hh - 1], P = []; for (let i = a; i + hz < b && i + hz < st.c.length; i++) { const m = st.ens.mu[hh - 1][i - st.ws]; if (!fin(m) || m === 0) continue; P.push([m, (st.c[i + hz] - st.c[i]) / st.A[i]]); }
+      const n = P.length; if (!n) { out.push({ h: hz, n: 0 }); continue; }
       const hit = P.filter(([m, y]) => Math.sign(m) === Math.sign(y)).length / n, mx = P.reduce((s, x) => s + x[0], 0) / n, my = P.reduce((s, x) => s + x[1], 0) / n;
       let sxy = 0, sxx = 0, syy = 0, e = 0, e0 = 0; P.forEach(([m, y]) => { sxy += (m - mx) * (y - my); sxx += (m - mx) ** 2; syy += (y - my) ** 2; e += Math.abs(m - y); e0 += Math.abs(y); });
       const top = P.slice().sort((x, y) => Math.abs(y[0]) - Math.abs(x[0])).slice(0, Math.max(1, Math.floor(n / 5))), hitTop = top.filter(([m, y]) => Math.sign(m) === Math.sign(y)).length / top.length;
       const gain = P.reduce((s, [m, y]) => s + Math.sign(m) * y, 0) / n;
-      out.push({ h: hh, n, hit, ci: 1.96 * Math.sqrt(hit * (1 - hit) / n), corr: sxx > 0 && syy > 0 ? sxy / Math.sqrt(sxx * syy) : 0, mae: e / n, mae0: e0 / n, hitTop, nTop: top.length, gain });
+      out.push({ h: hz, n, hit, ci: 1.96 * Math.sqrt(hit * (1 - hit) / n), corr: sxx > 0 && syy > 0 ? sxy / Math.sqrt(sxx * syy) : 0, mae: e / n, mae0: e0 / n, hitTop, nTop: top.length, gain });
     }
     return out;
   }
@@ -291,7 +304,7 @@ function BotEngineFactory() {
       const tf = m.cfg.tf, intraday = tf < 3600;
       st.subsets = SUBSETS.filter(s => !s.intraday || intraday).map(s => ({ name: s.name, f: s.f.slice() }));
       if (st.nExt) st.subsets.push({ name: 'Indicateurs du graphique', f: Array.from({ length: st.nExt }, (_, q) => NAMES.length + q) });
-      st.Ks = [m.cfg.K, m.cfg.K * 2];
+      st.Ks = [m.cfg.K, m.cfg.K * 2]; st.tactic = TACTICS[m.cfg.tactic] ? m.cfg.tactic : tacticFor(tf); st.hs = TACTICS[st.tactic].hs.slice();
       st.subsets.forEach((s, si) => st.Ks.forEach(K => st.experts.push({ name: s.name, K, si })));
     }
     function features() {
@@ -329,7 +342,7 @@ function BotEngineFactory() {
     /* ---- calibration / hors échantillon ---- */
     function splits() { const n = st.c.length, a = st.ws + Math.min(300, Math.floor((n - st.ws) * 0.15)), sp = a + Math.floor((n - a) * 0.6); return { a, sp, b: n }; }
     async function searchPolicies(my, withProgress) {
-      const { a, sp } = splits(), cost = st.cfg.cost, G = grid(); let best = null, bs = -Infinity, t0 = Date.now(); const top = [];
+      const { a, sp } = splits(), cost = st.cfg.cost, G = grid(st.tactic).concat(S.search ? S.search.top.concat(S.search.cand ? [S.search.cand] : []) : []); let best = null, bs = -Infinity, t0 = Date.now(); const top = [];
       for (let g = 0; g < G.length; g++) {
         if (my !== job) return;
         const r = simulate(st, a, sp, G[g], cost, { risk: st.cfg.risk, lev: st.cfg.lev }), o = objective(r);
@@ -338,7 +351,7 @@ function BotEngineFactory() {
       }
       top.sort((x, y) => y[0] - x[0]);
       S.search = { best: best || G[0], score: bs, top: top.slice(0, 12).map(x => x[1]), tried: G.length, improved: 0, rngSeed: 7 };
-      S.rand = null; evalHoldout();
+      S.rand = null; st.nJudge = (st.nJudge || 0) + 1; evalHoldout();
     }
     function policy() { return st.cfg.mode === 'manual' ? st.cfg.manual : S.search.best; }
     function evalHoldout() {
@@ -351,14 +364,15 @@ function BotEngineFactory() {
     function moreRandoms(k) {
       const V = S.val, R = S.rand; if (!V || !V.hold.n) return;
       for (let q = 0; q < k; q++) {
-        const rng = mulberry(R.seed++ * 2654435761), keep = R.curves.length < 200;
-        const r = simulate(st, V.sp, V.b, V.pol, st.cfg.cost, { rng, entries: V.hold.entries, curve: keep, risk: st.cfg.risk, lev: st.cfg.lev });
-        R.finals.push(r.total); if (keep) R.curves.push(r.curve);
+        const rng = mulberry(R.seed++ * 2654435761), keep = R.curves.length < 200, sd = V.hold.sides.slice();
+        for (let k = sd.length - 1; k > 0; k--) { const j = Math.floor(rng() * (k + 1)); const x = sd[k]; sd[k] = sd[j]; sd[j] = x; }   // mêmes trades (sens + durée) que le bot, attribués aux instants d'entrée dans un ordre tiré au sort
+        const r = simulate(st, V.sp, V.b, V.pol, st.cfg.cost, { rng, sides: sd, entries: V.hold.entries, curve: keep, risk: st.cfg.risk, lev: st.cfg.lev });
+        if (r.n) R.finals.push(r.avgRet); if (keep) R.curves.push(r.curve);   // comparaison par trade : le nombre de trades du témoin ne biaise rien
       }
     }
     function summary() {
       const V = S.val, R = S.rand, { a, sp, b } = splits(), t = st.t, tf = st.cfg.tf;
-      const finals = R ? R.finals : [], pct = finals.length ? finals.filter(x => x < V.hold.total).length / finals.length : null, pval = finals.length ? (finals.filter(x => x >= V.hold.total).length + 1) / (finals.length + 1) : null;
+      const finals = R ? R.finals : [], pct = finals.length ? finals.filter(x => x < V.hold.avgRet).length / finals.length : null, pval = finals.length ? (finals.filter(x => x >= V.hold.avgRet).length + 1) / (finals.length + 1) : null;
       let band = null;
       if (R && R.curves.length >= 20) {
         band = []; const L = V.hold.curve.length, step = Math.max(1, Math.floor(L / 400));
@@ -369,8 +383,9 @@ function BotEngineFactory() {
       const experts = st.experts.map((x, e) => ({ name: x.name, K: x.K, w: [1, 2, 3, 4, 5].map(h => weightsOf(st, h)[e]), ir: st.skill[e].map(s => s.n ? s.m / Math.sqrt(s.v + 1e-12) : 0), n: st.skill[e][0].n }));
       const validated = isValid(V, pct);
       return {
-        n: st.c.length, ws: st.ws, tWs: t[st.ws], tA: t[a], tSp: t[sp], tEnd: t[b - 1], policy: V.pol, mode: st.cfg.mode, cal: strip(V.cal), hold: strip(V.hold), holdTrades: (V.hold.trades || []).slice(-200).map(x => Object.assign({}, x, { tIn: t[x.i] + tf, tOut: t[x.out] + tf })),
+        n: st.c.length, ws: st.ws, hs: st.hs, tactic: st.tactic, tacticName: TACTICS[st.tactic].name, tWs: t[st.ws], tA: t[a], tSp: t[sp], tEnd: t[b - 1], policy: V.pol, mode: st.cfg.mode, cal: strip(V.cal), hold: strip(V.hold), holdTrades: (V.hold.trades || []).slice(-200).map(x => Object.assign({}, x, { tIn: t[x.i] + tf, tOut: t[x.out] + tf })),
         band, pct, pval, nRand: finals.length, randHist: hist.length > 600 ? Array.from({ length: 600 }, (_, q) => hist[Math.floor(q * hist.length / 600)]) : hist, validated,
+        nJudge: st.nJudge || 1, pNeed: pNeed(), cand: S.search.cand || null,
         acc: accuracy(st, sp, b), accCal: accuracy(st, a, sp), experts, extNames: st.extNames, counters: Object.assign({}, st.counters, { policies: S.search.tried }), hFocus: hh,
         ensSkill: st.ensSkill.map(s => s.n ? s.m / Math.sqrt(s.v + 1e-12) : 0)
       };
@@ -389,7 +404,7 @@ function BotEngineFactory() {
         while (Date.now() - t0 < 35) {
           if (S.search.tried < 40000) {
             const base = S.search.top[Math.floor(rng() * S.search.top.length)], p = mutate(base, rng), r = simulate(st, a, sp, p, cost, o), sc = objective(r); S.search.tried++;
-            if (sc > S.search.score + 1e-9) { S.search.score = sc; S.search.best = p; S.search.top.unshift(p); S.search.top.length = Math.min(12, S.search.top.length); S.search.improved++; if (st.cfg.mode !== 'manual') { evalHoldout(); changed = true; } }
+            if (sc > S.search.score + 1e-9) { S.search.score = sc; S.search.cand = p; S.search.top.unshift(p); S.search.top.length = Math.min(12, S.search.top.length); S.search.improved++; }   // candidate : appliquée seulement à la prochaine réévaluation
           } else if (randMore()) moreRandoms(20); else { idle = true; break; }
           if (randMore() && rng() < 0.3) moreRandoms(5);
         }
@@ -410,13 +425,31 @@ function BotEngineFactory() {
       return { raw, atr: F.atr[m] };
     }
     function liveInfo(P, E, price, atr) {
-      const pol = policy(), costATR = 2 * st.cfg.cost * price / atr, sig = decide(E.mu, costATR, pol), V = S.val;
+      const pol = policy(), costATR = 2 * st.cfg.cost * price / atr, sig = decide(E.mu, costATR, pol, st.hs), V = S.val;
       const top = st.experts.map((x, e) => ({ name: x.name, K: x.K, mu: Array.from(P[e].mu), w: E.wts.map(w => w[e]) }));
-      return { mu: Array.from(E.mu), p: Array.from(E.p), sd: Array.from(E.sd), price, atr, costATR, sig, policy: pol, validated: summaryValidated(), experts: top, holdN: V ? V.hold.n : 0 };
+      return { mu: Array.from(E.mu), p: Array.from(E.p), sd: Array.from(E.sd), price, atr, costATR, sig, policy: pol, validated: summaryValidated(), experts: top, holdN: V ? V.hold.n : 0, hs: st.hs, tactic: st.tactic, scen: scenariosOf(P, E) };
     }
     /* garde-fou : au moins 30 trades hors échantillon, résultat positif après frais, mieux que 95 % des traders au hasard et t ≥ 1,5 */
-    function isValid(V, pct) { return !!V && V.hold.n >= 30 && V.hold.total > 0 && V.hold.t >= 1.5 && pct !== null && pct >= 0.95; }
-    function summaryValidated() { const V = S.val, R = S.rand; if (!V || !R || !R.finals.length) return false; return isValid(V, R.finals.filter(x => x < V.hold.total).length / R.finals.length); }
+    /* chaque nouveau jugement sur la période hors échantillon (recherche initiale, réévaluation, changement de réglages) durcit le seuil (Bonferroni) */
+    const pNeed = () => 0.05 / Math.max(1, st.nJudge || 1);
+    function isValid(V, pct) { return !!V && V.hold.n >= 30 && V.hold.total > 0 && V.hold.t >= 2 && pct !== null && 1 - pct <= pNeed(); }
+    /* 3 scénarios (haut, médian, bas) comme le mode projection : k-means sur les trajectoires des voisins de l'expert
+       « indicateurs du graphique » (sinon de l'expert le plus écouté), aux 5 horizons de la tactique */
+    function scenariosOf(P, E) {
+      if (!P || !P[0] || !P[0].nb) return null;
+      let e = st.experts.findIndex((x, k) => x.name === 'Indicateurs du graphique' && x.K === Math.max(...st.Ks));
+      if (e < 0) { const w = E.wts[2]; e = w.indexOf(Math.max(...w)); }
+      const nb = P[e].nb, paths = nb.map(j => st.hs.map(h => (st.c[j + h] - st.c[j]) / st.A[j])); if (paths.length < 9) return null;
+      const order = paths.map((_, k) => k).sort((a, b) => paths[a][HM - 1] - paths[b][HM - 1]), cent = [0.17, 0.5, 0.83].map(q => paths[order[Math.floor(q * paths.length)]].slice()), lab = new Array(paths.length).fill(0);
+      const d2 = (a, b) => a.reduce((s, v, t) => s + (v - b[t]) ** 2, 0);
+      for (let it = 0; it < 20; it++) { let ch = false; paths.forEach((p, k) => { let b = 0, bd = Infinity; cent.forEach((c, q) => { const d = d2(p, c); if (d < bd) { bd = d; b = q; } }); if (lab[k] !== b) { lab[k] = b; ch = true; } });
+        cent.forEach((c, q) => { const mem = paths.filter((_, k) => lab[k] === q); if (mem.length) for (let t = 0; t < HM; t++) c[t] = mem.reduce((s, p) => s + p[t], 0) / mem.length; }); if (!ch) break; }
+      const sc = cent.map((c, q) => ({ path: c.slice(), prob: lab.filter(x => x === q).length / paths.length })).filter(x => x.prob > 0).sort((a, b) => b.path[HM - 1] - a.path[HM - 1]);
+      const names = sc.length === 3 ? ['haut', 'médian', 'bas'] : sc.map((_, k) => 'groupe ' + (k + 1)); sc.forEach((x, k) => { x.name = names[k]; });
+      let bet = 0, bd = Infinity; sc.forEach((x, k) => { const d = d2(x.path, Array.from(E.mu)); if (d < bd) { bd = d; bet = k; } });
+      return { expert: st.experts[e].name + ' (' + st.experts[e].K + ' v.)', list: sc, bet };
+    }
+    function summaryValidated() { const V = S.val, R = S.rand; if (!V || !R || !R.finals.length) return false; return isValid(V, R.finals.filter(x => x < V.hold.avgRet).length / R.finals.length); }
     function append(m) {
       const out = [];
       m.candles.forEach((k, q) => {
@@ -434,7 +467,7 @@ function BotEngineFactory() {
     function query(m) {
       const k = m.forming, { raw, atr } = tailRaw({ o: k.open, h: k.high, l: k.low, c: k.close, v: k.volume || 0, tbv: k.tbv || 0, t: k.time }, m.extRow);
       if (!(atr > 0)) return post({ type: 'live', id: m.id, error: 'ATR indisponible' });
-      const qs = subRows(st, zRow(st, raw)), P = predictAll(st, qs, st.c.length - 1 - HM);
+      const qs = subRows(st, zRow(st, raw)), P = predictAll(st, qs, st.c.length - 1 - st.hs[HM - 1], true);
       if (!P) return post({ type: 'live', id: m.id, error: 'pas assez de passé' });
       const E = ensemble(st, P);
       post(Object.assign({ type: 'live', id: m.id, time: k.time }, liveInfo(P, E, k.close, atr)));
@@ -448,14 +481,14 @@ function BotEngineFactory() {
         else if (m.type === 'config') {
           const research = ['cost', 'risk', 'lev'].some(k => k in m.cfg && m.cfg[k] !== st.cfg[k]); Object.assign(st.cfg, m.cfg);
           if (research) { stopBg(); const my = ++job; searchPolicies(my, false).then(() => { if (my === job) { post({ type: 'ready', summary: summary(), note: 'Politique recherchée à nouveau avec les nouveaux frais.' }); startBg(); } }); }
-          else { evalHoldout(); post({ type: 'ready', summary: summary() }); }
+          else { st.nJudge = (st.nJudge || 0) + 1; evalHoldout(); post({ type: 'ready', summary: summary() }); }
         }
         else if (m.type === 'stop') stopBg();
       } catch (e) { post({ type: 'error', message: e.message }); }
     };
   }
 
-  return { HM, WARM, NAMES, SUBSETS, coreFeatures, knn, decide, openPos, onPrice, onClose, simulate, accuracy, grid, create, mulberry, _internal: { newState, ensemble, stepClosed } };
+  return { HM, WARM, NAMES, SUBSETS, TACTICS, tacticFor, coreFeatures, knn, decide, openPos, onPrice, onBarEnd, onClose, simulate, accuracy, grid, create, mulberry, _internal: { newState, ensemble, stepClosed } };
 }
 if (typeof module !== 'undefined' && module.exports) module.exports = BotEngineFactory();
 else if (typeof window !== 'undefined') window.BotEngineFactory = BotEngineFactory;

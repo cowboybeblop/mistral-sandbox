@@ -8,9 +8,10 @@
   const CORE = window.CORE, D = window.DATA, PC = window.PC, IND = window.IND, LW = window.LightweightCharts;
   if (!CORE || !D || !window.BotEngineFactory) return;
   const ENG = window.BotEngineFactory(), HM = 5, KEY = 'bot_v3';
-  const DEF = { hist: 10000, K: 40, walk: 3000, cost: 0.05, risk: 1, lev: 10, capital: 10000, mode: 'auto', manual: { thr: 0.1, h: 0, tp: 1.5, sl: 1, trail: 0, be: 0, flip: 1, ext: 0, agree: 0 }, gate: true, intra: true, chartExpert: true };
+  const DEF = { tactic: 'auto', hist: 10000, K: 40, walk: 5000, cost: 0.05, risk: 1, lev: 10, capital: 10000, mode: 'auto', manual: { thr: 0.1, h: 0, tp: 1.5, sl: 1, trail: 0, be: 0, flip: 1, ext: 0, agree: 0 }, gate: true, intra: false, chartExpert: true, v: 2 };
   const store = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
   const cfg = Object.assign({}, DEF, store.cfg || {}); cfg.manual = Object.assign({}, DEF.manual, (store.cfg || {}).manual);
+  if (cfg.v !== 2) { cfg.intra = false; cfg.walk = Math.max(cfg.walk, 5000); cfg.v = 2; }   // V9.1 : ajustements en cours de bougie (non simulés) désactivés par défaut
   const freshAcct = () => ({ eq: cfg.capital, peak: cfg.capital, dd: 0, start: Date.now(), trades: [], pos: null, sym: null, tf: null, market: null, seq: 0 });
   let acct = Object.assign(freshAcct(), store.acct || {});
   const R = { on: false, ready: false, busy: false, sym: null, tf: null, market: null, tfs: 60, hist: [], w: null, sum: null, live: null, lastClosed: null, ext: null,
@@ -18,6 +19,7 @@
 
   /* ---------- outils ---------- */
   const cost = () => cfg.cost / 100;
+  const HS = () => (R.live && R.live.hs) || (R.sum && R.sum.hs) || [1, 2, 3, 4, 5], bars = (k) => HS()[k - 1] || k, nbB = (n) => `${n} bougie${n > 1 ? 's' : ''}`;
   const fx = (v, d) => CORE.fmt.p(v, d), sgn = (v, d = 2) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(d);
   const pc = (v, d = 1) => (v * 100).toFixed(d).replace('.', ',') + ' %', spc = (v, d = 2) => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(d).replace('.', ',') + ' %';
   const usd = (v) => (v >= 0 ? '' : '−') + Math.abs(v).toLocaleString('fr-FR', { maximumFractionDigits: 2, minimumFractionDigits: 2 }) + ' $';
@@ -32,7 +34,7 @@
     if (f === null) { box.hidden = true; return; }
     box.hidden = false; $('#btProgBar').style.width = (Math.max(0, Math.min(1, f)) * 100).toFixed(1) + '%'; $('#btProgTxt').textContent = label + ' · ' + Math.round(f * 100) + ' %';
   }
-  const polText = (p) => !p ? '—' : [p.h ? `horizon ${p.h} bougie${p.h > 1 ? 's' : ''}` : 'meilleur horizon (1 à 5)', `seuil ${p.thr.toFixed(2)} ATR au-delà des frais`, p.tp ? `objectif ${p.tp} ATR` : 'sans objectif fixe', `stop ${p.sl} ATR`,
+  const polText = (p) => !p ? '—' : [p.h ? `horizon ${nbB(bars(p.h))}` : `meilleur horizon (${HS()[0]} à ${HS()[4]} bougies)`, `seuil ${p.thr.toFixed(2)} ATR au-delà des frais`, p.tp ? `objectif ${p.tp} ATR` : 'sans objectif fixe', `stop ${p.sl} ATR`,
     p.trail ? `stop suiveur ${p.trail} ATR` : null, p.be ? `point mort à +${p.be} ATR` : null, p.flip ? 'sortie si la prévision se retourne' : null, p.ext ? 'prolongation si elle reste favorable' : null, p.agree ? 'horizons concordants exigés' : null].filter(Boolean).join(' · ');
 
   /* ---------- Worker ---------- */
@@ -47,7 +49,7 @@
       return { post: (m) => setTimeout(() => core(m), 0), kill: () => core({ type: 'stop' }), kind: 'page (Worker indisponible)' };
     }
   }
-  const engCfg = () => ({ tf: R.tfs, K: cfg.K, pool: 10000, walk: cfg.walk, cost: cost(), risk: cfg.risk / 100, lev: cfg.lev, mode: cfg.mode, manual: Object.assign({}, cfg.manual) });
+  const engCfg = () => ({ tactic: cfg.tactic === 'auto' ? ENG.tacticFor(R.tfs) : cfg.tactic, tf: R.tfs, K: cfg.K, pool: 10000, walk: cfg.walk, cost: cost(), risk: cfg.risk / 100, lev: cfg.lev, mode: cfg.mode, manual: Object.assign({}, cfg.manual) });
 
   /* ---------- indicateurs du graphique principal comme expert supplémentaire ---------- */
   function mkX(k) {
@@ -93,7 +95,7 @@
     const S = CORE.S;
     if (S.tf === '30s') { msg('Le bot ne fonctionne pas sur le 30s agrégé : choisis 1s, 1m ou plus dans la barre des timeframes.'); return; }
     if (acct.pos && (acct.pos.sym !== S.sym || acct.pos.tf !== S.tf)) { msg(`Une position est ouverte sur ${acct.pos.sym} ${acct.pos.tf} : remets le graphique sur ce marché ou clôture-la.`); return; }
-    R.busy = true; R.ready = false; R.on = false; stopLoop(); if (R.w) { R.w.kill(); R.w = null; }
+    R.busy = true; R.ready = false; R.on = false; R.lastValid = undefined; R.live = null; R.lastClosed = null; stopLoop(); if (R.w) { R.w.kill(); R.w = null; }
     R.sym = S.sym; R.tf = S.tf; R.market = S.market; R.tfs = D.TF[S.tf];
     if (acct.sym !== R.sym || acct.tf !== R.tf) { if (acct.trades.length && acct.sym) R.note = `Nouveau marché (${R.sym} ${R.tf}) : le journal précédent (${acct.sym} ${acct.tf}) est conservé.`; acct.sym = R.sym; acct.tf = R.tf; acct.market = R.market; }
     renderHead();
@@ -122,6 +124,8 @@
       const first = !R.ready; R.sum = m.summary;
       if (m.note) R.note = m.note;
       if (first) { R.ready = true; R.on = true; R.busy = false; progress(null); startLoop(); msg(R.sum.validated ? 'Prêt : avantage validé hors échantillon, le bot trade.' : (cfg.gate ? 'Prêt : aucun avantage prouvé hors échantillon pour l’instant, le bot observe (garde-fou actif).' : 'Prêt : avantage non prouvé, le bot trade quand même (garde-fou désactivé).')); }
+      if (!first && R.lastValid !== undefined && R.lastValid !== R.sum.validated) msg(R.sum.validated ? 'Avantage désormais validé hors échantillon : entrées automatiques actives.' : (cfg.gate ? 'L’avantage n’est plus validé hors échantillon : le bot repasse en observation.' : 'L’avantage n’est plus validé (garde-fou désactivé, le bot continue).'));
+      R.lastValid = R.sum.validated;
       if (first || m.type === 'ready') renderSummary(); else renderCounters();
       return;
     }
@@ -203,11 +207,12 @@
         if (!(P.seen && P.seen.t === bar.time)) r = ENG.onPrice(P, { o: bar.open, h: bar.high, l: bar.low, c: bar.close }, P.pol, cost());
         else { const hi = bar.high > P.seen.h ? bar.high : bar.close, lo = bar.low < P.seen.l ? bar.low : bar.close; r = ENG.onPrice(P, { o: P.lastPx || bar.close, h: Math.max(hi, bar.close), l: Math.min(lo, bar.close), c: bar.close, tick: true }, P.pol, cost()); }
         applyMoves(P, r.moves);
+        if (r.exit === undefined) { r = ENG.onBarEnd(P, { o: bar.open, h: bar.high, l: bar.low, c: bar.close }, P.pol, cost()); applyMoves(P, r.moves); }
         if (r.exit !== undefined) closeTrade(r.exit, r.why);
         else {
           const r2 = ENG.onClose(P, bar.close, it.sig, P.pol); applyMoves(P, r2.moves);
           if (r2.exit !== undefined) closeTrade(r2.exit, r2.why);
-          else if (it.sig) logPos(P, `Clôture ${when(bar.time + R.tfs)} : moteur ${it.sig.side === P.side ? 'toujours favorable' : 'défavorable'} (${sgn(it.sig.mu)} ATR à ${it.sig.h} bougie${it.sig.h > 1 ? 's' : ''})`, 'eval');
+          else if (it.sig) logPos(P, `Clôture ${when(bar.time + R.tfs)} : moteur ${it.sig.side === P.side ? 'toujours favorable' : 'défavorable'} (${sgn(it.sig.mu)} ATR à ${nbB(it.sig.bars)})`, 'eval');
         }
       }
       if (q === list.length - 1) {
@@ -222,12 +227,12 @@
     R.live = m; R.qN++; const dt = (Date.now() - R.qT0) / 1000; if (dt > 3) { R.qps = R.qN / dt; R.qN = 0; R.qT0 = Date.now(); }
     const P = acct.pos;
     if (P && cfg.intra && P.sym === R.sym && R.forming && R.forming.time >= P.barStart) {
-      const left = Math.max(1, Math.min(HM, P.H - P.age)), mu = m.mu[left - 1], edge = Math.abs(mu) - m.costATR, px = m.price, c2 = 2 * cost(), bar = R.forming.time;
+      const rem = Math.max(1, P.H - P.age), hs = m.hs || [1, 2, 3, 4, 5], ix = Math.max(0, hs.findIndex(h => h >= rem)), left = hs[ix], mu = m.mu[ix], edge = Math.abs(mu) - m.costATR, px = m.price, c2 = 2 * cost(), bar = R.forming.time;
       P.evals.push([Date.now(), P.side * mu]); if (P.evals.length > 240) P.evals.shift();
       if (Math.sign(mu) === -P.side && edge >= P.pol.thr && P.intraBar !== bar) {
         P.intraBar = bar; let v = P.sl + (px - P.sl) * 0.5;
         if (P.side * (px - P.entry) > 0) v = P.side > 0 ? Math.max(v, P.entry * (1 + c2)) : Math.min(v, P.entry * (1 - c2));
-        if (P.side * (v - P.sl) > 0 && P.side * (px - v) > 0) { logPos(P, `SL ${fx(P.sl)} → ${fx(v)} : prévision retournée en cours de bougie (${sgn(mu)} ATR à ${left} bougie${left > 1 ? 's' : ''})`, 'move'); P.sl = v; save(); }
+        if (P.side * (v - P.sl) > 0 && P.side * (px - v) > 0) { logPos(P, `SL ${fx(P.sl)} → ${fx(v)} : prévision retournée en cours de bougie (${sgn(mu)} ATR à ${nbB(left)})`, 'move'); P.sl = v; save(); }
       }
       if (Math.sign(mu) === P.side && edge >= P.pol.thr && P.tp && (P.tpExt || 0) < 2 && Math.abs(P.tp - px) < 0.25 * P.a) {
         const v = P.tp + P.side * 0.5 * P.a; logPos(P, `TP ${fx(P.tp)} → ${fx(v)} : objectif presque atteint et prévision toujours favorable`, 'move'); P.tp = v; P.tpExt = (P.tpExt || 0) + 1; save();
@@ -240,17 +245,17 @@
     return it.experts.map(e => ({ n: `${e.name} (${e.K} v.)`, w: e.w[h - 1], mu: e.mu[h - 1] })).filter(e => e.w > 0).sort((a, b) => b.w - a.w).slice(0, 3)
       .map(e => `${e.n} ${sgn(e.mu)} ATR`).join(', ');
   }
-  function openTrade(side, px, atr, pol, H, it, forced) {
-    if (!(atr > 0) || !(px > 0)) return;
+  function openTrade(side, px, atr, pol, k, it, forced) {
+    if (!(atr > 0) || !(px > 0)) return; const H = bars(k);
     const P = ENG.openPos(side, px, atr, pol, H), c = cost(), dist = Math.abs(px - P.sl0), risk = acct.eq * cfg.risk / 100;
     const notional = Math.min(risk / (dist + 2 * c * px) * px, cfg.lev * acct.eq), qty = notional / px, cur = R.forming ? R.forming.time : Math.floor(Date.now() / 1000 / R.tfs) * R.tfs;
     Object.assign(P, { id: ++acct.seq, sym: R.sym, tf: R.tf, t: Date.now(), barStart: forced ? cur + R.tfs : cur, qty, notional, riskUsd: qty * (dist + 2 * c * px), pol: Object.assign({}, pol), forced: !!forced, log: [], evals: [], tpExt: 0, lastPx: px,
-      mu0: it && it.mu ? it.mu.slice() : null, p0: it && it.p ? it.p[H - 1] : null });
+      mu0: it && it.mu ? it.mu.slice() : null, p0: it && it.p ? it.p[k - 1] : null, hs: HS().slice() });
     acct.pos = P;
-    const pUp = it && it.p ? it.p[H - 1] : null;
-    logPos(P, `${forced ? 'Entrée FORCÉE' : 'Entrée'} ${side > 0 ? 'ACHAT' : 'VENTE'} à ${fx(px)} · horizon ${H} bougie${H > 1 ? 's' : ''} · mouvement attendu ${it && it.mu ? sgn(it.mu[H - 1]) : '—'} ATR` +
+    const pUp = it && it.p ? it.p[k - 1] : null;
+    logPos(P, `${forced ? 'Entrée FORCÉE' : 'Entrée'} ${side > 0 ? 'ACHAT' : 'VENTE'} à ${fx(px)} · horizon ${nbB(H)} · mouvement attendu ${it && it.mu ? sgn(it.mu[k - 1]) : '—'} ATR` +
       (pUp !== null ? ` · hausse ${pc(pUp, 0)}` : '') + ` · stop ${fx(P.sl0)}` + (P.tp ? ` · objectif ${fx(P.tp0)}` : '') + ` · exposition ${usd(notional)} (levier effectif ×${(notional / acct.eq).toFixed(2)})` +
-      (it ? ` · experts moteurs : ${topReasons(it, side, H) || 'poids égaux'}` : ''), 'open');
+      (it ? ` · experts moteurs : ${topReasons(it, side, k) || 'poids égaux'}` : '') + (it && it.scen ? ` · scénario visé : ${it.scen.list[it.scen.bet].name} (${pc(it.scen.list[it.scen.bet].prob, 0)} des voisins)` : ''), 'open');
     save(true); renderAll();
   }
   function closeTrade(px, why) {
@@ -269,7 +274,7 @@
     if (acct.pos) { msg('Une position est déjà ouverte : clôture-la d’abord.'); return; }
     const L = R.live || R.lastClosed; if (!L) { msg('Attends la première prévision en direct.'); return; }
     let side = dir, H = (L.policy && L.policy.h) || 2;
-    if (!dir) { const s = ENG.decide(L.mu, L.costATR, Object.assign({}, L.policy, { thr: -Infinity, agree: 0 })); if (!s) { msg('Prévision nulle : aucun sens à prendre.'); return; } side = s.side; H = s.h; }
+    if (!dir) { const s = ENG.decide(L.mu, L.costATR, Object.assign({}, L.policy, { thr: -Infinity, agree: 0 }), L.hs); if (!s) { msg('Prévision nulle : aucun sens à prendre.'); return; } side = s.side; H = s.h; }
     openTrade(side, R.price || L.price, L.atr, L.policy, H, L, true);
   }
 
@@ -286,14 +291,14 @@
       target.useBitmapCoordinateSpace((s) => {
         const ctx = s.context, hr = s.horizontalPixelRatio, vr = s.verticalPixelRatio, ts = this.chart.timeScale();
         const X = (i) => { const c = ts.logicalToCoordinate(i); return c === null ? null : c * hr; }, Y = (p) => { const c = this.series.priceToCoordinate(p); return c === null ? null : c * vr; };
-        const up = [], dn = [], mid = []; for (let h = 0; h <= HM; h++) { const x = X(d.i + h); if (x === null) return; const m = h ? d.mu[h - 1] : 0, sd = h ? d.sd[h - 1] * 0.674 : 0; up.push([x, Y(d.p + (m + sd) * d.a)]); dn.push([x, Y(d.p + (m - sd) * d.a)]); mid.push([x, Y(d.p + m * d.a)]); }
+        const up = [], dn = [], mid = []; for (let h = 0; h <= HM; h++) { const x = X(d.i + (h ? d.hs[h - 1] : 0)); if (x === null) return; const m = h ? d.mu[h - 1] : 0, sd = h ? d.sd[h - 1] * 0.674 : 0; up.push([x, Y(d.p + (m + sd) * d.a)]); dn.push([x, Y(d.p + (m - sd) * d.a)]); mid.push([x, Y(d.p + m * d.a)]); }
         if (mid.some(q => q[1] === null)) return;
         const col = d.mu[d.h - 1] >= 0 ? [38, 166, 154] : [239, 83, 80], rgb = (a) => `rgba(${col[0]},${col[1]},${col[2]},${a})`;
         ctx.beginPath(); up.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); dn.slice().reverse().forEach(([x, y]) => ctx.lineTo(x, y)); ctx.closePath(); ctx.fillStyle = rgb(0.13); ctx.fill();
         ctx.setLineDash([5 * hr, 3 * hr]); ctx.lineWidth = 2 * hr; ctx.strokeStyle = rgb(0.95); ctx.beginPath(); mid.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); ctx.setLineDash([]);
         mid.forEach(([x, y], k) => { if (!k) return; ctx.beginPath(); ctx.arc(x, y, (k === d.h ? 3.6 : 2.2) * hr, 0, 6.283); ctx.fillStyle = k === d.h ? '#fff' : rgb(1); ctx.fill(); });
         const [xe, ye] = mid[d.h]; ctx.font = `600 ${10.5 * vr}px system-ui,sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = rgb(1);
-        ctx.fillText(`bot h${d.h} ${spc(d.mu[d.h - 1] * d.a / d.p)}`, xe + 7 * hr, ye);
+        ctx.fillText(`bot ${d.hs[d.h - 1]} b. ${spc(d.mu[d.h - 1] * d.a / d.p)}`, xe + 7 * hr, ye);
       });
     }
   }
@@ -302,8 +307,8 @@
     const ser = CORE.series && CORE.series(); if (!ser) return;
     if (primHost !== ser) { try { if (primHost) primHost.detachPrimitive(prim); } catch (e) { } ser.attachPrimitive(prim); primHost = ser; }
     const L = R.live; if (!R.on || !L || !chartOk() || CORE.S.hidePred) { prim.set(null); return; }
-    const best = ENG.decide(L.mu, 0, { thr: -Infinity, h: (L.policy && L.policy.h) || 0 }), h = best ? best.h : 1;
-    prim.set({ i: CORE.T.cs.length - 1, p: L.price, a: L.atr, mu: L.mu, sd: L.sd, h });
+    const best = ENG.decide(L.mu, 0, { thr: -Infinity, h: (L.policy && L.policy.h) || 0 }, L.hs), h = best ? best.h : 1;
+    prim.set({ i: CORE.T.cs.length - 1, p: L.price, a: L.atr, mu: L.mu, sd: L.sd, h, hs: L.hs || [1, 2, 3, 4, 5] });
   }
   function drawLines() {
     const P = acct.pos, show = P && P.sym === CORE.S.sym && P.tf === CORE.S.tf, sig = show ? [P.entry, P.sl, P.tp].join() : '';
@@ -330,7 +335,7 @@
     const pill = $('#btPill'), st = R.busy ? ['Calcul', 'run'] : !R.on ? ['Arrêté', ''] : acct.pos ? ['En position', 'pos'] : (R.sum && (R.sum.validated || !cfg.gate)) ? ['À l’affût', 'ok'] : ['Observation', 'obs'];
     pill.textContent = st[0]; pill.className = 'bt-pill ' + st[1];
     $('#btStart').textContent = R.on || R.busy ? '■ Arrêter' : '▶ Démarrer'; $('#btStart').classList.toggle('bt-stop', R.on || R.busy);
-    const S = CORE.S; $('#btMkt').innerHTML = R.on || R.busy ? `<b>${R.sym}</b> ${R.tf} · ${R.market === 'spot' ? 'spot' : 'perp'}` : `<b>${S.sym}</b> ${S.tf} · ${S.market === 'spot' ? 'spot' : 'perp'} <span class="bt-dim">(graphique)</span>`;
+    const S = CORE.S; $('#btMkt').innerHTML = R.on || R.busy ? `<b>${R.sym}</b> ${R.tf} · ${R.market === 'spot' ? 'spot' : 'perp'}${R.sum ? ' · ' + R.sum.tacticName : ''}` : `<b>${S.sym}</b> ${S.tf} · ${S.market === 'spot' ? 'spot' : 'perp'} <span class="bt-dim">(graphique)</span>`;
     ['btForce', 'btBuy', 'btSell'].forEach(id => { $('#' + id).disabled = !R.on || !!acct.pos; }); $('#btClose').disabled = !acct.pos;
     renderCounters();
   }
@@ -353,15 +358,25 @@
   function renderLadder() {
     const L = R.live || R.lastClosed, el = $('#btLadder');
     if (!L) { el.innerHTML = '<div class="bt-empty">Prévisions à 1, 2, 3, 4 et 5 bougies : elles apparaissent ici une fois le bot démarré.</div>'; return; }
-    const pol = L.policy || {}, best = ENG.decide(L.mu, L.costATR, Object.assign({}, pol, { thr: -Infinity, agree: 0 })), acc = R.sum ? R.sum.acc : [];
+    const pol = L.policy || {}, best = ENG.decide(L.mu, L.costATR, Object.assign({}, pol, { thr: -Infinity, agree: 0 }), L.hs), acc = R.sum ? R.sum.acc : [];
     el.innerHTML = `<div class="bt-lhead"><b>Prévision ${R.live ? 'en direct' : 'à la clôture'}</b><span>prix ${fx(L.price)} · ATR ${fx(L.atr)} · frais aller-retour ${L.costATR.toFixed(2)} ATR</span></div><div class="bt-cells">` +
       L.mu.map((m, k) => {
         const h = k + 1, mv = m * L.atr / L.price, edge = Math.abs(m) - L.costATR, a = acc[k], on = best && best.h === h, int = Math.min(1, Math.abs(m) / 0.6);
         const bg = m >= 0 ? `rgba(38,166,154,${0.08 + 0.32 * int})` : `rgba(239,83,80,${0.08 + 0.32 * int})`;
-        return `<div class="bt-cell ${on ? 'on' : ''}" style="background:${bg}"><small>${h} bougie${h > 1 ? 's' : ''}${pol.h === h ? ' · politique' : ''}</small><b class="${m >= 0 ? 'up' : 'dn'}">${m >= 0 ? '▲' : '▼'} ${spc(mv, 3)}</b>` +
+        return `<div class="bt-cell ${on ? 'on' : ''}" style="background:${bg}"><small>${nbB(bars(h))} (${dur(bars(h))})${pol.h === h ? ' · politique' : ''}</small><b class="${m >= 0 ? 'up' : 'dn'}">${m >= 0 ? '▲' : '▼'} ${spc(mv, 3)}</b>` +
           `<span>${sgn(m)} ATR · hausse ${pc(L.p[k], 0)}</span><span class="${edge > 0 ? 'up' : 'bt-dim'}">avantage net ${sgn(edge)} ATR</span>` +
           (a && a.n ? `<em title="Justesse du sens sur la période hors échantillon (intervalle à 95 %)">juste ${pc(a.hit)} ± ${pc(a.ci)}</em>` : '') + `</div>`;
       }).join('') + '</div>';
+  }
+  const dur = (n) => { const x = n * R.tfs; return x >= 86400 ? (x / 86400).toFixed(x % 86400 ? 1 : 0) + ' j' : x >= 3600 ? (x / 3600).toFixed(x % 3600 ? 1 : 0) + ' h' : x >= 60 ? Math.round(x / 60) + ' min' : x + ' s'; };
+  function renderScen() {
+    const el = $('#btScen'), L = R.live || R.lastClosed; if (!el) return;
+    if (!L || !L.scen) { el.innerHTML = '<h4>Scénarios</h4><div class="bt-empty">Les 3 scénarios (haut, médian, bas) apparaissent avec la prévision en direct.</div>'; return; }
+    const S = L.scen, hs = L.hs || HS(), all = S.list.flatMap(x => x.path).concat([0]), lo = Math.min(...all), hi = Math.max(...all), W = 230, Hh = 70, X = (k) => 4 + k / hs.length * (W - 8), Y = (v) => 4 + (hi - v) / ((hi - lo) || 1) * (Hh - 8), col = ['#26a69a', '#ffb300', '#ef5350'];
+    const svg = `<svg viewBox="0 0 ${W} ${Hh}" class="bt-scsvg"><line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="#3a4157" stroke-dasharray="3 3"/>` + S.list.map((x, k) => `<polyline points="${[[X(0), Y(0)]].concat(x.path.map((v, t) => [X(t + 1), Y(v)])).map(q => q.join(',')).join(' ')}" fill="none" stroke="${col[k % 3]}" stroke-width="${k === S.bet ? 3 : 1.4}" opacity="${k === S.bet ? 1 : 0.55}"/>`).join('') + `<polyline points="${[[X(0), Y(0)]].concat(L.mu.map((v, t) => [X(t + 1), Y(v)])).map(q => q.join(',')).join(' ')}" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 3"/></svg>`;
+    el.innerHTML = `<div class="bt-h"><h4>Scénarios</h4><small class="bt-dim">${esc(S.expert)}</small></div>${svg}` +
+      S.list.map((x, k) => { const t = x.path[x.path.length - 1]; return `<div class="bt-scrow ${k === S.bet ? 'on' : ''}"><i style="background:${col[k % 3]}"></i><b>${x.name}</b><span title="part des situations voisines dans ce groupe">${pc(x.prob, 0)}</span><span class="${t >= 0 ? 'up' : 'dn'}">${sgn(t)} ATR · ${spc(t * L.atr / L.price)} en ${dur(hs[hs.length - 1])}</span>${k === S.bet ? '<em>visé</em>' : ''}</div>`; }).join('') +
+      `<div class="bt-dim bt-small">Pointillés blancs : prévision combinée des experts. « Visé » = le scénario dont elle est la plus proche. Sur l’historique réel de BTC et ETH, le scénario le plus probable n’est le bon qu’environ 2 points plus souvent que le scénario médian seul (voir docs/RECHERCHE_SCENARIOS.md).</div>`;
   }
   function renderSignal() {
     const el = $('#btSig'), L = R.lastClosed, Lv = R.live;
@@ -369,12 +384,12 @@
     const pol = (Lv || L || {}).policy, gateOk = R.sum && (R.sum.validated || !cfg.gate);
     let h = '<h4>Décision</h4>';
     if (Lv) {
-      const s = ENG.decide(Lv.mu, Lv.costATR, pol), b = ENG.decide(Lv.mu, Lv.costATR, Object.assign({}, pol, { thr: -Infinity, agree: 0 })), edge = b ? b.edge : 0, thr = pol.thr, span = Math.max(0.6, thr * 2, Math.abs(edge) * 1.2);
+      const s = ENG.decide(Lv.mu, Lv.costATR, pol, Lv.hs), b = ENG.decide(Lv.mu, Lv.costATR, Object.assign({}, pol, { thr: -Infinity, agree: 0 }), Lv.hs), edge = b ? b.edge : 0, thr = pol.thr, span = Math.max(0.6, thr * 2, Math.abs(edge) * 1.2);
       const x = (v) => Math.max(0, Math.min(100, 50 + 50 * v / span));
       h += `<div class="bt-gauge"><div class="bt-gz" style="left:${x(-thr)}%;width:${x(thr) - x(-thr)}%"></div><i style="left:${x(b ? b.side * edge : 0)}%" class="${b && b.side > 0 ? 'up' : 'dn'}"></i><span style="left:${x(thr)}%">seuil</span></div>`;
-      h += `<div class="bt-sigtxt">${s ? `<b class="${s.side > 0 ? 'up' : 'dn'}">${s.side > 0 ? 'ACHAT' : 'VENTE'}</b> si la bougie fermait maintenant (horizon ${s.h}, avantage ${s.edge.toFixed(2)} ATR)` : `Pas de signal en cours de bougie : meilleur avantage net ${edge.toFixed(2)} ATR < seuil ${thr.toFixed(2)} ATR`}</div>`;
+      h += `<div class="bt-sigtxt">${s ? `<b class="${s.side > 0 ? 'up' : 'dn'}">${s.side > 0 ? 'ACHAT' : 'VENTE'}</b> si la bougie fermait maintenant (horizon ${nbB(s.bars)}, avantage ${s.edge.toFixed(2)} ATR)` : `Pas de signal en cours de bougie : meilleur avantage net ${edge.toFixed(2)} ATR < seuil ${thr.toFixed(2)} ATR`}</div>`;
     }
-    if (L) h += `<div class="bt-dim">Dernière clôture (${when(L.time + R.tfs)}) : ${L.sig ? `${L.sig.side > 0 ? 'achat' : 'vente'} à ${L.sig.h} bougie(s), avantage ${L.sig.edge.toFixed(2)} ATR` : 'aucun signal'}.</div>`;
+    if (L) h += `<div class="bt-dim">Dernière clôture (${when(L.time + R.tfs)}) : ${L.sig ? `${L.sig.side > 0 ? 'achat' : 'vente'} à ${nbB(L.sig.bars)}, avantage ${L.sig.edge.toFixed(2)} ATR` : 'aucun signal'}.</div>`;
     h += `<div class="bt-gate ${gateOk ? 'ok' : 'no'}">${R.sum && R.sum.validated ? '✔ Avantage validé hors échantillon : entrées automatiques actives.' : cfg.gate ? '⏸ Garde-fou : pas d’avantage prouvé hors échantillon, le bot observe (entrées forcées possibles).' : '⚠ Garde-fou désactivé : le bot trade sans avantage prouvé.'}</div>`;
     h += `<div class="bt-pol"><small>Politique ${cfg.mode === 'manual' ? 'manuelle' : 'choisie sur la calibration'}</small>${polText(pol)}</div>`;
     el.innerHTML = h;
@@ -401,7 +416,7 @@
   function renderExperts() {
     const el = $('#btExp'), Sm = R.sum; if (!Sm) { el.innerHTML = '<h4>Experts</h4><div class="bt-empty">—</div>'; return; }
     const hf = Sm.hFocus || 1, L = R.live, list = Sm.experts.map((e, k) => Object.assign({ live: L && L.experts[k] ? L.experts[k].mu[hf - 1] : null }, e)), W = list.reduce((s, e) => s + e.w[hf - 1], 0) || 1, Wm = Math.max(...list.map(e => e.w[hf - 1])) || 1;
-    el.innerHTML = `<h4>Experts <small class="bt-dim">poids à ${hf} bougie${hf > 1 ? 's' : ''}</small></h4><table class="bt-t"><tr><th>Expert</th><th>Poids</th><th title="Ratio d’information récent : gain moyen / écart-type quand on suit son sens">Qualité h1…h5</th><th>Avis</th></tr>` +
+    el.innerHTML = `<h4>Experts <small class="bt-dim">poids à ${nbB(bars(hf))}</small></h4><table class="bt-t"><tr><th>Expert</th><th>Poids</th><th title="Ratio d’information récent : gain moyen / écart-type quand on suit son sens">Qualité h1…h5</th><th>Avis</th></tr>` +
       list.sort((a, b) => b.w[hf - 1] - a.w[hf - 1]).map(e => `<tr><td>${e.name}<small> ${e.K} v.</small></td><td title="${(e.w[hf - 1] / W * 100).toFixed(1)} % du vote"><div class="bt-bar"><i style="width:${(e.w[hf - 1] / Wm * 100).toFixed(0)}%"></i></div></td><td class="bt-irs">${e.ir.map(v => `<i style="background:${v > 0 ? `rgba(38,166,154,${Math.min(1, v * 8)})` : `rgba(239,83,80,${Math.min(1, -v * 8)})`}" title="${v.toFixed(3)}"></i>`).join('')}</td><td class="${e.live > 0 ? 'up' : 'dn'}">${e.live === null ? '—' : sgn(e.live)}</td></tr>`).join('') + '</table>' +
       (Sm.extNames && Sm.extNames.length ? `<div class="bt-dim bt-small">Indicateurs du graphique utilisés : ${Sm.extNames.join(', ')}${R.ext && R.ext.removed.length ? ` · retirés (voient le futur) : ${R.ext.removed.join(', ')}` : ''}.</div>` : '');
   }
@@ -415,7 +430,7 @@
       row('Résultat (risque ' + cfg.risk + ' %)', r => `<span class="${r.total >= 0 ? 'up' : 'dn'}">${spc(r.total)}</span>`) + row('Pire baisse', r => pc(r.maxDD)) + row('t de Student', r => r.t.toFixed(2)) + '</table>' +
       `<div class="bt-pol"><small>Politique retenue</small>${polText(Sm.policy)}</div>` +
       (Sm.cal.total <= 0 && cfg.mode !== 'manual' ? `<div class="bt-warn">Même sur la calibration, aucune des ${Sm.counters.policies.toLocaleString('fr-FR')} politiques testées n’est rentable après frais : le coût aller-retour (${R.live ? R.live.costATR.toFixed(2) + ' ATR' : 'frais'}) dépasse le mouvement que le bot sait prévoir sur ce marché et ce timeframe. Un timeframe plus long ou des frais plus bas (ordres limites) changent la donne.</div>` : '') +
-      `<div class="bt-dim bt-small">Critère « validé » : au moins 30 trades hors échantillon, résultat positif après frais, t ≥ 1,5 et mieux que 95 % des traders au hasard. La calibration est toujours flatteuse (la politique y a été choisie parmi des milliers) : seule la colonne de droite compte.</div>`;
+      `<div class="bt-dim bt-small">Critère « validé » : au moins 30 trades hors échantillon, résultat positif après frais, t ≥ 2 et moins de ${(Sm.pNeed * 100).toFixed(Sm.pNeed < 0.01 ? 2 : 1)} % des traders au hasard (mêmes instants d’entrée, mêmes trades — sens et durée — mais redistribués au hasard entre ces instants) qui font aussi bien. Ce seuil se durcit à chaque nouveau jugement de la même période (${Sm.nJudge} jusqu’ici). La calibration est toujours flatteuse (la politique y a été choisie parmi des milliers) : seule la colonne de droite compte.${Sm.cand && cfg.mode !== 'manual' ? ' Une meilleure politique candidate a été trouvée en arrière-plan : elle sera jugée à la prochaine réévaluation (toutes les 240 bougies).' : ''}</div>`;
   }
   function renderAcc() {
     const el = $('#btAcc'), Sm = R.sum; if (!Sm) { el.innerHTML = '<h4>Justesse par horizon</h4><div class="bt-empty">—</div>'; return; }
@@ -427,14 +442,14 @@
     const cv = $('#btRand'), Sm = R.sum, txt = $('#btRandTxt'); if (!cv) return;
     const w = cv.clientWidth || 400, h = 200, dpr = window.devicePixelRatio || 1; cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px'; const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, w, h);
     if (!Sm || !Sm.randHist.length) { txt.innerHTML = '<div class="bt-empty">Les traders au hasard apparaissent après la validation.</div>'; return; }
-    const v = Sm.randHist, bot = Sm.hold.total, lo = Math.min(v[0], bot), hi = Math.max(v[v.length - 1], bot), B = 40, bins = new Array(B).fill(0), X = (x) => 10 + (x - lo) / ((hi - lo) || 1) * (w - 20);
+    const v = Sm.randHist, bot = Sm.hold.avgRet, lo = Math.min(v[0], bot), hi = Math.max(v[v.length - 1], bot), B = 40, bins = new Array(B).fill(0), X = (x) => 10 + (x - lo) / ((hi - lo) || 1) * (w - 20);
     v.forEach(x => bins[Math.min(B - 1, Math.floor((x - lo) / ((hi - lo) || 1) * B))]++); const mx = Math.max(...bins);
     bins.forEach((b, k) => { const x0 = 10 + k / B * (w - 20), bw = (w - 20) / B - 1, bh = b / mx * (h - 40); ctx.fillStyle = (lo + (k + 0.5) / B * (hi - lo)) < bot ? '#3a4a6b' : '#5b6b8f'; ctx.fillRect(x0, h - 22 - bh, bw, bh); });
     ctx.strokeStyle = '#3a4157'; ctx.beginPath(); ctx.moveTo(X(0), 8); ctx.lineTo(X(0), h - 22); ctx.stroke();
     ctx.strokeStyle = bot >= 0 ? '#26a69a' : '#ef5350'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(X(bot), 6); ctx.lineTo(X(bot), h - 22); ctx.stroke(); ctx.lineWidth = 1;
-    ctx.fillStyle = '#d1d4dc'; ctx.font = '600 11px system-ui,sans-serif'; ctx.textAlign = X(bot) > w - 90 ? 'right' : 'left'; ctx.fillText('bot ' + spc(bot, 1), X(bot) + (ctx.textAlign === 'right' ? -5 : 5), 16);
-    ctx.fillStyle = '#787b86'; ctx.font = '10px system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.fillText(spc(lo, 0), 10, h - 6); ctx.textAlign = 'right'; ctx.fillText(spc(hi, 0), w - 10, h - 6); ctx.textAlign = 'center'; ctx.fillText('0 %', X(0), h - 6);
-    txt.innerHTML = `<div class="bt-randtxt"><b class="${Sm.validated ? 'up' : ''}">${pc(Sm.pct, 1)}</b> des ${Sm.nRand.toLocaleString('fr-FR')} traders au hasard font moins bien que le bot (p = ${Sm.pval.toFixed(3)}). Ils entrent aux mêmes instants que lui, avec la même gestion (stop, objectif, durée), mais choisissent le sens à pile ou face : l’écart mesure uniquement la qualité de la prévision du sens.</div>`;
+    ctx.fillStyle = '#d1d4dc'; ctx.font = '600 11px system-ui,sans-serif'; ctx.textAlign = X(bot) > w - 90 ? 'right' : 'left'; ctx.fillText('bot ' + spc(bot, 3), X(bot) + (ctx.textAlign === 'right' ? -5 : 5), 16);
+    ctx.fillStyle = '#787b86'; ctx.font = '10px system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.fillText(spc(lo, 3), 10, h - 6); ctx.textAlign = 'right'; ctx.fillText(spc(hi, 3), w - 10, h - 6); ctx.textAlign = 'center'; ctx.fillText('0 %', X(0), h - 6);
+    txt.innerHTML = `<div class="bt-randtxt"><b class="${Sm.validated ? 'up' : ''}">${pc(Sm.pct, 1)}</b> des ${Sm.nRand.toLocaleString('fr-FR')} traders au hasard ont un rendement moyen par trade inférieur à celui du bot (${spc(Sm.hold.avgRet, 3)} par trade, p = ${Sm.pval.toFixed(3)}). Ils entrent aux mêmes instants que lui avec exactement les mêmes trades (sens, durée, stop, objectif), mais redistribués au hasard entre ces instants : l’écart mesure uniquement si le bot choisit le bon sens au bon moment, pas une simple tendance de fond.</div>`;
   }
   let eqChart = null, eqS = {};
   function renderEq() {
@@ -463,28 +478,28 @@
         T.map(t => `<details class="bt-lrow-d"><summary class="bt-lrow"><span>${new Date(t.t).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span><span>${t.sym} ${t.tf}</span><span class="bt-side ${t.side > 0 ? 'buy' : 'sell'}">${t.side > 0 ? 'Achat' : 'Vente'}${t.forced ? ' *' : ''}</span><span>${fx(t.entry)}</span><span>${fx(t.exit)}</span><span>${t.why}</span><span>${t.dur >= 3600 ? (t.dur / 3600).toFixed(1) + ' h' : t.dur >= 60 ? Math.round(t.dur / 60) + ' min' : Math.round(t.dur) + ' s'}</span><span class="${t.R >= 0 ? 'up' : 'dn'}">${sgn(t.R)}</span><span class="${t.pnl >= 0 ? 'up' : 'dn'}">${usd(t.pnl)}</span></summary>` +
           `<div class="bt-plog">${(t.log || []).map(l => `<div class="${l.kind}"><time>${clock(l.t)}</time>${esc(l.text)}</div>`).join('')}</div></details>`).join('') + '</div>');
   }
-  function renderLive() { renderHead(); renderKpis(); renderLadder(); renderSignal(); renderPos(); drawPrim(); drawLines(); }
+  function renderLive() { renderHead(); renderKpis(); renderLadder(); renderSignal(); renderScen(); renderPos(); drawPrim(); drawLines(); }
   function renderSummary() { renderHead(); renderExperts(); renderVal(); renderAcc(); renderRand(); renderEq(); renderLadder(); renderSignal(); renderKpis(); if (R.note) { msg(R.note); R.note = ''; } }
   function renderAll() { renderLive(); renderExperts(); renderVal(); renderAcc(); renderRand(); renderEq(); renderLog(); drawMarkers(); }
 
   /* ---------- réglages ---------- */
   const F = (id) => $('#' + id);
   function cfgToUI() {
-    F('btHist').value = String(cfg.hist); F('btK').value = cfg.K; F('btWalk').value = String(cfg.walk); F('btCost').value = cfg.cost; F('btRisk').value = cfg.risk; F('btLev').value = cfg.lev; F('btCap').value = cfg.capital;
+    F('btTactic').value = cfg.tactic; F('btHist').value = String(cfg.hist); F('btK').value = cfg.K; F('btWalk').value = String(cfg.walk); F('btCost').value = cfg.cost; F('btRisk').value = cfg.risk; F('btLev').value = cfg.lev; F('btCap').value = cfg.capital;
     F('btMode').value = cfg.mode; F('btGate').checked = cfg.gate; F('btIntra').checked = cfg.intra; F('btChartExp').checked = cfg.chartExpert;
     const m = cfg.manual; F('btThr').value = m.thr; F('btHz').value = String(m.h); F('btTp').value = m.tp; F('btSl').value = m.sl; F('btTrail').value = m.trail; F('btBe').value = m.be; F('btFlip').checked = !!m.flip; F('btExt').checked = !!m.ext; F('btAgree').checked = !!m.agree;
     $('#btManual').classList.toggle('off', cfg.mode !== 'manual');
   }
   function cfgFromUI() {
     const num = (id, lo, hi, d) => { const v = parseFloat(F(id).value); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
-    const before = JSON.stringify([cfg.hist, cfg.K, cfg.walk, cfg.chartExpert]);
-    Object.assign(cfg, { hist: +F('btHist').value, K: Math.round(num('btK', 10, 150, 40)), walk: +F('btWalk').value, cost: num('btCost', 0, 1, 0.05), risk: num('btRisk', 0.1, 10, 1), lev: num('btLev', 1, 50, 10), mode: F('btMode').value, gate: F('btGate').checked, intra: F('btIntra').checked, chartExpert: F('btChartExp').checked });
+    const before = JSON.stringify([cfg.tactic, cfg.hist, cfg.K, cfg.walk, cfg.chartExpert]);
+    Object.assign(cfg, { tactic: F('btTactic').value, hist: +F('btHist').value, K: Math.round(num('btK', 10, 150, 40)), walk: +F('btWalk').value, cost: num('btCost', 0, 1, 0.05), risk: num('btRisk', 0.1, 10, 1), lev: num('btLev', 1, 50, 10), mode: F('btMode').value, gate: F('btGate').checked, intra: F('btIntra').checked, chartExpert: F('btChartExp').checked });
     const cap = num('btCap', 100, 1e9, 10000); if (cap !== cfg.capital && !acct.trades.length && !acct.pos) { cfg.capital = cap; acct.eq = acct.peak = cap; }
     cfg.manual = { thr: num('btThr', 0, 2, 0.1), h: +F('btHz').value, tp: num('btTp', 0, 10, 1.5), sl: num('btSl', 0.2, 10, 1), trail: num('btTrail', 0, 10, 0), be: num('btBe', 0, 10, 0), flip: F('btFlip').checked ? 1 : 0, ext: F('btExt').checked ? 1 : 0, agree: F('btAgree').checked ? 1 : 0 };
     $('#btManual').classList.toggle('off', cfg.mode !== 'manual'); save(true);
-    const restart = before !== JSON.stringify([cfg.hist, cfg.K, cfg.walk, cfg.chartExpert]);
+    const restart = before !== JSON.stringify([cfg.tactic, cfg.hist, cfg.K, cfg.walk, cfg.chartExpert]);
     if (R.w && R.ready) { R.w.post({ type: 'config', cfg: { cost: cost(), risk: cfg.risk / 100, lev: cfg.lev, mode: cfg.mode, manual: Object.assign({}, cfg.manual) } }); }
-    msg(restart && (R.on || R.busy) ? 'Réglages enregistrés : historique, voisins et indicateurs seront pris en compte au prochain démarrage.' : 'Réglages appliqués.');
+    msg(restart && (R.on || R.busy) ? 'Réglages enregistrés : tactique, historique, voisins et indicateurs seront pris en compte au prochain démarrage.' : 'Réglages appliqués.');
     renderAll();
   }
 

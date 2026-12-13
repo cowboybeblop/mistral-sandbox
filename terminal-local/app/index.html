@@ -165,7 +165,7 @@
   <section id="tab-bot" class="tab">
     <div class="bt">
       <div class="bt-top">
-        <div class="bt-brand"><div class="bt-logo">◆</div><div><b>Bot de trading fictif</b><small>Analogues multi-horizon (1 à 5 bougies) · experts pondérés par leurs résultats · validation hors échantillon contre le hasard</small></div></div>
+        <div class="bt-brand"><div class="bt-logo">◆</div><div><b>Bot de trading fictif</b><small>Tactiques scalp (1 à 5 bougies) et swing (4 à 30 bougies) · experts pondérés par leurs résultats · validation hors échantillon contre le hasard</small></div></div>
         <div class="bt-actions">
           <span id="btMkt" class="bt-chip">—</span>
           <button id="btStart" class="bt-btn bt-primary">▶ Démarrer</button>
@@ -182,9 +182,10 @@
       <div id="btCfg" class="bt-card bt-cfg" hidden>
         <div class="bt-cfgcols">
           <fieldset><legend>Données et calcul <small>(pris en compte au démarrage)</small></legend>
+            <label>Tactique <select id="btTactic"><option value="auto">Automatique selon le timeframe (scalp jusqu’au 5m, swing au-delà)</option><option value="scalp">Scalp : 1 à 5 bougies</option><option value="swing">Swing : 4 à 30 bougies, stop large, objectif modeste</option></select></label>
             <label>Historique <select id="btHist"><option value="5000">5 000 bougies</option><option value="10000">10 000 bougies</option><option value="20000">20 000 bougies</option><option value="40000">40 000 bougies</option></select></label>
             <label>Voisins par expert <input id="btK" type="number" min="10" max="150" step="5"> <small>(et le double)</small></label>
-            <label>Walk-forward <select id="btWalk"><option value="1500">1 500 bougies</option><option value="3000">3 000 bougies</option><option value="5000">5 000 bougies</option><option value="8000">8 000 bougies</option></select></label>
+            <label>Walk-forward <select id="btWalk"><option value="3000">3 000 bougies</option><option value="5000">5 000 bougies</option><option value="8000">8 000 bougies</option></select></label>
             <label class="bt-ck"><input id="btChartExp" type="checkbox"> Expert « indicateurs du graphique » (indicateurs actifs + Fibonacci, comme le mode projection)</label>
           </fieldset>
           <fieldset><legend>Argent fictif</legend>
@@ -196,7 +197,7 @@
           <fieldset><legend>Comportement</legend>
             <label>Politique <select id="btMode"><option value="auto">Optimisée (choisie sur la calibration)</option><option value="manual">Manuelle</option></select></label>
             <label class="bt-ck"><input id="btGate" type="checkbox"> Garde-fou : n’entrer seul que si l’avantage est validé hors échantillon</label>
-            <label class="bt-ck"><input id="btIntra" type="checkbox"> Ajustements en cours de bougie (stop rapproché si la prévision se retourne, objectif repoussé)</label>
+            <label class="bt-ck"><input id="btIntra" type="checkbox"> Ajustements en cours de bougie (stop rapproché si la prévision se retourne, objectif repoussé) — <b>non simulés</b> : le direct ne suit alors plus exactement la politique validée</label>
           </fieldset>
           <fieldset id="btManual"><legend>Politique manuelle</legend>
             <label>Seuil <input id="btThr" type="number" min="0" max="2" step="0.05"> ATR au-delà des frais</label>
@@ -222,12 +223,13 @@
         <div class="bt-col">
           <div class="bt-card" id="btPos"></div>
           <div class="bt-card" id="btSig"></div>
+          <div class="bt-card" id="btScen"></div>
           <div class="bt-card" id="btExp"></div>
         </div>
       </div>
       <div class="bt-row2">
         <div class="bt-card"><div class="bt-h"><h4>Courbe de capital</h4><div class="seg" id="btEqMode"><button data-m="live" class="on">Direct</button><button data-m="val">Validation</button></div></div><div id="btEq" class="bt-eq"></div><div id="btEqNote" class="bt-dim bt-small"></div></div>
-        <div class="bt-card"><div class="bt-h"><h4>Contre le hasard</h4><span class="bt-dim bt-small">résultat hors échantillon</span></div><canvas id="btRand"></canvas><div id="btRandTxt"></div></div>
+        <div class="bt-card"><div class="bt-h"><h4>Contre le hasard</h4><span class="bt-dim bt-small">rendement moyen par trade, hors échantillon</span></div><canvas id="btRand"></canvas><div id="btRandTxt"></div></div>
       </div>
       <div class="bt-row2">
         <div class="bt-card" id="btVal"></div>

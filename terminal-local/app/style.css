@@ -257,3 +257,7 @@ span.bt-side{font-weight:700;font-size:11px;padding:2px 8px;border-radius:5px}sp
 .bt-prog[hidden],.bt-cfg[hidden]{display:none!important}
 .bt-warn{margin-top:8px;padding:6px 8px;border-radius:6px;font-size:11.5px;line-height:1.4;background:#2f1a1b;color:#ffb4b2}
 .bt-lrow span.bt-side{justify-self:start}
+.bt-scsvg{width:100%;height:80px;display:block;margin:2px 0 6px}
+.bt-scrow{display:grid;grid-template-columns:10px 56px 36px 1fr auto;gap:6px;align-items:center;font-size:11.5px;padding:4px 6px;border-radius:6px;font-variant-numeric:tabular-nums}
+.bt-scrow i{width:10px;height:10px;border-radius:3px}.bt-scrow span{color:#aab}.bt-scrow.on{background:#1d2540;box-shadow:inset 0 0 0 1px #3a4a7a}
+.bt-scrow em{font-style:normal;font-size:10px;background:#2962ff;color:#fff;padding:1px 6px;border-radius:4px}
