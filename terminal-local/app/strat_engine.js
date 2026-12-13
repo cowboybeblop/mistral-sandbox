@@ -12,9 +12,9 @@ function atr(h, l, c, p) { const n = c.length, out = new Array(n).fill(NaN); let
 function bands(c, p, m) { const n = c.length, up = new Array(n).fill(NaN), lo = up.slice(), mid = up.slice(); let s = 0, q = 0; for (let i = 0; i < n; i++) { s += c[i]; q += c[i] * c[i]; if (i >= p) { s -= c[i - p]; q -= c[i - p] * c[i - p]; } if (i >= p - 1) { const mm = s / p, sd = Math.sqrt(Math.max(0, q / p - mm * mm)); mid[i] = mm; up[i] = mm + m * sd; lo[i] = mm - m * sd; } } return { up, lo, mid }; }
 /* score du bot à la bougie i dans le sens s : moyenne des mouvements prévus (ATR) aux horizons 2 à 4 de la tactique */
 function botScore(bot, i, s) { if (!bot) return null; const q = i - bot.ws; if (q < 0 || !bot.mu[1] || q >= bot.mu[1].length) return null; const v = [1, 2, 3].map(h => bot.mu[h][q]).filter(nn); return v.length ? s * v.reduce((a, b) => a + b, 0) / v.length : null; }
-/* trades d'un marché. k : bougies {time, open, high, low, close}. opt : { mult, cost, from (indice de départ), bot, useBot: { filter, size, be }, filterMin } */
+/* trades d'un marché. k : bougies {time, open, high, low, close}. opt : { period (20 par défaut), mult, cost, from (indice de départ), bot, useBot: { filter, size, be }, filterMin } */
 function trades(k, opt) {
-  const o = k.map(x => x.open), h = k.map(x => x.high), l = k.map(x => x.low), c = k.map(x => x.close), n = c.length, A = atr(h, l, c, 14), B = bands(c, 20, opt.mult || 2.5), cost = opt.cost || 0.0005, U = opt.useBot || {}, out = [];
+  const o = k.map(x => x.open), h = k.map(x => x.high), l = k.map(x => x.low), c = k.map(x => x.close), n = c.length, A = atr(h, l, c, 14), B = bands(c, opt.period || 20, opt.mult || 2.5), cost = opt.cost || 0.0005, U = opt.useBot || {}, out = [];
   for (let i = Math.max(130, opt.from || 0); i < n - 1; i++) {
     if (!(A[i] > 0) || !nn(B.up[i - 1])) continue;
     const s = c[i] > B.up[i] && c[i - 1] <= B.up[i - 1] ? 1 : c[i] < B.lo[i] && c[i - 1] >= B.lo[i - 1] ? -1 : 0; if (!s) continue;
