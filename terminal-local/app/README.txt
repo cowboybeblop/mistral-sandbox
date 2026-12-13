@@ -140,3 +140,12 @@ VERSION V9.6 — REMBOURSER LES FRAIS PUIS LAISSER COURIR
 VAGUE « PISTES » (LANCER_VAGUE_PISTES.bat)
 - Frais d'ordres limites 0,02 % par côté, timeframes 15m + 1h + 4h, 80 / 150 / 300 voisins, tactiques scalp et swing. Rapport : docs/VAGUE_PISTES.md.
 - Options de study/vague_backtest.js : --frais=0.02 --k=80,150,300 --tactiques=scalp,swing --marches=15m,1h,4h --nom=XXX.
+
+VERSION V9.8 — ONGLET « STRATÉGIE BOLLINGER »
+- Simulation de portefeuille de la continuation Bollinger (entrée à la 1re clôture hors bande, stop de l'autre côté de la bougie de sortie
+  + 0,5 ATR, sortie au retour de l'autre côté de la moyenne des bandes), sur les symboles et timeframes choisis, avec gestion du risque
+  (capital, risque par trade, levier max, positions simultanées, frais).
+- Deux versions côte à côte : sans bot et avec bot (filtre, protection au point mort dès +1 ATR, dosage facultatif), avec courbe de capital,
+  résultat par année et la liste de tous les trades. Cliquer un trade le rejoue dans le graphique principal (Fibonacci, indicateurs et zones
+  restent utilisables ; « Retour au direct » pour reprendre). Export CSV.
+- Résultats mesurés sur archives : docs/STRATEGIE_BOLLINGER.md (study/strategie_bollinger.js).

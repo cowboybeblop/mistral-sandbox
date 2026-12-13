@@ -261,3 +261,13 @@ span.bt-side{font-weight:700;font-size:11px;padding:2px 8px;border-radius:5px}sp
 .bt-scrow{display:grid;grid-template-columns:10px 56px 36px 1fr auto;gap:6px;align-items:center;font-size:11.5px;padding:4px 6px;border-radius:6px;font-variant-numeric:tabular-nums}
 .bt-scrow i{width:10px;height:10px;border-radius:3px}.bt-scrow span{color:#aab}.bt-scrow.on{background:#1d2540;box-shadow:inset 0 0 0 1px #3a4a7a}
 .bt-scrow em{font-style:normal;font-size:10px;background:#2962ff;color:#fff;padding:1px 6px;border-radius:4px}
+/* ===== Onglet Stratégie Bollinger ===== */
+#tab-strat{padding:0;background:radial-gradient(1200px 400px at 0 0,#18203a 0,transparent 60%),var(--bg)}
+.st-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.st-col{background:linear-gradient(180deg,#1b2031,#181c2b);border:1px solid #262c3e;border-radius:10px;padding:10px 12px}
+.st-col.bot{border-color:#1f5a53}.st-col h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#c8ccd8}
+.st-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.st-trades{max-height:560px;overflow:auto}
+.st-tt tr[data-k]{cursor:pointer}.st-tt tr[data-k]:hover td{background:#1f2538}
+#stTfs .bt-ck{display:inline-flex;margin-right:6px}
+@media(max-width:1100px){.st-cols{grid-template-columns:1fr}}

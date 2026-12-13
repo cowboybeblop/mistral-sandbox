@@ -40,6 +40,7 @@
   <button data-t="src">Sources</button>
   <button data-t="prev">Prévisions</button>
   <button data-t="bot">Trade fictif</button>
+  <button data-t="strat">Stratégie Bollinger</button>
 </nav>
 <div id="banner" class="banner" hidden></div>
 
@@ -161,6 +162,49 @@
     <div class="card"><h3>Bougie sélectionnée : curseur d'instant T + toute la suite des bougies prévues à cet instant</h3><div id="pvClick"></div><div class="bar2" style="margin-top:6px"><input type="range" id="pvJauge" min="0" max="900" step="1" value="900"><button id="pvSens" class="btn s">Sens : début → fin</button><button id="pvClearSel" class="btn s">Effacer la sélection</button></div><div id="pvJaugeInfo" class="mut" style="margin-top:4px"></div></div>
     <div class="card" style="overflow-x:auto"><h3>Statistiques</h3><div id="pvStats"></div></div>
     <div class="card" style="overflow-x:auto"><h3>Détail par bougie <span class="mut" style="font-weight:normal;font-size:11px">— clique une ligne pour le curseur T</span></h3><div id="pvTable"></div></div>
+  </section>
+    <section id="tab-strat" class="tab">
+    <div class="bt">
+      <div class="bt-top"><div class="bt-brand"><div class="bt-logo">◆</div><div><b>Stratégie Bollinger : continuation</b><small>Simulation de portefeuille avec et sans le bot · chaque trade se rejoue dans le graphique principal</small></div></div>
+        <div class="bt-actions"><button id="stRun" class="bt-btn bt-primary">▶ Lancer la simulation</button><button id="stCsv" class="bt-btn">Exporter les trades (CSV)</button></div></div>
+      <div class="bt-status"><span id="stMsg" class="bt-msg"></span></div>
+      <div class="bt-card bt-cfg"><div class="bt-cfgcols">
+        <fieldset><legend>Marchés</legend>
+          <label>Symboles <input id="stSyms" type="text" style="width:190px" placeholder="BTCUSDT,ETHUSDT"></label>
+          <label id="stTfs">Timeframes <label class="bt-ck"><input type="checkbox" value="4h"> 4h</label><label class="bt-ck"><input type="checkbox" value="1h"> 1h</label><label class="bt-ck"><input type="checkbox" value="15m"> 15m</label></label>
+          <label>Historique <select id="stBars"><option value="5000">5 000 bougies</option><option value="8000">8 000 bougies</option><option value="12000">12 000 bougies</option><option value="20000">20 000 bougies</option></select></label>
+          <label>Données <select id="stMkt"><option value="spot">Spot</option><option value="fut">Perpétuel</option></select></label>
+        </fieldset>
+        <fieldset><legend>Règle</legend>
+          <label>Bandes 20 × <select id="stMult"><option value="2">2</option><option value="2.5">2,5</option><option value="3">3</option></select></label>
+          <div class="bt-small bt-dim">Entrée à la 1re clôture hors bande, dans le sens de la sortie. Stop initial : autre côté de la bougie de sortie + 0,5 ATR. Sortie : clôture de l’autre côté de la moyenne des bandes, ou 40 bougies.</div>
+        </fieldset>
+        <fieldset><legend>Gestion du risque</legend>
+          <label>Capital <input id="stCap" type="number" min="100" step="100"> $</label>
+          <label>Risque par trade <input id="stRisk" type="number" min="0.1" max="10" step="0.1"> % du capital</label>
+          <label>Levier max <input id="stLev" type="number" min="1" max="50" step="1"></label>
+          <label>Positions simultanées max <input id="stMax" type="number" min="1" max="20" step="1"></label>
+          <label>Frais + glissement <input id="stCost" type="number" min="0" max="1" step="0.01"> % par côté</label>
+        </fieldset>
+        <fieldset><legend>Version « avec bot »</legend>
+          <label class="bt-ck"><input id="stFilter" type="checkbox"> Filtre : pas d’entrée si le bot prévoit nettement l’inverse</label>
+          <label class="bt-ck"><input id="stBe" type="checkbox"> Protection : stop au point mort (frais compris) dès +1 ATR</label>
+          <label class="bt-ck"><input id="stSize" type="checkbox"> Dosage : risque × 1,5 si le bot est d’accord, × 0,5 sinon</label>
+          <div class="bt-small bt-dim">Mesuré sur BTC/ETH 4h et 1h : filtre et protection améliorent la période récente, le dosage la dégrade (docs/STRATEGIE_BOLLINGER.md).</div>
+        </fieldset>
+      </div></div>
+      <div id="stOut" hidden>
+        <div id="stKpis" class="st-cols"></div>
+        <div class="bt-row2">
+          <div class="bt-card"><div class="bt-h"><h4>Courbe de capital</h4><span class="bt-dim bt-small">gris : sans bot · vert : avec bot · échelle logarithmique</span></div><div id="stEq" class="bt-eq"></div></div>
+          <div class="bt-card"><h4>Résultat par année</h4><div id="stYears"></div></div>
+        </div>
+        <div class="bt-card"><div class="bt-h"><h4>Tous les trades</h4><div class="seg" id="stView"><button data-v="bot" class="on">Avec bot</button><button data-v="plain">Sans bot</button></div>
+          <label class="bt-small">Tri <select id="stSort"><option value="tIn">plus récents</option><option value="R">meilleurs R</option><option value="pnl">meilleurs résultats</option></select></label><span id="stCount" class="bt-dim bt-small"></span></div>
+          <div id="stTrades" class="st-trades"></div></div>
+      </div>
+      <div class="bt-foot">Simulation sur données passées : aucun ordre n’est envoyé. Le financement des perpétuels et le glissement sur les gros mouvements ne sont pas comptés.</div>
+    </div>
   </section>
   <section id="tab-bot" class="tab">
     <div class="bt">
@@ -345,6 +389,8 @@
 <script src="app_prev.js"></script>
 <script src="bot_engine.js"></script>
 <script src="app_bot.js"></script>
+<script src="strat_engine.js"></script>
+<script src="app_strat.js"></script>
 <script src="ui_float.js"></script>
 </body>
 </html>

@@ -591,6 +591,11 @@ function evMarkerList() {
       mk(t.tF, t.e, !long, 'Entrée ' + fmt.p(t.e, 0), '#4fc3f7', long ? 'arrowUp' : 'arrowDown'),
       mk(x[0], x[1], long, (x[2] > 0 ? 'Objectif ' : x[2] < 0 ? 'Stop ' : 'Fin de délai ') + fmt.p(x[1], 0), x[2] > 0 ? UP : x[2] < 0 ? DN : '#b0b3bf', 'circle')];
   }
+  if (evState.gen) {                       // replay d'un trade quelconque (onglet Stratégie Bollinger…)
+    const g = evState.gen, long = g.side > 0, bar = (t) => Math.floor(t / D.TF[S.tf]) * D.TF[S.tf];
+    return [{ time: bar(g.tIn), position: long ? 'belowBar' : 'aboveBar', color: '#4fc3f7', shape: long ? 'arrowUp' : 'arrowDown', text: (long ? 'Achat ' : 'Vente ') + fmt.p(g.entry) },
+      { time: bar(g.tOut), position: long ? 'aboveBar' : 'belowBar', color: g.pnl >= 0 ? UP : DN, shape: 'circle', text: 'Sortie ' + fmt.p(g.exit) + (g.R !== undefined ? ` (${g.R >= 0 ? '+' : ''}${g.R.toFixed(2)} R)` : '') }];
+  }
   const e = evState.ev, up = evState.dir === 'up';
   return [
     { time: e.t, position: up ? 'belowBar' : 'aboveBar', color: '#f7c948', shape: up ? 'arrowUp' : 'arrowDown', text: 'X ' + fmt.p(e.X, 0) },
@@ -674,6 +679,24 @@ async function showFibTrade(t, tf, mult, lvl, q, rule, cost) {
   const b = $('#evBack'); if (b) b.hidden = false;
 }
 
+/* Replay générique : tr = { sym, tf, market, tIn, tOut, side, entry, exit, sl, tp?, pnl?, R?, label? } (temps en secondes).
+   Charge la période (150 bougies avant, 60 après), dessine entrée / stop / sortie ; tous les outils (Fibonacci, indicateurs…) restent utilisables. */
+async function showTrade(tr) {
+  stopLive(); T.ver++; clearEvent(); banner('Chargement du trade…');
+  S.sym = tr.sym; S.market = tr.market || 'spot'; S.tf = tr.tf;
+  const sel = $('#sym'); if (sel && ![...sel.options].some(o => o.value === tr.sym)) { const o = document.createElement('option'); o.value = o.textContent = tr.sym; sel.appendChild(o); } if (sel) sel.value = tr.sym;
+  syncMarketBtn(); $$('#tfs button').forEach(b => b.classList.toggle('on', b.dataset.tf === tr.tf));
+  const ts = D.TF[tr.tf], before = 150, after = 60, total = Math.min(6000, Math.round((tr.tOut - tr.tIn) / ts) + before + after + 5);
+  try { T.cs = await D.klinesMany(tr.sym, tr.tf, total, S.market, (tr.tOut + after * ts) * 1000); } catch (e) { banner('Chargement impossible : ' + e.message); return; }
+  T.der = null; evState = { gen: tr }; rebuild();
+  const line = (price, color, style, title) => { if (Number.isFinite(price)) evLines.push(candleSeries.createPriceLine({ price, color, lineWidth: 1, lineStyle: style, axisLabelVisible: true, title })); };
+  line(tr.entry, '#4fc3f7', 2, 'entrée'); line(tr.sl, DN, 0, 'stop initial'); if (tr.tp) line(tr.tp, UP, 0, 'objectif'); line(tr.exit, tr.pnl >= 0 ? UP : DN, 2, 'sortie');
+  const bar = (t) => Math.floor(t / ts) * ts, iA = T.cs.findIndex(c => c.time === bar(tr.tIn)), iX = T.cs.findIndex(c => c.time === bar(tr.tOut));
+  if (iA >= 0) chart.timeScale().setVisibleLogicalRange({ from: Math.max(-5, iA - 60), to: (iX >= 0 ? iX : iA) + 25 });
+  banner(`Replay ${tr.label || 'trade'} : ${tr.side > 0 ? 'ACHAT' : 'VENTE'} ${tr.sym} ${tr.tf} le ${fmt.dt(tr.tIn * 1000)} UTC à ${fmt.p(tr.entry)}, stop initial ${fmt.p(tr.sl)}, sortie le ${fmt.dt(tr.tOut * 1000)} UTC à ${fmt.p(tr.exit)}${tr.why ? ' (' + tr.why + ')' : ''}${tr.R !== undefined ? `, ${tr.R >= 0 ? '+' : ''}${tr.R.toFixed(2)} R` : ''}. Fibonacci, indicateurs et zones restent utilisables. Le direct est coupé : « Retour au direct » pour reprendre.`);
+  const b = $('#evBack'); if (b) b.hidden = false;
+}
+
 /* ---------- Divers UI ---------- */
 function banner(msg, ms) { const b = $('#banner'); b.hidden = !msg; b.textContent = msg || ''; if (msg && ms) setTimeout(() => { if (b.textContent === msg) b.hidden = true; }, ms); }
 function syncMarketBtn() {
@@ -731,5 +754,5 @@ function setBotMarkers(a) { botMk = a || []; if (markersApi) markersApi.setMarke
 function moveChart(host) { if (!chartEl) return; if (!chartHome) chartHome = chartEl.parentElement; const to = host || chartHome; if (to && chartEl.parentElement !== to) to.appendChild(chartEl); }
 /* lignes de prix du bot (entrée, TP, SL) sur le graphique principal ; list vide = effacer */
 function botLines(list) { botLns.forEach(l => { try { candleSeries.removePriceLine(l); } catch (e) { } }); botLns = []; if (!candleSeries) return; (list || []).forEach(o => botLns.push(candleSeries.createPriceLine({ price: o.price, color: o.color, lineWidth: 2, lineStyle: o.style || 0, axisLabelVisible: true, title: o.title }))); }
-window.CORE = { botLines, livePrice, setBotMarkers, moveChart, syncUI, cancelPick, clearManualFib, replaying: () => !!evState, S, T, fmt, cls, save, banner, rebuild, loadAll, loadDer, enableFullFeeds, REG, showEvent, showFib, showFibTrade, clearEvent, makeX, zigzagFor, chart: () => chart, series: () => candleSeries, activeDefs, paramsOf, stopLive, startLive };
+window.CORE = { botLines, livePrice, setBotMarkers, moveChart, syncUI, cancelPick, clearManualFib, replaying: () => !!evState, S, T, fmt, cls, save, banner, rebuild, loadAll, loadDer, enableFullFeeds, REG, showEvent, showFib, showFibTrade, showTrade, clearEvent, makeX, zigzagFor, chart: () => chart, series: () => candleSeries, activeDefs, paramsOf, stopLive, startLive };
 window.addEventListener('load', init);
