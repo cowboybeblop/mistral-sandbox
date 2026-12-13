@@ -53,3 +53,7 @@ Pour **repartir de zéro**, supprimer `etat.json`, `RAPPORT.md` et `journal.csv`
 ```bash
 BOT_DONNEES=<dossier de CSV SYMBOLE-4h.csv> BOT_MAINTENANT=2026-11-30T00:07:00Z BOT_SORTIE=/tmp/essai node terminal-local/live/bot_fictif.js
 ```
+
+## Stratégie « 15m expérimental »
+
+Ajoutée à la demande, pour animer le tableau de bord. C'est le meilleur des 54 réglages 15 min de la cassure de Bollinger (130 × 2,9, stop 2 ATR, volume ≥ 2×), mais **aucun réglage ne gagne** une fois les frais payés : à 0,75 % de risque, il fait −36 % sur 2024-2025 et −37 % en 2026 (`docs/M15_BOT_EXPERIMENTAL.md`). Il tourne donc avec un risque réduit à **0,25 % par trade** (`risque_pct` dans sa ligne de `config.json`), dans son propre portefeuille de 10 000 $. Pour le retirer : supprimer sa ligne dans `strategies`.
