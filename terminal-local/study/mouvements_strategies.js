@@ -40,7 +40,7 @@ const ext20 = (m, i, s) => { let e = s > 0 ? Infinity : -Infinity; for (let q = 
 const far20 = (m, i, s) => { let e = s > 0 ? -Infinity : Infinity; for (let q = i - 20; q < i; q++) e = s > 0 ? Math.max(e, m.h[q]) : Math.min(e, m.l[q]); return e; };  // extrême dans le sens s
 const sideEma = (m, i, s) => s * (m.c[i] - m.e200[i]) > 0;
 function lastLeg(m, i, s) { for (let q = m.zz.length - 1; q >= 1; q--) { const p = m.zz[q]; if (p.pending || !(p.conf <= i)) continue; if (s > 0 ? p.type === 'H' : p.type === 'L') return { A: m.zz[q - 1], B: p }; } return null; }
-function sigR1(o) { return (m, i, s) => { const a = m.A[i - 1], body = s * (m.c[i] - m.o[i]), rg = m.h[i] - m.l[i]; if (!(body >= (o.body || 3) * a && body <= 6 * a)) return null;
+function sigR1(o) { return (m, i, s) => { if (o.longOnly && s < 0) return null; const a = m.A[i - 1], body = s * (m.c[i] - m.o[i]), rg = m.h[i] - m.l[i]; if (!(body >= (o.body || 3) * a && body <= 6 * a)) return null;
   if ((s > 0 ? m.h[i] - m.c[i] : m.c[i] - m.l[i]) > 0.2 * rg) return null; if (!(s * (m.c[i] - far20(m, i, s)) > 0)) return null; if (!sideEma(m, i, s)) return null;
   return { sl: o.stopLow ? (s > 0 ? m.l[i] : m.h[i]) : (m.o[i] + m.c[i]) / 2 }; }; }
 function sigR2(o) { return (m, i, s, ctx) => { const a = m.A[i - 1], e = ext20(m, i, s), lowS = s > 0 ? m.l[i] : m.h[i]; if (!(s * (e - lowS) > 0 && s * (m.c[i] - e) > 0)) return null;
@@ -56,7 +56,7 @@ function sigR4(o) { return (m, i, s) => { const a = m.A[i - 1]; if (!(s * (m.e50
   let fib = false; if (!o.zoneOnly) { const lg = lastLeg(m, i, s); if (lg) { const r = (lg.B.price - lowS) / (lg.B.price - lg.A.price); fib = r >= 0.5 && r <= 0.786; } }
   if (!(zone || fib)) return null; return { sl: lowS - s * 0.5 * a }; }; }
 const RULES = [
-  ['R1', 'R1 — Bougie forte dans la tendance', sigR1({}), {}], ['R1', 'R1 · corps ≥ 2,5 ATR', sigR1({ body: 2.5 }), {}], ['R1', 'R1 · stop au bas de la bougie', sigR1({ stopLow: true }), {}], ['R1', 'R1 · stop suiveur 20 bougies', sigR1({}), { trail: 20 }],
+  ['R1', 'R1 — Bougie forte dans la tendance', sigR1({}), {}], ['R1', 'R1 · corps ≥ 2,5 ATR', sigR1({ body: 2.5 }), {}], ['R1', 'R1 · stop au bas de la bougie', sigR1({ stopLow: true }), {}], ['R1', 'R1 · stop suiveur 20 bougies', sigR1({}), { trail: 20 }], ['R1', 'R1 achats · stop au bas de la bougie', sigR1({ stopLow: true, longOnly: true }), {}],   // ajout (3) du protocole : jugée seulement en test final
   ['R2', 'R2 — Rejet d’extrême avec volume', sigR2({}), {}], ['R2', 'R2 · mèche ≥ 40 %', sigR2({ wick: 0.4 }), {}], ['R2', 'R2 · volume ≥ 1,5×', sigR2({ vol: 1.5 }), {}], ['R2', 'R2 · stop suiveur 20 bougies', sigR2({}), { trail: 20 }],
   ['R3', 'R3 — Rejet d’extrême dans la tendance', sigR2({ trend: true }), {}], ['R3', 'R3 · sans condition de volume', sigR2({ trend: true, noVol: true }), {}], ['R3', 'R3 · stop suiveur 20 bougies', sigR2({ trend: true }), { trail: 20 }], ['R3', 'R3 · + BTC du bon côté', sigR2({ trend: true, btc: true }), {}],
   ['R4', 'R4 — Rebond sur zone dans la tendance', sigR4({}), {}], ['R4', 'R4 · FVG/OB seulement', sigR4({ zoneOnly: true }), {}], ['R4', 'R4 · Fibonacci seulement', sigR4({ fibOnly: true }), {}], ['R4', 'R4 · stop suiveur 20 bougies', sigR4({}), { trail: 20 }]];
@@ -126,6 +126,7 @@ for (const set of SETS) {
   P('| Règle | Trades | Gagnants | R moyen | t | Hasard (jumeau) | Longs | Shorts | Semestres + | Sans top 5 % | Crypto n° 1 | Portefeuille | Pire baisse | MAR | Durée méd. | Verdict |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
   const B = bollinger(set), SB = B.length ? stats(B, []) : null, res = [];
   for (const [fam, nm, fn, ex] of RULES) {
+    if (MODE === 'selection' && nm.startsWith('R1 achats')) continue;   // née de la validation : jamais jugée en sélection
     if (MODE !== 'selection' && nm !== (process.env.MV_ONLY || 'R1 · stop au bas de la bougie')) continue;   // validation et final : seulement la règle retenue en sélection
     const { T, TW } = runRule(set, fn, Object.assign({ trendTwin: fam !== 'R2' }, ex)); if (!T.length) { P(`| ${nm} | 0 | | | | | | | | | | | | | | |`); continue; }
     const S = stats(T, TW), why = MODE === 'selection' ? verdictSel(S, SB) : [];

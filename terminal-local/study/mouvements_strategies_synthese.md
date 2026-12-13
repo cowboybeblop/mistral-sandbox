@@ -16,3 +16,11 @@
 - Les achats restent positifs (+0,30 R, 117 trades), mais les ventes s'effondrent (−0,63 R, 66 trades). En sélection, les ventes étaient les meilleures (+0,29 R). C'est le même renversement de régime que pour le momentum et la « fraîcheur ».
 - D'après le protocole, on ne retouche pas la règle (pas de « R1 achats seulement » choisi sur ces données) et **on ne lance pas le test final** : 2026 et les cryptos n° 31-100 restent intacts pour une prochaine étude.
 <!-- /validation -->
+
+<!-- final -->
+## En bref
+
+- **Hypothèse jugée** : R1 en achats seulement, avec stop au bas de la bougie, pré-enregistrée (ajout 3 du protocole) après l'échec de la validation, où les achats étaient restés positifs. Elle est jugée une seule fois, sur des données jamais vues.
+- **Échec sur les deux ensembles** : top 30 2026 : **−0,04 R** (77 trades, portefeuille 0 %, alors que la cassure de Bollinger fait +65 % sur la même période) ; cryptos n° 31-100 2024-2026 : **−0,01 R** (371 trades ; 2024 −0,23, 2025 −0,19, 2026 +0,24).
+- Les +0,30 R des achats en validation n'étaient donc que du bruit ou un effet de période. On abandonne R1, sans retouche : l'étude des mouvements ne produit aucune stratégie.
+<!-- /final -->
