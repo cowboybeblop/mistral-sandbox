@@ -5,7 +5,7 @@
    Usage : node study/autocritique_galerie.js <dossier CSV 4h> <univers.json> <dossier de sortie> */
 'use strict';
 const fs = require('fs'), path = require('path'), ST = require('../app/strat_engine.js');
-const [DIR, UFILE, OUTD] = process.argv.slice(2), U = JSON.parse(fs.readFileSync(UFILE, 'utf8')), A0 = Date.UTC(2024, 6, 1) / 1000, A1 = Date.UTC(2026, 0, 1) / 1000, nn = Number.isFinite;
+const [DIR, UFILE, OUTD] = process.argv.slice(2), NW = +(process.argv[5] || 20), NL = +(process.argv[6] || 50), FILT2 = process.argv[7] === 'filtres', PER = +(process.argv[8] || 10), COLS = PER > 10 ? 4 : 2, U = JSON.parse(fs.readFileSync(UFILE, 'utf8')), A0 = Date.UTC(2024, 6, 1) / 1000, A1 = Date.UTC(2026, 0, 1) / 1000, nn = Number.isFinite;
 const rankOf = (sym, t) => { const L = U[String(new Date(t * 1000).getUTCFullYear())]; if (!L) return 0; const r = L.indexOf(sym); return r < 0 ? 0 : r + 1; };
 const ema = (a, p) => { const o = new Array(a.length).fill(NaN), k = 2 / (p + 1); let e = NaN; for (let i = 0; i < a.length; i++) { e = nn(e) ? e + k * (a[i] - e) : a[i]; if (i >= p - 1) o[i] = e; } return o; };
 let seed = 11; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
@@ -13,16 +13,16 @@ const T = [];
 for (const f of fs.readdirSync(DIR).filter(f => /-4h\.csv$/.test(f))) {
   const sym = f.split('-')[0], r = fs.readFileSync(path.join(DIR, f), 'utf8').trim().split('\n').map(l => l.split(',').map(Number)).filter(x => x[4] > 0); if (r.length < 400) continue;
   const k = r.map(x => ({ time: x[0], open: x[1], high: x[2], low: x[3], close: x[4], volume: x[5] }));
-  ST.trades(k, { period: 65, mult: 2.9, cost: 0, from: 300, exit: 'mid', pre: { minBeyond20: 0.3, trend200: true } }).forEach(t => {
+  ST.trades(k, { period: 65, mult: 2.9, cost: 0, from: 300, exit: 'mid', pre: FILT2 ? { minBeyond20: 0.3, trend200: true, antiClimax: true } : { minBeyond20: 0.3, trend200: true } }).forEach(t => {
     if (t.tIn < A0 || t.tIn >= A1) return; const rk = rankOf(sym, t.tIn); if (!rk || rk > 30) return;
     const net = t.ret - 2 * (0.001 + (rk <= 10 ? 0.0001 : 0.0003)); T.push(Object.assign({}, t, { sym, rk, R: net / t.stopDist, r, k })); });
 }
 const pick = (Z, n) => { const z = Z.slice(), o = []; while (o.length < n && z.length) o.push(z.splice(Math.floor(rnd() * z.length), 1)[0]); return o.sort((a, b) => a.tIn - b.tIn); };
-const W = pick(T.filter(t => t.R > 0.5), 20), Lz = pick(T.filter(t => t.R < 0), 50);
+const W = pick(T.filter(t => t.R > (FILT2 ? 0 : 0.5)), NW), Lz = pick(T.filter(t => t.R < 0), NL);
 console.log(`trades d'observation : ${T.length} · gagnants > 0,5 R : ${T.filter(t => t.R > 0.5).length} · perdants : ${T.filter(t => t.R < 0).length}`);
 function chart(t, idx) {
   const r = t.r, O = r.map(x => x[1]), H = r.map(x => x[2]), Lo = r.map(x => x[3]), C = r.map(x => x[4]), V = r.map(x => x[5]);
-  const B = ST.bands(C, 65, 2.9), B2 = ST.bands(C, 20, 2), E = ema(C, 200), a = Math.max(0, t.i - 70), b = Math.min(C.length - 1, t.j + 12), n = b - a + 1, Wd = 760, Hh = 300, Hv = 50, bw = Wd / n;
+  const B = ST.bands(C, 65, 2.9), B2 = ST.bands(C, 20, 2), E = ema(C, 200), a = Math.max(0, t.i - 70), b = Math.min(C.length - 1, t.j + 12), n = b - a + 1, Wd = COLS === 4 ? 380 : 760, Hh = COLS === 4 ? 190 : 300, Hv = COLS === 4 ? 30 : 50, bw = Wd / n;
   let lo = Infinity, hi = -Infinity; for (let q = a; q <= b; q++) { lo = Math.min(lo, Lo[q], B.lo[q] || Infinity); hi = Math.max(hi, H[q], B.up[q] || -Infinity); } lo = Math.min(lo, t.sl); hi = Math.max(hi, t.sl);
   const m = (hi - lo) * 0.04; lo -= m; hi += m; const Y = (v) => (hi - v) / (hi - lo) * Hh, X = (q) => (q - a + 0.5) * bw; let vmax = 0; for (let q = a; q <= b; q++) vmax = Math.max(vmax, V[q]);
   const g = [], line = (arr, col, w, dash) => { const pts = []; for (let q = a; q <= b; q++) if (nn(arr[q])) pts.push(`${X(q).toFixed(1)},${Y(arr[q]).toFixed(1)}`); g.push(`<polyline fill="none" stroke="${col}" stroke-width="${w}" ${dash ? 'stroke-dasharray="4 3"' : ''} points="${pts.join(' ')}"/>`); };
@@ -36,8 +36,8 @@ function chart(t, idx) {
 }
 fs.mkdirSync(OUTD, { recursive: true });
 const pages = [['gagnants', W], ['perdants', Lz]];
-for (const [nm, Z] of pages) for (let p = 0; p * 10 < Z.length; p++) {
-  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{background:#0e1117;color:#ccd;font:12px Arial;margin:6px;display:grid;grid-template-columns:repeat(2,770px);gap:6px}.h{padding:2px 0}</style></head><body>${Z.slice(p * 10, p * 10 + 10).map((t, k) => chart(t, `${nm[0].toUpperCase()}${p * 10 + k + 1}`)).join('')}</body></html>`;
+for (const [nm, Z] of pages) for (let p = 0; p * PER < Z.length; p++) {
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{background:#0e1117;color:#ccd;font:${COLS === 4 ? 10 : 12}px Arial;margin:6px;display:grid;grid-template-columns:repeat(${COLS},${COLS === 4 ? 386 : 770}px);gap:6px}.h{padding:2px 0}</style></head><body>${Z.slice(p * PER, p * PER + PER).map((t, k) => chart(t, `${nm[0].toUpperCase()}${p * PER + k + 1}`)).join('')}</body></html>`;
   fs.writeFileSync(path.join(OUTD, `${nm}_${p + 1}.html`), html);
 }
 fs.writeFileSync(path.join(OUTD, 'liste.json'), JSON.stringify({ W: W.map(t => ({ sym: t.sym, tIn: t.tIn, i: t.i, R: t.R })), L: Lz.map(t => ({ sym: t.sym, tIn: t.tIn, i: t.i, R: t.R })) }));

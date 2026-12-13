@@ -22,13 +22,13 @@ function botScore(bot, i, s) { if (!bot) return null; const q = i - bot.ws; if (
            maxBars : durée maximale (40 pour 'mid', 150 sinon) ;
            pre : filtre avant la cassure { minRank, maxRank (rang de la largeur des bandes parmi ses 250 dernières valeurs, 0 à 1), minSlope, maxSlope
                  (pente de la moyenne des bandes sur 10 bougies, en ATR, comptée dans le sens de la cassure),
-                 antiClimax (pas de bougie d'épuisement), minBeyond20 (clôture au moins à X ATR au-delà de la bande 20 × 2), trend200 (dans le sens de l'EMA 200),
+                 antiClimax (pas de bougie d'épuisement), trueBreak (« vraie cassure » : la bande cassée ne se resserre pas vers le prix sur 5 bougies, prix à moins de 10 ATR de l'EMA 200), minBeyond20 (clôture au moins à X ATR au-delà de la bande 20 × 2), trend200 (dans le sens de l'EMA 200),
                  minDur (bandes sous le rang durRank = 20 % depuis au moins N bougies : « longue compression »), side (1 = achats seulement, −1 = ventes seulement) } } */
 function trades(k, opt) {
   const o = k.map(x => x.open), h = k.map(x => x.high), l = k.map(x => x.low), c = k.map(x => x.close), n = c.length, A = atr(h, l, c, 14), B = bands(c, opt.period || 20, opt.mult || 2.5), cost = opt.cost || 0.0005, U = opt.useBot || {}, out = [];
   const EX = opt.exit || 'mid', maxBars = opt.maxBars || (EX === 'mid' ? 40 : EX === 'trail' ? 100 : 150), pre = opt.pre || null;
   let rank = null, dur = null, B20 = null, E200 = null;
-  if (pre && (pre.minBeyond20 !== undefined || pre.trend200)) { B20 = bands(c, 20, 2); E200 = c.map(() => NaN); const k2 = 2 / 201; let e = NaN; for (let i = 0; i < n; i++) { e = nn(e) ? e + k2 * (c[i] - e) : c[i]; if (i >= 199) E200[i] = e; } }
+  if (pre && (pre.minBeyond20 !== undefined || pre.trend200 || pre.trueBreak)) { B20 = bands(c, 20, 2); E200 = c.map(() => NaN); const k2 = 2 / 201; let e = NaN; for (let i = 0; i < n; i++) { e = nn(e) ? e + k2 * (c[i] - e) : c[i]; if (i >= 199) E200[i] = e; } }
   if (pre || opt.feat) { const bw = c.map((_, i) => nn(B.up[i]) ? (B.up[i] - B.lo[i]) / B.mid[i] : NaN); rank = new Array(n).fill(NaN); for (let i = 270; i < n; i++) { let b = 0, m = 0; for (let q = i - 250; q < i; q++) if (nn(bw[q])) { m++; if (bw[q] < bw[i]) b++; } rank[i] = m ? b / m : NaN; }
     const dr = pre && pre.durRank !== undefined ? pre.durRank : 0.2; dur = new Array(n).fill(0); for (let i = 1; i < n; i++) dur[i] = rank[i] <= dr ? dur[i - 1] + 1 : 0; }
   /* anti-épuisement (docs/AUTOCRITIQUE_CASSURES.md) : pas d'entrée sur une bougie énorme (> 2,5 ATR), à volume extrême (> 4 × la moyenne 20)
@@ -40,7 +40,8 @@ function trades(k, opt) {
     if (!(A[i] > 0) || !nn(B.up[i - 1])) continue;
     const s = c[i] > B.up[i] && c[i - 1] <= B.up[i - 1] ? 1 : c[i] < B.lo[i] && c[i - 1] >= B.lo[i - 1] ? -1 : 0; if (!s) continue;
     const rk = rank ? rank[i - 1] : null, du = dur ? dur[i - 1] : null, slope = i >= 11 && A[i - 1] > 0 ? s * (B.mid[i - 1] - B.mid[i - 11]) / A[i - 1] : NaN;
-    if (pre && ((pre.antiClimax && !antiOk(i, s)) || (pre.minBeyond20 !== undefined && !(s * (c[i] - (s > 0 ? B20.up[i] : B20.lo[i])) / A[i] >= pre.minBeyond20)) || (pre.trend200 && !(s * (c[i] - E200[i]) > 0)) || (pre.side && s !== pre.side) || (pre.minDur && !(du >= pre.minDur)) || !(rk <= (pre.maxRank ?? 1)) || !(rk >= (pre.minRank ?? 0)) || !(slope >= (pre.minSlope ?? -Infinity)) || !(slope <= (pre.maxSlope ?? Infinity)))) continue;
+    if (pre && ((pre.antiClimax && !antiOk(i, s)) || (pre.trueBreak && !(i >= 5 && s * ((s > 0 ? B.up[i] : B.lo[i]) - (s > 0 ? B.up[i - 5] : B.lo[i - 5])) >= 0 && s * (c[i] - E200[i]) / A[i] < 10)) || (pre.minBeyond20 !== undefined && !(s * (c[i] - (s > 0 ? B20.up[i] : B20.lo[i])) / A[i] >= pre.minBeyond20)) || (pre.trend200 && !(s * (c[i] - E200[i]) > 0)) || (pre.side && s !== pre.side) || (pre.minDur && !(du >= pre.minDur)) || !(rk <= (pre.maxRank ?? 1)) || !(rk >= (pre.minRank ?? 0)) || !(slope >= (pre.minSlope ?? -Infinity)) || !(slope <= (pre.maxSlope ?? Infinity)))) continue;
+    if (opt.accept && !opt.accept(i, s)) continue;   // filtre libre (études)
     const score = botScore(opt.bot, i, s); let mult = 1;
     if (U.filter && score !== null && score < (opt.filterMin ?? -0.05)) continue;
     if (U.size && score !== null) mult = score > 0.1 ? 1.5 : score < 0 ? 0.5 : 1;

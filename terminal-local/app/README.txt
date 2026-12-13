@@ -210,3 +210,8 @@ VERSION V9.16 — FILTRES ISSUS DE L'AUTOCRITIQUE
   (pas d'entrée sur bougie > 2,5 ATR, volume > 4 × la moyenne ou mèche contre le trade > 30 %). Activées dans la stratégie ★ conseillée et
   dans le test de N simulations. Réglages de base : risque 0,75 %, 5 positions. Étude : docs/AUTOCRITIQUE_CASSURES.md.
 - Moteur : mises fixes en dollars (stakeUsd) et risque fixe en dollars (riskUsd) dans la simulation de portefeuille (études de risque).
+
+VERSION V9.17 — FILTRE « VRAIE CASSURE » (2E AUTOCRITIQUE, 200 TRADES REGARDÉS)
+- Nouvelle case « vraie cassure » : pas de cassure due à une bande 65 qui se resserre vers le prix (5 bougies), ni à plus de 10 ATR de
+  l'EMA 200. Activée dans la stratégie ★ conseillée et dans le test de N simulations. Études : docs/AUTOCRITIQUE_CASSURES_2.md,
+  docs/VERIF_REJET_CASSURE.md (ajouter la mèche rejetée ruine le portefeuille).
