@@ -203,6 +203,24 @@
           <label class="bt-small">Tri <select id="stSort"><option value="tIn">plus récents</option><option value="R">meilleurs R</option><option value="pnl">meilleurs résultats</option></select></label><span id="stCount" class="bt-dim bt-small"></span></div>
           <div id="stTrades" class="st-trades"></div></div>
       </div>
+      <div class="bt-card" id="sqCard"><div class="bt-h"><h4>Compressions des bandes (squeeze) : les cas étudiés</h4><span class="bt-dim bt-small">mêmes règles que docs/BOLLINGER_SQUEEZE.md · cliquer une ligne la rejoue dans le graphique principal</span></div>
+        <div class="sq-cfg">
+          <label>Symboles <input id="sqSyms" type="text" style="width:300px"></label>
+          <label>Timeframe <select id="sqTf"><option value="4h">4h</option><option value="1h">1h</option></select></label>
+          <label>Seuil <select id="sqP"><option value="0.05">5 % les plus étroites</option><option value="0.1">10 %</option><option value="0.2">20 %</option></select></label>
+          <label>Historique <select id="sqBars"><option value="5000">5 000 bougies</option><option value="8000">8 000 bougies</option><option value="15000">15 000 bougies</option><option value="40000">40 000 bougies</option></select></label>
+          <label>Frais grosses <input id="sqCostL" type="number" min="0" max="1" step="0.01" style="width:60px"> %</label>
+          <label>Frais petites <input id="sqCostS" type="number" min="0" max="1" step="0.01" style="width:60px"> %</label>
+          <button id="sqRun" class="bt-btn bt-primary">▶ Lister les compressions</button><button id="sqCsv" class="bt-btn">CSV</button>
+        </div>
+        <div class="bt-small bt-dim">Compression : largeur des bandes 20 × 2 sous le centile choisi de ses 250 dernières valeurs (1re bougie seulement, puis attente que la largeur repasse au-dessus de la médiane). « Petite » crypto : moins de 50 M$ échangés par jour en moyenne sur la période (données spot).</div>
+        <div id="sqMsg" class="bt-msg bt-small"></div>
+        <div id="sqSum"></div>
+        <div class="bt-h sq-filters"><div class="seg" id="sqGrp"><button data-v="all" class="on">Toutes</button><button data-v="small">Petites</button><button data-v="large">Grosses</button></div>
+          <label class="bt-small">Marché <select id="sqMk"><option value="">tous</option></select></label>
+          <label class="bt-small">Tri <select id="sqSort"><option value="time">plus récentes</option><option value="amp">plus grand mouvement</option><option value="rank">plus étroites</option></select></label><span id="sqCount" class="bt-dim bt-small"></span></div>
+        <div id="sqList" class="st-trades"></div>
+      </div>
       <div class="bt-foot">Simulation sur données passées : aucun ordre n’est envoyé. Le financement des perpétuels et le glissement sur les gros mouvements ne sont pas comptés.</div>
     </div>
   </section>

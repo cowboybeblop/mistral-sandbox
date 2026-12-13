@@ -55,6 +55,49 @@ function portfolio(markets, opt) {
   return { trades: done, curve, stats: { capital0: cap0, capital: eq, ret: eq / cap0 - 1, maxDD: dd, n, win: n ? wins.length / n : 0, pf: gl > 0 ? gp / gl : (gp > 0 ? Infinity : 0), avgR: Rm, t: sd ? Rm / sd * Math.sqrt(n) : 0, skipped: skipped.full, from: all.length ? all[0].tIn : 0, to: done.length ? done[done.length - 1].tOut : 0 },
     years: Object.entries(years).map(([y, v]) => ({ year: +y, n: v.n, pnl: v.pnl, pct: v.start ? v.pnl / v.start : 0 })) };
 }
-const API = { trades, portfolio, bands, atr, botScore };
+
+/* ---------- Compressions des bandes (squeeze), mêmes règles que study/bollinger_squeeze.js ----------
+   Compression : la largeur des bandes 20 × 2 (en % du prix) passe sous le centile p de ses 250 dernières valeurs ; on garde la 1re bougie,
+   puis plus rien tant que la largeur n'est pas repassée au-dessus du centile 50. Pour chacune : 1re clôture hors bande dans les 50 bougies,
+   amplitude des 20 bougies suivantes en ATR, indices de sens connus à la clôture de la compression, et deux trades (frais compris) :
+   « cassure » = on suit la 1re clôture hors bande (règle de continuation) ; « anticipé » = entrée à la compression dans le sens de la SMA 50,
+   stop 0,5 ATR au-delà de la bande opposée. opt : { p (0.05 | 0.1 | 0.2), cost } */
+function rsi(c, p) { const o = new Array(c.length).fill(NaN); let g = 0, l = 0; for (let i = 1; i < c.length; i++) { const d = c[i] - c[i - 1]; if (i <= p) { g += Math.max(d, 0) / p; l += Math.max(-d, 0) / p; } else { g = (g * (p - 1) + Math.max(d, 0)) / p; l = (l * (p - 1) + Math.max(-d, 0)) / p; } if (i >= p) o[i] = l ? 100 - 100 / (1 + g / l) : 100; } return o; }
+function sma(a, p) { const o = new Array(a.length).fill(NaN); let s = 0; for (let i = 0; i < a.length; i++) { s += a[i]; if (i >= p) s -= a[i - p]; if (i >= p - 1) o[i] = s / p; } return o; }
+function squeezes(k, opt) {
+  const P = opt.p || 0.05, cost = opt.cost === undefined ? 0.0005 : opt.cost;
+  const o = k.map(x => x.open), h = k.map(x => x.high), l = k.map(x => x.low), c = k.map(x => x.close), v = k.map(x => x.volume || 0), tb = k.map(x => x.tbv || 0), n = c.length;
+  const A = atr(h, l, c, 14), B = bands(c, 20, 2), bw = c.map((_, i) => nn(B.up[i]) ? (B.up[i] - B.lo[i]) / B.mid[i] : NaN), S50 = sma(c, 50), RS = rsi(c, 14);
+  const pct = (i) => { let below = 0, m = 0; for (let q = i - 250; q < i; q++) if (nn(bw[q])) { m++; if (bw[q] < bw[i]) below++; } return m ? below / m : NaN; };
+  const amp = (i) => { if (i + 20 >= n) return null; let hi = -Infinity, lo = Infinity; for (let q = i + 1; q <= i + 20; q++) { hi = Math.max(hi, h[q]); lo = Math.min(lo, l[q]); } return (hi - lo) / A[i]; };
+  const firstBreak = (i) => { for (let q = i + 1; q <= Math.min(n - 1, i + 50); q++) { if (c[q] > B.up[q]) return { k: q, s: 1 }; if (c[q] < B.lo[q]) return { k: q, s: -1 }; } return null; };
+  const exitAt = (q, s, px, a, stop) => { const x = stop !== undefined ? (s > 0 ? Math.min(stop, o[q]) : Math.max(stop, o[q])) : c[q]; return { R: (s * (x / px - 1) - 2 * cost) / (a / px), t: k[q].time, px: x }; };
+  function cont(i, s) { const px = c[i], a = A[i], sl = (s > 0 ? l[i] : h[i]) - s * 0.5 * a;
+    for (let q = i + 1; q <= Math.min(n - 1, i + 40); q++) { if (s > 0 ? l[q] <= sl : h[q] >= sl) return Object.assign(exitAt(q, s, px, a, sl), { why: 'stop', sl }); if (s > 0 ? c[q] < B.mid[q] : c[q] > B.mid[q]) return Object.assign(exitAt(q, s, px, a), { why: 'retour à la moyenne', sl }); }
+    return i + 40 < n ? Object.assign(exitAt(i + 40, s, px, a), { why: '40 bougies', sl }) : null; }
+  function anti(i, s) { const px = c[i], a = A[i], sl = (s > 0 ? B.lo[i] : B.up[i]) - s * 0.5 * a; let broke = false;
+    for (let q = i + 1; q <= Math.min(n - 1, i + 60); q++) { if (s > 0 ? l[q] <= sl : h[q] >= sl) return Object.assign(exitAt(q, s, px, a, sl), { why: 'stop', sl });
+      if (s > 0 ? c[q] > B.up[q] : c[q] < B.lo[q]) broke = true;
+      if (s > 0 ? c[q] < B.lo[q] : c[q] > B.up[q]) return Object.assign(exitAt(q, s, px, a), { why: 'cassure inverse', sl });
+      if (broke && (s > 0 ? c[q] < B.mid[q] : c[q] > B.mid[q])) return Object.assign(exitAt(q, s, px, a), { why: 'retour à la moyenne', sl }); }
+    return i + 60 < n ? Object.assign(exitAt(i + 60, s, px, a), { why: '60 bougies', sl }) : null; }
+  const ev = [], ampAll = [], ctl = { pb: [0, 0], rsi: [0, 0], sma: [0, 0], flux: [0, 0] }; let armed = true;   // ctl : mêmes indices à des instants hors compression (témoin)
+  for (let i = 300; i < n; i++) {
+    if (!nn(bw[i]) || !(A[i] > 0)) continue; const q = pct(i);
+    if (i % 5 === 0) { const a = amp(i); if (a !== null) ampAll.push(a); }   // référence : instants quelconques, comme l'étude
+    if (q > 0.5) { armed = true; if (i % 7 === 0) { const br = firstBreak(i); if (br) { let b2 = 0, v2 = 0; for (let z = i - 9; z <= i; z++) { b2 += tb[z]; v2 += v[z]; }
+      const pr = { pb: Math.sign(c[i] - B.mid[i]), rsi: Math.sign(RS[i] - 50), sma: Math.sign(c[i] - S50[i]), flux: v2 > 0 && tb.some(x => x > 0) ? Math.sign(b2 / v2 - 0.5) : 0 };
+      Object.keys(pr).forEach(key => { if (!pr[key]) return; ctl[key][1]++; if (pr[key] === br.s) ctl[key][0]++; }); } } }
+    if (!(armed && q <= P)) continue; armed = false;
+    let bb = 0, vv = 0; for (let z = i - 9; z <= i; z++) { bb += tb[z]; vv += v[z]; }
+    const br = firstBreak(i), sg = Math.sign(c[i] - S50[i]) || 1;
+    ev.push({ i, time: k[i].time, close: c[i], up: B.up[i], lo: B.lo[i], mid: B.mid[i], atr: A[i], bw: bw[i], rank: q,
+      pred: { pb: Math.sign(c[i] - B.mid[i]), rsi: Math.sign(RS[i] - 50), sma: Math.sign(c[i] - S50[i]), flux: vv > 0 && tb.some(x => x > 0) ? Math.sign(bb / vv - 0.5) : 0 },
+      brk: br ? { time: k[br.k].time, side: br.s, bars: br.k - i, price: c[br.k] } : null, amp: amp(i),
+      cont: br ? cont(br.k, br.s) : null, anti: Object.assign({ side: sg }, anti(i, sg) || { R: null }) });
+  }
+  return { events: ev, ctl, ampMedRandom: ampAll.length ? ampAll.slice().sort((a, b) => a - b)[Math.floor(ampAll.length / 2)] : null };
+}
+const API = { trades, portfolio, bands, atr, botScore, squeezes };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.STRAT = API;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -149,3 +149,12 @@ VERSION V9.8 — ONGLET « STRATÉGIE BOLLINGER »
   résultat par année et la liste de tous les trades. Cliquer un trade le rejoue dans le graphique principal (Fibonacci, indicateurs et zones
   restent utilisables ; « Retour au direct » pour reprendre). Export CSV.
 - Résultats mesurés sur archives : docs/STRATEGIE_BOLLINGER.md (study/strategie_bollinger.js).
+
+VERSION V9.9 — COMPRESSIONS DES BANDES (SQUEEZE) DANS L'ONGLET « STRATÉGIE BOLLINGER »
+- Carte « Compressions des bandes (squeeze) : les cas étudiés » : retrouve toutes les compressions avec les règles exactes de l'étude
+  (docs/BOLLINGER_SQUEEZE.md, study/bollinger_squeeze.js) sur les symboles choisis (par défaut les 16 cryptos de l'étude), en 4h ou 1h,
+  seuil 5 / 10 / 20 %. Classement petite / grosse crypto selon le volume moyen (50 M$ par jour), frais différents pour chaque groupe.
+- Tableau de synthèse : mouvement qui suit (comparé à des instants quelconques), côté de la 1re cassure, réussite de chaque indice
+  (%B, RSI, SMA 50, flux acheteur) avec son témoin hors compression, résultats des trades « sur la cassure » et « anticipé ».
+- Liste de toutes les compressions (filtre petites / grosses / marché, tri, export CSV). Cliquer une ligne la rejoue dans le graphique :
+  bandes de Bollinger et leur largeur affichées, marqueurs compression / cassure / sortie, bandes au moment de la compression en lignes.

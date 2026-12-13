@@ -88,5 +88,95 @@
     $('#tabs button[data-t="strat"]').addEventListener('click', () => setTimeout(() => { if (R.res) drawChart(); }, 50));
     msg('Règle : entrée à la 1re clôture hors des bandes de Bollinger, dans le sens de la sortie ; stop de l’autre côté de la bougie de sortie (+ 0,5 ATR) ; sortie au retour de l’autre côté de la moyenne des bandes (40 bougies max). Clique « Lancer la simulation ».');
   });
-  window.STRATUI = { run, state: () => ({ cfg, R }) };
+
+  /* ---------- Compressions des bandes (squeeze) : la liste des cas étudiés, rejouables ---------- */
+  const SQK = 'strat_squeeze_v1', SQD = { syms: 'BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,XRPUSDT,ADAUSDT,ANKRUSDT,CELRUSDT,COTIUSDT,CTSIUSDT,DENTUSDT,HOTUSDT,IOSTUSDT,OGNUSDT,ONEUSDT,SKLUSDT', tf: '4h', p: 0.05, bars: 15000, costL: 0.05, costS: 0.1 };
+  const sq = Object.assign({}, SQD, (() => { try { return JSON.parse(localStorage.getItem(SQK)) || {}; } catch (e) { return {}; } })());
+  const Q = { busy: false, ev: [], mk: [], grp: 'all', sort: 'time', one: '' };
+  const PRN = { pb: 'Prix au-dessus du milieu des bandes', rsi: 'RSI 14 > 50', sma: 'Prix au-dessus de la SMA 50', flux: 'Flux acheteur (10 bougies)' };
+  const sqMsg = (t) => { $('#sqMsg').textContent = t; };
+  async function sqRun() {
+    if (Q.busy) return; Q.busy = true; $('#sqRun').disabled = true;
+    const num = (id, d) => { const v = parseFloat($('#' + id).value); return Number.isFinite(v) ? v : d; };
+    Object.assign(sq, { syms: $('#sqSyms').value, tf: $('#sqTf').value, p: +$('#sqP').value, bars: +$('#sqBars').value, costL: num('sqCostL', 0.05), costS: num('sqCostS', 0.1) });
+    try { localStorage.setItem(SQK, JSON.stringify(sq)); } catch (e) { }
+    try {
+      const syms = sq.syms.split(/[,\s;]+/).map(x => x.trim().toUpperCase()).filter(Boolean); if (!syms.length) throw new Error('aucun symbole');
+      const ev = [], mk = [], now = Date.now() / 1000; let k = 0;
+      for (const sym of syms) {
+        sqMsg(`Téléchargement et analyse ${++k} / ${syms.length} : ${sym} ${sq.tf}…`);
+        let c; try { c = (await D.klinesMany(sym, sq.tf, sq.bars, 'spot')).filter(x => x.time + D.TF[sq.tf] <= now); } catch (e) { mk.push({ sym, err: e.message }); continue; }
+        if (c.length < 400) { mk.push({ sym, err: `historique trop court (${c.length} bougies)` }); continue; }
+        const qv = c.reduce((a, x) => a + x.close * (x.volume || 0), 0) / c.length * 86400 / D.TF[sq.tf], small = qv < 50e6;
+        const r = ST.squeezes(c, { p: sq.p, cost: (small ? sq.costS : sq.costL) / 100 });
+        mk.push({ sym, qv, small, n: r.events.length, ampR: r.ampMedRandom, ctl: r.ctl, from: c[0].time, to: c[c.length - 1].time });
+        r.events.forEach(e => ev.push(Object.assign(e, { sym, tf: sq.tf, small })));
+        await new Promise(r => setTimeout(r, 0));
+      }
+      Q.ev = ev; Q.mk = mk; Q.one = '';
+      const bad = mk.filter(m => m.err);
+      sqMsg(`${ev.length} compressions trouvées sur ${mk.length - bad.length} marché(s)${bad.length ? ` · ignorés : ${bad.map(m => m.sym + ' (' + m.err + ')').join(', ')}` : ''}.`);
+      $('#sqMk').innerHTML = '<option value="">tous</option>' + mk.filter(m => !m.err).map(m => `<option value="${m.sym}">${m.sym} (${m.small ? 'petite' : 'grosse'}, ${m.n})</option>`).join('');
+      sqSummary(); sqList();
+    } catch (e) { console.error(e); sqMsg('Échec : ' + e.message); } finally { Q.busy = false; $('#sqRun').disabled = false; }
+  }
+  const mean = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN, medi = (a) => a.length ? a.slice().sort((x, y) => x - y)[a.length >> 1] : NaN;
+  const tstat = (a) => { if (a.length < 2) return 0; const m = mean(a), sd = Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / (a.length - 1)); return sd ? m / sd * Math.sqrt(a.length) : 0; };
+  const fRr = (a) => a.length ? `${(mean(a) >= 0 ? '+' : '') + mean(a).toFixed(2)} R <small>(t ${tstat(a).toFixed(1)}, ${a.length})</small>` : '—';
+  function sqSummary() {
+    const groups = [['Petites cryptos', Q.ev.filter(e => e.small), Q.mk.filter(m => !m.err && m.small)], ['Grosses cryptos', Q.ev.filter(e => !e.small), Q.mk.filter(m => !m.err && !m.small)], ['Toutes', Q.ev, Q.mk.filter(m => !m.err)]].filter(g => g[1].length);
+    const row = ([nm, E, M]) => {
+      const B = E.filter(e => e.brk), am = medi(E.filter(e => e.amp !== null).map(e => e.amp)), ar = medi(M.map(m => m.ampR).filter(Number.isFinite));
+      const hit = (k) => { const z = B.filter(e => e.pred[k]); return z.length ? (z.filter(e => e.pred[k] === e.brk.side).length / z.length * 100).toFixed(1) + ' %' : '—'; };
+      const ctl = (k) => { let h = 0, t = 0; M.forEach(m => { if (m.ctl) { h += m.ctl[k][0]; t += m.ctl[k][1]; } }); return t ? ` <small class="bt-dim">(témoin ${(h / t * 100).toFixed(1)} %)</small>` : ''; };
+      return `<tr><td>${nm}</td><td>${E.length}</td><td>${am.toFixed(2)} ATR</td><td>${Number.isFinite(ar) ? ar.toFixed(2) + ' ATR' : '—'}</td><td>×${(am / ar).toFixed(2)}</td><td>${(B.filter(e => e.brk.side > 0).length / Math.max(1, B.length) * 100).toFixed(0)} %</td>` +
+        Object.keys(PRN).map(k => `<td>${hit(k)}${ctl(k)}</td>`).join('') + `<td>${fRr(E.filter(e => e.cont).map(e => e.cont.R))}</td><td>${fRr(E.filter(e => e.anti && e.anti.R !== null).map(e => e.anti.R))}</td></tr>`;
+    };
+    $('#sqSum').innerHTML = `<table class="bt-t"><tr><th>Groupe</th><th>Compressions</th><th>Mouvement des 20 bougies suivantes (médiane)</th><th>Instants quelconques (médiane)</th><th>Rapport</th><th>Cassures vers le haut</th>${Object.values(PRN).map(t => `<th>Bon côté : ${t}</th>`).join('')}<th>Trade sur la cassure</th><th>Trade anticipé (sens SMA 50)</th></tr>${groups.map(row).join('')}</table>
+      <div class="bt-small bt-dim">« Bon côté » : part des compressions où l’indice, lu à la clôture de la compression, annonçait le côté de la 1re clôture hors bande. 50 % = pile ou face. Entre parenthèses, le témoin : le même indice lu à des instants hors compression (largeur au-dessus de sa médiane) ; s’il fait aussi bien, ce n’est pas la compression qui informe. Frais comptés dans les R.</div>`;
+  }
+  const sgn = (v) => v > 0 ? '▲' : v < 0 ? '▼' : '·';
+  function sqView() {
+    let E = Q.ev.filter(e => (Q.grp === 'all' || (Q.grp === 'small') === e.small) && (!Q.one || e.sym === Q.one));
+    return E.slice().sort((a, b) => Q.sort === 'amp' ? (b.amp || 0) - (a.amp || 0) : Q.sort === 'rank' ? a.bw - b.bw : b.time - a.time);
+  }
+  function sqList() {
+    $$('#sqGrp button').forEach(b => b.classList.toggle('on', b.dataset.v === Q.grp));
+    const E = sqView(), cell = (e, k) => { const p = e.pred[k]; if (!p || !e.brk) return `<td class="nz">${sgn(p)}</td>`; return `<td class="${p === e.brk.side ? 'ok' : 'ko'}">${sgn(p)}</td>`; };
+    const R = (x) => x && x.R !== null && x.R !== undefined ? `<td class="${x.R >= 0 ? 'up' : 'dn'}">${(x.R >= 0 ? '+' : '') + x.R.toFixed(2)}</td>` : '<td>—</td>';
+    const show = E.slice(0, 1500);
+    $('#sqList').innerHTML = `<table class="bt-t st-tt"><tr><th>Compression (UTC)</th><th>Marché</th><th>Type</th><th>Largeur</th><th>Rang (250 bougies)</th><th>1re cassure</th><th>Après</th><th>Mouvement 20 bougies</th><th title="${PRN.pb}">%B</th><th title="${PRN.rsi}">RSI</th><th title="${PRN.sma}">SMA 50</th><th title="${PRN.flux}">Flux</th><th>R cassure</th><th>R anticipé</th></tr>` +
+      show.map(e => `<tr data-k="${Q.ev.indexOf(e)}" title="Cliquer pour rejouer cette compression dans le graphique principal"><td>${dt(e.time)}</td><td>${e.sym} ${e.tf}</td><td>${e.small ? 'petite' : 'grosse'}</td><td>${(e.bw * 100).toFixed(2).replace('.', ',')} %</td><td>${(e.rank * 100).toFixed(1).replace('.', ',')} %</td>` +
+        (e.brk ? `<td class="${e.brk.side > 0 ? 'up' : 'dn'}">${e.brk.side > 0 ? 'par le haut' : 'par le bas'}</td><td>${e.brk.bars} b.</td>` : '<td class="nz">en cours / aucune</td><td>—</td>') +
+        `<td>${e.amp === null ? '—' : e.amp.toFixed(1) + ' ATR'}</td>${['pb', 'rsi', 'sma', 'flux'].map(k => cell(e, k)).join('')}${R(e.cont)}${R(e.anti)}</tr>`).join('') + '</table>';
+    $('#sqCount').textContent = `${E.length} compressions${E.length > show.length ? ` (${show.length} affichées)` : ''} — ▲▼ : sens annoncé par l’indice, vert s’il a eu raison`;
+  }
+  function sqReplay(e) {
+    const b = $('#tabs button[data-t="chart"]'); if (b) b.click();
+    const ts = D.TF[e.tf], up = e.brk && e.brk.side > 0, end = e.cont ? e.cont.t : e.brk ? e.brk.time : e.time + 20 * ts;
+    const mks = [{ time: e.time, position: 'aboveBar', color: '#f7c948', shape: 'square', text: `Compression : largeur ${(e.bw * 100).toFixed(2)} %, rang ${(e.rank * 100).toFixed(1)} %` }];
+    if (e.brk) mks.push({ time: e.brk.time, position: up ? 'belowBar' : 'aboveBar', color: up ? '#26a69a' : '#ef5350', shape: up ? 'arrowUp' : 'arrowDown', text: `Cassure ${up ? 'haute' : 'basse'} après ${e.brk.bars} b.` });
+    if (e.cont) mks.push({ time: e.cont.t, position: up ? 'aboveBar' : 'belowBar', color: e.cont.R >= 0 ? '#26a69a' : '#ef5350', shape: 'circle', text: `Sortie (${e.cont.why}) ${(e.cont.R >= 0 ? '+' : '') + e.cont.R.toFixed(2)} R` });
+    const pr = Object.keys(PRN).map(k => `${PRN[k]} ${sgn(e.pred[k])}`).join(' · ');
+    CORE.showTrade({ sym: e.sym, tf: e.tf, market: 'spot', tIn: e.time, tOut: Math.max(end, e.time + ts), side: e.brk ? e.brk.side : 1, entry: e.close, exit: e.cont ? e.cont.px : e.close, sl: NaN, pnl: e.cont ? e.cont.R : 0, label: 'compression Bollinger',
+      indicators: { bb: { p: 20, m: 2 }, bbwd: { p: 20, m: 2 } }, markers: mks,
+      lines: [{ price: e.up, color: '#42a5f5', style: 2, title: 'bande haute à la compression' }, { price: e.lo, color: '#42a5f5', style: 2, title: 'bande basse à la compression' }].concat(e.cont ? [{ price: e.cont.sl, color: '#ef5350', style: 0, title: 'stop du trade sur cassure' }] : []),
+      text: `Compression ${e.sym} ${e.tf} le ${dt(e.time)} UTC : largeur ${(e.bw * 100).toFixed(2)} % (rang ${(e.rank * 100).toFixed(1)} % des 250 dernières), ${e.brk ? `1re clôture hors bande ${up ? 'par le HAUT' : 'par le BAS'} ${e.brk.bars} bougie(s) plus tard` : 'pas de cassure dans les données'}${e.amp !== null ? `, mouvement des 20 bougies suivantes ${e.amp.toFixed(1)} ATR` : ''}. Indices à la compression : ${pr}. Bandes de Bollinger 20 × 2 et largeur affichées ; Fibonacci et indicateurs restent utilisables. « Retour au direct » pour quitter.` });
+  }
+  function sqCsv() {
+    if (!Q.ev.length) return;
+    const L = ['compression_utc,marche,timeframe,type,cloture,bande_haute,bande_basse,largeur_pct,rang_pct,cassure_utc,cassure_sens,cassure_apres_bougies,mouvement_20b_atr,indice_pctB,indice_rsi,indice_sma50,indice_flux,R_cassure,sortie_cassure,R_anticipe,sens_anticipe'].concat(sqView().map(e => [dt(e.time), e.sym, e.tf, e.small ? 'petite' : 'grosse', e.close, e.up, e.lo, (e.bw * 100).toFixed(3), (e.rank * 100).toFixed(1), e.brk ? dt(e.brk.time) : '', e.brk ? (e.brk.side > 0 ? 'haut' : 'bas') : '', e.brk ? e.brk.bars : '', e.amp === null ? '' : e.amp.toFixed(2), e.pred.pb, e.pred.rsi, e.pred.sma, e.pred.flux, e.cont ? e.cont.R.toFixed(3) : '', e.cont ? `"${e.cont.why}"` : '', e.anti && e.anti.R !== null ? e.anti.R.toFixed(3) : '', e.anti ? e.anti.side : ''].join(',')));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([L.join('\n')], { type: 'text/csv' })); a.download = `compressions_bollinger_${sq.tf}.csv`; a.click();
+  }
+  function sqInit() {
+    if (!$('#sqCard')) return;
+    $('#sqSyms').value = sq.syms; $('#sqTf').value = sq.tf; $('#sqP').value = String(sq.p); $('#sqBars').value = String(sq.bars); $('#sqCostL').value = sq.costL; $('#sqCostS').value = sq.costS;
+    $('#sqRun').onclick = sqRun; $('#sqCsv').onclick = sqCsv;
+    $$('#sqGrp button').forEach(b => b.onclick = () => { Q.grp = b.dataset.v; sqList(); });
+    $('#sqMk').onchange = (e) => { Q.one = e.target.value; sqList(); }; $('#sqSort').onchange = (e) => { Q.sort = e.target.value; sqList(); };
+    $('#sqList').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-k]'); if (tr) sqReplay(Q.ev[+tr.dataset.k]); });
+    sqMsg('Clique « Lister les compressions » : le terminal télécharge l’historique de chaque symbole (spot) et retrouve toutes les compressions avec les règles de l’étude.');
+  }
+  window.addEventListener('load', sqInit);
+  window.STRATUI = { run, sqRun, state: () => ({ cfg, R, Q }) };
 })();

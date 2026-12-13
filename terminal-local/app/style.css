@@ -271,3 +271,10 @@ span.bt-side{font-weight:700;font-size:11px;padding:2px 8px;border-radius:5px}sp
 .st-tt tr[data-k]{cursor:pointer}.st-tt tr[data-k]:hover td{background:#1f2538}
 #stTfs .bt-ck{display:inline-flex;margin-right:6px}
 @media(max-width:1100px){.st-cols{grid-template-columns:1fr}}
+/* compressions Bollinger (onglet Stratégie Bollinger) */
+.sq-cfg{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:6px 0}
+.sq-cfg label{display:flex;gap:6px;align-items:center;font-size:12px}
+.sq-filters{margin-top:8px}
+#sqList td.ok{color:#26a69a}#sqList td.ko{color:#ef5350}#sqList td.nz{color:#8a93a8}
+#sqSum table{margin-top:6px}
+#sqList tr[data-k]{cursor:pointer}

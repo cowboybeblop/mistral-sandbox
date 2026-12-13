@@ -593,6 +593,7 @@ function evMarkerList() {
   }
   if (evState.gen) {                       // replay d'un trade quelconque (onglet Stratégie Bollinger…)
     const g = evState.gen, long = g.side > 0, bar = (t) => Math.floor(t / D.TF[S.tf]) * D.TF[S.tf];
+    if (g.markers) return g.markers.map(m => Object.assign({}, m, { time: bar(m.time) })).sort((x, y) => x.time - y.time);
     return [{ time: bar(g.tIn), position: long ? 'belowBar' : 'aboveBar', color: '#4fc3f7', shape: long ? 'arrowUp' : 'arrowDown', text: (long ? 'Achat ' : 'Vente ') + fmt.p(g.entry) },
       { time: bar(g.tOut), position: long ? 'aboveBar' : 'belowBar', color: g.pnl >= 0 ? UP : DN, shape: 'circle', text: 'Sortie ' + fmt.p(g.exit) + (g.R !== undefined ? ` (${g.R >= 0 ? '+' : ''}${g.R.toFixed(2)} R)` : '') }];
   }
@@ -688,12 +689,14 @@ async function showTrade(tr) {
   syncMarketBtn(); $$('#tfs button').forEach(b => b.classList.toggle('on', b.dataset.tf === tr.tf));
   const ts = D.TF[tr.tf], before = 150, after = 60, total = Math.min(6000, Math.round((tr.tOut - tr.tIn) / ts) + before + after + 5);
   try { T.cs = await D.klinesMany(tr.sym, tr.tf, total, S.market, (tr.tOut + after * ts) * 1000); } catch (e) { banner('Chargement impossible : ' + e.message); return; }
+  if (tr.indicators) { Object.entries(tr.indicators).forEach(([id, P]) => { if (!REG.some(d => d.id === id)) return; S.params[id] = Object.assign({}, S.params[id] || {}, P); if (!S.active.includes(id)) S.active.push(id); }); save(); const ni = $('#nInd'); if (ni) ni.textContent = S.active.length; }
   T.der = null; evState = { gen: tr }; rebuild();
   const line = (price, color, style, title) => { if (Number.isFinite(price)) evLines.push(candleSeries.createPriceLine({ price, color, lineWidth: 1, lineStyle: style, axisLabelVisible: true, title })); };
-  line(tr.entry, '#4fc3f7', 2, 'entrée'); line(tr.sl, DN, 0, 'stop initial'); if (tr.tp) line(tr.tp, UP, 0, 'objectif'); line(tr.exit, tr.pnl >= 0 ? UP : DN, 2, 'sortie');
+  if (tr.lines) tr.lines.forEach(l => line(l.price, l.color, l.style || 0, l.title));
+  else { line(tr.entry, '#4fc3f7', 2, 'entrée'); line(tr.sl, DN, 0, 'stop initial'); if (tr.tp) line(tr.tp, UP, 0, 'objectif'); line(tr.exit, tr.pnl >= 0 ? UP : DN, 2, 'sortie'); }
   const bar = (t) => Math.floor(t / ts) * ts, iA = T.cs.findIndex(c => c.time === bar(tr.tIn)), iX = T.cs.findIndex(c => c.time === bar(tr.tOut));
   if (iA >= 0) chart.timeScale().setVisibleLogicalRange({ from: Math.max(-5, iA - 60), to: (iX >= 0 ? iX : iA) + 25 });
-  banner(`Replay ${tr.label || 'trade'} : ${tr.side > 0 ? 'ACHAT' : 'VENTE'} ${tr.sym} ${tr.tf} le ${fmt.dt(tr.tIn * 1000)} UTC à ${fmt.p(tr.entry)}, stop initial ${fmt.p(tr.sl)}, sortie le ${fmt.dt(tr.tOut * 1000)} UTC à ${fmt.p(tr.exit)}${tr.why ? ' (' + tr.why + ')' : ''}${tr.R !== undefined ? `, ${tr.R >= 0 ? '+' : ''}${tr.R.toFixed(2)} R` : ''}. Fibonacci, indicateurs et zones restent utilisables. Le direct est coupé : « Retour au direct » pour reprendre.`);
+  if (tr.text) banner(tr.text); else banner(`Replay ${tr.label || 'trade'} : ${tr.side > 0 ? 'ACHAT' : 'VENTE'} ${tr.sym} ${tr.tf} le ${fmt.dt(tr.tIn * 1000)} UTC à ${fmt.p(tr.entry)}, stop initial ${fmt.p(tr.sl)}, sortie le ${fmt.dt(tr.tOut * 1000)} UTC à ${fmt.p(tr.exit)}${tr.why ? ' (' + tr.why + ')' : ''}${tr.R !== undefined ? `, ${tr.R >= 0 ? '+' : ''}${tr.R.toFixed(2)} R` : ''}. Fibonacci, indicateurs et zones restent utilisables. Le direct est coupé : « Retour au direct » pour reprendre.`);
   const b = $('#evBack'); if (b) b.hidden = false;
 }
 
