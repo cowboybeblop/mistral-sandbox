@@ -80,3 +80,12 @@ Premier lancement de la sélection 2020-2023 (après correction d'un écart au p
 2. **« Positif sans les 5 % meilleurs trades »** : plus strict que le garde-fou des études Bollinger (« pas plus fragile que le bot »). Remplacé par : R moyen sans les 5 % meilleurs trades ≥ celui de la cassure de Bollinger 4h du bot sur la même période.
 
 Les autres critères ne changent pas. Les 16 réglages déjà lancés sont rejugés avec ces deux critères ; c'est un **repêchage** sur des données déjà vues, donc la validation 2024-2025 (toujours jamais lancée) et le test final restent les seuls juges. Si plusieurs réglages d'une même règle passent, on retient le réglage par défaut s'il passe, sinon celui au meilleur MAR, et on le dit.
+
+## Ajout du 13 décembre 2026 (3) — nouvelle hypothèse « R1 achats », née de la validation, jugée seulement sur des données jamais vues
+
+En validation 2024-2025, R1 (stop au bas de la bougie) a échoué (−0,04 R), mais ses achats sont restés positifs (+0,30 R, 117 trades) alors que ses ventes se sont effondrées. L'idée « R1 en achats seulement » vient donc de la validation : elle ne peut être jugée **ni sur 2020-2023 ni sur 2024-2025 top 30**.
+
+- **Règle** : R1 avec stop au bas de la bougie, achats seulement ; tout le reste inchangé (corps 3-6 ATR, mèche haute ≤ 20 %, clôture au-dessus du plus haut des 20 bougies précédentes, au-dessus de l'EMA 200, stop suiveur sur les 10 dernières bougies, 60 bougies max, frais OKX + glissement).
+- **Jugée une seule fois sur** : top 30 2026 et cryptos n° 31-100 2024-2026.
+- **Critère** : R moyen > 0 sur **chacun** des deux ensembles. On publie aussi t, le jumeau au hasard, le portefeuille et la comparaison avec la cassure de Bollinger, sans qu'ils décident.
+- Si elle passe : variante du bot fictif à suivre en direct, pas un remplacement. Si elle échoue : abandon, sans retouche.
