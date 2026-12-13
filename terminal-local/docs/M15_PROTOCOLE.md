@@ -62,3 +62,7 @@ Brouillon de 4 règles (T1 bougie forte dans la double tendance, A1 ABCD confirm
 5. **Voisin ajouté à T1** : même signal, entrée par ordre limite au milieu du corps de la bougie forte (maker 0,08 %, exécuté seulement si le prix dépasse le niveau, valable 16 bougies), stop à l'autre extrême.
 
 Les règles finales et leur réglage seront écrites dans l'ajout (2), après les contre-épreuves et avant tout backtest.
+
+## Ajout du 13 décembre 2026 (2) — résultat des contre-épreuves : aucune règle à backtester
+
+`M15_CONTRE_EPREUVES.md` : T1, A1 et P1 ne remplissent pas les conditions fixées dans l'ajout (1) (A2 avait déjà été supprimée). **La phase 2 n'est pas lancée.** Aucune règle n'a été backtestée en sélection, et la validation 2024-2025 et le test final (2026, n° 31-100) n'ont pas été regardés pour cette étude : ils restent disponibles. Le moteur de phase 2 écrit à l'avance (`study/m15_strategies.js`, commité avant le gel et jamais lancé) est retiré du dépôt pour ne pas laisser un script incomplet (il attendait un fichier de règles qui n'existe pas).
