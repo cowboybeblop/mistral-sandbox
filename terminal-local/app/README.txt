@@ -215,3 +215,8 @@ VERSION V9.17 — FILTRE « VRAIE CASSURE » (2E AUTOCRITIQUE, 200 TRADES REGARD
 - Nouvelle case « vraie cassure » : pas de cassure due à une bande 65 qui se resserre vers le prix (5 bougies), ni à plus de 10 ATR de
   l'EMA 200. Activée dans la stratégie ★ conseillée et dans le test de N simulations. Études : docs/AUTOCRITIQUE_CASSURES_2.md,
   docs/VERIF_REJET_CASSURE.md (ajouter la mèche rejetée ruine le portefeuille).
+
+VERSION V9.18 — CORRÉLATION AVEC BTC
+- Case « Protection BTC » (Stratégie Bollinger) : pour une crypto corrélée à BTC (> 0,6 sur 180 bougies), sortie d'un trade déjà gagnant quand
+  BTC fait −1,5 ATR contre le trade sur 6 bougies. Même résultat environ, pire baisse 25 % → 16 % (docs/CORRELATION_BTC.md). BTC est
+  téléchargé automatiquement pour chaque timeframe.

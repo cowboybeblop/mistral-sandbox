@@ -54,6 +54,7 @@ function trades(k, opt) {
       if (EX !== 'bandClose' || be) { if (s > 0 ? l[j] <= sl : h[j] >= sl) { x = s > 0 ? Math.min(sl, o[j]) : Math.max(sl, o[j]); why = be && s * (sl - fee) <= 0 ? 'stop au point mort après frais' : EX === 'band' ? 'bande opposée touchée' : EX === 'trail' && sl !== sl0 ? 'stop suiveur (3 ATR)' : 'stop'; break; } }
       if (EX === 'trail') { best = s > 0 ? Math.max(best, c[j]) : Math.min(best, c[j]); const ns = best - s * 3 * A[j]; if (s * (ns - sl) > 0) sl = ns; }
       if (EX === 'mid' && (s > 0 ? c[j] < B.mid[j] : c[j] > B.mid[j])) { x = c[j]; why = 'retour à la moyenne des bandes'; break; }
+      if (opt.exitFn && opt.exitFn(j, s, i)) { x = c[j]; why = opt.exitWhy || 'signal de sortie'; break; }   // sortie libre (études)
       if (EX === 'bandClose') { const lv = opt.ratchet ? (s * (opp(j) - sl) > 0 ? opp(j) : sl) : opp(j); if (opt.ratchet) sl = lv; if (s > 0 ? c[j] < lv : c[j] > lv) { x = c[j]; why = 'clôture au-delà de la bande opposée'; break; } }
       if (U.be && !be && s * (c[j] - px) >= a) { be = true; if (s * (fee - sl) > 0) sl = fee; }
     }
@@ -87,6 +88,17 @@ function portfolio(markets, opt) {
     years: Object.entries(years).map(([y, v]) => ({ year: +y, n: v.n, pnl: v.pnl, pct: v.start ? v.pnl / v.start : 0 })) };
 }
 
+/* Protection BTC (docs/CORRELATION_BTC.md) : pour une crypto corrélée à BTC (> 0,6 sur 180 bougies), sortie à la clôture quand BTC a fait
+   −1,5 ATR contre le trade sur 6 bougies ET que le trade est déjà gagnant. Renvoie une fonction exitFn pour trades(). */
+function btcGuard(k, btc) {
+  if (!btc || !btc.length) return null;
+  const bt = new Map(btc.map((x, i) => [x.time, i])), bc = btc.map(x => x.close), bA = atr(btc.map(x => x.high), btc.map(x => x.low), bc, 14), n = k.length, W = 180, corr = new Array(n).fill(NaN);
+  let sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0; const q = [];
+  for (let i = 1; i < n; i++) { const b = bt.get(k[i].time); if (!b) continue; const x = Math.log(k[i].close / k[i - 1].close), y = Math.log(bc[b] / bc[b - 1]); q.push([x, y]); sx += x; sy += y; sxx += x * x; syy += y * y; sxy += x * y;
+    if (q.length > W) { const [ox, oy] = q.shift(); sx -= ox; sy -= oy; sxx -= ox * ox; syy -= oy * oy; sxy -= ox * oy; }
+    if (q.length === W) { const cv = sxy / W - sx * sy / W / W, vx = sxx / W - sx * sx / W / W, vy = syy / W - sy * sy / W / W; corr[i] = vx > 0 && vy > 0 ? cv / Math.sqrt(vx * vy) : NaN; } }
+  return (j, s, i) => { if (!(corr[j] > 0.6) || !(s * (k[j].close - k[i].close) > 0)) return false; const b = bt.get(k[j].time); return b !== undefined && b >= 6 && s * (bc[b] - bc[b - 6]) / bA[b] < -1.5; };
+}
 /* ---------- Compressions des bandes (squeeze), mêmes règles que study/bollinger_squeeze.js ----------
    Compression : la largeur des bandes 20 × 2 (en % du prix) passe sous le centile p de ses 250 dernières valeurs ; on garde la 1re bougie,
    puis plus rien tant que la largeur n'est pas repassée au-dessus du centile 50. Pour chacune : 1re clôture hors bande dans les 50 bougies,
@@ -156,6 +168,6 @@ function squeezeBreaks(k, opt) {
   }
   return ev;
 }
-const API = { trades, portfolio, bands, atr, botScore, squeezes, squeezeBreaks };
+const API = { trades, portfolio, bands, atr, botScore, squeezes, squeezeBreaks, btcGuard };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.STRAT = API;
 })(typeof window !== 'undefined' ? window : globalThis);
