@@ -44,7 +44,8 @@ function waveList(P) {
   const out = [], fam = [['ABC', ZC.detectABC(P, TOL)], ['ABCD', ZC.detectABCD(P, TOL)], ['XABCD', ZC.detectHarmonic(P, TOL)], ['WXY', ZC.detectWXY(P, TOL)], ['IMP', ZC.detectImpulse(P, TOL)], ['TRI', ZC.detectTriangle(P, TOL)]];
   // CORRECTION (regard vers l'avenir du détecteur) : detectWXY n'étiquette « WXY » que si les 4 pivots SUIVANTS ne forment pas une triple correction.
   // Ici, toute double correction existe dès la confirmation de Y : on ajoute la version double de chaque triple, et les deux sont comptées à leur propre confirmation.
-  fam[3][1] = fam[3][1].concat(fam[3][1].filter(w => w.n === 12).map(w => Object.assign({}, w, { n: 8, name: w.name.replace('WXYXZ', 'WXY'), pts: w.pts.slice(0, 7) })));
+  // (detectWXY est corrigé depuis : il rend déjà chaque double correction ; on n'ajoute donc que celles qui manqueraient, pour donner le même résultat avec l'ancienne et la nouvelle version)
+  { const have = new Set(fam[3][1].filter(w => w.n === 8).map(w => w.k)); fam[3][1] = fam[3][1].concat(fam[3][1].filter(w => w.n === 12 && !have.has(w.k)).map(w => Object.assign({}, w, { n: 8, name: w.name.replace('WXYXZ', 'WXY'), pts: w.pts.slice(0, 7) }))); }
   for (const [f, L] of fam) for (const w of L) { const a = annonce(w, P); if (!nn(a.conf)) continue; out.push(Object.assign(w, { fam: f, d: a.d, conf: a.conf, lastP: a.last, nm: f === 'XABCD' ? w.name.split(' ')[0] : f === 'WXY' && w.n === 12 ? 'WXYXZ' : f })); }
   return out;
 }

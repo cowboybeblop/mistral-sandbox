@@ -76,7 +76,10 @@ function detectHarmonic(P, tol, names) {
   }
   return out;
 }
-/* Double et triple corrections. W = ABC sur p[k..k+3] (avec mouvement précédent), X = retour de 38 – 100 % de W, Y = ABC qui rejoint ou dépasse la fin de W. */
+/* Double et triple corrections. W = ABC sur p[k..k+3] (avec mouvement précédent), X = retour de 38 – 100 % de W, Y = ABC qui rejoint ou dépasse la fin de W.
+   CAUSAL : la double correction WXY est toujours rendue, dès que Y est confirmé. Avant (corrigé le 13/12/2026), elle n'était rendue que si les 4 pivots SUIVANTS
+   ne formaient pas une triple correction : l'étiquette dépendait de l'avenir (motif « WXY » de l'historique faussement bon : +0,94 ATR au lieu de +0,11, docs/M15_OBSERVATION.md).
+   La triple correction WXYXZ est rendue EN PLUS, comme un motif à part, quand X2 et Z sont confirmés. Pour l'affichage, recent() garde alors la plus complète. */
 function detectWXY(P, tol) {
   const out = []; for (let k = 0; k + 7 < P.length; k++) {
     const w = abcAt(P, k, tol, true); if (!w) continue; const sa = w.sa, p0 = P[k].price, p3 = P[k + 3].price, p4 = P[k + 4].price, W = A_(p3 - p0), x = A_(p4 - p3) / W;
@@ -85,8 +88,8 @@ function detectWXY(P, tol) {
     const base = { dir: sa, k, start: k }, pts = [[k + 1, 'a'], [k + 2, 'b'], [k + 3, 'W'], [k + 4, 'X'], [k + 5, 'a'], [k + 6, 'b'], [k + 7, 'Y']];
     let triple = null; if (k + 11 < P.length) { const p8 = P[k + 8].price, Y = A_(p7 - p0), x2 = A_(p8 - p7) / Y, z = abcAt(P, k + 8, tol, false);
       if (z && z.sa === sa && sg(p8 - p7) === -sa && inR(x2, 0.382, 1.0, tol) && sa * (P[k + 11].price - p7) >= -tol * Y) triple = pts.concat([[k + 9, 'a'], [k + 10, 'b'], [k + 11, 'Z']]).map(q => q); if (triple) triple.splice(7, 0, [k + 8, 'X']); }
+    out.push(Object.assign({ type: 'WXY', name: `Correction WXY ${sa > 0 ? '↑' : '↓'}`, n: 8, pts }, base));
     if (triple) out.push(Object.assign({ type: 'WXY', name: `Correction WXYXZ ${sa > 0 ? '↑' : '↓'}`, n: 12, pts: triple }, base));
-    else out.push(Object.assign({ type: 'WXY', name: `Correction WXY ${sa > 0 ? '↑' : '↓'}`, n: 8, pts }, base));
   }
   return out;
 }
