@@ -53,7 +53,8 @@ En validation / test final : mêmes règles, aucune retouche. Si elle échoue, o
 11. **Les yeux ne battent pas le hasard** : sur 40 graphiques coupés au moment de décider (20 vrais départs de mouvement, 20 faux), une lecture experte (tendance, balayage, FVG/OB, Fibonacci, volume) a eu 17/40. Ne jamais valider une idée sur une galerie ; si on veut mesurer l'apport visuel, faire ce test à l'aveugle.
 12. **t gonflé par les cas simultanés** : les cryptos bougent ensemble et les fenêtres se chevauchent ; un t « par trade » de 5 est tombé à −0,7 une fois regroupé par semaine (bougies fortes 15 min). Toujours donner le t sur les sommes hebdomadaires.
 13. **Détecteurs qui repeignent** : `detectWXY` (`app/zones_calc.js`) choisit WXY ou WXYXZ en regardant les 4 pivots suivants ; résultat factice +0,94 ATR (t 8,8) → +0,11 après correction. Corrigé depuis ; `tests/vagues_causalite.js` vérifie, pour tous les détecteurs de vagues, qu'un motif trouvé sur les pivots connus à un instant ne change pas quand les suivants arrivent. Faire ce test pour tout nouveau détecteur.
-14. **Ordre des trades à égalité** : trier par heure d'entrée puis rang de volume, jamais par heure de sortie (ce serait regarder l'avenir).
+14. **Avant d'inverser une stratégie perdante, regarder son résultat AVANT frais** : l'inverse paie les mêmes frais. Seule une stratégie qui perd nettement avant frais peut gagner à l'envers (c'est le cas du retour à la moyenne devenu cassure de Bollinger). Toutes nos stratégies 15 min perdaient à cause des frais, avec un brut de 0 à +0,09 R : les inverser double la perte (`INVERSION.md`).
+15. **Ordre des trades à égalité** : trier par heure d'entrée puis rang de volume, jamais par heure de sortie (ce serait regarder l'avenir).
 
 ## Rendre une règle « botable »
 
