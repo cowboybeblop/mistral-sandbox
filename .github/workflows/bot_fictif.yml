@@ -1,7 +1,15 @@
 name: Bot de trading fictif
 
-# Toutes les heures, 17 minutes après la clôture des bougies (GitHub retarde ou saute souvent les tâches programmées ; un passage manqué ne perd aucun trade : tout est recalculé depuis l'historique) (stratégies 4h et 1h, voir terminal-local/live/config.json).
-# Les tâches programmées de GitHub ne tournent que depuis la branche par défaut (main).
+# Un passage par heure, à la minute 23 (stratégies 4h et 1h et variantes, voir terminal-local/live/config.json ; aucun ordre réel).
+#
+# Pourquoi le bot se relance lui-même : sur ce dépôt, le planificateur de GitHub (« schedule ») n'a jamais déclenché un seul passage
+# (13/12/2026 : 0 passage programmé en plus de 6 h, seulement des lancements manuels). GitHub ne garantit pas les tâches programmées :
+# il les retarde ou les saute. Donc, à la fin de chaque passage, le bot attend la minute 23 de l'heure suivante puis relance ce même
+# workflow (workflow_dispatch avec le jeton du dépôt, ce que GitHub autorise). La planification reste en secours.
+# Garde-fou : avant de se relancer, il vérifie qu'aucun autre passage n'attend déjà ; il n'y a donc jamais plus d'une chaîne.
+# Pour arrêter le bot : désactiver le workflow (onglet Actions > Bot de trading fictif > … > Disable workflow).
+# Pour le redémarrer si la chaîne s'est cassée (passage annulé à la main, panne de GitHub) : Actions > Run workflow.
+# Coût : dépôt public, minutes GitHub Actions gratuites (le passage attend la plupart du temps).
 on:
   schedule:
     - cron: '23 * * * *'
@@ -9,6 +17,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: bot-fictif
@@ -17,7 +26,7 @@ concurrency:
 jobs:
   passage:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,3 +43,20 @@ jobs:
           git commit -m "Bot fictif : passage du $(date -u '+%Y-%m-%d %H:%M') UTC"
           git pull --rebase --autostash
           git push
+      - name: Programmer le passage suivant (minute 23 de l'heure suivante)
+        if: always() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          now=$(date -u +%s); next=$(( now / 3600 * 3600 + 23 * 60 ))
+          while [ "$next" -le $(( now + 120 )) ]; do next=$(( next + 3600 )); done
+          echo "Attente jusqu'à $(date -u -d @$next '+%H:%M') UTC"; sleep $(( next - now ))
+          attente=0
+          for st in queued pending waiting requested; do
+            n=$(gh api "repos/$REPO/actions/workflows/bot_fictif.yml/runs?status=$st&per_page=1" --jq '.total_count' || echo 0)
+            attente=$(( attente + n ))
+          done
+          if [ "$attente" -gt 0 ]; then echo "Un passage attend déjà : pas de relance (une seule chaîne)."; exit 0; fi
+          gh workflow run bot_fictif.yml --ref main -R "$REPO"
+          echo "Passage suivant lancé."
