@@ -1,16 +1,20 @@
 # Bot de trading fictif en direct (GitHub Actions)
 
-Le bot applique la stratégie conseillée du logiciel en **trade fictif** : prix réels de Binance, **aucun ordre réel et aucune clé**. Il tourne sur les serveurs de GitHub toutes les 4 heures, sans ordinateur.
+Le bot applique les deux stratégies conseillées du logiciel, **4h et 1h**, en **trade fictif** : prix réels de Binance, **aucun ordre réel et aucune clé**. Il tourne sur les serveurs de GitHub **toutes les heures**, sans ordinateur. Chaque stratégie a son propre portefeuille fictif de 10 000 $.
 
-## Ce qu’il fait à chaque passage (toutes les 4 h, 7 minutes après la clôture 4h)
+**Tableau de bord en direct :** https://cowboybeblop.github.io/mistral-sandbox/ (page `docs/index.html` du dépôt, données `docs/data/tableau.json` mises à jour à chaque passage).
+
+## Ce qu’il fait à chaque passage (toutes les heures, 7 minutes après la clôture)
 
 1. Il prend le **top 30 du moment** (volume 24 h en USDT). Il écarte les stablecoins, les actions et l’or tokenisés (symboles en « …B » sauf BNB, XAUT, PAXG), les paires à levier, et les cryptos presque pas corrélées à BTC.
 2. Il récupère les 1 000 dernières bougies 4h clôturées de chaque crypto.
-3. Il applique la stratégie avec **le même moteur que le logiciel** (`app/strat_engine.js`) : Bollinger 65 × 2,9, sortie au retour à la moyenne ou après 40 bougies, filtres cassure franche, anti-épuisement et vraie cassure.
+3. Il applique les stratégies avec **le même moteur que le logiciel** (`app/strat_engine.js`) :
+   - **4h** : Bollinger 65 × 2,9, sortie au retour à la moyenne ou après 40 bougies, filtres cassure franche, anti-épuisement, vraie cassure, première cassure (25 bougies) ;
+   - **1h** : Bollinger 260 × 2,9, sortie à la moyenne ou après 160 bougies, stop 2 ATR, mêmes filtres + volume de cassure ≥ 2 ×, première cassure (100 bougies).
 4. Il simule le portefeuille : 10 000 $, risque 0,75 % par trade, 5 positions max, levier max 3, wallet saver 10 %, frais OKX.
 5. Il enregistre dans le dépôt :
    - **`RAPPORT.md`** : capital, wallet saver, positions ouvertes, derniers trades ;
-   - `journal.csv` : tous les trades ;
+   - `journal_4h.csv`, `journal_1h.csv` : tous les trades ;
    - `etat.json` : la mémoire du bot.
 
 ## Le mettre en marche
