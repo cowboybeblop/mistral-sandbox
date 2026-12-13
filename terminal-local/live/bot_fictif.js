@@ -1,5 +1,5 @@
 /* Bot de trading FICTIF en direct (aucun ordre réel, aucune clé) — stratégies Bollinger conseillées en 4h ET en 1h, top 30 du moment.
-   Lancé toutes les heures par GitHub Actions (.github/workflows/bot_fictif.yml), quelques minutes après la clôture des bougies.
+   Lancé toutes les 15 minutes par GitHub Actions (le workflow se relance lui-même) (.github/workflows/bot_fictif.yml), quelques minutes après la clôture des bougies.
    À chaque passage :
      1. liste du top 30 (volume 24 h en USDT, hors stablecoins, actions/or tokenisés, paires à levier, cryptos non corrélées à BTC) ;
      2. pour chaque stratégie de live/config.json (4h, 1h) : 1000 dernières bougies clôturées de chaque crypto suivie ;

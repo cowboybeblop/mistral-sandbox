@@ -1,18 +1,19 @@
 name: Bot de trading fictif
 
-# Un passage par heure, à la minute 23 (stratégies 4h et 1h et variantes, voir terminal-local/live/config.json ; aucun ordre réel).
+# Un passage toutes les 15 minutes, 3 minutes après chaque clôture de bougie 15 min (minutes 03, 18, 33, 48) : stratégies 4h, 1h, 15m expérimental
+# et variantes (terminal-local/live/config.json ; aucun ordre réel). La 4h et la 1h sont recalculées depuis l'historique à chaque passage : rien n'est perdu.
 #
 # Pourquoi le bot se relance lui-même : sur ce dépôt, le planificateur de GitHub (« schedule ») n'a jamais déclenché un seul passage
 # (13/12/2026 : 0 passage programmé en plus de 6 h, seulement des lancements manuels). GitHub ne garantit pas les tâches programmées :
-# il les retarde ou les saute. Donc, à la fin de chaque passage, le bot attend la minute 23 de l'heure suivante puis relance ce même
+# il les retarde ou les saute. Donc, à la fin de chaque passage, le bot attend le créneau suivant (03, 18, 33 ou 48) puis relance ce même
 # workflow (workflow_dispatch avec le jeton du dépôt, ce que GitHub autorise). La planification reste en secours.
 # Garde-fou : avant de se relancer, il vérifie qu'aucun autre passage n'attend déjà ; il n'y a donc jamais plus d'une chaîne.
 # Pour arrêter le bot : désactiver le workflow (onglet Actions > Bot de trading fictif > … > Disable workflow).
 # Pour le redémarrer si la chaîne s'est cassée (passage annulé à la main, panne de GitHub) : Actions > Run workflow.
-# Coût : dépôt public, minutes GitHub Actions gratuites (le passage attend la plupart du temps).
+# Coût : dépôt public, minutes GitHub Actions gratuites (le passage attend la plupart du temps). Environ 96 commits du bot par jour sur main.
 on:
   schedule:
-    - cron: '23 * * * *'
+    - cron: '3,18,33,48 * * * *'
   workflow_dispatch: {}
 
 permissions:
@@ -43,14 +44,14 @@ jobs:
           git commit -m "Bot fictif : passage du $(date -u '+%Y-%m-%d %H:%M') UTC"
           git pull --rebase --autostash
           git push
-      - name: Programmer le passage suivant (minute 23 de l'heure suivante)
+      - name: Programmer le passage suivant (minute 03, 18, 33 ou 48)
         if: always() && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
-          now=$(date -u +%s); next=$(( now / 3600 * 3600 + 23 * 60 ))
-          while [ "$next" -le $(( now + 120 )) ]; do next=$(( next + 3600 )); done
+          now=$(date -u +%s); next=$(( now / 900 * 900 + 3 * 60 ))
+          while [ "$next" -le $(( now + 60 )) ]; do next=$(( next + 900 )); done
           echo "Attente jusqu'à $(date -u -d @$next '+%H:%M') UTC"; sleep $(( next - now ))
           attente=0
           for st in queued pending waiting requested; do

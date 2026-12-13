@@ -1,10 +1,10 @@
 # Bot de trading fictif en direct (GitHub Actions)
 
-Le bot applique les deux stratégies conseillées du logiciel, **4h et 1h**, en **trade fictif** : prix réels de Binance, **aucun ordre réel et aucune clé**. Il tourne sur les serveurs de GitHub **toutes les heures**, sans ordinateur. Chaque stratégie a son propre portefeuille fictif de 10 000 $.
+Le bot applique les deux stratégies conseillées du logiciel, **4h et 1h**, en **trade fictif** : prix réels de Binance, **aucun ordre réel et aucune clé**. Il tourne sur les serveurs de GitHub **toutes les 15 minutes**, sans ordinateur. Chaque stratégie a son propre portefeuille fictif de 10 000 $.
 
 **Tableau de bord en direct :** https://cowboybeblop.github.io/mistral-sandbox/ (page `docs/index.html` du dépôt, données `docs/data/tableau.json` mises à jour à chaque passage).
 
-## Ce qu’il fait à chaque passage (toutes les heures, 7 minutes après la clôture)
+## Ce qu’il fait à chaque passage (toutes les 15 minutes, 3 minutes après la clôture des bougies 15 min)
 
 1. Il prend le **top 30 du moment** (volume 24 h en USDT). Il écarte les stablecoins, les actions et l’or tokenisés (symboles en « …B » sauf BNB, XAUT, PAXG), les paires à levier, et les cryptos presque pas corrélées à BTC.
 2. Il récupère les 1 000 dernières bougies 4h clôturées de chaque crypto.
