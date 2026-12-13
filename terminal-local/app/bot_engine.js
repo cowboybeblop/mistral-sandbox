@@ -319,7 +319,7 @@ function BotEngineFactory() {
     st.mats = st.subsets.map(x => new Mat(x.f.length, n + 16)); for (let i = 0; i < n; i++) pushRow(st, rowOf(F.cols, i, 0, []));
     st.experts.forEach((_, e) => { st.pred[e] = Array.from({ length: HM }, () => []); st.skill[e] = Array.from({ length: HM }, () => ({ n: 0, m: 0, v: 0 })); });
     st.ens = { mu: Array.from({ length: HM }, () => []), p: Array.from({ length: HM }, () => []), sd: Array.from({ length: HM }, () => []) }; st.ensSkill = Array.from({ length: HM }, () => ({ n: 0, m: 0, v: 0 }));
-    st.scen = { mu: Array.from({ length: HM }, () => []) };
+    st.scen = { mu: Array.from({ length: HM }, () => []), hb: [] };
     const d2 = (a, b) => { let x = 0; for (let t = 0; t < HM; t++) x += (a[t] - b[t]) ** 2; return x; };
     for (let i = st.ws; i < n; i++) {
       resolve(st, i);
@@ -328,15 +328,18 @@ function BotEngineFactory() {
       const E = ensemble(st, PP.map(x => ({ mu: x.mu.map(v => fin(v) ? v : 0), p: x.p, sd: x.sd })));
       st.experts.forEach((_, e) => { for (let hh = 0; hh < HM; hh++) st.pred[e][hh].push(PP[e].mu[hh]); });
       for (let hh = 0; hh < HM; hh++) { st.ens.mu[hh].push(E.mu[hh]); st.ens.p[hh].push(E.p[hh]); st.ens.sd[hh].push(E.sd[hh]); }
-      let sm = new Array(HM).fill(0);
+      let sm = new Array(HM).fill(0), hb = [NaN, NaN, NaN, NaN];
       if (P) {
         const w = E.wts[2], e = w.indexOf(Math.max(...w)), paths = P[e].nb.map(j => st.hs.map(h => (st.c[j + h] - st.c[j]) / st.A[j]));
         const ord = paths.map((_, k) => k).sort((a, b) => paths[a][HM - 1] - paths[b][HM - 1]), cent = [0.17, 0.5, 0.83].map(q => paths[ord[Math.floor(q * paths.length)]].slice()), lab = new Array(paths.length).fill(0);
         for (let it = 0; it < 15; it++) { let ch = false; paths.forEach((p, k) => { let b = 0, bd = Infinity; cent.forEach((c, q) => { const dd = d2(p, c); if (dd < bd) { bd = dd; b = q; } }); if (lab[k] !== b) { lab[k] = b; ch = true; } });
           cent.forEach((c, q) => { const mem = paths.filter((_, k) => lab[k] === q); if (mem.length) for (let t = 0; t < HM; t++) c[t] = mem.reduce((a, p) => a + p[t], 0) / mem.length; }); if (!ch) break; }
         const cnt = [0, 1, 2].map(q => lab.filter(x => x === q).length), best = cnt.indexOf(Math.max(...cnt)); sm = cent[best];
+        /* scénarios haut et bas : groupes au mouvement final le plus haut / le plus bas, et leur part des voisins */
+        const ordc = [0, 1, 2].sort((x, y) => cent[y][HM - 1] - cent[x][HM - 1]); hb = [cnt[ordc[0]] / paths.length, cnt[ordc[2]] / paths.length, cent[ordc[0]][HM - 1], cent[ordc[2]][HM - 1]];
       }
       for (let hh = 0; hh < HM; hh++) st.scen.mu[hh].push(sm[hh]);
+      st.scen.hb.push(hb);
     }
     return st;
   }
