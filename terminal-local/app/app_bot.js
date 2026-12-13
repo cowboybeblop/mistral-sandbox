@@ -53,7 +53,7 @@
 
   /* ---------- indicateurs du graphique principal comme expert supplémentaire ---------- */
   function mkX(k) {
-    const tf = R.tfs, col = (f) => k.map(f), X = { cs: k, n: k.length, der: null, tfMin: tf / 60, ppy: 365 * 86400 / tf, o: col(c => c.open), h: col(c => c.high), l: col(c => c.low), c: col(c => c.close), v: col(c => c.volume), t: col(c => c.time), tbv: col(c => c.tbv) };
+    const tf = R.tfs, col = (f) => k.map(f), X = { cs: k, n: k.length, der: CORE.S.sym === R.sym && CORE.S.tf === R.tf ? CORE.T.der : null, tfMin: tf / 60, ppy: 365 * 86400 / tf, o: col(c => c.open), h: col(c => c.high), l: col(c => c.low), c: col(c => c.close), v: col(c => c.volume), t: col(c => c.time), tbv: col(c => c.tbv) };
     X.timeAt = (i) => X.t[0] + i * tf; return X;
   }
   function extSpec() {

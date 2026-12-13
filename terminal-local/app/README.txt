@@ -118,3 +118,11 @@ VERSION V9.2 — PROJECTION RÉANCRÉE
 - Corrections du simulateur après la critique (docs/CRITIQUE_BOT.md, « Suite donnée ») : stop suiveur posé dès l'entrée et déplacé à la clôture,
   validation non rejugée en boucle (seuil durci à chaque jugement), témoin qui reprend les trades du bot à des instants tirés au hasard,
   ajustements en cours de bougie désactivés par défaut (non simulés).
+
+VERSION V9.3 — CARNET ET DÉRIVÉS DONNÉS À LA PRÉDICTION
+- Nouveau groupe d'indicateurs « Carnet et dérivés (direct) » (module app_live_feat.js), utilisable par le mode projection,
+  les variantes et l'expert « indicateurs du graphique » du bot. Bouton « Donner ces données à la prédiction » dans Mode projection.
+- Dérivés avec historique Binance (≈ 500 périodes) : funding, variation de l'open interest, ratio taker, ratio long/short, basis. Utilisables tout de suite.
+- Carnet d'ordres (déséquilibre ±0,25 % et ±1 %, premier niveau, écart) et liquidations : pas d'historique chez Binance, donc mesurés
+  automatiquement chaque seconde pendant que le terminal est ouvert et gardés dans le navigateur. La projection les utilise dès
+  qu'il y a assez de bougies mesurées (≈ 200-250) ; avant, elle les ignore toute seule. Le carnet n'est pas reçu en mode léger (Top 5 / Top 100).

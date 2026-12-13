@@ -296,6 +296,7 @@
   <div class="prow"><label><input type="checkbox" id="pjScen"> Scénarios de bougies</label> <label><input type="checkbox" id="pjProj"> Zones géométriques</label> <label><input type="checkbox" id="pjLab"> lettres</label></div>
   <div class="prow"><label>Seuil ZigZag <input id="pjMult" type="number" value="3" step="0.5" min="0.5" max="20" style="width:50px"> × ATR</label> <label title="Seuil des pivots dans les trajectoires des scénarios">Vagues scénarios <input id="pjThr" type="number" value="1" step="0.5" min="0.3" max="5" style="width:46px"> ATR</label> <label>Tolérance <input id="pjTol" type="number" value="10" min="0" max="40" style="width:46px"> %</label></div>
   <div class="prow"><label><input type="checkbox" id="pjHarm"> Harmoniques (zone D)</label> <label><input type="checkbox" id="pjAbc"> ABC</label> <label><input type="checkbox" id="pjImp"> Impulsion</label> <label><input type="checkbox" id="pjAbcd"> ABCD</label> <label><input type="checkbox" id="pjWxy"> WXY</label> <label><input type="checkbox" id="pjFib"> Fibonacci (replis + extensions)</label></div>
+  <div id="pjLiveFeat" class="prow"></div>
   <div id="pjInfo" class="prow"></div>
 </div>
 
@@ -329,6 +330,7 @@
 <script src="data.js"></script>
 <script src="app_core.js"></script>
 <script src="app_zones.js"></script>
+<script src="app_live_feat.js"></script>
 <script src="app_proj.js"></script>
 <script src="app_keys.js"></script>
 <script src="nav.js"></script>
