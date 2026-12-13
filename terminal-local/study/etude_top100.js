@@ -68,8 +68,9 @@ const L = ['# Étude top 100, frais OKX : stratégie actuelle et « mèche rejet
 /* 1 */
 L.push('## 1. La stratégie actuelle sur le top 100\n', '| Stratégie | BTC | n° 2 à 10 | n° 11 à 30 | n° 31 à 100 |', '|---|---|---|---|---|');
 const B65 = [].concat(...SER.map(X => baseTrades(X, { period: 65, mult: 2.9, exit: 'mid' }))), LC = [].concat(...SER.map(X => baseTrades(X, { period: 20, mult: 2, exit: 'trail', pre: { minDur: 20 } })));
+const B20 = [].concat(...SER.map(X => baseTrades(X, { period: 20, mult: 2.5, exit: 'mid' })));
 const B65now = [].concat(...SER.map(X => baseTrades(X, { period: 65, mult: 2.9, exit: 'mid' }, 'now')));
-L.push(rowB('Bollinger 65 × 2,9, sortie à la moyenne', B65), rowB('Longue compression (≥ 20 b.), laisser courir', LC), rowB('*Bollinger 65 × 2,9 sur le top 100 d’aujourd’hui (biaisé, pour comparer)*', B65now));
+L.push(rowB('Bollinger 20 × 2,5 (d’origine), sortie à la moyenne', B20), rowB('Bollinger 65 × 2,9, sortie à la moyenne', B65), rowB('Longue compression (≥ 20 b.), laisser courir', LC), rowB('*Bollinger 65 × 2,9 sur le top 100 d’aujourd’hui (biaisé, pour comparer)*', B65now));
 process.stderr.write('1 ');
 /* 2 */
 L.push('\n## 2. « Mèche rejetée » : retour vers la moyenne\n', '*Espérance par trade. 1 R = distance entre l’entrée et le stop serré (au-delà de la mèche).*\n', '| Variante | BTC | n° 2 à 10 | n° 11 à 30 | n° 31 à 100 |', '|---|---|---|---|---|');
@@ -92,8 +93,8 @@ if (D15) {
       let got1 = false, part = 0, ret = null; const zEnd = Math.min(q.length - 1, z0 + 40 * 16 - 1);
       for (let z = z0; z <= zEnd; z++) { const [, o_, h_, l_] = q[z];
         if (s > 0 ? l_ <= sl : h_ >= sl) { const leg = s * ((s > 0 ? Math.min(sl, o_) : Math.max(sl, o_)) / px - 1) - cin - TAKER - slip(r); ret = got1 ? part + 0.25 * leg : leg; break; }
-        if (!got1 && (s > 0 ? h_ >= tp1 : l_ <= tp1)) { got1 = true; part = 0.75 * (s * (tp1 / px - 1) - cin - MK); }
-        if (got1 && (s > 0 ? h_ >= tp2 : l_ <= tp2)) { ret = part + 0.25 * (s * (tp2 / px - 1) - cin - MK); break; } }
+        if (!got1 && (s > 0 ? h_ >= tp1 : l_ <= tp1)) { got1 = true; part = 0.75 * (s * (tp1 / px - 1) - cin - MAKER); }
+        if (got1 && (s > 0 ? h_ >= tp2 : l_ <= tp2)) { ret = part + 0.25 * (s * (tp2 / px - 1) - cin - MAKER); break; } }
       if (ret === null) { const leg = s * (q[zEnd][4] / px - 1) - cin - TAKER - slip(r); ret = got1 ? part + 0.25 * leg : leg; }
       real.push(ret / t.stopDist); cons.push(t.R); const ot = To.find(u => u.i === i); if (ot) opt.push(ot.R); }
   }
@@ -106,10 +107,11 @@ const GRID = (title, T) => { L.push(`\n**${title}**\n`, '| Risque / trade | Levi
   for (const risk of [0.5, 1, 2, 3]) L.push(`| ${String(risk).replace('.', ',')} % | ` + [1, 3, 5, 10, 20].map(lev => fP(PF(T, { risk, lev, maxPos: 5 }))).join(' | ') + ' |'); };
 const top30 = (T) => T.filter(t => t.rank && t.rank <= 30);
 GRID('Bollinger 65 × 2,9 — BTC et top 30, 5 positions max', top30(B65));
+GRID('Bollinger 20 × 2,5 — BTC et top 30, 5 positions max', top30(B20));
 GRID('Mèche rejetée 20 × 2 + retournement — BTC et top 30, 5 positions max', top30(V['20 × 2 + **retournement** si le stop est touché']));
 GRID('Mèche rejetée 20 × 2, stop fixe (sans retournement) — BTC et top 30, 5 positions max', top30(V['Bandes 20 × 2, stop fixe']));
 L.push('\n**Avant / après juillet 2024 (risque 1 %, levier 5, 5 positions max)**\n', '| Stratégie | Univers | Avant juillet 2024 | Après |', '|---|---|---|---|');
-for (const [nm, T] of [['Bollinger 65 × 2,9', B65], ['Longue compression', LC], ['Mèche rejetée 20 × 2', V['Bandes 20 × 2, stop fixe']], ['Mèche rejetée 20 × 2 + retournement', V['20 × 2 + **retournement** si le stop est touché']]])
+for (const [nm, T] of [['Bollinger 20 × 2,5', B20], ['Bollinger 65 × 2,9', B65], ['Longue compression', LC], ['Mèche rejetée 20 × 2', V['Bandes 20 × 2, stop fixe']], ['Mèche rejetée 20 × 2 + retournement', V['20 × 2 + **retournement** si le stop est touché']]])
   for (const [un, f] of [['BTC + top 10', t => t.rank <= 10], ['top 30', t => t.rank <= 30], ['top 100', t => t.rank <= 100]])
     L.push(`| ${nm} | ${un} | ${fP(PF(T.filter(t => f(t) && t.tIn < SPLIT), { risk: 1, lev: 5, maxPos: 5 }))} | ${fP(PF(T.filter(t => f(t) && t.tIn >= SPLIT), { risk: 1, lev: 5, maxPos: 5 }))} |`);
 fs.writeFileSync(OUT, L.join('\n') + '\n'); console.log(L.join('\n'));

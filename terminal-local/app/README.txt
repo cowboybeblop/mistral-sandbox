@@ -198,3 +198,9 @@ VERSION V9.14 — WALLET SAVER ET SIMULATIONS DE GESTION DU RISQUE
   risque tirée au hasard (risque 0,25 à 5 %, levier 1 à 20, 1 à 10 positions ; wallet saver 0 à 50 % si « automatique »). Classement prudent
   (croissance ÷ pire baisse) ou par total final ; tes réglages actuels sont toujours dans la liste ; colonne « Après juillet 2024 » ;
   cliquer une ligne applique ses réglages.
+
+VERSION V9.15 — CORRECTION DU PORTEFEUILLE MULTI-CRYPTOS
+- Correction d'un biais : quand plusieurs marchés donnaient un signal sur la même bougie, la simulation servait d'abord les trades qui
+  finissaient le plus vite (souvent des stops), ce qui utilisait le futur et favorisait les perdants. À égalité, ordre par rang de volume puis
+  par nom. Effet négligeable avec 2 à 4 marchés, important avec beaucoup de symboles (onglet Stratégie Bollinger, tableau par année).
+- Étude top 100 avec frais OKX : docs/ETUDE_TOP100_OKX.md (la stratégie marche sur BTC + top 30, pas au-delà ; « mèche rejetée » perdante).

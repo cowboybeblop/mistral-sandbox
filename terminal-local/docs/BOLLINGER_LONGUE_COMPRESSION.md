@@ -4,14 +4,16 @@ Cryptos d’origine (où la piste a été trouvée) : BTCUSDT, ETHUSDT, SOLUSDT,
 
 Règle : 1re clôture hors des bandes alors que leur largeur est restée dans les 20 % les plus serrées de ses 250 dernières valeurs pendant au moins N bougies. Entrée à cette clôture, stop initial de l’autre côté de la bougie + 0,5 ATR (= 1 R). Sortie « moyenne » : clôture de l’autre côté de la moyenne des bandes (40 bougies max). Sortie « courir » : stop suiveur à 3 ATR de la meilleure clôture (100 bougies max). Un trade à la fois par crypto, frais compris.
 
-## En bref
+## En bref (corrigé)
 
-1. **La piste se confirme sur 13 cryptos jamais utilisées.** Les cassures après au moins 20 bougies de bandes serrées font +0,28 R par trade avant juillet 2024 et +0,25 R après (sortie à la moyenne), ou +0,49 puis +0,39 R en laissant courir. Les cassures ordinaires des mêmes cryptos ne font que +0,08 et +0,06 R. En laissant courir, 12 cryptos sur 13 sont positives.
-2. **« Surtout vers le haut » ne se confirme pas.** Sur les nouvelles cryptos, les achats ne marchent qu’après 2024 et les ventes qu’avant. C’est le climat du marché (haussier ou baissier), pas une règle stable : on garde les deux sens.
-3. **20 bougies est le bon seuil.** À 10 bougies, l’effet est faible et le portefeuille perd après 2024. À 30 bougies, il reste positif mais avec trop peu de cas pour être fiable.
-4. **En portefeuille (19 cryptos, 4h), « laisser courir » donne la courbe la plus régulière** : +606 % avant juillet 2024 et +42 % après, pire baisse 24 à 28 %. Toutes les années sont positives sauf 2025 (−9 %). La zone 65 × 2,9 avec sortie à la moyenne est aussi très solide (positive chaque année de 2018 à 2026 sur ces 19 cryptos, dont 13 jamais utilisées pour la choisir). **La continuation d’origine 20 × 2,5 sur toutes les cassures perd en 2022, 2023, 2025 et 2026 : c’est elle qui rend la stratégie perdante après 2024.**
+> **Correction :** la 1re version de ce rapport avait un biais dans la simulation de portefeuille. Quand plusieurs cryptos donnaient un signal sur la même bougie, les trades les plus courts (souvent des stops) passaient en premier. Les tableaux du § 3 sont recalculés. Les § 1 et 2 (trade par trade) n’étaient pas touchés.
 
-Limites : les cryptos choisies sont toujours cotées en 2026 (biais du survivant). Le levier, le financement et le glissement sur les gros mouvements ne sont pas comptés. Il y a environ 30 à 90 trades par an sur 19 cryptos, donc une année peut être mauvaise par hasard.
+1. **La piste se confirme sur 13 cryptos jamais utilisées** : +0,28 puis +0,25 R par trade avec sortie à la moyenne, et +0,49 puis +0,39 R en laissant courir, contre +0,08 et +0,06 R pour les cassures ordinaires. 12 cryptos sur 13 sont positives en laissant courir.
+2. **« Surtout vers le haut » ne se confirme pas** : ça dépend du climat du marché, on garde les deux sens.
+3. **20 bougies est le bon seuil** (à 10, le portefeuille perd après 2024).
+4. **Portefeuille 19 cryptos, après correction** : longue compression en laissant courir +621 % puis +55 % (baisse 24 à 27 %) ; zone 65 × 2,9 +1 386 % puis +109 % (baisse 20 à 31 %) ; **la continuation d’origine 20 × 2,5 est en fait positive chaque année** (+2 746 % puis +294 %, baisse 32 à 36 %), contrairement à ce que disait la 1re version. Avec des frais plus élevés (OKX, voir docs/ETUDE_TOP100_OKX.md), 20 × 2,5 devient trop juste et 65 × 2,9 reste la meilleure.
+
+Limites : cryptos toujours cotées en 2026 (biais du survivant), frais de 0,05 % (0,1 % pour les petites).
 
 ## 1. Espérance par trade
 
@@ -62,18 +64,18 @@ Capital 10 000 $, risque 1 % par trade, levier max 5, 4 positions simultanées m
 
 | Stratégie | Avant juillet 2024 | Après juillet 2024 |
 |---|---|---|
-| Continuation actuelle 20 × 2,5, sortie moyenne (toutes les cassures) | 2217 trades · +0.05 R (t 1.2) · +70 % · pire baisse 71 % | 1010 trades · +0.07 R (t 0.8) · +13 % · pire baisse 54 % |
-| Zone 65 × 2,9, sortie moyenne | 945 trades · +0.31 R (t 3.7) · +1027 % · pire baisse 39 % | 384 trades · +0.16 R (t 1.4) · +59 % · pire baisse 26 % |
-| **Longue compression ≥ 20 b., 20 × 2, sortie moyenne** | 544 trades · +0.23 R (t 2.2) · +192 % · pire baisse 21 % | 222 trades · +0.25 R (t 1.5) · +45 % · pire baisse 27 % |
-| **Longue compression ≥ 20 b., 20 × 2, laisser courir** | 499 trades · +0.47 R (t 3.5) · +606 % · pire baisse 28 % | 201 trades · +0.22 R (t 1.3) · +42 % · pire baisse 24 % |
-| Longue compression ≥ 10 b., 20 × 2, laisser courir | 1036 trades · +0.20 R (t 2.7) · +412 % · pire baisse 55 % | 453 trades · -0.08 R (t -1.1) · -35 % · pire baisse 54 % |
+| Continuation actuelle 20 × 2,5, sortie moyenne (toutes les cassures) | 2134 trades · +0.19 R (t 4.4) · +2746 % · pire baisse 36 % | 961 trades · +0.20 R (t 2.3) · +294 % · pire baisse 32 % |
+| Zone 65 × 2,9, sortie moyenne | 934 trades · +0.34 R (t 4.1) · +1386 % · pire baisse 31 % | 380 trades · +0.24 R (t 2.0) · +109 % · pire baisse 20 % |
+| **Longue compression ≥ 20 b., 20 × 2, sortie moyenne** | 539 trades · +0.30 R (t 2.8) · +299 % · pire baisse 19 % | 219 trades · +0.33 R (t 1.9) · +68 % · pire baisse 22 % |
+| **Longue compression ≥ 20 b., 20 × 2, laisser courir** | 494 trades · +0.48 R (t 3.6) · +621 % · pire baisse 27 % | 199 trades · +0.27 R (t 1.5) · +55 % · pire baisse 24 % |
+| Longue compression ≥ 10 b., 20 × 2, laisser courir | 1017 trades · +0.26 R (t 3.3) · +736 % · pire baisse 33 % | 444 trades · -0.05 R (t -0.6) · -23 % · pire baisse 48 % |
 
 **Résultat par année (simulation continue sur toute la période)**
 
 | Stratégie | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 |
 |---|---|---|---|---|---|---|---|---|---|
-| Continuation actuelle 20 × 2,5, sortie moyenne (toutes les cassures) | +94 % (77) | +11 % (292) | +45 % (378) | +40 % (402) | -32 % (399) | -41 % (453) | +53 % (423) | -20 % (392) | -11 % (411) |
-| Zone 65 × 2,9, sortie moyenne | +17 % (30) | +19 % (118) | +75 % (153) | +122 % (208) | +14 % (167) | +52 % (186) | +39 % (166) | +5 % (147) | +30 % (154) |
-| **Longue compression ≥ 20 b., 20 × 2, sortie moyenne** | +21 % (16) | +26 % (61) | +38 % (90) | +3 % (120) | +12 % (112) | +24 % (99) | +1 % (89) | -11 % (92) | +59 % (87) |
-| **Longue compression ≥ 20 b., 20 × 2, laisser courir** | +44 % (16) | +29 % (58) | +47 % (81) | +52 % (109) | +14 % (99) | +20 % (95) | +26 % (82) | -9 % (88) | +54 % (72) |
-| Longue compression ≥ 10 b., 20 × 2, laisser courir | +89 % (37) | +38 % (111) | +45 % (160) | +47 % (210) | +1 % (192) | -24 % (213) | +18 % (209) | -19 % (186) | -18 % (171) |
+| Continuation actuelle 20 × 2,5, sortie moyenne (toutes les cassures) | +94 % (77) | +28 % (289) | +131 % (363) | +154 % (392) | +13 % (384) | +39 % (430) | +148 % (393) | +31 % (375) | +51 % (392) |
+| Zone 65 × 2,9, sortie moyenne | +17 % (30) | +25 % (117) | +81 % (152) | +153 % (203) | +11 % (165) | +66 % (183) | +54 % (166) | +15 % (147) | +44 % (151) |
+| **Longue compression ≥ 20 b., 20 × 2, sortie moyenne** | +21 % (16) | +26 % (61) | +40 % (90) | +10 % (119) | +16 % (109) | +41 % (98) | +10 % (89) | -2 % (91) | +63 % (85) |
+| **Longue compression ≥ 20 b., 20 × 2, laisser courir** | +44 % (16) | +29 % (58) | +47 % (81) | +54 % (109) | +13 % (99) | +25 % (90) | +26 % (82) | -7 % (87) | +63 % (71) |
+| Longue compression ≥ 10 b., 20 × 2, laisser courir | +89 % (37) | +38 % (111) | +41 % (160) | +76 % (206) | +20 % (186) | -0 % (207) | +15 % (202) | -13 % (183) | -16 % (169) |
