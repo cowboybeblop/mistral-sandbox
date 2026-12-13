@@ -35,7 +35,11 @@ Les chiffres ci-dessous sont un tri **trade par trade**, sans portefeuille ni r�
 | H4 | **Entrée en deux temps** : moitié tôt, moitié à la clôture si elle confirme. À combiner avec H1. | Seule, c’est un mélange des deux : +282 R en 4h, entre le bot (+204 R) et l’entrée tôt (+361 R). | N’améliore la moyenne que si les entrées anticipées sont déjà bonnes, d’où l’intérêt de la combiner avec H1. |
 | — | **À abandonner** : sortie dès le retour dans la bande, stop sur la bande, sortie si non confirmé, sortie sur mèche, filtres flux d’ordres / heure / dépassement / BTC. | Voir sections 5 et 6, et `FAUSSES_CASSURES.md`. | — |
 
-### Pour la suite (proposition)
+### Résultat du test des hypothèses
+
+Toutes les hypothèses ont été testées en portefeuille, puis sur les cryptos n° 31 à 100 : **aucune ne passe le test final.** Voir `TEST_HYPOTHESES_ENTREE_LIVE.md`. Le filtre de fraîcheur ramène l’entrée anticipée au niveau du bot, mais pas au-dessus.
+
+### Pour la suite (proposition faite avant le test)
 
 1. **Figer avant tout test :**
    - H1 avec deux seuils, 5 % et 10 % ;
