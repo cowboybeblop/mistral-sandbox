@@ -41,6 +41,16 @@ function corrBTC(k, btc) { const bt = new Map(btc.map((x, i) => [x.time, i])), x
   for (let i = 0; i < n; i++) { c += (xs[i] - mx) * (ys[i] - my); vx += (xs[i] - mx) ** 2; vy += (ys[i] - my) ** 2; } return vx && vy ? c / Math.sqrt(vx * vy) : NaN; }
 const fmtD = (t) => new Date(t * 1000).toISOString().slice(0, 16).replace('T', ' '), usd = (v) => (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('fr-FR', { maximumFractionDigits: 0 }) + ' $';
 const fmtP = (v) => v >= 1000 ? v.toFixed(1) : v >= 1 ? v.toFixed(4) : v.toPrecision(4);
+/* radar : à quelle distance (en ATR) chaque crypto suivie est-elle de déclencher un signal, sur la dernière bougie clôturée */
+function radar(k, S, sym, rang) {
+  const c = k.map(x => x.close), n = c.length, i = n - 1, A = ST.atr(k.map(x => x.high), k.map(x => x.low), c, 14), B = ST.bands(c, S.periode, S.multiplicateur), B20 = ST.bands(c, 20, 2);
+  let e = c[0]; const k2 = 2 / 201; for (let q = 1; q < n; q++) e += k2 * (c[q] - e);
+  const s = c[i] >= e ? 1 : -1, band = s > 0 ? B.up[i] : B.lo[i], seuil = s > 0 ? Math.max(band, B20.up[i] + 0.3 * A[i]) : Math.min(band, B20.lo[i] - 0.3 * A[i]);
+  const N = S.premiere_cassure || 0; let last = -1; for (let q = Math.max(0, i - N); q <= i; q++) if (s > 0 ? c[q] > B.up[q] : c[q] < B.lo[q]) last = q;
+  const vol = k.map(x => x.volume || 0), avg = vol.slice(i - 24, i).reduce((a, b) => a + b, 0) / 24, band5 = s > 0 ? B.up[i - 5] : B.lo[i - 5];
+  return { sym, rang, s, prix: c[i], seuil, dist: s * (seuil - c[i]) / A[i], pct: s * (seuil - c[i]) / c[i],
+    bloque: N && last >= 0 ? (last === i ? -1 : last + N - i) : 0, ouvre: s * (band - band5) >= 0, volR: avg > 0 ? vol[i] / avg : null, volMin: S.volume_min || 0 };
+}
 (async () => {
   const etat = fs.existsSync(F_ETAT) ? JSON.parse(fs.readFileSync(F_ETAT, 'utf8')) : { debut: Math.floor(NOW / 3600) * 3600, passages: 0, strategies: {} };
   const fees = CFG.frais, slip = (rk) => rk <= 10 ? fees.glissement_top10 : fees.glissement;
@@ -55,10 +65,10 @@ const fmtP = (v) => v >= 1000 ? v.toFixed(1) : v >= 1 ? v.toFixed(4) : v.toPreci
     const tf = S.tf, TF = TFS[tf], E = etat.strategies[S.nom] = etat.strategies[S.nom] || { debut: Math.floor(NOW / TF) * TF, suivis: {}, journal: [] };
     for (const [i, r] of top.entries()) { const s = E.suivis[r.sym]; if (!s) E.suivis[r.sym] = { depuis: Math.floor(NOW / TF) * TF, jusqua: null, rang: i + 1 }; else { s.jusqua = null; s.rang = i + 1; } }
     for (const [sym, s] of Object.entries(E.suivis)) if (!rangNow.has(sym) && s.jusqua === null) s.jusqua = Math.floor(NOW / TF) * TF;
-    const btc = await candles('BTCUSDT', tf), known = new Set(E.journal.map(t => t.sym + ':' + t.tIn)), ouverts = [], prix = {}, maxB = S.duree_max || 40;
+    const radarL = [], btc = await candles('BTCUSDT', tf), known = new Set(E.journal.map(t => t.sym + ':' + t.tIn)), ouverts = [], prix = {}, maxB = S.duree_max || 40;
     for (const [sym, s] of Object.entries(E.suivis)) {
       let k; try { k = await candles(sym, tf); } catch (e) { continue; } if (k.length < 400) continue;
-      prix[sym] = k[k.length - 1].close; const n = k.length, rk = s.rang || 30;
+      prix[sym] = k[k.length - 1].close; const n = k.length, rk = s.rang || 30; if (s.jusqua === null && rangNow.has(sym)) try { radarL.push(radar(k, S, sym, rangNow.get(sym))); } catch (e) { }
       const opt = { period: S.periode, mult: S.multiplicateur, cost: 0, from: 300, exit: 'mid', live: true, maxBars: maxB, stopATR: S.stop_atr ?? 0.5,
         pre: { minBeyond20: 0.3, trend200: true, antiClimax: !!S.anti_epuisement, trueBreak: !!S.vraie_cassure, fresh: S.premiere_cassure || 0, minVolR: S.volume_min || 0 } };
       if (S.protection_btc && sym !== 'BTCUSDT') { opt.exitFn = ST.btcGuard(k, btc); opt.exitWhy = 'protection BTC'; }
@@ -88,7 +98,8 @@ const fmtP = (v) => v >= 1000 ? v.toFixed(1) : v >= 1 ? v.toFixed(4) : v.toPreci
     const curve = [{ t: E.debut, v: CFG.capital, ws: 0 }].concat(P.curve.filter(p => p.time).map(p => ({ t: p.time, v: +p.value.toFixed(2), ws: +(p.ws || 0).toFixed(2) })));
     PAGE_DATA.strategies.push({ nom: S.nom, tf, desc, periode: S.periode, mult: S.multiplicateur, debut: E.debut, stats: { total: st.capital, ws: st.ws, trading: st.trading, ret: st.ret, maxDD: st.maxDD, n: fermes.length, win: fermes.length ? fermes.filter(t => t.pnl > 0).length / fermes.length : null, avgR: fermes.length ? fermes.reduce((a, t) => a + t.R, 0) / fermes.length : null },
       curve, ouvertes: opens.map(t => ({ sym: t.sym, side: t.side, tIn: t.tIn, entry: t.entry, sl: t.sl, prix: prix[t.sym], R: t.R, pnl: t.pnl, bougies: t.bougies })),
-      trades: fermes.slice(-60).reverse().map(t => ({ sym: t.sym, side: t.side, tIn: t.tIn, tOut: t.tOut, entry: t.entry, sl: t.sl, exit: t.exit, why: t.why, R: t.R, pnl: t.pnl })), ignores: ouverts.length - opens.length });
+      trades: fermes.slice(-60).reverse().map(t => ({ sym: t.sym, side: t.side, tIn: t.tIn, tOut: t.tOut, entry: t.entry, sl: t.sl, exit: t.exit, why: t.why, R: t.R, pnl: t.pnl })), ignores: ouverts.length - opens.length,
+      radar: radarL.map(r => Object.assign(r, { pos: opens.some(o => o.sym === r.sym) })).sort((a, b) => (a.bloque !== 0) - (b.bloque !== 0) || a.dist - b.dist) });
     console.log(`[${S.nom}] passage ${fmtD(NOW)} : total ${usd(st.capital)} (WS ${usd(st.ws)}), ${opens.length} position(s) ouverte(s), ${fermes.length} trade(s) terminé(s)`);
   }
   etat.passages++; etat.dernier = Math.floor(NOW);
