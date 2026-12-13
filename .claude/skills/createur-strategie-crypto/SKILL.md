@@ -51,7 +51,9 @@ En validation / test final : mêmes règles, aucune retouche. Si elle échoue, o
 9. **Un an ne tranche pas** : il faut ~580 trades par groupe pour qu'un effet de 0,15 R atteigne t = 2 ; calculer l'effet minimum détectable avant de conclure.
 10. **Jumeau au hasard qui regarde l'avenir** : décaler le signal de ±N bougies place la moitié des jumeaux *avant* l'événement (une bougie forte, par exemple), qu'ils « attrapent » alors. Tirer le jumeau au hasard dans la même crypto, la même année et la même condition de tendance, jamais autour de l'événement.
 11. **Les yeux ne battent pas le hasard** : sur 40 graphiques coupés au moment de décider (20 vrais départs de mouvement, 20 faux), une lecture experte (tendance, balayage, FVG/OB, Fibonacci, volume) a eu 17/40. Ne jamais valider une idée sur une galerie ; si on veut mesurer l'apport visuel, faire ce test à l'aveugle.
-12. **Ordre des trades à égalité** : trier par heure d'entrée puis rang de volume, jamais par heure de sortie (ce serait regarder l'avenir).
+12. **t gonflé par les cas simultanés** : les cryptos bougent ensemble et les fenêtres se chevauchent ; un t « par trade » de 5 est tombé à −0,7 une fois regroupé par semaine (bougies fortes 15 min). Toujours donner le t sur les sommes hebdomadaires.
+13. **Détecteurs qui repeignent** : `detectWXY` (`app/zones_calc.js`) choisit WXY ou WXYXZ en regardant les 4 pivots suivants ; résultat factice +0,94 ATR (t 8,8) → +0,11 après correction. Pour tout détecteur de motif, vérifier qu'il ne lit aucun pivot postérieur à sa bougie de confirmation.
+14. **Ordre des trades à égalité** : trier par heure d'entrée puis rang de volume, jamais par heure de sortie (ce serait regarder l'avenir).
 
 ## Rendre une règle « botable »
 
@@ -62,4 +64,4 @@ En validation / test final : mêmes règles, aucune retouche. Si elle échoue, o
 
 ## Agents et coût
 
-Les agents coûtent cher : n'en lancer que si l'utilisateur le demande ou l'autorise, et peu (1-2). Bon usage : un regard « à l'aveugle » sur une galerie de graphiques (sans connaître l'issue), ou une critique du protocole (`critique-bot-trading`). Les calculs restent dans des scripts Node reproductibles.
+Les agents coûtent cher : n'en lancer que si l'utilisateur le demande ou l'autorise, et peu (1-2). Bon usage : un regard « à l'aveugle » sur une galerie de graphiques (sans connaître l'issue), ou une critique du protocole (`critique-bot-trading`) **avant de figer les règles**, en lui faisant fixer des conditions chiffrées qu'on mesure ensuite (étude 15 min : elle a repéré les t gonflés et la contamination des périodes par une étude antérieure). Les calculs restent dans des scripts Node reproductibles.

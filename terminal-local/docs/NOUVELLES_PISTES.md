@@ -12,6 +12,7 @@ Suite de l’autocritique de l’entrée pendant la bougie. Chaque piste a eu so
 | Financement : refuser les trades « avec la foule » (F1, F2) | `FINANCEMENT_FILTRE.md` | Moins bien (trop de trades retirés) | — | Non |
 | **Financement : risque selon la foule (F3), 4h** | `FINANCEMENT_FILTRE.md` | +444 % contre +361 % (pour information) | **2026 : +72 % contre +65 %, même baisse** | **Oui, à suivre en direct fictif** |
 | Mouvements (1000 + 1000) et indicateurs visuels : bougie forte dans la tendance, rejet d’extrême, rebond sur FVG / OB / Fibonacci | `MOUVEMENTS_1000.md`, `MOUVEMENTS_STRATEGIES.md` | 1 réglage retenu après repêchage (+0,19 R, t 2,9) | Validation 2024-2025 : −0,04 R ; « R1 achats » (pré-enregistrée ensuite) : 2026 −0,04 R, n° 31-100 −0,01 R | Non |
+| Mouvements en 15 min + vagues du terminal, focus ABCD | `M15_OBSERVATION.md`, `M15_CONTRE_EPREUVES.md` | Aucune règle ne passe les contre-épreuves (t par semaine, placebo apparié) | — (validation et final intacts) | Non |
 | Financement : risque selon la foule (F3), 1h | `FINANCEMENT_FILTRE.md` | +401 % contre +307 % | 2026 : +66 % contre +62 %, baisse 7 % contre 6 % | Non, de justesse |
 
 ## Vérification sur 3 ans (`VERIF_3ANS.md`)

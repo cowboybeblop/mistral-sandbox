@@ -22,6 +22,7 @@ Chiffres tirés des rapports de `terminal-local/docs/`. Chaque leçon dit ce qu'
 | Retest après bougie d'épuisement (1h) | Excellent avant 2026, s'effondre en 2026 | Idem |
 | Étude de 1000 + 1000 mouvements (4h, top 30, 2020-2023) avec FVG, OB, Fibonacci, pivots, profil de volume, Ichimoku, chandeliers | Lifts 0,8-1,5 contre les faux départs ; meilleur indice : la mèche de rejet (AUC 0,64) ; test à l'aveugle 17/40 | Comparer aux faux départs (mêmes extrêmes sans mouvement), pas au hasard |
 | Règles tirées des mouvements : bougie forte dans la tendance, rejet d'extrême, rebond sur FVG/OB/Fibo | Une seule retenue (bougie forte, stop au bas de la bougie : +0,19 R, t 2,9), puis −0,04 R en validation 2024-2025 (ventes −0,63 R) | Même renversement 2024 que le momentum ; les zones ne battent pas le hasard (+0,01 R sur 7 800 trades) |
+| Mouvements en 15 min, tous les indicateurs + vagues du terminal (ABC, ABCD, harmoniques, WXY, impulsions, triangles), focus ABCD | Lifts 0,8-1,2 ; aucun motif ne paie les frais (0,37 ATR) ; ABCD en ordre limite en D −0,27 R, identique à un placebo où D est à une distance au hasard ; ABCD reconnu dans ~40 % des suites de 4 pivots (tolérance 10 %) | Le rapport AB = CD n'a rien de spécial ; les règles candidates échouent dès les contre-épreuves (t hebdo, placebo apparié) |
 | Petits horizons (15m, 5m) | Toujours négatifs avec les frais | Viser 1h-4h minimum avec frais taker |
 
 ## Erreurs de méthode corrigées en route
