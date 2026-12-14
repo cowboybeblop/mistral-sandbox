@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 57,
+ "passages": 58,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -919,6 +919,6 @@
    "wallet_saver": 0
   }
  },
- "dernier": 1797247995,
+ "dernier": 1797248896,
  "financement": {}
 }
