@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-14 18:03 UTC** · démarré le 2026-12-13 16:00 UTC · 83 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-14 18:18 UTC** · démarré le 2026-12-13 16:00 UTC · 84 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -66,15 +66,15 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **9 974 $** | **2 $** | 9 972 $ | -0.3 % | 0.4 % | 1 | 0 % |
+| **9 975 $** | **2 $** | 9 973 $ | -0.3 % | 0.4 % | 1 | 0 % |
 
 **Positions ouvertes (3)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| HYPE | ACHAT | 2026-12-14 13:45 | 62.7500 | 61.2833 | 61.9600 | 16 b. | -0.63 R · −16 $ |
-| ZEC | VENTE | 2026-12-14 14:15 | 696.5000 | 713.7001 | 688.5700 | 14 b. | +0.37 R · 9 $ |
-| ADA | VENTE | 2026-12-14 16:30 | 0.1219 | 0.1242 | 0.1207 | 5 b. | +0.38 R · 10 $ |
+| HYPE | ACHAT | 2026-12-14 13:45 | 62.7500 | 61.2833 | 62.2100 | 17 b. | -0.46 R · −12 $ |
+| ZEC | VENTE | 2026-12-14 14:15 | 696.5000 | 713.7001 | 690.1400 | 15 b. | +0.28 R · 7 $ |
+| ADA | VENTE | 2026-12-14 16:30 | 0.1219 | 0.1242 | 0.1208 | 6 b. | +0.34 R · 8 $ |
 
 **10 derniers trades terminés**
 
