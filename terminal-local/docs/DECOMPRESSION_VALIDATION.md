@@ -29,3 +29,19 @@ Protocole figé avant le premier lancement : `DECOMPRESSION_PROTOCOLE.md`. Scrip
 2. **Une année exceptionnelle gonflait la moyenne** : en 2023, 11 % des trades ont rapporté 3 R ou plus, contre 2 à 5 % les autres années. Sans 2023, la sélection aurait donné environ +0,26 R au lieu de +0,34. Et comme on a choisi la meilleure de 4 variantes, une partie de l'avance vient aussi de la chance (« malédiction du vainqueur »).
 3. **En 2025, les décompressions vont moins loin** : le mouvement maximal médian après l'entrée tombe à 1,9 ATR, contre 2,6 à 3,9 avant. Les bandes s'écartent, mais le mouvement s'essouffle vite, et le stop suiveur à 3 ATR sort avant d'avoir gagné.
 4. **Le bruit compte aussi** : sur 250 trades, l'incertitude sur le R moyen est d'environ ± 0,16 R. Une partie de l'écart entre +0,34 et +0,07 peut venir du hasard.
+
+## Dans les autres unités de temps (relevé d'information du 14/12/2026, pas un test)
+
+Même règle (décompression après 20 bougies de compression, sens de l'EMA 200, laisser courir), top 30, 2020-2025, frais OKX. Ces années ont déjà été regardées : c'est une description, pas une validation. Script : `study/decompression_tf.js`.
+
+| Unité | Trades (2020-2025) | R net moyen | R net 2020 → 2025 | Avant frais |
+|---|---|---|---|---|
+| 1 jour | 144 | +0,12 | +0,13 · +0,00 · +0,22 · +0,13 · +0,07 · +0,07 | presque pareil (frais négligeables) |
+| 4h | 910 | +0,26 | +0,16 · +0,33 · +0,29 · +0,56 · +0,14 · −0,01 | +0,03 à +0,06 de plus |
+| 1h | 4 363 | +0,01 | −0,05 · +0,11 · −0,02 · −0,05 · +0,02 · +0,05 | +0,03 à +0,16 : les frais mangent tout |
+| 15 min | 16 756 | −0,16 | −0,10 · −0,09 · −0,15 · −0,27 · −0,15 · −0,22 | autour de 0 |
+
+- **Avant frais, l'effet est petit mais positif presque partout** (+0,0 à +0,2 R), sauf en 4h sur 2021-2023, où il était bien plus fort. Ce qui « fond », c'est surtout cet excédent du 4h.
+- **Plus l'unité est courte, plus les frais l'emportent** : rien en 1h, perte en 15 min.
+- **En journalier, c'est régulier mais rare** : 10 à 40 trades par an sur tout le top 30, trop peu pour conclure ou pour faire vivre un portefeuille.
+- **La 1h ne fond pas** (avant frais +0,11 puis +0,15 en 2024-2025), mais elle n'a jamais été rentable une fois les frais payés.
