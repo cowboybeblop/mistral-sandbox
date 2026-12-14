@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 33,
+ "passages": 34,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -93,7 +93,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -148,7 +148,7 @@
     "ARKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "DYMUSDT": {
      "depuis": 1797177600,
@@ -276,7 +276,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -331,7 +331,7 @@
     "ARKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "DYMUSDT": {
      "depuis": 1797177600,
@@ -469,7 +469,7 @@
     "AAVEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "TAOUSDT": {
      "depuis": 1797203700,
@@ -509,7 +509,7 @@
     "ARKUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "QNTUSDT": {
      "depuis": 1797203700,
@@ -700,6 +700,6 @@
    "wallet_saver": 0
   }
  },
- "dernier": 1797226394,
+ "dernier": 1797227296,
  "financement": {}
 }
