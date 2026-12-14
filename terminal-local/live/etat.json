@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 68,
+ "passages": 69,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -78,7 +78,7 @@
     "ETCUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 23
+     "rang": 25
     },
     "QNTUSDT": {
      "depuis": 1797177600,
@@ -108,7 +108,7 @@
     "ADAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 20
+     "rang": 21
     },
     "PUMPUSDT": {
      "depuis": 1797177600,
@@ -118,7 +118,7 @@
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -183,7 +183,7 @@
     "MIRAUSDT": {
      "depuis": 1797220800,
      "jusqua": null,
-     "rang": 25
+     "rang": 23
     },
     "ONDOUSDT": {
      "depuis": 1797235200,
@@ -276,7 +276,7 @@
     "ETCUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 23
+     "rang": 25
     },
     "QNTUSDT": {
      "depuis": 1797177600,
@@ -306,7 +306,7 @@
     "ADAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 20
+     "rang": 21
     },
     "PUMPUSDT": {
      "depuis": 1797177600,
@@ -316,7 +316,7 @@
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -381,7 +381,7 @@
     "MIRAUSDT": {
      "depuis": 1797231600,
      "jusqua": null,
-     "rang": 25
+     "rang": 23
     },
     "ONDOUSDT": {
      "depuis": 1797238800,
@@ -469,7 +469,7 @@
     "ETCUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 23
+     "rang": 25
     },
     "ENAUSDT": {
      "depuis": 1797203700,
@@ -509,7 +509,7 @@
     "ADAUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 20
+     "rang": 21
     },
     "TNSRUSDT": {
      "depuis": 1797203700,
@@ -519,7 +519,7 @@
     "LINKUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     },
     "PUMPUSDT": {
      "depuis": 1797203700,
@@ -569,7 +569,7 @@
     "MIRAUSDT": {
      "depuis": 1797234300,
      "jusqua": null,
-     "rang": 25
+     "rang": 23
     },
     "ONDOUSDT": {
      "depuis": 1797239700,
@@ -599,8 +599,8 @@
      "frais": true
     }
    ],
-   "capital": 9963.351594034799,
-   "wallet_saver": 0.3011693754561681
+   "capital": 9959.609196134692,
+   "wallet_saver": 0.6078747835280389
   },
   "15m expérimental v2": {
    "debut": 1797221700,
@@ -856,7 +856,7 @@
     "ETCUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 23
+     "rang": 25
     },
     "CFXUSDT": {
      "depuis": 1797246000,
@@ -876,12 +876,12 @@
     "ADAUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 20
+     "rang": 21
     },
     "LINKUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     },
     "AVAXUSDT": {
      "depuis": 1797246000,
@@ -896,7 +896,7 @@
     "MIRAUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 25
+     "rang": 23
     },
     "AAVEUSDT": {
      "depuis": 1797246000,
@@ -919,6 +919,6 @@
    "wallet_saver": 0
   }
  },
- "dernier": 1797257897,
+ "dernier": 1797258796,
  "financement": {}
 }
