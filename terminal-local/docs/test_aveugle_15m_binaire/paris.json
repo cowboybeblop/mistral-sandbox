@@ -1,1 +1,252 @@
-[]
+[
+ {
+  "n": 1,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "ARB : dimanche nuit. Rebond en V rejeté sous l'OB / FVG baissiers ; tendance de fond baissière (−4,7 ATR sous l'EMA 200, 7 jours −16,7 %). BTC touche aussi sa bande basse. Baisse.",
+  "ecrit": "2026-12-14T06:36:37.862Z"
+ },
+ {
+  "n": 2,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "FIL : nuit asiatique. Marubozu de −1,2 ATR avec un volume de 1,4×, qui casse un range de 4 h sous l'EMA 200 ; nouveau plus bas sur 20 bougies, BTC bas dans ses bandes (%B 0,2), 7 jours −14 %. Baisse.",
+  "ecrit": "2026-12-14T06:36:37.862Z"
+ },
+ {
+  "n": 3,
+  "scenario": "hausse",
+  "sens": "achat",
+  "entree": 0,
+  "stop": -2,
+  "objectif": 2.5,
+  "hypotheses": "LINK : séance américaine, tendance haussière forte (4h %B 1,04, 2,2 ATR au-dessus de l'EMA 200 qui monte, 7 jours +8 %). Pic rejeté sous le FVG, puis repli jusqu'à la bande basse, juste au-dessus d'un FVG haussier. Sur 24 h, je parie que la tendance l'emporte sur le repli. Contre : BTC touche aussi sa bande basse.",
+  "ecrit": "2026-12-14T06:36:37.862Z"
+ },
+ {
+  "n": 4,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "LUNC : nuit asiatique. Après une montée, le prix est rejeté pile sous l'EMA 200 (qui ne monte plus) et glisse ; bandes très étroites (centile 4), MACD qui se retourne, 4h sous l'EMA 200. Baisse vers le FVG / 0,5.",
+  "ecrit": "2026-12-14T06:36:37.862Z"
+ },
+ {
+  "n": 5,
+  "scenario": "hausse",
+  "sens": "achat",
+  "entree": 0,
+  "stop": -2,
+  "objectif": 2.5,
+  "hypotheses": "ICP : samedi nuit, tendance haussière (3,4 ATR au-dessus de l'EMA 200, 4h %B 0,96, 24 h +4,7 %). Pic rejeté puis marubozu jusqu'à la bande basse, qui monte vite ; le prix est sur le 0,5. Sur 24 h, la tendance devrait reprendre. BTC calme.",
+  "ecrit": "2026-12-14T06:36:37.862Z"
+ },
+ {
+  "n": 6,
+  "scenario": "hausse",
+  "sens": "achat",
+  "entree": 0,
+  "stop": -2,
+  "objectif": 2.5,
+  "hypotheses": "LINK : dimanche minuit, tendance haussière (1,9 ATR au-dessus de l'EMA 200 qui monte, 4h %B 0,67). Rallye depuis 16 h, rejet sous le FVG baissier, repli jusqu'à la bande basse, au-dessus du FVG haussier / 0,382. Règle de tendance : hausse.",
+  "ecrit": "2026-12-14T06:36:55.355Z"
+ },
+ {
+  "n": 7,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "MEME : samedi. Le prix oscille sous l'EMA 200 plate (−1,2 ATR), bandes au plus étroit (centile 0) ; la 4h est juste au-dessus de son EMA 200. Signaux mêlés : je tranche avec la 15 min (sous l'EMA 200, rebonds rejetés dessous). Baisse vers le FVG / 0,5.",
+  "ecrit": "2026-12-14T06:36:55.355Z"
+ },
+ {
+  "n": 8,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "ADA : lundi, séance américaine. Sous l'EMA 200 qui descend, Supertrend baissier, sous le nuage, 7 jours −9 %. Le range de 6 h casse par le bas. Règle de tendance : baisse.",
+  "ecrit": "2026-12-14T06:36:55.355Z"
+ },
+ {
+  "n": 9,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "MATIC : mercredi minuit, tendance baissière nette (−5,2 ATR sous l'EMA 200, ADX 27, FVG baissiers empilés). Glissade sous la moyenne, 4h %B 0,13. Baisse vers S2.",
+  "ecrit": "2026-12-14T06:36:55.355Z"
+ },
+ {
+  "n": 10,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "SOL : mardi soir, sous l'EMA 200 (−3,9 ATR) qui descend, BTC −5,8 % sur 24 h. Le rebond a été rejeté sous le FVG baissier ; le prix revient au 0,382 / bande basse. Règle de tendance : baisse.",
+  "ecrit": "2026-12-14T06:36:55.355Z"
+ },
+ {
+  "n": 11,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2.5,
+  "objectif": -2.5,
+  "hypotheses": "TIA : jeudi soir, tendance baissière (−5,7 ATR sous l'EMA 200, 7 jours −13,9 %), 15 touches basses sur 50 bougies, rebonds sous les FVG baissiers. Règle de tendance : baisse.",
+  "ecrit": "2026-12-14T06:37:16.957Z"
+ },
+ {
+  "n": 12,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2.5,
+  "objectif": -2.5,
+  "hypotheses": "LUNC : samedi nuit, après un krach (24 h −19 %), base de 6 h sous le 0,618 ; tout est baissier (−10 ATR sous l'EMA 200, 4h %B −0,19), BTC −4,8 %. Règle de tendance : baisse. Note : période agitée dont je me souviens vaguement (avril 2024) ; pari fait sur le graphique.",
+  "ecrit": "2026-12-14T06:37:16.957Z"
+ },
+ {
+  "n": 13,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2.5,
+  "objectif": -2.5,
+  "hypotheses": "JTO : lundi nuit. Pic rejeté sous l'EMA 200 qui descend, puis 3 marubozus rouges jusqu'à la bande basse ; 4 h −7,3 %, 7 jours −24,5 %. Règle de tendance : baisse, vers le FVG / S1.",
+  "ecrit": "2026-12-14T06:37:16.957Z"
+ },
+ {
+  "n": 14,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2.5,
+  "objectif": -2.5,
+  "hypotheses": "SEI : mardi matin, tendance baissière forte (−6,4 ATR sous l'EMA 200, 7 jours −33 %), BTC −5,1 %. Rebond bloqué sous le FVG baissier, retour vers le 0,5. Règle de tendance : baisse.",
+  "ecrit": "2026-12-14T06:37:16.957Z"
+ },
+ {
+  "n": 15,
+  "scenario": "hausse",
+  "sens": "achat",
+  "entree": 0,
+  "stop": -2.5,
+  "objectif": 2.5,
+  "hypotheses": "SOL : mercredi matin. Au-dessus de l'EMA 200 qui monte (1,5 ATR), plus bas montants depuis la nuit, 7 jours +12,8 %. Le repli touche la bande basse sur le 0,618. Règle de tendance (15 min) : hausse. Contre : BTC touche aussi sa bande basse, et la 4h est sous son EMA 200.",
+  "ecrit": "2026-12-14T06:37:16.957Z"
+ },
+ {
+  "n": 16,
+  "scenario": "hausse",
+  "sens": "achat",
+  "entree": 0,
+  "stop": -2.5,
+  "objectif": 2.5,
+  "hypotheses": "OP : vendredi, séance américaine. Tendance haussière (2,3 ATR au-dessus de l'EMA 200 qui monte, 7 jours +21 %, 4h %B 0,79, BTC +4,3 %). Range de 8 h au-dessus de l'OB haussier ; le marubozu touche la bande basse, dans la zone haussière. Règle de tendance : hausse.",
+  "ecrit": "2026-12-14T06:37:33.630Z"
+ },
+ {
+  "n": 17,
+  "scenario": "hausse",
+  "sens": "achat",
+  "entree": 0,
+  "stop": -2.5,
+  "objectif": 2.5,
+  "hypotheses": "ETH : dimanche minuit. Au-dessus de l'EMA 200 qui monte (1,5 ATR). Marubozu de −2,4 ATR en 6 minutes jusqu'au FVG haussier, BTC calme. Règle de tendance : hausse. La purge éclair va dans le même sens, mais elle n'est plus une règle (réfutée).",
+  "ecrit": "2026-12-14T06:37:33.630Z"
+ },
+ {
+  "n": 18,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2.5,
+  "objectif": -2.5,
+  "hypotheses": "NFP : mardi midi, sous l'EMA 200 qui descend (−3,8 ATR), bandes au plus étroit (centile 0), rebonds bloqués sous l'OB / FVG baissiers, 4h %B 0,18. Règle de tendance : baisse.",
+  "ecrit": "2026-12-14T06:37:33.630Z"
+ },
+ {
+  "n": 19,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2.5,
+  "objectif": -2.5,
+  "hypotheses": "OP : mardi matin, sous l'EMA 200 qui descend (−3,4 ATR), FVG baissiers au-dessus, 4h %B 0,25. Le rebond a été rejeté au 0,382 ; 3 bougies rouges. BTC touche aussi sa bande basse. Baisse.",
+  "ecrit": "2026-12-14T06:37:33.630Z"
+ },
+ {
+  "n": 20,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2.5,
+  "objectif": -2.5,
+  "hypotheses": "FIL : vendredi nuit, sous l'EMA 200 (−3,6 ATR) qui descend. Base de 6 h sous l'OB / FVG baissiers, bandes au plus étroit (centile 2), nouveau plus bas sur 20 bougies. Baisse vers le FVG haussier.",
+  "ecrit": "2026-12-14T06:37:33.630Z"
+ },
+ {
+  "n": 21,
+  "scenario": "hausse",
+  "sens": "achat",
+  "entree": 0,
+  "stop": -2.5,
+  "objectif": 2.5,
+  "hypotheses": "INJ : dimanche soir. Très sous l'EMA 200 (−8,9 ATR), mais BTC ne faiblit pas (%B 0,20, +0,6 % sur 24 h) : pas d'exception, hausse par défaut. Base de 12 h sur le 0,382 / 0,5, bandes au plus étroit (centile 2), CMF positif (0,28).",
+  "ecrit": "2026-12-14T06:38:00.403Z"
+ },
+ {
+  "n": 22,
+  "scenario": "hausse",
+  "sens": "achat",
+  "entree": 0,
+  "stop": -2.5,
+  "objectif": 2.5,
+  "hypotheses": "ORDI : mercredi minuit. Sous l'EMA 200 (−3,8 ATR), moins que le seuil de 5 ATR. Rebond en V puis range au-dessus du 0,382. Hausse par défaut.",
+  "ecrit": "2026-12-14T06:38:00.404Z"
+ },
+ {
+  "n": 23,
+  "scenario": "hausse",
+  "sens": "achat",
+  "entree": 0,
+  "stop": -2.5,
+  "objectif": 2.5,
+  "hypotheses": "MEME : lundi matin. −2,6 ATR en 3 minutes après un rejet sous l'OB baissier. Sous l'EMA 200 (−4,5 ATR, sous le seuil de 5), BTC faible (−3,5 %, il touche). Une seule des deux conditions de l'exception : hausse par défaut.",
+  "ecrit": "2026-12-14T06:38:00.404Z"
+ },
+ {
+  "n": 24,
+  "scenario": "hausse",
+  "sens": "achat",
+  "entree": 0,
+  "stop": -2.5,
+  "objectif": 2.5,
+  "hypotheses": "SHIB : dimanche soir. Rebond en V après une chute, puis plateau sur l'EMA 200 ; bandes au plus étroit (centile 2). À peine sous l'EMA 200 (−1 ATR). Hausse par défaut.",
+  "ecrit": "2026-12-14T06:38:00.404Z"
+ },
+ {
+  "n": 25,
+  "scenario": "hausse",
+  "sens": "achat",
+  "entree": 0,
+  "stop": -2.5,
+  "objectif": 2.5,
+  "hypotheses": "NEAR : dimanche midi, tendance haussière (4,7 ATR au-dessus de l'EMA 200, 4h %B 0,89, BTC +2,7 %). Repli depuis le sommet jusqu'au 0,382 / FVG haussier. Hausse.",
+  "ecrit": "2026-12-14T06:38:00.404Z"
+ }
+]

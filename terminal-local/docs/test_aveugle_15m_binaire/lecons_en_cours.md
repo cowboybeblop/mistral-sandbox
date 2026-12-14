@@ -1,0 +1,13 @@
+# Test n° 2 (hausse / baisse) — notes de travail au fil des lots
+
+Ce que je sais en commençant :
+- Test n° 1 : ma lecture ne bat pas le hasard (34 %). La baisse était l'issue la plus fréquente (38 %).
+- Purge éclair : rejetée comme trade. Elle donne pourtant un peu plus souvent une hausse (43 % contre 32 % en 3 issues).
+- Les règles tirées de 3 à 5 cas ne tiennent pas : je m'interdis de changer de règle sur moins de 20 cas.
+
+Trade par défaut : dans le sens du scénario, au marché au contact, stop 2 ATR, objectif 2,5 ATR (24 h max), sauf raison écrite.
+
+Après le lot 2 (10 paris) : 6/10. Changement de trade, décidé avant le lot 3 : stop et objectif à ±2,5 ATR (au lieu de 2 / 2,5). Le trade gagne alors exactement quand le scénario est juste, aux frais près. Au n° 6, le scénario était juste mais le trade a été stoppé à 2 ATR.
+
+Après le lot 4 (20 paris) : 10/20 (50 %) avec la règle de tendance. Issues : 14 hausses sur 20. Les « baisse » pariées en tendance baissière ont souvent remonté sur 24 h (n° 9, 11, 13, 14, 19, 20).
+**Nouvelle règle (gardée au moins jusqu'au n° 40)** : hausse par défaut (sur 24 h, une touche de la bande basse se rachète le plus souvent) ; baisse seulement si le prix est à plus de 5 ATR sous l'EMA 200 **et** que BTC faiblit (touche sa bande basse, ou 24 h < −2 %).
