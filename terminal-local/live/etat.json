@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 43,
+ "passages": 44,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -73,12 +73,12 @@
     "LTCUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 15
+     "rang": 14
     },
     "ETCUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 14
+     "rang": 15
     },
     "QNTUSDT": {
      "depuis": 1797177600,
@@ -103,7 +103,7 @@
     "CFXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 19
+     "rang": 20
     },
     "ADAUSDT": {
      "depuis": 1797177600,
@@ -138,7 +138,7 @@
     "XLMUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 28
+     "rang": 30
     },
     "GIGGLEUSDT": {
      "depuis": 1797177600,
@@ -178,12 +178,12 @@
     "SAPIENUSDT": {
      "depuis": 1797220800,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "MIRAUSDT": {
      "depuis": 1797220800,
      "jusqua": null,
-     "rang": 30
+     "rang": 28
     }
    },
    "journal": [],
@@ -261,12 +261,12 @@
     "LTCUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 15
+     "rang": 14
     },
     "ETCUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 14
+     "rang": 15
     },
     "QNTUSDT": {
      "depuis": 1797177600,
@@ -291,7 +291,7 @@
     "CFXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 19
+     "rang": 20
     },
     "ADAUSDT": {
      "depuis": 1797177600,
@@ -326,7 +326,7 @@
     "XLMUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 28
+     "rang": 30
     },
     "GIGGLEUSDT": {
      "depuis": 1797177600,
@@ -366,12 +366,12 @@
     "SAPIENUSDT": {
      "depuis": 1797224400,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "MIRAUSDT": {
      "depuis": 1797231600,
      "jusqua": null,
-     "rang": 30
+     "rang": 28
     }
    },
    "journal": [],
@@ -444,12 +444,12 @@
     "LTCUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 15
+     "rang": 14
     },
     "ETCUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 14
+     "rang": 15
     },
     "ENAUSDT": {
      "depuis": 1797203700,
@@ -464,7 +464,7 @@
     "CFXUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 19
+     "rang": 20
     },
     "XPLUSDT": {
      "depuis": 1797203700,
@@ -514,7 +514,7 @@
     "XLMUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 28
+     "rang": 30
     },
     "ARKUSDT": {
      "depuis": 1797203700,
@@ -544,16 +544,16 @@
     "SAPIENUSDT": {
      "depuis": 1797225300,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "MIRAUSDT": {
      "depuis": 1797234300,
      "jusqua": null,
-     "rang": 30
+     "rang": 28
     }
    },
    "journal": [],
-   "capital": 9986.261742953428,
+   "capital": 9982.99508491496,
    "wallet_saver": 0
   },
   "15m expérimental v2": {
@@ -715,6 +715,6 @@
    "wallet_saver": 0
   }
  },
- "dernier": 1797235396,
+ "dernier": 1797236293,
  "financement": {}
 }
