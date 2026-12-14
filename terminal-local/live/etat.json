@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 88,
+ "passages": 89,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -172,7 +172,7 @@
     },
     "KAIAUSDT": {
      "depuis": 1797206400,
-     "jusqua": null,
+     "jusqua": 1797264000,
      "rang": 30
     },
     "SAPIENUSDT": {
@@ -209,6 +209,11 @@
      "depuis": 1797264000,
      "jusqua": null,
      "rang": 27
+    },
+    "GRAMUSDT": {
+     "depuis": 1797264000,
+     "jusqua": null,
+     "rang": 30
     }
    },
    "journal": [],
@@ -390,7 +395,7 @@
     },
     "KAIAUSDT": {
      "depuis": 1797206400,
-     "jusqua": null,
+     "jusqua": 1797274800,
      "rang": 30
     },
     "SAPIENUSDT": {
@@ -427,6 +432,11 @@
      "depuis": 1797267600,
      "jusqua": null,
      "rang": 27
+    },
+    "GRAMUSDT": {
+     "depuis": 1797274800,
+     "jusqua": null,
+     "rang": 30
     }
    },
    "journal": [],
@@ -593,7 +603,7 @@
     },
     "KAIAUSDT": {
      "depuis": 1797208200,
-     "jusqua": null,
+     "jusqua": 1797276600,
      "rang": 30
     },
     "FILUSDT": {
@@ -635,6 +645,11 @@
      "depuis": 1797267600,
      "jusqua": null,
      "rang": 27
+    },
+    "GRAMUSDT": {
+     "depuis": 1797276600,
+     "jusqua": null,
+     "rang": 30
     }
    },
    "journal": [
@@ -654,8 +669,8 @@
      "frais": true
     }
    ],
-   "capital": 9977.9161354407,
-   "wallet_saver": 2.3354689103101336,
+   "capital": 9982.525004539257,
+   "wallet_saver": 2.371469500854091,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -974,7 +989,7 @@
     },
     "KAIAUSDT": {
      "depuis": 1797246000,
-     "jusqua": null,
+     "jusqua": 1797274800,
      "rang": 30
     },
     "TIAUSDT": {
@@ -996,6 +1011,11 @@
      "depuis": 1797267600,
      "jusqua": null,
      "rang": 27
+    },
+    "GRAMUSDT": {
+     "depuis": 1797274800,
+     "jusqua": null,
+     "rang": 30
     }
    },
    "journal": [],
@@ -1013,6 +1033,6 @@
    ]
   }
  },
- "dernier": 1797275903,
+ "dernier": 1797276797,
  "financement": {}
 }
