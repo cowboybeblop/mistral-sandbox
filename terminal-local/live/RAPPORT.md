@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-14 10:33 UTC** · démarré le 2026-12-13 16:00 UTC · 53 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-14 13:03 UTC** · démarré le 2026-12-13 16:00 UTC · 63 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -23,6 +23,24 @@ Bollinger 65 × 2.9 en 4h, sortie à la moyenne (40 bougies max), stop 0.5 ATR, 
 ## Stratégie 1h
 
 Bollinger 260 × 2.9 en 1h, sortie à la moyenne (160 bougies max), stop 2 ATR, filtres cassure franche, anti-épuisement, vraie cassure, première cassure (100 b.), volume ≥ 2 ×.
+
+| Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
+|---|---|---|---|---|---|---|
+| **10 000 $** | **0 $** | 10 000 $ | +0.0 % | 0.0 % | 0 | — |
+
+**Positions ouvertes (0)**
+
+| Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
+|---|---|---|---|---|---|---|---|
+
+**10 derniers trades terminés**
+
+| Crypto | Sens | Entrée | Sortie | Raison | R | Résultat |
+|---|---|---|---|---|---|---|
+
+## Stratégie 1h d'origine
+
+Bollinger 65 × 2.9 en 1h, sortie à la moyenne (40 bougies max), stop 0.5 ATR, filtres cassure franche, anti-épuisement, vraie cassure, première cassure (25 b.), risque 0.25 % par trade. EXPÉRIMENTALE : la cassure de Bollinger avec sa propre fenêtre 1h (65 bougies = 2,7 jours), au lieu de la fenêtre de 11 jours de la stratégie 1h (260 × 2,9), qui reprend en partie les cassures de la 4h. Testée dans docs/TEST_1H.md : +0,03 R par trade avant juillet 2024, +0,00 R jusqu'à fin 2025, −0,04 R en 2026, portefeuille −49 % depuis juillet 2024 à 0,75 % de risque. Suivie en direct avec un risque réduit.
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
@@ -67,7 +85,7 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. HYPE · 8. DOGE · 9. TRX · 10. NEAR · 11. PEPE · 12. ENA · 13. UNI · 14. LTC · 15. TRUMP · 16. XPL · 17. WLD · 18. SAPIEN · 19. ETC · 20. CFX · 21. SUI · 22. TAO · 23. ADA · 24. LINK · 25. AVAX · 26. PUMP · 27. MIRA · 28. AAVE · 29. ASTER · 30. KAIA
+1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. HYPE · 7. BNB · 8. DOGE · 9. NEAR · 10. TRX · 11. PEPE · 12. ENA · 13. TRUMP · 14. UNI · 15. LTC · 16. SAPIEN · 17. XPL · 18. WLD · 19. TAO · 20. ADA · 21. LINK · 22. SUI · 23. ETC · 24. CFX · 25. PUMP · 26. MIRA · 27. AVAX · 28. AAVE · 29. ASTER · 30. KAIA
 
 
-Écartées : INIT (corrélation BTC 0.09), EDEN (corrélation BTC 0.18), STRK (corrélation BTC 0.04), AT (corrélation BTC 0.10), PREDICT (historique court), MON (historique court), SHELL (corrélation BTC 0.25), RWUSD (historique court), EUL (corrélation BTC 0.25), HEI (corrélation BTC 0.25).
+Écartées : INIT (corrélation BTC 0.09), EDEN (corrélation BTC 0.18), STRK (corrélation BTC 0.04), AT (corrélation BTC 0.10), PREDICT (historique court), MON (historique court), RWUSD (historique court), SHELL (corrélation BTC 0.26), HEI (corrélation BTC 0.25).
