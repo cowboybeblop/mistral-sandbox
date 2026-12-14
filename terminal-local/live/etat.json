@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 37,
+ "passages": 38,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -93,7 +93,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -108,7 +108,7 @@
     "ADAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     },
     "PUMPUSDT": {
      "depuis": 1797177600,
@@ -158,7 +158,7 @@
     "TRUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 20
+     "rang": 21
     },
     "FILUSDT": {
      "depuis": 1797177600,
@@ -178,7 +178,7 @@
     "SAPIENUSDT": {
      "depuis": 1797220800,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     }
    },
    "journal": [],
@@ -276,7 +276,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -291,7 +291,7 @@
     "ADAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     },
     "PUMPUSDT": {
      "depuis": 1797177600,
@@ -341,7 +341,7 @@
     "TRUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 20
+     "rang": 21
     },
     "FILUSDT": {
      "depuis": 1797184800,
@@ -361,7 +361,7 @@
     "SAPIENUSDT": {
      "depuis": 1797224400,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     }
    },
    "journal": [],
@@ -469,7 +469,7 @@
     "AAVEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     },
     "TAOUSDT": {
      "depuis": 1797203700,
@@ -479,7 +479,7 @@
     "ADAUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     },
     "TNSRUSDT": {
      "depuis": 1797203700,
@@ -519,7 +519,7 @@
     "TRUMPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 20
+     "rang": 21
     },
     "KAIAUSDT": {
      "depuis": 1797208200,
@@ -534,11 +534,11 @@
     "SAPIENUSDT": {
      "depuis": 1797225300,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     }
    },
    "journal": [],
-   "capital": 9991.923950220102,
+   "capital": 9994.75505385344,
    "wallet_saver": 0
   },
   "15m expérimental v2": {
@@ -700,6 +700,6 @@
    "wallet_saver": 0
   }
  },
- "dernier": 1797229997,
+ "dernier": 1797230894,
  "financement": {}
 }
