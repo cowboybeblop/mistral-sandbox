@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 32,
+ "passages": 33,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -93,7 +93,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 24
+     "rang": 26
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -113,12 +113,12 @@
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 25
     },
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -276,7 +276,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 24
+     "rang": 26
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -296,12 +296,12 @@
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 25
     },
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -469,7 +469,7 @@
     "AAVEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 24
+     "rang": 26
     },
     "TAOUSDT": {
      "depuis": 1797203700,
@@ -489,12 +489,12 @@
     "LINKUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "PUMPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 26
+     "rang": 25
     },
     "AVAXUSDT": {
      "depuis": 1797203700,
@@ -700,6 +700,6 @@
    "wallet_saver": 0
   }
  },
- "dernier": 1797225496,
+ "dernier": 1797226394,
  "financement": {}
 }
