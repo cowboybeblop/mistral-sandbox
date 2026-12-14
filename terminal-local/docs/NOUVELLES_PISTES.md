@@ -19,6 +19,7 @@ Suite de l’autocritique de l’entrée pendant la bougie. Chaque piste a eu so
 | 15 min, grille étendue de la cassure de Bollinger (1 470 réglages : période, multiplicateur, stop, sorties, levier) | `M15_GRILLE.md` | 16 admissibles, tous à très grande période (520-1040) et sortie large ; choisi 1040 × 2, bande opposée : +0,24 R | R net +0,14 / +0,05 / +0,03, portefeuille négatif en 2026 et sur les n° 31-100 | Non |
 | Hybride : entrées rapides (15 min ou 1h), sortie sur l’enveloppe lente (1040 × 2 en 15 min, 260 × 2 en 1h) | `M15_HYBRIDE.md`, `H1_HYBRIDE.md` | Admissibles (+0,19 R en 15 min, +0,26 R en 1h) | 15 min : R +0,03 à +0,08, portefeuille −5 % sur les n° 31-100 ; 1h : −16 % en 2024-2025 et sur les n° 31-100 | Non (le 15 min du bot reprend l’ancien système ; la 1h ne change pas) |
 | Repêchage : règle 4h à contre-courant du ratio long/short | `DERIVES_LS_VALIDATION.md` | −0,02 R même sur 2022-2023 (d’où elle vient) | Validation 2024-2025 : 0,00 R, portefeuille −25 % | Non |
+| Prendre à l’envers les cassures refusées par le bot (épuisement, pas la première ; 4h et 1h) | `REFUSEES.md` | −0,17 à −0,34 R, chaque année ; perte déjà avant frais. Dans leur sens, ces cassures font +0,14 à +0,30 R | — | Non |
 | Financement : risque selon la foule (F3), 1h | `FINANCEMENT_FILTRE.md` | +401 % contre +307 % | 2026 : +66 % contre +62 %, baisse 7 % contre 6 % | Non, de justesse |
 
 ## Vérification sur 3 ans (`VERIF_3ANS.md`)
