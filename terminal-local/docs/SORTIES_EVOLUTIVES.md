@@ -68,3 +68,12 @@ Lancé le 14/12/2026 (37 secondes). Chaque case : R moyen par trade · trades ga
 - Seule exception : en 4h sur les n° 31-100, le suiveur 2 ATR (D) fait mieux (+0,06 R et +59 % au lieu de −0,04 R et +33 %), et la sortie sur épuisement (H) aussi. Mais ces deux variantes sont nettement moins bonnes sur le top 30 en 2024-2025 et en 2026. Le bot ne trade que le top 30 : sans intérêt pour lui.
 
 Même conclusion que sur l'ancien système (docs/AUTOCRITIQUE_CASSURES.md) : le TP du bot est déjà évolutif (il suit la moyenne des bandes) et c'est le meilleur réglage testé ; un SL évolutif n'apporte rien.
+
+## Complément : le 15 min
+
+Protocole ajouté le 14/12/2026, **avant** le lancement de `TFS=15m node study/sorties_evolutives.js`.
+
+- Mêmes 8 variantes, mêmes frais, même portefeuille, mêmes périodes (2026 : données 15 min du top 30 téléchargées à part).
+- Entrées du bot 15 min expérimental : 130 × 2,9, stop 2 ATR, 81 bougies max, sans règle de première cassure, volume ≥ 2×. Les mesures en ATR (stop suiveur, épuisement) sont en ATR 15 min.
+- Même critère que plus haut. Comme la base 15 min perd partout, on regarde aussi si une variante rend le 15 min **positif sur les quatre périodes** ; ce serait la seule raison de changer l'onglet.
+

@@ -1,13 +1,14 @@
 /* Sorties évolutives (TP et SL qui bougent) sur les deux stratégies du bot : 4h (65 × 2,9) et 1h (260 × 2,9).
    Mêmes entrées que le bot ; seule la sortie change. Protocole : docs/SORTIES_EVOLUTIVES.md (écrit avant le lancement).
-   Usage : DATA=<dossier des données> node study/sorties_evolutives.js */
+   Usage : DATA=<dossier des données> [TFS=4h,1h | TFS=15m] node study/sorties_evolutives.js */
 const fs = require('fs'), ST = require('../app/strat_engine.js'), U = require('./univers_top100.json');
 const S = process.env.DATA || '/tmp/claude-0/s/119558674647/scratchpad';
 const rk = (s, t) => { const L = U[new Date(t * 1000).getUTCFullYear()]; const r = L ? L.indexOf(s) : -1; return r < 0 ? 0 : r + 1; };
 const D = y => Date.UTC(y, 0, 1) / 1000, slip = q => q <= 10 ? 0.0001 : q <= 30 ? 0.0003 : 0.0005;
 const SETS = tf => [['2020-2023', S + '/data/' + tf, D(2020), D(2024), 1, 30], ['2024-2025', S + '/data/' + tf, D(2024), D(2026), 1, 30],
-  ['2026', S + '/d26/' + tf, D(2026), D(2027), 1, 30], ['n° 31-100', S + '/d31/' + tf, D(2024), D(2027), 31, 100]];
-const BOTS = [['4h', { period: 65, mult: 2.9, maxBars: 40, stopATR: 0.5, fresh: 25, vol: 0 }], ['1h', { period: 260, mult: 2.9, maxBars: 160, stopATR: 2, fresh: 100, vol: 2 }]];
+  ['2026', S + (tf === '15m' ? '/fut/spot15' : '/d26/' + tf), D(2026), D(2027), 1, 30], ['n° 31-100', S + '/d31/' + tf, D(2024), D(2027), 31, 100]];
+const BOTS = [['4h', { period: 65, mult: 2.9, maxBars: 40, stopATR: 0.5, fresh: 25, vol: 0 }], ['1h', { period: 260, mult: 2.9, maxBars: 160, stopATR: 2, fresh: 100, vol: 2 }],
+  ['15m', { period: 130, mult: 2.9, maxBars: 81, stopATR: 2, fresh: 0, vol: 2 }]].filter(([tf]) => (process.env.TFS || '4h,1h').split(',').includes(tf));   // TFS=15m pour le 15 min
 /* Variantes. s = sens, R1 = distance du stop initial en prix. Chaque bougie : 1) stop touché (au pire de l'ouverture et du stop),
    2) prise partielle touchée, 3) sorties à la clôture, 4) mise à jour du stop à la clôture. */
 const V = [
@@ -46,7 +47,7 @@ for (const [tf, B] of BOTS) {
     const T = V.map(() => []);
     for (const f of fs.readdirSync(dir).filter(f => f.endsWith('-' + tf + '.csv'))) {
       const sym = f.split('-')[0];
-      const r = fs.readFileSync(dir + '/' + f, 'utf8').trim().split('\n').map(l => l.split(',').map(Number)).filter(x => x[4] > 0 && x[0] >= a - (tf === '4h' ? 400 : 100) * 86400 && x[0] < b + 60 * 86400);
+      const r = fs.readFileSync(dir + '/' + f, 'utf8').trim().split('\n').map(l => l.split(',').map(Number)).filter(x => x[4] > 0 && x[0] >= a - (tf === '4h' ? 400 : tf === '1h' ? 100 : 30) * 86400 && x[0] < b + 60 * 86400);
       if (r.length < 600) continue;
       const k = r.map(x => ({ time: x[0], open: x[1], high: x[2], low: x[3], close: x[4], volume: x[5] })), mid = bands(k.map(x => x.close), B.period), A = atr(k);
       const pre = { minBeyond20: 0.3, trend200: true, antiClimax: true, trueBreak: true, fresh: B.fresh, minVolR: B.vol };
