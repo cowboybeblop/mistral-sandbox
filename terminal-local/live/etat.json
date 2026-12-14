@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 39,
+ "passages": 40,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -128,12 +128,12 @@
     "TAOUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "AVAXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -178,7 +178,7 @@
     "SAPIENUSDT": {
      "depuis": 1797220800,
      "jusqua": null,
-     "rang": 24
+     "rang": 22
     }
    },
    "journal": [],
@@ -311,12 +311,12 @@
     "TAOUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "AVAXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -361,7 +361,7 @@
     "SAPIENUSDT": {
      "depuis": 1797224400,
      "jusqua": null,
-     "rang": 24
+     "rang": 22
     }
    },
    "journal": [],
@@ -474,7 +474,7 @@
     "TAOUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "ADAUSDT": {
      "depuis": 1797203700,
@@ -499,7 +499,7 @@
     "AVAXUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "XLMUSDT": {
      "depuis": 1797203700,
@@ -534,11 +534,11 @@
     "SAPIENUSDT": {
      "depuis": 1797225300,
      "jusqua": null,
-     "rang": 24
+     "rang": 22
     }
    },
    "journal": [],
-   "capital": 9991.270618612409,
+   "capital": 9991.488395814973,
    "wallet_saver": 0
   },
   "15m expérimental v2": {
@@ -700,6 +700,6 @@
    "wallet_saver": 0
   }
  },
- "dernier": 1797231795,
+ "dernier": 1797232698,
  "financement": {}
 }
