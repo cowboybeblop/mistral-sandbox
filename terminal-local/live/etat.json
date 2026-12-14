@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 40,
+ "passages": 41,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -43,7 +43,7 @@
     "NEARUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "UNIUSDT": {
      "depuis": 1797177600,
@@ -63,7 +63,7 @@
     "PEPEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "ENAUSDT": {
      "depuis": 1797177600,
@@ -118,7 +118,7 @@
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -128,7 +128,7 @@
     "TAOUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "AVAXUSDT": {
      "depuis": 1797177600,
@@ -226,7 +226,7 @@
     "NEARUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "UNIUSDT": {
      "depuis": 1797177600,
@@ -246,7 +246,7 @@
     "PEPEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "ENAUSDT": {
      "depuis": 1797177600,
@@ -301,7 +301,7 @@
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -311,7 +311,7 @@
     "TAOUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "AVAXUSDT": {
      "depuis": 1797177600,
@@ -424,12 +424,12 @@
     "NEARUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "PEPEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "LTCUSDT": {
      "depuis": 1797203700,
@@ -474,7 +474,7 @@
     "TAOUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "ADAUSDT": {
      "depuis": 1797203700,
@@ -489,7 +489,7 @@
     "LINKUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "PUMPUSDT": {
      "depuis": 1797203700,
@@ -538,7 +538,7 @@
     }
    },
    "journal": [],
-   "capital": 9991.488395814973,
+   "capital": 9983.43063932009,
    "wallet_saver": 0
   },
   "15m expérimental v2": {
@@ -700,6 +700,6 @@
    "wallet_saver": 0
   }
  },
- "dernier": 1797232698,
+ "dernier": 1797233595,
  "financement": {}
 }
