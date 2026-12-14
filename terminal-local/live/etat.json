@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 74,
+ "passages": 75,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -73,11 +73,11 @@
     "LTCUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 15
+     "rang": 16
     },
     "ETCUSDT": {
      "depuis": 1797177600,
-     "jusqua": null,
+     "jusqua": 1797264000,
      "rang": 30
     },
     "QNTUSDT": {
@@ -88,12 +88,12 @@
     "SUIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 23
+     "rang": 22
     },
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 24
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -103,32 +103,32 @@
     "CFXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "ADAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 24
+     "rang": 23
     },
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     },
     "WLDUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "TAOUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 16
+     "rang": 17
     },
     "AVAXUSDT": {
      "depuis": 1797177600,
@@ -168,22 +168,22 @@
     "XPLUSDT": {
      "depuis": 1797192000,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "KAIAUSDT": {
      "depuis": 1797206400,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "SAPIENUSDT": {
      "depuis": 1797220800,
-     "jusqua": null,
+     "jusqua": 1797264000,
      "rang": 17
     },
     "MIRAUSDT": {
      "depuis": 1797220800,
      "jusqua": null,
-     "rang": 18
+     "rang": 15
     },
     "ONDOUSDT": {
      "depuis": 1797235200,
@@ -193,7 +193,17 @@
     "ASTERUSDT": {
      "depuis": 1797235200,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
+    },
+    "TIAUSDT": {
+     "depuis": 1797264000,
+     "jusqua": null,
+     "rang": 29
+    },
+    "WOOUSDT": {
+     "depuis": 1797264000,
+     "jusqua": null,
+     "rang": 30
     }
    },
    "journal": [],
@@ -271,11 +281,11 @@
     "LTCUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 15
+     "rang": 16
     },
     "ETCUSDT": {
      "depuis": 1797177600,
-     "jusqua": null,
+     "jusqua": 1797264000,
      "rang": 30
     },
     "QNTUSDT": {
@@ -286,12 +296,12 @@
     "SUIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 23
+     "rang": 22
     },
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 24
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -301,32 +311,32 @@
     "CFXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "ADAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 24
+     "rang": 23
     },
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     },
     "WLDUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "TAOUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 16
+     "rang": 17
     },
     "AVAXUSDT": {
      "depuis": 1797177600,
@@ -366,22 +376,22 @@
     "XPLUSDT": {
      "depuis": 1797199200,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "KAIAUSDT": {
      "depuis": 1797206400,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "SAPIENUSDT": {
      "depuis": 1797224400,
-     "jusqua": null,
+     "jusqua": 1797264000,
      "rang": 17
     },
     "MIRAUSDT": {
      "depuis": 1797231600,
      "jusqua": null,
-     "rang": 18
+     "rang": 15
     },
     "ONDOUSDT": {
      "depuis": 1797238800,
@@ -391,7 +401,17 @@
     "ASTERUSDT": {
      "depuis": 1797242400,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
+    },
+    "TIAUSDT": {
+     "depuis": 1797264000,
+     "jusqua": null,
+     "rang": 29
+    },
+    "WOOUSDT": {
+     "depuis": 1797264000,
+     "jusqua": null,
+     "rang": 30
     }
    },
    "journal": [],
@@ -464,11 +484,11 @@
     "LTCUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 15
+     "rang": 16
     },
     "ETCUSDT": {
      "depuis": 1797203700,
-     "jusqua": null,
+     "jusqua": 1797264000,
      "rang": 30
     },
     "ENAUSDT": {
@@ -479,37 +499,37 @@
     "WLDUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "CFXUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "XPLUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "SUIUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 23
+     "rang": 22
     },
     "AAVEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 26
+     "rang": 24
     },
     "TAOUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 16
+     "rang": 17
     },
     "ADAUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "TNSRUSDT": {
      "depuis": 1797203700,
@@ -519,12 +539,12 @@
     "LINKUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     },
     "PUMPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 24
+     "rang": 23
     },
     "AVAXUSDT": {
      "depuis": 1797203700,
@@ -554,7 +574,7 @@
     "KAIAUSDT": {
      "depuis": 1797208200,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "FILUSDT": {
      "depuis": 1797214500,
@@ -563,13 +583,13 @@
     },
     "SAPIENUSDT": {
      "depuis": 1797225300,
-     "jusqua": null,
+     "jusqua": 1797264000,
      "rang": 17
     },
     "MIRAUSDT": {
      "depuis": 1797234300,
      "jusqua": null,
-     "rang": 18
+     "rang": 15
     },
     "ONDOUSDT": {
      "depuis": 1797239700,
@@ -579,7 +599,17 @@
     "ASTERUSDT": {
      "depuis": 1797242400,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
+    },
+    "TIAUSDT": {
+     "depuis": 1797264000,
+     "jusqua": null,
+     "rang": 29
+    },
+    "WOOUSDT": {
+     "depuis": 1797264000,
+     "jusqua": null,
+     "rang": 30
     }
    },
    "journal": [
@@ -599,7 +629,7 @@
      "frais": true
     }
    ],
-   "capital": 9949.088574490417,
+   "capital": 9944.501250471838,
    "wallet_saver": 0
   },
   "15m expérimental v2": {
@@ -831,7 +861,7 @@
     "LTCUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 15
+     "rang": 16
     },
     "TRUMPUSDT": {
      "depuis": 1797246000,
@@ -841,47 +871,47 @@
     "XPLUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "WLDUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "SAPIENUSDT": {
      "depuis": 1797246000,
-     "jusqua": null,
+     "jusqua": 1797264000,
      "rang": 17
     },
     "ETCUSDT": {
      "depuis": 1797246000,
-     "jusqua": null,
+     "jusqua": 1797264000,
      "rang": 30
     },
     "CFXUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "TAOUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 16
+     "rang": 17
     },
     "SUIUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 23
+     "rang": 22
     },
     "ADAUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "LINKUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     },
     "AVAXUSDT": {
      "depuis": 1797246000,
@@ -891,27 +921,37 @@
     "PUMPUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 24
+     "rang": 23
     },
     "MIRAUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 18
+     "rang": 15
     },
     "AAVEUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 26
+     "rang": 24
     },
     "ASTERUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "KAIAUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
+     "rang": 28
+    },
+    "TIAUSDT": {
+     "depuis": 1797264000,
+     "jusqua": null,
      "rang": 29
+    },
+    "WOOUSDT": {
+     "depuis": 1797264000,
+     "jusqua": null,
+     "rang": 30
     }
    },
    "journal": [],
@@ -919,6 +959,6 @@
    "wallet_saver": 0
   }
  },
- "dernier": 1797263295,
+ "dernier": 1797264197,
  "financement": {}
 }
