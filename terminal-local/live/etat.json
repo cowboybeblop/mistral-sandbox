@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 61,
+ "passages": 62,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -78,7 +78,7 @@
     "ETCUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 20
+     "rang": 23
     },
     "QNTUSDT": {
      "depuis": 1797177600,
@@ -108,7 +108,7 @@
     "ADAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 22
+     "rang": 20
     },
     "PUMPUSDT": {
      "depuis": 1797177600,
@@ -118,7 +118,7 @@
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 23
+     "rang": 22
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -276,7 +276,7 @@
     "ETCUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 20
+     "rang": 23
     },
     "QNTUSDT": {
      "depuis": 1797177600,
@@ -306,7 +306,7 @@
     "ADAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 22
+     "rang": 20
     },
     "PUMPUSDT": {
      "depuis": 1797177600,
@@ -316,7 +316,7 @@
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 23
+     "rang": 22
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -469,7 +469,7 @@
     "ETCUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 20
+     "rang": 23
     },
     "ENAUSDT": {
      "depuis": 1797203700,
@@ -509,7 +509,7 @@
     "ADAUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 22
+     "rang": 20
     },
     "TNSRUSDT": {
      "depuis": 1797203700,
@@ -519,7 +519,7 @@
     "LINKUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 23
+     "rang": 22
     },
     "PUMPUSDT": {
      "depuis": 1797203700,
@@ -856,7 +856,7 @@
     "ETCUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 20
+     "rang": 23
     },
     "CFXUSDT": {
      "depuis": 1797246000,
@@ -876,12 +876,12 @@
     "ADAUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 22
+     "rang": 20
     },
     "LINKUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 23
+     "rang": 22
     },
     "AVAXUSDT": {
      "depuis": 1797246000,
@@ -919,6 +919,6 @@
    "wallet_saver": 0
   }
  },
- "dernier": 1797251598,
+ "dernier": 1797252497,
  "financement": {}
 }
