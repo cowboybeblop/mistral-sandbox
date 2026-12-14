@@ -30,4 +30,41 @@ Une variante remplace la base seulement si elle fait **mieux en R par trade sur 
 
 ## Résultats
 
-(à remplir après le lancement)
+Lancé le 14/12/2026 (37 secondes). Chaque case : R moyen par trade · trades gagnants · portefeuille (pire baisse). La base A redonne exactement les chiffres du bot (4h : +0,31 R et +168 % sur 2020-2023, comme dans docs/VOLUME_RETEST.md).
+
+### 4h (65 × 2,9)
+
+| Sortie | 2020-2023 | 2024-2025 | 2026 | n° 31-100 |
+|---|---|---|---|---|
+| **A. Base** | +0.31 R · 35 % · +168 % (18 %) | +0.34 R · 38 % · +90 % (20 %) | +0.58 R · 45 % · +65 % (7 %) | -0.04 R · 33 % · +33 % (17 %) |
+| B. Point mort dès +1 R | +0.19 R · 32 % · +86 % (21 %) | +0.33 R · 36 % · +97 % (15 %) | +0.50 R · 43 % · +57 % (7 %) | -0.06 R · 23 % · +21 % (17 %) |
+| C. Suiveur 3 ATR dès +1,5 R | +0.15 R · 37 % · +61 % (22 %) | +0.27 R · 39 % · +68 % (18 %) | +0.50 R · 47 % · +52 % (7 %) | -0.03 R · 36 % · +24 % (18 %) |
+| D. Suiveur 2 ATR dès +1 R | +0.09 R · 42 % · +29 % (19 %) | +0.19 R · 47 % · +45 % (13 %) | +0.40 R · 52 % · +43 % (7 %) | +0.06 R · 43 % · +59 % (15 %) |
+| E. Stop sur la moyenne | +0.30 R · 33 % · +162 % (19 %) | +0.34 R · 36 % · +87 % (19 %) | +0.60 R · 45 % · +67 % (7 %) | -0.05 R · 32 % · +30 % (16 %) |
+| F. Moitié à +2 R | +0.21 R · 41 % · +107 % (13 %) | +0.26 R · 43 % · +66 % (14 %) | +0.48 R · 51 % · +49 % (6 %) | +0.01 R · 40 % · +40 % (15 %) |
+| G. Laisser courir (suiveur 3 ATR seul) | +0.11 R · 31 % · +44 % (24 %) | +0.24 R · 32 % · +70 % (14 %) | +0.49 R · 41 % · +52 % (8 %) | -0.06 R · 29 % · +16 % (17 %) |
+| H. Sortie sur bougie d'épuisement | +0.28 R · 36 % · +156 % (17 %) | +0.24 R · 38 % · +54 % (17 %) | +0.57 R · 46 % · +61 % (6 %) | +0.05 R · 35 % · +42 % (16 %) |
+
+### 1h (260 × 2,9)
+
+| Sortie | 2020-2023 | 2024-2025 | 2026 | n° 31-100 |
+|---|---|---|---|---|
+| **A. Base** | +0.55 R · 36 % · +231 % (16 %) | +0.24 R · 31 % · +27 % (17 %) | +0.73 R · 46 % · +62 % (6 %) | +0.07 R · 33 % · +24 % (26 %) |
+| B. Point mort dès +1 R | +0.45 R · 34 % · +175 % (14 %) | +0.20 R · 30 % · +22 % (17 %) | +0.45 R · 40 % · +36 % (5 %) | +0.08 R · 24 % · +39 % (21 %) |
+| C. Suiveur 3 ATR dès +1,5 R | +0.13 R · 47 % · +39 % (12 %) | +0.16 R · 42 % · +19 % (8 %) | +0.38 R · 56 % · +30 % (8 %) | +0.10 R · 41 % · +25 % (20 %) |
+| D. Suiveur 2 ATR dès +1 R | +0.13 R · 54 % · +33 % (9 %) | +0.16 R · 49 % · +20 % (7 %) | +0.38 R · 65 % · +29 % (4 %) | +0.07 R · 49 % · +9 % (24 %) |
+| E. Stop sur la moyenne | +0.57 R · 35 % · +243 % (16 %) | +0.24 R · 31 % · +28 % (16 %) | +0.73 R · 45 % · +62 % (6 %) | +0.07 R · 32 % · +21 % (27 %) |
+| F. Moitié à +2 R | +0.39 R · 45 % · +142 % (13 %) | +0.16 R · 39 % · +17 % (11 %) | +0.59 R · 54 % · +49 % (6 %) | +0.05 R · 39 % · +8 % (19 %) |
+| G. Laisser courir (suiveur 3 ATR seul) | -0.01 R · 36 % · -2 % (15 %) | +0.16 R · 38 % · +23 % (6 %) | +0.13 R · 38 % · +10 % (9 %) | +0.00 R · 34 % · -12 % (21 %) |
+| H. Sortie sur bougie d'épuisement | +0.28 R · 41 % · +81 % (12 %) | +0.15 R · 35 % · +18 % (13 %) | +0.57 R · 53 % · +44 % (5 %) | +0.04 R · 36 % · -2 % (23 %) |
+
+## Verdict
+
+**Aucune variante ne remplit le critère, sur aucune des deux stratégies : on garde la base.**
+
+- Les stops qui se resserrent (B, C, D) et l'encaissement partiel (F) font **gagner plus souvent** (jusqu'à 65 % de trades gagnants au lieu de 46 %), mais **gagner moins** : ils coupent les quelques gros gagnants qui font tout le résultat. En 1h, le stop suiveur divise le résultat 2020-2023 par quatre.
+- Laisser courir sans sortie à la moyenne (G) est la pire variante : la moyenne des bandes est une bonne sortie.
+- Le stop qui suit la moyenne (E) donne presque exactement la base : la sortie à la clôture sous la moyenne fait déjà ce travail.
+- Seule exception : en 4h sur les n° 31-100, le suiveur 2 ATR (D) fait mieux (+0,06 R et +59 % au lieu de −0,04 R et +33 %), et la sortie sur épuisement (H) aussi. Mais ces deux variantes sont nettement moins bonnes sur le top 30 en 2024-2025 et en 2026. Le bot ne trade que le top 30 : sans intérêt pour lui.
+
+Même conclusion que sur l'ancien système (docs/AUTOCRITIQUE_CASSURES.md) : le TP du bot est déjà évolutif (il suit la moyenne des bandes) et c'est le meilleur réglage testé ; un SL évolutif n'apporte rien.
