@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 44,
+ "passages": 45,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -43,7 +43,7 @@
     "NEARUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "UNIUSDT": {
      "depuis": 1797177600,
@@ -63,7 +63,7 @@
     "PEPEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "ENAUSDT": {
      "depuis": 1797177600,
@@ -88,7 +88,7 @@
     "SUIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 18
+     "rang": 19
     },
     "AAVEUSDT": {
      "depuis": 1797177600,
@@ -178,7 +178,7 @@
     "SAPIENUSDT": {
      "depuis": 1797220800,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "MIRAUSDT": {
      "depuis": 1797220800,
@@ -231,7 +231,7 @@
     "NEARUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "UNIUSDT": {
      "depuis": 1797177600,
@@ -251,7 +251,7 @@
     "PEPEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "ENAUSDT": {
      "depuis": 1797177600,
@@ -276,7 +276,7 @@
     "SUIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 18
+     "rang": 19
     },
     "AAVEUSDT": {
      "depuis": 1797177600,
@@ -366,7 +366,7 @@
     "SAPIENUSDT": {
      "depuis": 1797224400,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "MIRAUSDT": {
      "depuis": 1797231600,
@@ -434,12 +434,12 @@
     "NEARUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "PEPEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "LTCUSDT": {
      "depuis": 1797203700,
@@ -474,7 +474,7 @@
     "SUIUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 18
+     "rang": 19
     },
     "AAVEUSDT": {
      "depuis": 1797203700,
@@ -544,7 +544,7 @@
     "SAPIENUSDT": {
      "depuis": 1797225300,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "MIRAUSDT": {
      "depuis": 1797234300,
@@ -553,7 +553,7 @@
     }
    },
    "journal": [],
-   "capital": 9982.99508491496,
+   "capital": 9974.501774014949,
    "wallet_saver": 0
   },
   "15m expérimental v2": {
@@ -715,6 +715,6 @@
    "wallet_saver": 0
   }
  },
- "dernier": 1797236293,
+ "dernier": 1797237194,
  "financement": {}
 }
