@@ -2,6 +2,11 @@
 
 Protocole figé avant le premier lancement : `DECOMPRESSION_PROTOCOLE.md`. Script : `study/decompression.js`. Bandes 20 × 2 ; longue compression = largeur dans les 20 % les plus serrées (250 dernières bougies) pendant 20 bougies ou plus. **D** = entrée au début de la décompression (la largeur augmente deux bougies de suite), dans le sens du mouvement ; **C** = entrée à la cassure qui suit la compression (référence). Frais OKX ; t hebdo = t des sommes de R par semaine.
 
+## En bref
+
+- **En 4h, entrer au début de la décompression marche bien sur 2020-2023**, mieux qu'attendre la cassure. La meilleure version (D-tendance) entre dès que les bandes s'écartent deux bougies de suite après au moins 20 bougies de compression, dans le sens du mouvement et de l'EMA 200, puis laisse courir avec un stop suiveur à 3 ATR. Elle fait **+0,34 R par trade** (t hebdo 2,9), chaque année positive, avec un portefeuille de +135 % et une pire baisse de 10 %, à environ 3 trades par semaine. Attendre la cassure (C-courir) fait +0,24 R avec une pire baisse de 31 %.
+- **La longueur de la compression compte** : avec 10 bougies au lieu de 20, l'entrée en décompression tombe à +0,06 R.
+- **En 1h, tout perd** une fois les frais payés (−0,07 à 0,00 R). Les bandes 20 × 2 en 1h ne couvrent que 20 heures : on retrouve le bruit de court terme.
 
 ## Sélection 2020-2023, top 30
 
