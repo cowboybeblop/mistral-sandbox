@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 51,
+ "passages": 52,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -123,7 +123,7 @@
     "WLDUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 15
+     "rang": 16
     },
     "TAOUSDT": {
      "depuis": 1797177600,
@@ -168,7 +168,7 @@
     "XPLUSDT": {
      "depuis": 1797192000,
      "jusqua": null,
-     "rang": 16
+     "rang": 15
     },
     "KAIAUSDT": {
      "depuis": 1797206400,
@@ -321,7 +321,7 @@
     "WLDUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 15
+     "rang": 16
     },
     "TAOUSDT": {
      "depuis": 1797177600,
@@ -366,7 +366,7 @@
     "XPLUSDT": {
      "depuis": 1797199200,
      "jusqua": null,
-     "rang": 16
+     "rang": 15
     },
     "KAIAUSDT": {
      "depuis": 1797206400,
@@ -479,7 +479,7 @@
     "WLDUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 15
+     "rang": 16
     },
     "CFXUSDT": {
      "depuis": 1797203700,
@@ -489,7 +489,7 @@
     "XPLUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 16
+     "rang": 15
     },
     "SUIUSDT": {
      "depuis": 1797203700,
@@ -761,6 +761,6 @@
    "wallet_saver": 0
   }
  },
- "dernier": 1797242597,
+ "dernier": 1797243495,
  "financement": {}
 }
