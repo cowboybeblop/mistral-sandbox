@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 49,
+ "passages": 50,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -88,7 +88,7 @@
     "SUIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 19
+     "rang": 20
     },
     "AAVEUSDT": {
      "depuis": 1797177600,
@@ -103,12 +103,12 @@
     "CFXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "ADAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "PUMPUSDT": {
      "depuis": 1797177600,
@@ -158,7 +158,7 @@
     "TRUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "FILUSDT": {
      "depuis": 1797177600,
@@ -281,7 +281,7 @@
     "SUIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 19
+     "rang": 20
     },
     "AAVEUSDT": {
      "depuis": 1797177600,
@@ -296,12 +296,12 @@
     "CFXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "ADAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "PUMPUSDT": {
      "depuis": 1797177600,
@@ -351,7 +351,7 @@
     "TRUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "FILUSDT": {
      "depuis": 1797184800,
@@ -474,7 +474,7 @@
     "CFXUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "XPLUSDT": {
      "depuis": 1797203700,
@@ -484,7 +484,7 @@
     "SUIUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 19
+     "rang": 20
     },
     "AAVEUSDT": {
      "depuis": 1797203700,
@@ -499,7 +499,7 @@
     "ADAUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "TNSRUSDT": {
      "depuis": 1797203700,
@@ -539,7 +539,7 @@
     "TRUMPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "KAIAUSDT": {
      "depuis": 1797208200,
@@ -746,6 +746,6 @@
    "wallet_saver": 0
   }
  },
- "dernier": 1797240799,
+ "dernier": 1797241696,
  "financement": {}
 }
