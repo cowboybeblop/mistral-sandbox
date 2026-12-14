@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 13,
+ "passages": 14,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -98,7 +98,7 @@
     "TNSRUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 24
+     "rang": 27
     },
     "CFXUSDT": {
      "depuis": 1797177600,
@@ -113,7 +113,7 @@
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "LINKUSDT": {
      "depuis": 1797177600,
@@ -133,7 +133,7 @@
     "AVAXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 25
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -148,7 +148,7 @@
     "ARKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 27
+     "rang": 24
     },
     "DYMUSDT": {
      "depuis": 1797177600,
@@ -276,7 +276,7 @@
     "TNSRUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 24
+     "rang": 27
     },
     "CFXUSDT": {
      "depuis": 1797177600,
@@ -291,7 +291,7 @@
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "LINKUSDT": {
      "depuis": 1797177600,
@@ -311,7 +311,7 @@
     "AVAXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 25
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -326,7 +326,7 @@
     "ARKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 27
+     "rang": 24
     },
     "DYMUSDT": {
      "depuis": 1797177600,
@@ -474,7 +474,7 @@
     "TNSRUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 24
+     "rang": 27
     },
     "LINKUSDT": {
      "depuis": 1797203700,
@@ -484,12 +484,12 @@
     "PUMPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "AVAXUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 26
+     "rang": 25
     },
     "XLMUSDT": {
      "depuis": 1797203700,
@@ -499,7 +499,7 @@
     "ARKUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 27
+     "rang": 24
     },
     "QNTUSDT": {
      "depuis": 1797203700,
@@ -522,6 +522,6 @@
    "wallet_saver": 0
   }
  },
- "dernier": 1797208396,
+ "dernier": 1797209294,
  "financement": {}
 }
