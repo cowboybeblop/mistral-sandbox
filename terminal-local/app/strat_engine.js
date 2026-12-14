@@ -22,7 +22,7 @@ function botScore(bot, i, s) { if (!bot) return null; const q = i - bot.ws; if (
            maxBars : durée maximale (40 pour 'mid', 150 sinon) ;
            pre : filtre avant la cassure { minRank, maxRank (rang de la largeur des bandes parmi ses 250 dernières valeurs, 0 à 1), minSlope, maxSlope
                  (pente de la moyenne des bandes sur 10 bougies, en ATR, comptée dans le sens de la cassure),
-                 fresh (« première cassure » : aucune clôture au-delà de la bande dans les N bougies précédentes), minVolR (volume de la bougie de cassure > X × la moyenne des 24 précédentes), antiClimax (pas de bougie d'épuisement), trueBreak (« vraie cassure » : la bande cassée ne se resserre pas vers le prix sur 5 bougies, prix à moins de 10 ATR de l'EMA 200), minBeyond20 (clôture au moins à X ATR au-delà de la bande 20 × 2), trend200 (dans le sens de l'EMA 200),
+                 fresh (« première cassure » : aucune clôture au-delà de la bande dans les N bougies précédentes), minVolR (volume de la bougie de cassure > X × la moyenne des 24 précédentes), antiClimax (pas de bougie d'épuisement ; pre.climaxVol = 0 enlève la partie « volume > 4 × »), trueBreak (« vraie cassure » : la bande cassée ne se resserre pas vers le prix sur 5 bougies, prix à moins de 10 ATR de l'EMA 200), minBeyond20 (clôture au moins à X ATR au-delà de la bande 20 × 2), trend200 (dans le sens de l'EMA 200),
                  minDur (bandes sous le rang durRank = 20 % depuis au moins N bougies : « longue compression »), side (1 = achats seulement, −1 = ventes seulement) } } */
 function trades(k, opt) {
   const o = k.map(x => x.open), h = k.map(x => x.high), l = k.map(x => x.low), c = k.map(x => x.close), n = c.length, A = atr(h, l, c, 14), B = bands(c, opt.period || 20, opt.mult || 2.5), cost = opt.cost || 0.0005, U = opt.useBot || {}, out = [];
@@ -35,7 +35,7 @@ function trades(k, opt) {
      ou avec une mèche contre le trade de plus de 30 % de la bougie */
   const vol = k.map(x => x.volume || 0), hasVol = vol.some(v => v > 0);
   const antiOk = (i, s) => { const rg = h[i] - l[i]; if (!(rg > 0)) return true; if (rg / A[i] > 2.5) return false; const wk = s > 0 ? h[i] - Math.max(o[i], c[i]) : Math.min(o[i], c[i]) - l[i]; if (wk / rg > 0.3) return false;
-    if (hasVol && i >= 20) { let sv = 0; for (let q = i - 19; q <= i; q++) sv += vol[q]; if (vol[i] > 4 * sv / 20) return false; } return true; };
+    if (hasVol && i >= 20) { let sv = 0; for (let q = i - 19; q <= i; q++) sv += vol[q]; if (pre.climaxVol !== 0 && vol[i] > (pre.climaxVol || 4) * sv / 20) return false; } return true; };
   for (let i = Math.max(130, opt.from || 0); i < (opt.live ? n : n - 1); i++) {   // live : un signal peut naître sur la dernière bougie clôturée
     if (!(A[i] > 0) || !nn(B.up[i - 1])) continue;
     let s = c[i] > B.up[i] && c[i - 1] <= B.up[i - 1] ? 1 : c[i] < B.lo[i] && c[i - 1] >= B.lo[i - 1] ? -1 : 0, i0 = i;
