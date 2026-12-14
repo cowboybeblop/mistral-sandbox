@@ -77,3 +77,24 @@ Protocole ajouté le 14/12/2026, **avant** le lancement de `TFS=15m node study/s
 - Entrées du bot 15 min expérimental : 130 × 2,9, stop 2 ATR, 81 bougies max, sans règle de première cassure, volume ≥ 2×. Les mesures en ATR (stop suiveur, épuisement) sont en ATR 15 min.
 - Même critère que plus haut. Comme la base 15 min perd partout, on regarde aussi si une variante rend le 15 min **positif sur les quatre périodes** ; ce serait la seule raison de changer l'onglet.
 
+### Résultats 15 min (130 × 2,9), lancé le 14/12/2026 (1 min 25)
+
+La base redonne les chiffres de docs/VOLUME_RETEST.md (−0,04 R et +21 % sur 2020-2023).
+
+| Sortie | 2020-2023 | 2024-2025 | 2026 | n° 31-100 |
+|---|---|---|---|---|
+| **A. Base** | -0.04 R · 34 % · +21 % (48 %) | -0.02 R · 35 % · -51 % (52 %) | -0.09 R · 37 % · -37 % (51 %) | -0.08 R · 33 % · -77 % (77 %) |
+| B. Point mort dès +1 R | -0.06 R · 33 % · -23 % (48 %) | -0.02 R · 34 % · -48 % (49 %) | -0.08 R · 35 % · -33 % (50 %) | -0.09 R · 26 % · -76 % (76 %) |
+| C. Suiveur 3 ATR dès +1,5 R | -0.07 R · 39 % · -21 % (46 %) | -0.03 R · 39 % · -51 % (53 %) | -0.07 R · 41 % · -34 % (53 %) | -0.09 R · 38 % · -79 % (80 %) |
+| D. Suiveur 2 ATR dès +1 R | -0.08 R · 45 % · -49 % (54 %) | -0.05 R · 45 % · -56 % (58 %) | -0.05 R · 47 % · -24 % (45 %) | -0.09 R · 44 % · -79 % (80 %) |
+| E. Stop sur la moyenne | -0.05 R · 32 % · +24 % (47 %) | -0.02 R · 34 % · -52 % (53 %) | -0.09 R · 37 % · -37 % (51 %) | -0.08 R · 32 % · -77 % (77 %) |
+| F. Moitié à +2 R | -0.05 R · 37 % · +11 % (42 %) | -0.03 R · 38 % · -45 % (48 %) | -0.09 R · 39 % · -36 % (49 %) | -0.10 R · 37 % · -74 % (74 %) |
+| G. Laisser courir (suiveur 3 ATR seul) | -0.09 R · 31 % · -63 % (66 %) | -0.06 R · 32 % · -65 % (67 %) | -0.13 R · 30 % · -51 % (61 %) | -0.10 R · 31 % · -80 % (81 %) |
+| H. Sortie sur bougie d'épuisement | -0.04 R · 37 % · +23 % (44 %) | -0.01 R · 37 % · -49 % (50 %) | -0.08 R · 40 % · -37 % (54 %) | -0.07 R · 36 % · -73 % (73 %) |
+
+**Verdict 15 min : rien ne rend le 15 min gagnant ; l'onglet ne change pas.**
+
+- Les 32 cases sont négatives en R. Aucune variante n'est positive sur une seule période.
+- **H (sortie sur bougie d'épuisement) passe le critère à la lettre** : +0,01 R de mieux sur 2024-2025, 2026 et n° 31-100, égal sur 2020-2023, portefeuille égal en 2026 et un peu moins mauvais sur les n° 31-100. Mais un centième de R sur 8 variantes, c'est dans le bruit, et il reste perdant partout. Le protocole prévoyait de ne changer l'onglet que si une variante rendait le 15 min positif : ce n'est pas le cas.
+- Comme en 4h et en 1h, les stops qui se resserrent font gagner plus souvent (jusqu'à 47 %) mais moins, et laisser courir est le pire.
+- Le problème du 15 min n'est pas la sortie : ce sont les frais face à des mouvements trop petits (docs/M15_GRILLE.md).
