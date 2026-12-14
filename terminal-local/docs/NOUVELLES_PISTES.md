@@ -21,6 +21,7 @@ Suite de l’autocritique de l’entrée pendant la bougie. Chaque piste a eu so
 | Repêchage : règle 4h à contre-courant du ratio long/short | `DERIVES_LS_VALIDATION.md` | −0,02 R même sur 2022-2023 (d’où elle vient) | Validation 2024-2025 : 0,00 R, portefeuille −25 % | Non |
 | Prendre à l’envers les cassures refusées par le bot (épuisement, pas la première ; 4h et 1h) | `REFUSEES.md` | −0,17 à −0,34 R, chaque année ; perte déjà avant frais. Dans leur sens, ces cassures font +0,14 à +0,30 R | — | Non |
 | Entrer au début de la décompression des bandes (après une longue compression), dans le sens du mouvement | `DECOMPRESSION*.md` | 4h, dans le sens de l’EMA 200 : +0,34 R, pire baisse 10 % ; 1h : perd | Validation 2024-2025 : +0,07 R, mais 2025 −0,01 R | Non, de justesse |
+| Décompression : entrée en direct pendant la bougie (bougies 5 min) ; stop serré sur la bande médiane | `DECOMPRESSION_LIVE*.md`, `DECOMPRESSION_SL*.md` | Direct ≈ clôture ; stop médian 4h : +421 % (pire baisse 29 %) | Les deux passent la validation de justesse (+0,08 et +0,09 R), puis échouent au test final (0,00 R sur les n° 31-100) | Non |
 | Financement : risque selon la foule (F3), 1h | `FINANCEMENT_FILTRE.md` | +401 % contre +307 % | 2026 : +66 % contre +62 %, baisse 7 % contre 6 % | Non, de justesse |
 
 ## Vérification sur 3 ans (`VERIF_3ANS.md`)

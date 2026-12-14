@@ -3,6 +3,11 @@
 Protocole figé avant le premier lancement : `DECOMPRESSION_LIVE_PROTOCOLE.md`. Script : `study/decompression_live.js`. Règle D-tendance (décompression après ≥ 20 bougies de compression, sens de l’EMA 200, laisser courir), simulée sur bougies 5 min. **Direct** = entrée dès que la bougie en cours remplit les conditions ; **clôture** = entrée à la clôture de la bougie signal (référence). Frais OKX.
 
 
+## En bref
+
+- **Entrer pendant la bougie ne change presque rien.** Le signal de décompression se déclenche en général dès les premières minutes de la bougie (en médiane 3 h 55 avant la clôture en 4h, 55 min en 1h), mais le résultat est le même qu'à la clôture : 4h +0,27 R contre +0,30 R ; 1h 0,00 contre 0,00 ; 15 min −0,16 contre −0,15.
+- La version en direct 4h est retenue d'après les critères (+0,27 R, t hebdo 2,5, pire baisse 11 %). La 1h et la 15 min ne le sont pas.
+
 ## Sélection 2020-2023, top 30
 
 | Version | Trades | Gagnants | R net | R brut | t hebdo | Avance médiane sur la clôture | Portefeuille | Pire baisse | MAR | R par année | Verdict |
