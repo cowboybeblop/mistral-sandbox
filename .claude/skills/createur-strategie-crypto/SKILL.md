@@ -54,7 +54,14 @@ En validation / test final : mêmes règles, aucune retouche. Si elle échoue, o
 12. **t gonflé par les cas simultanés** : les cryptos bougent ensemble et les fenêtres se chevauchent ; un t « par trade » de 5 est tombé à −0,7 une fois regroupé par semaine (bougies fortes 15 min). Toujours donner le t sur les sommes hebdomadaires.
 13. **Détecteurs qui repeignent** : `detectWXY` (`app/zones_calc.js`) choisit WXY ou WXYXZ en regardant les 4 pivots suivants ; résultat factice +0,94 ATR (t 8,8) → +0,11 après correction. Corrigé depuis ; `tests/vagues_causalite.js` vérifie, pour tous les détecteurs de vagues, qu'un motif trouvé sur les pivots connus à un instant ne change pas quand les suivants arrivent. Faire ce test pour tout nouveau détecteur.
 14. **Avant d'inverser une stratégie perdante, regarder son résultat AVANT frais** : l'inverse paie les mêmes frais. Seule une stratégie qui perd nettement avant frais peut gagner à l'envers (c'est le cas du retour à la moyenne devenu cassure de Bollinger). Toutes nos stratégies 15 min perdaient à cause des frais, avec un brut de 0 à +0,09 R : les inverser double la perte (`INVERSION.md`).
-15. **Ordre des trades à égalité** : trier par heure d'entrée puis rang de volume, jamais par heure de sortie (ce serait regarder l'avenir).
+15. **Un écart entre le tiers haut et le tiers bas peut venir d'un seul côté** : avant d'en faire une règle, vérifier que le côté qu'on tradera gagne en absolu, frais compris (ratio long/short : écart 0,23 ATR, mais −0,02 R une fois tradé).
+16. **Les repêchages ne tiennent pas** : 3 essais (bougie forte 4h, « près du haut de la jambe » 4h, ratio long/short à contre-courant), 3 échecs ou évaporations en 2026. Un repêchage n'est jamais une découverte : seulement à la demande, toujours annoncé et daté avant la validation.
+17. **C'est la durée de la fenêtre qui compte, pas l'unité de temps** : ce qui gagne hors échantillon, c'est la cassure d'une fourchette d'environ 11 jours (65 bougies 4h = 260 bougies 1h = 1040 bougies 15 min) avec une sortie large. Des entrées plus fines ou plus nombreuses (15 min, « hybrides » entrée rapide + sortie lente) gagnent en sélection puis s'effacent : elles ajoutent surtout des trades moyens.
+18. **Ordre des trades à égalité** : trier par heure d'entrée puis rang de volume, jamais par heure de sortie (ce serait regarder l'avenir).
+
+## Ce qui a marché, en une phrase
+
+Sur environ 30 études (décembre 2026), seuls ont tenu sur des données jamais vues : la **cassure de Bollinger large** (65 × 2,9 en 4h, 260 × 2,9 en 1h, avec ses filtres) et, de justesse, **la taille de position selon le financement des perpétuels** (contre la foule). Tout ce qui vient du prix seul et d'indicateurs visuels (FVG, OB, Fibonacci, vagues, ABCD, oscillateurs, volume) a échoué ou s'est évaporé. Les meilleures chances restent dans les **données neuves** et la **réduction des frais**.
 
 ## Rendre une règle « botable »
 

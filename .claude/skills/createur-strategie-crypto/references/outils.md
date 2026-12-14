@@ -22,6 +22,16 @@
 - `study/test_hypotheses_entree_live.js`, `study/financement_filtre.js` : protocole figé, sélection puis test final, garde-fous.
 - `study/verif_3ans.js` : rendement année par année, score t apparié hebdomadaire.
 
+## Études de décembre 2026 à réutiliser
+
+- `study/mouvements_1000.js` / `study/m15_observation.js` : mouvements (ZigZag) contre faux départs, bougies fortes, motifs de vagues contre placebo, ABCD en ordre limite, galeries ; `study/m15_contre_epreuves.js` : t hebdomadaire, placebo apparié.
+- `study/scan_indicateurs.js` : passage de ~50 indicateurs du terminal (tiers haut contre tiers bas, t hebdo, AUC), deux contextes.
+- `study/inversion.js` : décomposition R net / R avant frais / frais, inverse pure et inverse réelle.
+- `study/m15_grille.js` : grille de 1 470 réglages en 4 processus (option `rankCache` du moteur pour réutiliser le classement de largeur des bandes).
+- `study/m15_hybride.js` (`HYB_TF=1h` pour la 1h) : entrées rapides + sortie sur une enveloppe lente.
+- `study/derives.js`, `study/derives_taille.js`, `study/derives_ls.js` : données des contrats à terme (positions ouvertes, ratios long/short, prime), règles de taille et repêchage. Téléchargement : `study/derives/` et `docs/DONNEES_DERIVES.md`.
+- `tests/vagues_causalite.js` : vérifie qu'aucun détecteur de vagues ne dépend des pivots suivants.
+
 ## Bot fictif
 
-- `live/bot_fictif.js` + `live/config.json` : stratégies et **variantes** (même signaux ou autres, portefeuille à part), page `docs/index.html` (onglet « Variantes (test) »), passages via GitHub Actions (seulement depuis `main`).
+- `live/bot_fictif.js` + `live/config.json` : stratégies (risque `risque_pct`, sortie `sortie`, historique `bougies` propres à chacune) et **variantes** (mêmes signaux, autre taille, portefeuille à part) ; page `docs/index.html`. Passages par GitHub Actions toutes les 15 min : le workflow se relance lui-même (le planificateur de GitHub ne s'est jamais déclenché sur ce dépôt) ; il tourne seulement depuis `main`.

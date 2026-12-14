@@ -43,3 +43,18 @@ Pour toutes ces stratégies de cassure, le gain vient des 5 % meilleurs trades :
 Avec ces règles, **la re-cassure du piège en 1h n’aurait pas été retenue** : seulement 8 semestres sur 12, et une crypto qui fait 41 % du gain.
 
 **Erreur de méthode à signaler :** en mesurant cette solidité, le script a aussi affiché le résultat 2026 des règles 4h non retenues. Re-cassure du piège : +0,31 et +0,36 R. Retest : +0,22 R. Ces règles ne peuvent donc plus servir de test « propre » sur 2026. Il faudra les juger sur la suite, en direct.
+
+## Mise à jour du 14/12/2026 : ce que la suite a confirmé
+
+- **Les nouveaux garde-fous sont devenus la règle** dans toutes les études suivantes, et dans le skill `createur-strategie-crypto`. Une correction : « pas plus fragile que le bot sans les 5 % meilleurs trades » se mesure **par rapport au bot**, pas en absolu. Le bot lui-même fait −0,14 R sans ses 5 % meilleurs trades en 4h.
+- **Le même scénario s'est répété plusieurs fois** : bon sur le passé, puis effondrement ou évaporation en 2024-2026.
+  - momentum entre cryptos : +2 250 % en 2020-2023, −71 % en 2024-2025 ;
+  - fraîcheur de la cassure : inversée en 2026 ;
+  - bougie forte dans la tendance : ventes à −0,63 R en validation ;
+  - « près du haut de la jambe » : +0,25 R en 2020, +0,06 R en 2026, autant que le hasard ;
+  - hybrides 15 min et 1h : bons en sélection, faibles ensuite.
+  Le diagnostic ci-dessus vaut donc au-delà du retest : **les gros trades rares qui portent une règle changent de régime**.
+- **Deux causes techniques s'ajoutent à la liste des pièges** :
+  - **le t gonflé** par les cryptos qui bougent ensemble : on le calcule désormais sur des sommes par semaine. Un « t 5 » est ainsi tombé à −0,7 ;
+  - **le bug de frais du moteur**, corrigé : les frais étaient comptés deux fois.
+- **Ce qui a tenu reste rare** : la cassure de Bollinger elle-même (4h +65 %, 1h +62 % en 2026) et, de justesse, la taille selon le financement des perpétuels (F3, 4h).

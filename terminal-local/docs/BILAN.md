@@ -1,71 +1,81 @@
-# Bilan — 13 décembre 2026
+# Bilan — 14 décembre 2026
+
+Remplace le bilan du 13/12/2026. Les chiffres de backtest de l'ancien bilan étaient sous-estimés : le moteur comptait les frais deux fois (bug corrigé, voir §4).
 
 ## 1. Le bot en direct (fictif)
 
-- **Ce qu’il fait :** toutes les heures (GitHub Actions), il lit les prix réels de Binance, choisit le top 30 du moment et calcule les signaux. Il tient un portefeuille fictif de 10 000 $ par stratégie, avec les frais OKX. Aucun ordre réel n’est passé.
-- **Cryptos écartées :** stablecoins, tokens à effet de levier, actions tokenisées, or (XAUT, PAXG) et cryptos trop peu liées à BTC (corrélation < 0,3).
+- **Ce qu'il fait :** toutes les **15 minutes** (minutes 03, 18, 33, 48), il lit les prix réels de Binance, choisit le top 30 du moment et calcule les signaux. Chaque stratégie a son portefeuille fictif de 10 000 $, avec les frais OKX. Aucun ordre réel n'est passé.
+- **Passages automatiques :** le planificateur de GitHub ne s'est **jamais** déclenché sur ce dépôt. Le workflow se relance donc lui-même à la fin de chaque passage, et une vérification empêche que deux chaînes tournent en même temps. Si la chaîne se casse : Actions → Bot de trading fictif → Run workflow. Il ne tourne que depuis la branche `main`.
+- **Cryptos écartées :** stablecoins, tokens à effet de levier, actions tokenisées, or (XAUT, PAXG), cryptos trop peu liées à BTC (corrélation < 0,3).
 - **Stratégie 4h :** Bollinger 65 × 2,9, sortie à la moyenne (40 bougies max), stop 0,5 ATR. Filtres : cassure franche, anti-épuisement, vraie cassure, première cassure (25 bougies).
-- **Stratégie 1h :** Bollinger 260 × 2,9, sortie à la moyenne (160 bougies max), stop 2 ATR. Mêmes filtres, plus volume ≥ 2 × et première cassure (100 bougies).
+- **Stratégie 1h :** Bollinger 260 × 2,9 (même fenêtre d'environ 11 jours que la 4h), sortie à la moyenne (160 bougies max), stop 2 ATR. Mêmes filtres, plus volume ≥ 2 × et première cassure (100 bougies).
+- **Stratégie « 15m expérimental » :** Bollinger 130 × 2,9 en 15 min, risque réduit à 0,25 %. **Perdante attendue**, présentée comme telle, suivie pour l'animation (voir §3).
+- **Onglet « Variantes (test) » :** mêmes signaux, autre taille de position, portefeuilles à part.
+  - **4h foule** : risque de 1 % quand le financement des perpétuels montre que la foule n'est pas du côté du trade, 0,5 % sinon. C'est la seule règle qui a passé un test final en 2026.
+  - **1h foule** : la même règle en 1h.
+  - **4h + 1h fraîcheur** : un seul portefeuille de 8 places, risque selon la fraîcheur de la cassure.
 - **Risque :** 0,75 % par trade, 5 positions max, levier 3, wallet saver 10 %.
-- **Tableau de bord :** https://cowboybeblop.github.io/mistral-sandbox/
-  - résultats, courbe et wallet saver de chaque stratégie ;
-  - graphique de chaque trade (on touche la ligne) ;
-  - **radar** des cryptos les plus proches d’un signal.
-- **État :** démarré le 13/12/2026. Deux passages lancés à la main, aucun trade pour l’instant, ce qui est normal (environ 5 trades par semaine attendus pour les deux stratégies réunies). Les passages automatiques de chaque heure n’apparaissent pas encore : à vérifier dans l’onglet Actions.
+- **Tableau de bord :** https://cowboybeblop.github.io/mistral-sandbox/ (résultats, courbe, graphique de chaque trade, radar des cryptos proches d'un signal).
 
-## 2. Ce que valent les stratégies (tests sur le passé)
+## 2. Ce que valent les stratégies (tests sur le passé, frais corrigés)
 
-| | Juillet 2024 → nov. 2026 | 2020 → 2025 | 2026 seul |
+| | 2020 → 2025 | 2024 → 2026 (3 ans) | 2026 seul |
 |---|---|---|---|
-| 4h | +156 %, baisse max 21 % | +309 %, baisse 17 % | +0,58 R par trade |
-| 1h | +90 %, baisse max 16 % | +294 %, baisse 16 % | +0,73 R par trade |
+| 4h | +361 %, pire baisse 18 % (742 trades) | +201 % | +65 %, pire baisse 7 % (+0,58 R par trade) |
+| 1h | +307 %, pire baisse 16 % (505 trades) | +97 % | +62 %, pire baisse 6 % (+0,73 R par trade) |
 
-Environ 41 % de trades gagnants en 4h et 38 % en 1h : le gain vient de quelques gros trades.
+Environ 40 % de trades gagnants : le gain vient de quelques gros trades. Sur les cryptos n° 31-100, la cassure 4h n'a presque plus d'avantage : il dépend de la liquidité.
 
-## 3. Ce qui a été testé et rejeté
+## 3. Ce qui a été testé depuis (13-14 décembre 2026)
 
-| Idée | Résultat |
-|---|---|
-| Ajouter la mèche rejetée à la cassure | Ruine |
-| Anticiper avec la corrélation à BTC (« preshot ») | Ne marche pas |
-| 1h avec les réglages de la 4h | ≈ 0 |
-| Placer l’entrée 4h plus finement en 1h | Rien à gagner |
-| **Entrer pendant la bougie** (5/10/30 min au-delà de la bande) | Moins bon que la clôture, car trop de fausses cassures |
-| Reconnaître une fausse cassure au moment d’entrer (7 conditions) | Aucune ne tient en 2026 |
-| Prendre la fausse cassure à l’envers | Perd chaque année |
-| Retest de la bande après une bougie d’épuisement (1h) | Excellent avant 2026, s’effondre en 2026 |
-| Se retourner quand le bot est stoppé | Perd chaque année |
+Chaque étude a eu son protocole figé et commité avant le premier lancement, et son test final n'a été regardé qu'une seule fois.
 
-**Gardés en option :**
-- **Protection BTC** : sortie si BTC se retourne fort. Même résultat, pire baisse réduite de 25 % à 16 %. Désactivée par défaut.
-- **Re-cassure du piège en 1h** : ordre stop sur l’extrême d’une fausse cassure. Petit plus en 2026, mais fragile selon les garde-fous plus stricts. À tester seulement en fictif.
+| Étude | Document | Résultat |
+|---|---|---|
+| Autocritique de l'entrée pendant la bougie (200 gagnants / 200 perdants) | `AUTOCRITIQUE_ENTREE_LIVE.md` | Gagnants et perdants se ressemblent à l'entrée (AUC 0,45-0,58) |
+| Hypothèses d'entrée pendant la bougie (fraîcheur, volume, stop large, deux temps) | `TEST_HYPOTHESES_ENTREE_LIVE.md` | Toutes échouent au test final |
+| Taille selon la fraîcheur, places réservées, portefeuille commun 4h + 1h | `PISTES_PORTEFEUILLE.md` | Non, de justesse pour le portefeuille commun |
+| Momentum entre cryptos | `MOMENTUM_CRYPTOS.md` | +2 250 % en 2020-2023, puis −71 % en 2024-2025 |
+| **Financement des perpétuels : taille selon la foule (F3)** | `FINANCEMENT_FILTRE.md`, `VERIF_3ANS.md` | **4h : passe 2026** (+72 % contre +65 %). Sur 3 ans : +246 % contre +201 %, mais t = 1,1 seulement. En direct fictif |
+| 1000 + 1000 mouvements 4h, indicateurs visuels, galeries, test à l'aveugle | `MOUVEMENTS_1000.md`, `MOUVEMENTS_*.md` | Rien. Test à l'aveugle : 17 bonnes réponses sur 40 (le hasard en donne 20) |
+| Mouvements en 15 min + vagues (ABC, ABCD, harmoniques, WXY, impulsions, triangles), focus ABCD | `M15_OBSERVATION.md`, `M15_CONTRE_EPREUVES.md` | Rien. L'ABCD joué en ordre limite perd −0,27 R, comme un placebo. Défaut du détecteur WXY trouvé et corrigé |
+| Passage complet sur environ 50 indicateurs du terminal (116 mesures) | `SCAN_INDICATEURS.md`, `SCAN_SUITE_*.md` | 2 mesures ressortent ; la seule utile (tendance 4h) passe la validation puis s'évapore en 2026 |
+| Inverser les stratégies perdantes | `INVERSION.md` | Aucune : elles perdent à cause des frais, pas du sens |
+| 15 min : 54 réglages, puis grille de 1 470 réglages (période, multiplicateur, stop, sorties, levier) | `M15_BOT_EXPERIMENTAL.md`, `M15_GRILLE.md` | Seules les très grandes périodes gagnent (la 4h en plus fin). Le réglage choisi échoue à la vérification |
+| Hybrides : entrée rapide, sortie sur l'enveloppe lente (15 min et 1h) | `M15_HYBRIDE.md`, `H1_HYBRIDE.md` | Admissibles en sélection, échouent ensuite. La 1h actuelle fait bien mieux |
+| Données des contrats à terme (positions ouvertes, ratios long/short, prime) | `DERIVES*.md`, `DONNEES_DERIVES.md` | Rien de neuf. La prime répète le financement, en moins bien. Le repêchage du ratio long/short échoue |
 
-## 4. Ce qu’on a appris
+Tout le détail : `NOUVELLES_PISTES.md`.
 
-- **Attendre la clôture est la force de la stratégie.** Les filtres ont besoin de la bougie complète : sa taille, sa mèche, son volume.
-- **Après l’échec d’une cassure, le prix repart le plus souvent dans le sens de la cassure.** C’est le seul effet qui revient d’une étude à l’autre.
-- **Méthode :**
-  - hypothèses fixées avant les tests, avec des seuils ronds ;
-  - sélection sur 2020-2025 ;
-  - 2026 comme test final, regardé une seule fois.
+## 4. Ce qu'on a appris
 
-  Ce test 2026 a évité de retenir le « retest », qui semblait excellent.
-- **Garde-fous à ajouter désormais** (voir `DIAGNOSTIC_2026.md`) :
-  - au moins 9 semestres positifs sur 12 ;
-  - aucune crypto ne fait plus de 30 % du gain ;
-  - pas plus fragile que le bot quand on retire les 5 % meilleurs trades.
+- **Ce qui gagne, c'est la cassure d'une fourchette d'environ 11 jours, avec une sortie large.** La durée de la fenêtre compte, pas la taille des bougies : 65 bougies 4h = 260 bougies 1h = 1040 bougies 15 min. Des entrées plus fines ou plus nombreuses gagnent sur le passé puis s'effacent.
+- **Le 15 min échoue à cause des frais, pas du sens.** Avant frais, la cassure 15 min gagne un peu (+0,09 R), mais un aller-retour à 0,2 % mange tout. L'inverser ferait perdre deux fois.
+- **Les indicateurs visuels décrivent les mouvements mais ne les annoncent pas.** C'est le cas des FVG, order blocks, Fibonacci, vagues, ABCD, oscillateurs et indicateurs de volume. Lus à l'aveugle, les graphiques ne battent pas le hasard.
+- **Seules les données neuves ont tenu en 2026** : le financement des perpétuels, en jouant contre la foule.
+- **Les effets du prix seul s'usent ou s'inversent** : momentum, fraîcheur, retest, « près du haut de la jambe ».
+- **Bugs et pièges corrigés en route :**
+  - frais comptés deux fois dans le moteur (`cost: 0` devenait 0,05 %), ce qui touchait aussi le bot en direct ;
+  - détecteur WXY qui regardait les pivots suivants ;
+  - témoin au hasard qui regardait l'avenir ;
+  - t gonflé par les cryptos qui bougent ensemble (désormais calculé sur des sommes par semaine).
+- **Méthode** (désormais dans le skill `createur-strategie-crypto`) :
+  - protocole figé avant tout calcul ;
+  - sélection, validation, puis test final, chacun regardé une seule fois ;
+  - témoin au hasard, et t par semaine ;
+  - garde-fous : au moins 9 semestres positifs sur 12, aucune crypto au-delà de 30 % du gain, pas plus fragile que le bot sans ses 5 % meilleurs trades ;
+  - critique par un agent avant de figer les règles.
 
 ## 5. Limites à garder en tête
 
-- Le bot travaille sur des bougies clôturées et passe une fois par heure. Il n’y a pas d’exécution en temps réel.
-- Les ventes (shorts) demandent du margin ou des futures. Sur OKX spot, seuls les achats sont possibles. Il faudra en tenir compte avant de passer au réel.
-- Le graphique d’un trade sur le tableau de bord charge les bougies depuis Binance sur le téléphone. Ce chargement n’a pas pu être testé depuis mon environnement.
-- Tous les résultats sont des tests sur le passé. Seules quelques semaines de fonctionnement en direct confirmeront.
+- **Bougies clôturées seulement.** Le bot passe toutes les 15 minutes sur des bougies clôturées : il n'exécute pas en temps réel.
+- **Ventes (shorts).** Elles demandent du margin ou des futures : sur OKX spot, seuls les achats sont possibles.
+- **Financement non vérifié.** La lecture du financement depuis les serveurs de GitHub (Binance, sinon OKX) n'a pas encore été vérifiée en direct. Sans elle, les variantes « foule » prennent la taille normale et affichent un avertissement.
+- **Tout reste un test sur le passé.** Seules plusieurs semaines de direct fictif confirmeront.
 
 ## 6. Prochaines étapes possibles
 
-1. Laisser tourner le bot plusieurs semaines et comparer au backtest.
-2. Vérifier que les passages automatiques de chaque heure tournent bien.
-3. Option : ajouter « 1h piège » au bot fictif, dans son propre onglet.
-4. Tester 4h + 1h dans un seul portefeuille commun.
-5. Tester la protection BTC en direct.
+1. Laisser tourner le bot et ses variantes plusieurs semaines, et les comparer au backtest (en priorité « 4h foule »).
+2. Vérifier, après les premiers trades, que le financement est bien lu depuis GitHub.
+3. Réduire les frais : ordres limites, remises VIP. C'est le seul levier qui pourrait rendre le 15 min viable.
+4. Enregistrer en direct des données qui n'existent pas en archive : carnet d'ordres et liquidations.
