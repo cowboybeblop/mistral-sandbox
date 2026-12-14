@@ -2,7 +2,11 @@
 
 Protocole : `DERIVES_PROTOCOLE.md` (ajout du 14/12/2026). Script : `study/derives_taille.js`. Seuils figés sur 2022-2023 : primeZ orientée ≤ 0.212 → risque 1 % ; ≥ 0.809 → 0,5 % ; sinon 0,75 %. **Critère** : MAR meilleur que le bot, pire baisse au plus 2 points au-dessus. F3 (financement) est donnée pour comparaison.
 
+## En bref
 
+- **4h : F4 échoue.** Le rendement est un peu meilleur (+99 % contre +90 %), mais la pire baisse aussi (22 % contre 20 %), et le MAR baisse (1,83 contre 1,91). Les trades à prime haute font même +0,43 R : l'effet vu en 2022-2023 (+0,07 R) ne se retrouve pas.
+- **1h : F4 passe.** MAR 0,87 contre 0,74, pire baisse 19 % contre 17 % (2 points autorisés). La gradation attendue est là : +0,36 R quand la prime est basse, +0,31 au milieu, −0,02 quand elle est haute.
+- **F3 (le financement) fait mieux que F4 dans les deux cas** : MAR 2,35 en 4h, 1,14 en 1h. La prime n'apporte rien de plus que le financement, qu'on suit déjà en direct.
 
 ## Sélection 2022-2023 (information : les seuils en viennent)
 

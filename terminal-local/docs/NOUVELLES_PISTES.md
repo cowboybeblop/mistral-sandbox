@@ -15,6 +15,7 @@ Suite de l’autocritique de l’entrée pendant la bougie. Chaque piste a eu so
 | Mouvements en 15 min + vagues du terminal, focus ABCD | `M15_OBSERVATION.md`, `M15_CONTRE_EPREUVES.md` | Aucune règle ne passe les contre-épreuves (t par semaine, placebo apparié) | — (validation et final intacts) | Non |
 | Passage complet sur tous les indicateurs du terminal ; suite : continuation près de l’extrémité de la jambe (4h) | `SCAN_INDICATEURS.md`, `SCAN_SUITE_*.md` | Repêchage (stop 3 ATR) : +0,16 R, t hebdo 3,4 ; validation +0,11 R | 2026 +0,06 R (= témoin), n° 31-100 +0,04 R ; avec le bot, 2026 tombe de +67 % à 0 % | Non (passe à la lettre, inutilisable) |
 | Inverser les stratégies perdantes (15 min, ABCD, Hull MA, rejet d’extrême…) | `INVERSION.md` | Aucune candidate : elles perdent à cause des frais, leur résultat avant frais est proche de 0 (souvent un peu positif) | — | Non |
+| Données des contrats à terme (positions ouvertes, ratios long/short, prime) ; F4 « risque selon la prime » | `DERIVES*.md` | Aucune mesure ne ressort ; F4 choisie pour sa cohérence avec F3 | 1h : passe de justesse (2026 MAR 9,8 contre 9,7 ; n° 31-100 0,41 contre 0,29), mais l’effet de la prime ne se voit plus ; 4h : échoue | De justesse, à suivre au mieux en direct fictif |
 | Financement : risque selon la foule (F3), 1h | `FINANCEMENT_FILTRE.md` | +401 % contre +307 % | 2026 : +66 % contre +62 %, baisse 7 % contre 6 % | Non, de justesse |
 
 ## Vérification sur 3 ans (`VERIF_3ANS.md`)
