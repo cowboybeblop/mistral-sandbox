@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 18,
+ "passages": 19,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -48,12 +48,12 @@
     "UNIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 8
+     "rang": 9
     },
     "DOGEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 9
+     "rang": 8
     },
     "TRXUSDT": {
      "depuis": 1797177600,
@@ -68,7 +68,7 @@
     "ENAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 14
+     "rang": 13
     },
     "LTCUSDT": {
      "depuis": 1797177600,
@@ -78,7 +78,7 @@
     "ETCUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 13
+     "rang": 14
     },
     "QNTUSDT": {
      "depuis": 1797177600,
@@ -226,12 +226,12 @@
     "UNIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 8
+     "rang": 9
     },
     "DOGEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 9
+     "rang": 8
     },
     "TRXUSDT": {
      "depuis": 1797177600,
@@ -246,7 +246,7 @@
     "ENAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 14
+     "rang": 13
     },
     "LTCUSDT": {
      "depuis": 1797177600,
@@ -256,7 +256,7 @@
     "ETCUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 13
+     "rang": 14
     },
     "QNTUSDT": {
      "depuis": 1797177600,
@@ -399,12 +399,12 @@
     "UNIUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 8
+     "rang": 9
     },
     "DOGEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 9
+     "rang": 8
     },
     "TRXUSDT": {
      "depuis": 1797203700,
@@ -429,12 +429,12 @@
     "ETCUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 13
+     "rang": 14
     },
     "ENAUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 14
+     "rang": 13
     },
     "WLDUSDT": {
      "depuis": 1797203700,
@@ -522,6 +522,6 @@
    "wallet_saver": 0
   }
  },
- "dernier": 1797212895,
+ "dernier": 1797213796,
  "financement": {}
 }
