@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 47,
+ "passages": 48,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -137,7 +137,7 @@
     },
     "XLMUSDT": {
      "depuis": 1797177600,
-     "jusqua": null,
+     "jusqua": 1797235200,
      "rang": 30
     },
     "GIGGLEUSDT": {
@@ -184,6 +184,11 @@
      "depuis": 1797220800,
      "jusqua": null,
      "rang": 27
+    },
+    "ONDOUSDT": {
+     "depuis": 1797235200,
+     "jusqua": null,
+     "rang": 30
     }
    },
    "journal": [],
@@ -325,7 +330,7 @@
     },
     "XLMUSDT": {
      "depuis": 1797177600,
-     "jusqua": null,
+     "jusqua": 1797238800,
      "rang": 30
     },
     "GIGGLEUSDT": {
@@ -372,6 +377,11 @@
      "depuis": 1797231600,
      "jusqua": null,
      "rang": 27
+    },
+    "ONDOUSDT": {
+     "depuis": 1797238800,
+     "jusqua": null,
+     "rang": 30
     }
    },
    "journal": [],
@@ -513,7 +523,7 @@
     },
     "XLMUSDT": {
      "depuis": 1797203700,
-     "jusqua": null,
+     "jusqua": 1797239700,
      "rang": 30
     },
     "ARKUSDT": {
@@ -550,6 +560,11 @@
      "depuis": 1797234300,
      "jusqua": null,
      "rang": 27
+    },
+    "ONDOUSDT": {
+     "depuis": 1797239700,
+     "jusqua": null,
+     "rang": 30
     }
    },
    "journal": [
@@ -731,6 +746,6 @@
    "wallet_saver": 0
   }
  },
- "dernier": 1797239000,
+ "dernier": 1797239895,
  "financement": {}
 }
