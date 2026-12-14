@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 72,
+ "passages": 73,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -103,12 +103,12 @@
     "CFXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "ADAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "PUMPUSDT": {
      "depuis": 1797177600,
@@ -183,7 +183,7 @@
     "MIRAUSDT": {
      "depuis": 1797220800,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "ONDOUSDT": {
      "depuis": 1797235200,
@@ -193,7 +193,7 @@
     "ASTERUSDT": {
      "depuis": 1797235200,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     }
    },
    "journal": [],
@@ -301,12 +301,12 @@
     "CFXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "ADAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "PUMPUSDT": {
      "depuis": 1797177600,
@@ -381,7 +381,7 @@
     "MIRAUSDT": {
      "depuis": 1797231600,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "ONDOUSDT": {
      "depuis": 1797238800,
@@ -391,7 +391,7 @@
     "ASTERUSDT": {
      "depuis": 1797242400,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     }
    },
    "journal": [],
@@ -484,7 +484,7 @@
     "CFXUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "XPLUSDT": {
      "depuis": 1797203700,
@@ -509,7 +509,7 @@
     "ADAUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "TNSRUSDT": {
      "depuis": 1797203700,
@@ -569,7 +569,7 @@
     "MIRAUSDT": {
      "depuis": 1797234300,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "ONDOUSDT": {
      "depuis": 1797239700,
@@ -579,7 +579,7 @@
     "ASTERUSDT": {
      "depuis": 1797242400,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     }
    },
    "journal": [
@@ -599,8 +599,8 @@
      "frais": true
     }
    ],
-   "capital": 9947.724107970003,
-   "wallet_saver": 0
+   "capital": 9958.631518191747,
+   "wallet_saver": 0.3011693754561681
   },
   "15m expérimental v2": {
    "debut": 1797221700,
@@ -861,7 +861,7 @@
     "CFXUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "TAOUSDT": {
      "depuis": 1797246000,
@@ -876,7 +876,7 @@
     "ADAUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "LINKUSDT": {
      "depuis": 1797246000,
@@ -896,7 +896,7 @@
     "MIRAUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "AAVEUSDT": {
      "depuis": 1797246000,
@@ -906,7 +906,7 @@
     "ASTERUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "KAIAUSDT": {
      "depuis": 1797246000,
@@ -919,6 +919,6 @@
    "wallet_saver": 0
   }
  },
- "dernier": 1797261498,
+ "dernier": 1797262399,
  "financement": {}
 }
