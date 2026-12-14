@@ -398,5 +398,105 @@
   "objectif": -2.6,
   "hypotheses": "BAKE : mercredi, séance américaine, tendance baissière (sous l'EMA 200 qui descend, FVG baissiers empilés au-dessus). Nouveau plus bas sur 20 et 100 bougies, sous Keltner, BTC touche aussi sa bande basse (−1,5 %). Une divergence RSI haussière existe, mais le contexte de marché domine : vente au contact.",
   "ecrit": "2026-12-14T06:11:41.096Z"
+ },
+ {
+  "n": 41,
+  "scenario": "median",
+  "sens": "achat",
+  "entree": -0.5,
+  "stop": -2.5,
+  "objectif": 1.5,
+  "hypotheses": "ACE : mardi matin Europe, tendance haussière (au-dessus de l'EMA 200, 4h %B 0,87). Range de 8 h entre 2,255 et 2,30 ; la bande basse monte vers le plancher. Les vendeurs dominent la bougie (19 % d'acheteurs), mais une grosse zone FVG / OB haussière commence à −1 ATR. J'attends un médian, appuyé sur la zone de demande. Achat limite à −0,5 ATR.",
+  "ecrit": "2026-12-14T06:12:12.749Z"
+ },
+ {
+  "n": 42,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.6,
+  "hypotheses": "BAKE : nuit asiatique, chute brutale puis drapeau qui remonte au 0,618 / 0,786, rejeté sous le FVG baissier. Le prix revient sur le creux avec un nouveau plus bas, sous Keltner, ADX 37. Divergence RSI haussière présente, mais la structure est franchement baissière. Vente, objectif −2,6 ATR (vers S1 et au-delà).",
+  "ecrit": "2026-12-14T06:12:12.749Z"
+ },
+ {
+  "n": 43,
+  "scenario": "median",
+  "sens": "achat",
+  "entree": -0.6,
+  "stop": -2.5,
+  "objectif": 1.5,
+  "hypotheses": "ORDI : dimanche après-midi. Après le plongeon de 03 h, base de 12 h entre 41,4 et 42,3 ; bandes étroites (centile 14), prix posé sur l'EMA 200 plate, FVG haussier à −0,5 / −0,8 ATR, volume faible. Base de dimanche : médian, achat limite dans le FVG.",
+  "ecrit": "2026-12-14T06:12:12.749Z"
+ },
+ {
+  "n": 44,
+  "scenario": "median",
+  "sens": "achat",
+  "entree": -0.8,
+  "stop": -2.6,
+  "objectif": 1.5,
+  "hypotheses": "DOGE : dimanche matin. Pompe jusqu'à 0,485 à 04 h 30, puis repli en trois corbeaux noirs jusqu'au 0,618 et au haut du FVG haussier (0,455-0,459). Contexte 4h très haussier (%B 0,95). Après un pic suivi d'un repli de 4,5 %, j'attends une stabilisation sur le FVG plutôt qu'une sortie de ±2,5 ATR. Achat limite au bas du FVG.",
+  "ecrit": "2026-12-14T06:12:12.749Z"
+ },
+ {
+  "n": 45,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "BNB : jeudi, séance américaine. Range de 6 h entre 712 et 724, dans une tendance haussière. La chute du haut au bas du range coïncide avec BTC qui touche aussi sa bande basse (%B −0,23). Le plancher a déjà été percé par une mèche à 14 h. L'EMA 200 est à environ −2,4 ATR, ce qui donne l'objectif. Vente au contact.",
+  "ecrit": "2026-12-14T06:12:12.749Z"
+ },
+ {
+  "n": 46,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "INJ : lundi matin asiatique. Après la pompe de la nuit, repli et range de 3 h sous le FVG baissier ; un marubozu engulfing de −1,4 ATR casse le range au 0,5 / EMA 200. Règle par défaut (baisse), pas d'exception : ce n'est pas une purge éclair, et la tendance n'est pas assez forte. Objectif le 0,786 / FVG à −2,5 ATR. BTC fort (+3,2 %) est le risque.",
+  "ecrit": "2026-12-14T06:12:42.477Z"
+ },
+ {
+  "n": 47,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "ORDI : tendance baissière très forte (−11 ATR sous l'EMA 200, ADX 47, 7 jours −32 %). Le rebond a été rejeté sous les FVG ; 6 bougies rouges reviennent vers le creux. BTC −3,3 % sur 24 h. Baisse par défaut, sans exception. Risque : 4h au plancher de ses bandes (%B 0,01).",
+  "ecrit": "2026-12-14T06:12:42.477Z"
+ },
+ {
+  "n": 48,
+  "scenario": "median",
+  "sens": "achat",
+  "entree": -0.5,
+  "stop": -2.5,
+  "objectif": 1.5,
+  "hypotheses": "MEME : tendance haussière forte (4h %B 0,97, EMA 50 et 200 qui montent), pompe puis plateau sous le FVG baissier. La bande basse monte vite vers le prix (bandes étroites, centile 14) : exception à la règle par défaut, médian. Achat limite à −0,5 ATR dans l'OB / 0,382.",
+  "ecrit": "2026-12-14T06:12:42.477Z"
+ },
+ {
+  "n": 49,
+  "scenario": "median",
+  "sens": "achat",
+  "entree": -0.5,
+  "stop": -2.5,
+  "objectif": 1.5,
+  "hypotheses": "BNB : pic à 720 puis range de 4 h entre 702 et 708, au-dessus d'un FVG haussier, en tendance haussière (au-dessus de l'EMA 200, 4h %B 0,82). Bandes très étroites (centile 8), et la bande basse monte vers le prix : exception, médian. Achat limite à −0,5 ATR.",
+  "ecrit": "2026-12-14T06:12:42.477Z"
+ },
+ {
+  "n": 50,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "SHIB : 31 décembre au soir. Range de 6 h sur l'EMA 200 plate, bandes au plus étroit (centile 6), Supertrend baissier, sous le nuage, 7 jours −8,9 %. Le prix touche le bas du range ; la zone OB / FVG est à −1 / −2,5 ATR. Baisse par défaut, vers cette zone.",
+  "ecrit": "2026-12-14T06:12:42.477Z"
  }
 ]

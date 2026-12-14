@@ -13,3 +13,11 @@ Après le lot 5 (25 paris) : scénario 10/25 (40 %), trade gagnant 12/25, R moye
 - Leçon 2 confirmée : LINK n° 24 (−2,3 ATR en 5 minutes, dimanche, tendance baissière) → hausse. 4 cas sur 4. À la limite : MATIC n° 22 (corps −1,15 ATR en 6 minutes) → baisse. Le seuil semble être un corps ≥ ~1,8 ATR.
 - Leçon 3 nuancée : BAKE n° 25 (compression du samedi, cassure avec volume) → médian. RUNE n° 18 → baisse, mais d'abord une mèche contre moi.
 - La baisse est l'issue la plus fréquente (11/25 = 44 %) : « toujours baisse » ferait aussi bien que moi jusqu'ici.
+
+Après le lot 9 (45 paris) : scénario 17/45 (38 %), trade gagnant 16/45, R moyen −0,22, le même trade à l'envers −0,03. Issues : baisse 20 (44 %), médian 15, hausse 10.
+- **Changement de règle par défaut** : au contact pendant la bougie, la baisse domine (44 %). Mes paris « médian + achat limite » échouent (lots 8-9 : 0 sur 6). Désormais : **baisse par défaut**, vente au contact, stop +2 ATR, objectif −2,5 ATR. Exceptions : chute éclair (leçon 2) → hausse ; tendance haussière très forte avec bandes qui montent vers le prix → médian.
+- Les achats limites plus bas ne sont souvent pas exécutés (n° 17, 27, 29, 30, 34, 38).
+
+**Mi-parcours (50 paris)** : scénario 17/50 = 34 % (IC 95 % 22-48 %), soit le hasard. Trade gagnant 17/50, R moyen −0,28 (total −13,9 R) ; le même trade à l'envers fait −0,02, l'achat témoin −0,39. Issues : baisse 21, médian 16, hausse 13. Le lot 10, avec la règle « baisse par défaut », a fait 0/5 : les règles apprises sur une poignée de cas ne tiennent pas.
+
+Procédure pour continuer (lots 11 à 20) : regarder `coupe_0NN.jpg`, ajouter 5 paris avec le petit script d'ajout (refuse d'écraser un pari), puis `node study/test_aveugle_reveal.js <lot> <fichier scellé> <dossier CSV 15m 2023-2025>`.
