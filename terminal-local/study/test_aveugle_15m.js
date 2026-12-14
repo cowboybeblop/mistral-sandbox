@@ -5,8 +5,10 @@
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
 const L = require('./touche_lib.js'), { nn, IND, prep, feat, panel, fmtP, dt } = L, U = require('./univers_top100.json');
 const [DIR, M1, IMG, SEAL] = process.argv.slice(2);
+const HZ = +(process.env.HORIZ || 480), EXCL = process.env.EXCLUDE ? JSON.parse(fs.readFileSync(process.env.EXCLUDE, 'utf8')) : [];   // suite en minutes ; cas déjà vus à exclure (même crypto, ±3 jours)
 const Y0 = Date.UTC(2024, 0, 1) / 1000, Y1 = Date.UTC(2026, 0, 1) / 1000, PRE = 80, POST = 32, K = 2.5;
-let seed = 20261215; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+let seed = +(process.env.SEED || 20261215);   // test n° 2 (hausse / baisse) : SEED=20261216
+const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 const rankOf = (sym, t) => { const Lst = U[String(new Date(t * 1000).getUTCFullYear())]; if (!Lst) return 0; const r = Lst.indexOf(sym); return r < 0 ? 0 : r + 1; };
 const raw = {};
 function loadRaw(sym) { if (!raw[sym]) raw[sym] = L.load(DIR, sym); return raw[sym]; }
@@ -29,13 +31,14 @@ process.stderr.write(`${C.length} premières touches candidates\n`);
 const order = C.map((e, k) => [rnd(), k]).sort((a, b) => a[0] - b[0]).map(x => C[x[1]]), perY = {}, perS = {}, CAS = []; let rejets = 0;
 for (const e of order) {
   const y = new Date(e.t * 1000).getUTCFullYear(); if ((perY[y] || 0) >= 50 || (perS[e.sym] || 0) >= 3) continue;
+  if (EXCL.some(z => z.sym === e.sym && Math.abs(z.tTouch - e.t) < 3 * 86400)) continue;
   const m = loadRaw(e.sym), i = e.i, prev = m.c.slice(i - 19, i);
   let x = m.c[i - 1]; for (let k = 0; k < 60; k++) x = loBand(prev, x);           // prix de contact : x = bande basse calculée avec x comme prix du moment
-  const d0 = Math.floor(e.t / 86400), mins = day1m(e.sym, d0).concat(day1m(e.sym, d0 + 1));
+  const d0 = Math.floor(e.t / 86400); let mins = day1m(e.sym, d0).concat(day1m(e.sym, d0 + 1)); if (HZ > 480) mins = mins.concat(day1m(e.sym, d0 + 2));
   const inC = mins.filter(b => b.t >= e.t && b.t < e.t + 900), mi = inC.findIndex(b => b.l <= x);
   if (inC.length < 15 || mi < 0) { rejets++; continue; }
-  const k0 = mins.indexOf(inC[mi]), path1m = mins.slice(k0 + 1, k0 + 1 + 480);
-  if (path1m.length < 480) { rejets++; continue; }
+  const k0 = mins.indexOf(inC[mi]), path1m = mins.slice(k0 + 1, k0 + 1 + HZ);
+  if (path1m.length < HZ) { rejets++; continue; }
   let hi = inC[mi].o, vol = 0, tb = 0; for (let q = 0; q < mi; q++) { hi = Math.max(hi, inC[q].h); vol += inC[q].v; tb += inC[q].tb; } hi = Math.max(hi, inC[0].o);
   perY[y] = (perY[y] || 0) + 1; perS[e.sym] = (perS[e.sym] || 0) + 1;
   CAS.push(Object.assign({}, e, { P0: x, tTouch: inC[mi].t, prov: { o: inC[0].o, h: Math.max(hi, x), l: x, c: x, v: vol, tb }, path1m: path1m.map(b => [b.t, b.o, b.h, b.l, b.c]) }));
@@ -57,7 +60,7 @@ function chart(m, i, e, atr) {
   const g = [], line = (arr, col, w, dash, ys, Yf, op) => { let d = '', pen = false; for (let q = a; q <= i; q++) { const val = arr[q]; if (!nn(val)) { pen = false; continue; } d += (pen ? 'L' : 'M') + X(q).toFixed(1) + ',' + Yf(val).toFixed(1); pen = true; } g.push(`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" ${dash ? `stroke-dasharray="${dash}"` : ''} ${op ? `opacity="${op}"` : ''} clip-path="url(#cp${ys})"/>`); };
   g.push(`<defs>${[['P', PY], ['V', VY], ['R', RY], ['M', MY]].map(([k, y]) => `<clipPath id="cp${k}"><rect x="0" y="${y[0]}" width="${W - padR}" height="${y[1] - y[0]}"/></clipPath>`).join('')}</defs>`);
   for (const [y0, y1] of [PY, VY, RY, MY]) g.push(`<rect x="0" y="${y0}" width="${W - padR}" height="${y1 - y0}" fill="none" stroke="#2a2e39"/>`);
-  g.push(`<rect x="${X(i + 0.5)}" y="0" width="${W - padR - X(i + 0.5)}" height="${HT}" fill="#ffffff05"/><text x="${X(i + 0.5) + 8}" y="16" fill="#8a93a6" font-size="11">À DÉCIDER — la suite est cachée (8 h)</text>`);
+  g.push(`<rect x="${X(i + 0.5)}" y="0" width="${W - padR - X(i + 0.5)}" height="${HT}" fill="#ffffff05"/><text x="${X(i + 0.5) + 8}" y="16" fill="#8a93a6" font-size="11">À DÉCIDER — la suite est cachée</text>`);
   { let up = '', dn = ''; for (let q = a; q <= i; q++) if (nn(m.bb.up[q])) up += (up ? 'L' : 'M') + X(q).toFixed(1) + ',' + Y(m.bb.up[q]).toFixed(1); for (let q = i; q >= a; q--) if (nn(m.bb.lo[q])) dn += 'L' + X(q).toFixed(1) + ',' + Y(m.bb.lo[q]).toFixed(1); g.push(`<path d="${up}${dn}Z" fill="#2962ff14" clip-path="url(#cpP)"/>`); }
   line(m.bb.up, '#2962ff', 1.3, null, 'P', Y); line(m.bb.lo, '#2962ff', 1.6, null, 'P', Y); line(m.bb.mid, '#ff6d00aa', 1, '4 3', 'P', Y); line(m.e50, '#00bcd4', 1.1, null, 'P', Y); line(m.e200, '#ffa726', 1.4, null, 'P', Y);
   { const vw = m.vwap.map((x, q) => q > 0 && Math.floor(m.t[q] / 86400) !== Math.floor(m.t[q - 1] / 86400) ? null : x); line(vw, '#e040fb', 1, '2 2', 'P', Y); }

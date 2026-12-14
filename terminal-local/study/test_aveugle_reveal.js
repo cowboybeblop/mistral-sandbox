@@ -7,12 +7,12 @@
 'use strict';
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
 const Lb = require('./touche_lib.js'), { nn, IND, fmtP, dt } = Lb;
-const [LOT, SEAL, DIR] = process.argv.slice(2), lot = +LOT, D = path.join(__dirname, '..', 'docs', 'test_aveugle_15m');
+const [LOT, SEAL, DIR] = process.argv.slice(2), lot = +LOT, BIN = process.env.MODE === 'binaire', D = path.join(__dirname, '..', 'docs', BIN ? 'test_aveugle_15m_binaire' : 'test_aveugle_15m');   // MODE=binaire : test n° 2, hausse / baisse sur 24 h
 const PARIS = JSON.parse(fs.readFileSync(path.join(D, 'paris.json'), 'utf8')), RES_F = path.join(D, 'resultats.json');
 const RES = fs.existsSync(RES_F) ? JSON.parse(fs.readFileSync(RES_F, 'utf8')) : {};
 const CAS = JSON.parse(fs.readFileSync(SEAL, 'utf8')), K = 2.5, TAKER = 0.001, MAKER = 0.0008, slip = (rk) => rk <= 10 ? 0.0001 : 0.0003;
 const ns = [1, 2, 3, 4, 5].map(k => 5 * (lot - 1) + k);
-function check(b, e) { if (!b) return 'pari absent'; if (!['hausse', 'baisse', 'median'].includes(b.scenario)) return 'scénario invalide'; if (!['achat', 'vente'].includes(b.sens)) return 'sens invalide';
+function check(b, e) { if (!b) return 'pari absent'; if (!(BIN ? ['hausse', 'baisse'] : ['hausse', 'baisse', 'median']).includes(b.scenario)) return 'scénario invalide'; if (BIN && (b.scenario === 'hausse') !== (b.sens === 'achat')) return 'trade dans le mauvais sens'; if (!['achat', 'vente'].includes(b.sens)) return 'sens invalide';
   const s = b.sens === 'achat' ? 1 : -1; if (s * b.entree > 0) return 'ordre limite du mauvais côté'; if (!(s * (b.entree - b.stop) > 0 && s * (b.objectif - b.entree) > 0)) return 'stop / objectif incohérents'; if (!(b.hypotheses || '').trim()) return 'hypothèses absentes'; return null; }
 for (const n of ns) { const err = check(PARIS.find(p => p.n === n), CAS[n - 1]); if (err) { console.error(`Cas ${n} : ${err}. Rien n'est révélé.`); process.exit(1); } }
 /* simulation d'un trade en bougies 1 minute (path : minutes après le contact) */
@@ -28,10 +28,11 @@ function sim(e, s, offIn, offStop, offObj) {
   const R = (s * (x / en - 1) - fin - fout) / (Math.abs(en - st) / en);
   return { fill: true, R, why, en, st, ob, x, tIn: limit ? P[j0 - 1][0] : e.tTouch, tOut: P[jx][0] };
 }
-function scen(e) { const up = e.P0 + K * e.atr, dn = e.P0 - K * e.atr; for (let j = 0; j < 240; j++) { const [t, , h, l] = e.path1m[j]; const a = h >= up, b = l <= dn; if (a && b) return { v: 'ambigu', t }; if (a) return { v: 'hausse', t }; if (b) return { v: 'baisse', t }; } return { v: 'median', t: null }; }
+function scen(e) { if (BIN) { const up = e.P0 + K * e.atr, dn = e.P0 - K * e.atr; for (const [t, , h, l] of e.path1m) { const a = h >= up, b = l <= dn; if (a && b) return { v: 'ambigu', t }; if (a) return { v: 'hausse', t }; if (b) return { v: 'baisse', t }; } return { v: e.path1m[e.path1m.length - 1][4] >= e.P0 ? 'hausse' : 'baisse', t: null }; }
+  const up = e.P0 + K * e.atr, dn = e.P0 - K * e.atr; for (let j = 0; j < 240; j++) { const [t, , h, l] = e.path1m[j]; const a = h >= up, b = l <= dn; if (a && b) return { v: 'ambigu', t }; if (a) return { v: 'hausse', t }; if (b) return { v: 'baisse', t }; } return { v: 'median', t: null }; }
 /* ---------- image révélée ---------- */
 function chart(e, b, r, sc) {
-  const m = Lb.load(DIR, e.sym), i = e.i, a = i - 80, z = Math.min(m.n - 1, i + 33), sub = { sym: e.sym }; for (const k of ['t', 'o', 'h', 'l', 'c', 'v', 'tb']) sub[k] = m[k].slice(Math.max(0, i - 400), z + 1);
+  const m = Lb.load(DIR, e.sym), i = e.i, a = i - 80, z = Math.min(m.n - 1, i + (BIN ? 96 : 33)), sub = { sym: e.sym }; for (const k of ['t', 'o', 'h', 'l', 'c', 'v', 'tb']) sub[k] = m[k].slice(Math.max(0, i - 400), z + 1);
   sub.n = sub.c.length; const off = Math.max(0, i - 400), M = { t: sub.t, o: sub.o, h: sub.h, l: sub.l, c: sub.c, v: sub.v }; M.bb = IND.bbands(sub.c, 20, 2); M.e50 = IND.ema(sub.c, 50); M.e200 = IND.ema(sub.c, 200);
   const I = (q) => q - off, A0 = a, B0 = z, W = 1180, padR = 70, N = B0 - A0 + 1, bw = (W - padR) / N, X = (q) => (q - A0 + 0.5) * bw, PY = [24, 620], VY = [632, 720], HT = 730;
   let lo = Infinity, hi = -Infinity; for (let q = A0; q <= B0; q++) { lo = Math.min(lo, sub.l[I(q)]); hi = Math.max(hi, sub.h[I(q)]); } for (const v of [e.P0 + K * e.atr, e.P0 - K * e.atr].concat(r.fill ? [r.st, r.ob] : [])) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
@@ -41,10 +42,10 @@ function chart(e, b, r, sc) {
   g.push(`<rect x="${xt(e.tTouch)}" y="0" width="${W - padR - xt(e.tTouch)}" height="${HT}" fill="#ffffff07"/><text x="${xt(e.tTouch) + 6}" y="16" fill="#8a93a6" font-size="11">SUITE RÉVÉLÉE</text>`);
   line(M.bb.up, '#2962ff', 1.2); line(M.bb.lo, '#2962ff', 1.5); line(M.bb.mid, '#ff6d00aa', 1, '4 3'); line(M.e50, '#00bcd4', 1); line(M.e200, '#ffa726', 1.3);
   for (let q = A0; q <= B0; q++) { const k = I(q), up = sub.c[k] >= sub.o[k], col = up ? '#26a69a' : '#ef5350', x = X(q); g.push(`<line x1="${x}" x2="${x}" y1="${Y(sub.h[k])}" y2="${Y(sub.l[k])}" stroke="${col}"/><rect x="${x - bw * 0.36}" y="${Y(Math.max(sub.o[k], sub.c[k]))}" width="${bw * 0.72}" height="${Math.max(1, Math.abs(Y(sub.o[k]) - Y(sub.c[k])))}" fill="${col}"/>`); }
-  const x4 = xt(e.tTouch + 4 * 3600);
+  const x4 = xt(e.tTouch + (BIN ? 8 : 4) * 3600);
   g.push(`<line x1="${xt(e.tTouch)}" x2="${xt(e.tTouch)}" y1="0" y2="${HT}" stroke="#ffd600" stroke-dasharray="3 3"/>`);
   for (const [k, col, lab] of [[K, '#66bb6a', '+2,5 ATR (hausse)'], [0, '#ffd600', 'P0'], [-K, '#ef5350', '−2,5 ATR (baisse)']]) g.push(`<line x1="${xt(e.tTouch)}" x2="${x4}" y1="${Y(e.P0 + k * e.atr)}" y2="${Y(e.P0 + k * e.atr)}" stroke="${col}" stroke-dasharray="2 3"/><text x="${x4 + 3}" y="${Y(e.P0 + k * e.atr) + 4}" fill="${col}" font-size="10">${lab}</text>`);
-  g.push(`<line x1="${x4}" x2="${x4}" y1="${PY[0]}" y2="${PY[1]}" stroke="#8a93a6" stroke-dasharray="1 4"/><text x="${x4 + 3}" y="${PY[0] + 12}" fill="#8a93a6" font-size="10">4 h</text>`);
+  g.push(`<line x1="${x4}" x2="${x4}" y1="${PY[0]}" y2="${PY[1]}" stroke="#8a93a6" stroke-dasharray="1 4"/><text x="${x4 + 3}" y="${PY[0] + 12}" fill="#8a93a6" font-size="10">${BIN ? '8 h (suite sur 24 h)' : '4 h'}</text>`);
   if (r.fill) { const x0 = xt(r.tIn), x1 = xt(r.tOut); for (const [v, col, lab] of [[r.en, '#4fc3f7', 'entrée'], [r.st, '#ef5350', 'stop'], [r.ob, '#66bb6a', 'objectif']]) g.push(`<line x1="${x0}" x2="${Math.max(x1, x0 + 8)}" y1="${Y(v)}" y2="${Y(v)}" stroke="${col}" stroke-width="2"/><text x="${x0 - 4}" y="${Y(v) + 4}" fill="${col}" font-size="11" text-anchor="end">${lab}</text>`);
     g.push(`<circle cx="${x1}" cy="${Y(r.x)}" r="5" fill="${r.R > 0 ? '#66bb6a' : '#ef5350'}" stroke="#000"/>`); }
   else if (b.entree !== 0) g.push(`<line x1="${xt(e.tTouch)}" x2="${xt(e.tTouch + 7200)}" y1="${Y(e.P0 + b.entree * e.atr)}" y2="${Y(e.P0 + b.entree * e.atr)}" stroke="#4fc3f7" stroke-dasharray="4 3"/><text x="${xt(e.tTouch + 7200) + 3}" y="${Y(e.P0 + b.entree * e.atr) + 4}" fill="#4fc3f7" font-size="11">limite non exécutée</text>`);
@@ -57,7 +58,7 @@ function chart(e, b, r, sc) {
 }
 const cards = [];
 for (const n of ns) { const e = CAS[n - 1], b = PARIS.find(p => p.n === n), s = b.sens === 'achat' ? 1 : -1, sc = scen(e);
-  const r = sim(e, s, b.entree, b.stop, b.objectif), mir = sim(e, -s, -b.entree, -b.stop, -b.objectif), ach = sim(e, 1, 0, -1.5, 1.5);
+  const r = sim(e, s, b.entree, b.stop, b.objectif), mir = sim(e, -s, -b.entree, -b.stop, -b.objectif), ach = BIN ? sim(e, 1, 0, -2.5, 2.5) : sim(e, 1, 0, -1.5, 1.5);
   RES[n] = { n, sym: e.sym, tTouch: e.tTouch, issue: sc.v, pari: b.scenario, juste: b.scenario === sc.v, sens: b.sens, rempli: r.fill, sortie: r.why, R: r.R, R_envers: mir.R, R_achat: ach.R };
   cards.push(chart(e, b, r, sc)); }
 fs.writeFileSync(RES_F, JSON.stringify(RES, null, 1));
