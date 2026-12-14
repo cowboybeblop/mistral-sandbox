@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 82,
+ "passages": 83,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -118,7 +118,7 @@
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -168,7 +168,7 @@
     "XPLUSDT": {
      "depuis": 1797192000,
      "jusqua": null,
-     "rang": 19
+     "rang": 20
     },
     "KAIAUSDT": {
      "depuis": 1797206400,
@@ -336,7 +336,7 @@
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -386,7 +386,7 @@
     "XPLUSDT": {
      "depuis": 1797199200,
      "jusqua": null,
-     "rang": 19
+     "rang": 20
     },
     "KAIAUSDT": {
      "depuis": 1797206400,
@@ -529,7 +529,7 @@
     "XPLUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 19
+     "rang": 20
     },
     "SUIUSDT": {
      "depuis": 1797203700,
@@ -559,7 +559,7 @@
     "LINKUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "PUMPUSDT": {
      "depuis": 1797203700,
@@ -654,8 +654,8 @@
      "frais": true
     }
    ],
-   "capital": 9972.125790427966,
-   "wallet_saver": 0.9916390342757911,
+   "capital": 9973.904351327828,
+   "wallet_saver": 1.8833041407054723,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -905,7 +905,7 @@
     "XPLUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 19
+     "rang": 20
     },
     "WLDUSDT": {
      "depuis": 1797246000,
@@ -945,7 +945,7 @@
     "LINKUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "AVAXUSDT": {
      "depuis": 1797246000,
@@ -999,15 +999,20 @@
     }
    },
    "journal": [],
-   "capital": 10000,
+   "capital": 9984.037037634158,
    "wallet_saver": 0,
    "regles": {
     "sig": "[65,2.9,40,0.5,null,true,0,true,25,0,false,null]",
     "depuis": 1797266841
    },
-   "ouverts_vus": []
+   "ouverts_vus": [
+    "ZECUSDT:1797267600",
+    "DOGEUSDT:1797267600",
+    "SUIUSDT:1797267600",
+    "LINKUSDT:1797267600"
+   ]
   }
  },
- "dernier": 1797270503,
+ "dernier": 1797271399,
  "financement": {}
 }
