@@ -27,7 +27,7 @@ function botScore(bot, i, s) { if (!bot) return null; const q = i - bot.ws; if (
 function trades(k, opt) {
   const o = k.map(x => x.open), h = k.map(x => x.high), l = k.map(x => x.low), c = k.map(x => x.close), n = c.length, A = atr(h, l, c, 14), B = bands(c, opt.period || 20, opt.mult || 2.5), cost = opt.cost || 0.0005, U = opt.useBot || {}, out = [];
   const EX = opt.exit || 'mid', maxBars = opt.maxBars || (EX === 'mid' ? 40 : EX === 'trail' ? 100 : 150), pre = opt.pre || null;
-  let rank = null, dur = null, B20 = null, E200 = null;
+  let rank = null, dur = null, B20 = null, E200 = null, lateDone = 0;
   if (pre && (pre.minBeyond20 !== undefined || pre.trend200 || pre.trueBreak)) { B20 = bands(c, 20, 2); E200 = c.map(() => NaN); const k2 = 2 / 201; let e = NaN; for (let i = 0; i < n; i++) { e = nn(e) ? e + k2 * (c[i] - e) : c[i]; if (i >= 199) E200[i] = e; } }
   if (pre || opt.feat) { if (opt.rankCache && opt.rankCache.rank && opt.rankCache.rank.length === n) rank = opt.rankCache.rank; else { const bw = c.map((_, i) => nn(B.up[i]) ? (B.up[i] - B.lo[i]) / B.mid[i] : NaN); rank = new Array(n).fill(NaN); for (let i = 270; i < n; i++) { let b = 0, m = 0; for (let q = i - 250; q < i; q++) if (nn(bw[q])) { m++; if (bw[q] < bw[i]) b++; } rank[i] = m ? b / m : NaN; } if (opt.rankCache) opt.rankCache.rank = rank; }   // rankCache (études) : même bougies, même période et même multiplicateur → on réutilise le classement de largeur des bandes
     const dr = pre && pre.durRank !== undefined ? pre.durRank : 0.2; dur = new Array(n).fill(0); for (let i = 1; i < n; i++) dur[i] = rank[i] <= dr ? dur[i - 1] + 1 : 0; }
@@ -38,9 +38,14 @@ function trades(k, opt) {
     if (hasVol && i >= 20) { let sv = 0; for (let q = i - 19; q <= i; q++) sv += vol[q]; if (vol[i] > 4 * sv / 20) return false; } return true; };
   for (let i = Math.max(130, opt.from || 0); i < (opt.live ? n : n - 1); i++) {   // live : un signal peut naître sur la dernière bougie clôturée
     if (!(A[i] > 0) || !nn(B.up[i - 1])) continue;
-    const s = c[i] > B.up[i] && c[i - 1] <= B.up[i - 1] ? 1 : c[i] < B.lo[i] && c[i - 1] >= B.lo[i - 1] ? -1 : 0; if (!s) continue;
+    let s = c[i] > B.up[i] && c[i - 1] <= B.up[i - 1] ? 1 : c[i] < B.lo[i] && c[i - 1] >= B.lo[i - 1] ? -1 : 0, i0 = i;
+    /* opt.late = W (études, docs/CASSURE_RETARDEE.md) : si la 1re clôture hors bande a été refusée, une bougie suivante peut encore donner le signal,
+       tant que toutes les clôtures depuis la sortie restent hors de la bande, au plus W bougies après, et une seule entrée par sortie de bande. */
+    if (!s && opt.late) { const d = c[i] > B.up[i] ? 1 : c[i] < B.lo[i] ? -1 : 0; if (d) { let q = i; while (q > i - opt.late && q > 1 && (d > 0 ? c[q - 1] > B.up[q - 1] : c[q - 1] < B.lo[q - 1])) q--;
+      if (q < i && (d > 0 ? c[q - 1] <= B.up[q - 1] : c[q - 1] >= B.lo[q - 1]) && lateDone !== d * q) { s = d; i0 = q; } } }
+    if (!s) continue;
     const rk = rank ? rank[i - 1] : null, du = dur ? dur[i - 1] : null, slope = i >= 11 && A[i - 1] > 0 ? s * (B.mid[i - 1] - B.mid[i - 11]) / A[i - 1] : NaN;
-    if (pre && ((pre.fresh && (() => { for (let q = Math.max(1, i - pre.fresh); q < i; q++) if (s > 0 ? c[q] > B.up[q] : c[q] < B.lo[q]) return true; return false; })()) || (pre.minVolR && !(hasVol && i >= 24 && vol[i] > pre.minVolR * vol.slice(i - 24, i).reduce((a, b) => a + b, 0) / 24)) || (pre.antiClimax && !antiOk(i, s)) || (pre.trueBreak && !(i >= 5 && s * ((s > 0 ? B.up[i] : B.lo[i]) - (s > 0 ? B.up[i - 5] : B.lo[i - 5])) >= 0 && s * (c[i] - E200[i]) / A[i] < 10)) || (pre.minBeyond20 !== undefined && !(s * (c[i] - (s > 0 ? B20.up[i] : B20.lo[i])) / A[i] >= pre.minBeyond20)) || (pre.trend200 && !(s * (c[i] - E200[i]) > 0)) || (pre.side && s !== pre.side) || (pre.minDur && !(du >= pre.minDur)) || !(rk <= (pre.maxRank ?? 1)) || !(rk >= (pre.minRank ?? 0)) || !(slope >= (pre.minSlope ?? -Infinity)) || !(slope <= (pre.maxSlope ?? Infinity)))) continue;
+    if (pre && ((pre.fresh && (() => { for (let q = Math.max(1, i0 - pre.fresh); q < i0; q++) if (s > 0 ? c[q] > B.up[q] : c[q] < B.lo[q]) return true; return false; })()) || (pre.minVolR && !(hasVol && i >= 24 && vol[i] > pre.minVolR * vol.slice(i - 24, i).reduce((a, b) => a + b, 0) / 24)) || (pre.antiClimax && !antiOk(i, s)) || (pre.trueBreak && !(i >= 5 && s * ((s > 0 ? B.up[i] : B.lo[i]) - (s > 0 ? B.up[i - 5] : B.lo[i - 5])) >= 0 && s * (c[i] - E200[i]) / A[i] < 10)) || (pre.minBeyond20 !== undefined && !(s * (c[i] - (s > 0 ? B20.up[i] : B20.lo[i])) / A[i] >= pre.minBeyond20)) || (pre.trend200 && !(s * (c[i] - E200[i]) > 0)) || (pre.side && s !== pre.side) || (pre.minDur && !(du >= pre.minDur)) || !(rk <= (pre.maxRank ?? 1)) || !(rk >= (pre.minRank ?? 0)) || !(slope >= (pre.minSlope ?? -Infinity)) || !(slope <= (pre.maxSlope ?? Infinity)))) continue;
     if (opt.accept && !opt.accept(i, s)) continue;   // filtre libre (études)
     const score = botScore(opt.bot, i, s); let mult = 1;
     if (U.filter && score !== null && score < (opt.filterMin ?? -0.05)) continue;
@@ -48,6 +53,7 @@ function trades(k, opt) {
     const px = c[i], a = A[i], opp = (q) => s > 0 ? B.lo[q] : B.up[q];
     const sl0 = EX === 'mid' || EX === 'trail' ? (s > 0 ? l[i] : h[i]) - s * (opt.stopATR ?? 0.5) * a : opp(i), fee = px * (1 + s * (2 * cost + 0.0002));
     if (!(s * (px - sl0) > 0)) continue;
+    if (opt.late) lateDone = s * i0;
     let sl = sl0, x = null, j = i, why = `durée (${maxBars} bougies)`, be = false, best = px;
     for (j = i + 1; j <= Math.min(n - 1, i + maxBars); j++) {
       if (EX === 'band') { const lv = opp(j - 1); sl = (opt.ratchet || be) ? (s * (lv - sl) > 0 ? lv : sl) : lv; }   // après la protection, la bande ne peut que resserrer le stop
@@ -60,7 +66,7 @@ function trades(k, opt) {
     }
     if (x === null) { j = Math.min(n - 1, i + maxBars); x = c[j]; }
     const stopDist = Math.abs(px - sl0) / px, ret = s * (x / px - 1);
-    out.push({ i, j, tIn: k[i].time, tOut: k[j].time, side: s, entry: px, exit: x, sl: sl0, why, ret, stopDist, R: (ret - 2 * cost) / stopDist, atrPct: a / px, score, mult, rank: rk, slope, dur: du });
+    out.push({ i, i0, j, tIn: k[i].time, tOut: k[j].time, side: s, entry: px, exit: x, sl: sl0, why, ret, stopDist, R: (ret - 2 * cost) / stopDist, atrPct: a / px, score, mult, rank: rk, slope, dur: du });
     i = j;   // un trade à la fois sur ce marché
   }
   return out;
