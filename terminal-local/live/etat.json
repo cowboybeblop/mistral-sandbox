@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 53,
+ "passages": 54,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -88,7 +88,7 @@
     "SUIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "AAVEUSDT": {
      "depuis": 1797177600,
@@ -128,7 +128,7 @@
     "TAOUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "AVAXUSDT": {
      "depuis": 1797177600,
@@ -286,7 +286,7 @@
     "SUIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "AAVEUSDT": {
      "depuis": 1797177600,
@@ -326,7 +326,7 @@
     "TAOUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "AVAXUSDT": {
      "depuis": 1797177600,
@@ -494,7 +494,7 @@
     "SUIUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "AAVEUSDT": {
      "depuis": 1797203700,
@@ -504,7 +504,7 @@
     "TAOUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "ADAUSDT": {
      "depuis": 1797203700,
@@ -761,6 +761,6 @@
    "wallet_saver": 0
   }
  },
- "dernier": 1797244394,
+ "dernier": 1797245293,
  "financement": {}
 }
