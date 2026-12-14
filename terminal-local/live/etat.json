@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 78,
+ "passages": 79,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -173,7 +173,7 @@
     "KAIAUSDT": {
      "depuis": 1797206400,
      "jusqua": null,
-     "rang": 28
+     "rang": 30
     },
     "SAPIENUSDT": {
      "depuis": 1797220800,
@@ -202,13 +202,23 @@
     },
     "WOOUSDT": {
      "depuis": 1797264000,
-     "jusqua": null,
+     "jusqua": 1797264000,
      "rang": 30
+    },
+    "FETUSDT": {
+     "depuis": 1797264000,
+     "jusqua": null,
+     "rang": 28
     }
    },
    "journal": [],
    "capital": 10000,
-   "wallet_saver": 0
+   "wallet_saver": 0,
+   "regles": {
+    "sig": "[65,2.9,40,0.5,null,true,null,true,25,0,false,null]",
+    "depuis": 1797177600
+   },
+   "ouverts_vus": []
   },
   "1h": {
    "debut": 1797177600,
@@ -381,7 +391,7 @@
     "KAIAUSDT": {
      "depuis": 1797206400,
      "jusqua": null,
-     "rang": 28
+     "rang": 30
     },
     "SAPIENUSDT": {
      "depuis": 1797224400,
@@ -410,13 +420,23 @@
     },
     "WOOUSDT": {
      "depuis": 1797264000,
-     "jusqua": null,
+     "jusqua": 1797267600,
      "rang": 30
+    },
+    "FETUSDT": {
+     "depuis": 1797267600,
+     "jusqua": null,
+     "rang": 28
     }
    },
    "journal": [],
    "capital": 10000,
-   "wallet_saver": 0
+   "wallet_saver": 0,
+   "regles": {
+    "sig": "[260,2.9,160,2,null,true,null,true,100,2,false,null]",
+    "depuis": 1797177600
+   },
+   "ouverts_vus": []
   },
   "15m expérimental": {
    "debut": 1797203700,
@@ -574,7 +594,7 @@
     "KAIAUSDT": {
      "depuis": 1797208200,
      "jusqua": null,
-     "rang": 28
+     "rang": 30
     },
     "FILUSDT": {
      "depuis": 1797214500,
@@ -608,8 +628,13 @@
     },
     "WOOUSDT": {
      "depuis": 1797264000,
-     "jusqua": null,
+     "jusqua": 1797267600,
      "rang": 30
+    },
+    "FETUSDT": {
+     "depuis": 1797267600,
+     "jusqua": null,
+     "rang": 28
     }
    },
    "journal": [
@@ -629,8 +654,17 @@
      "frais": true
     }
    ],
-   "capital": 9938.723918494092,
-   "wallet_saver": 0
+   "capital": 9966.093355926401,
+   "wallet_saver": 0.6358856921776711,
+   "regles": {
+    "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
+    "depuis": 1797253932
+   },
+   "ouverts_vus": [
+    "ZECUSDT:1797257700",
+    "HYPEUSDT:1797255900",
+    "ADAUSDT:1797265800"
+   ]
   },
   "15m expérimental v2": {
    "debut": 1797221700,
@@ -941,7 +975,7 @@
     "KAIAUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 28
+     "rang": 30
     },
     "TIAUSDT": {
      "depuis": 1797264000,
@@ -950,20 +984,30 @@
     },
     "WOOUSDT": {
      "depuis": 1797264000,
-     "jusqua": null,
+     "jusqua": 1797267600,
      "rang": 30
     },
     "ONDOUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
      "rang": 27
+    },
+    "FETUSDT": {
+     "depuis": 1797267600,
+     "jusqua": null,
+     "rang": 28
     }
    },
    "journal": [],
    "capital": 10000,
-   "wallet_saver": 0
+   "wallet_saver": 0,
+   "regles": {
+    "sig": "[65,2.9,40,0.5,null,true,0,true,25,0,false,null]",
+    "depuis": 1797266841
+   },
+   "ouverts_vus": []
   }
  },
- "dernier": 1797266895,
+ "dernier": 1797267794,
  "financement": {}
 }
