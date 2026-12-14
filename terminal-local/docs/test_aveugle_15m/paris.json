@@ -498,5 +498,155 @@
   "objectif": -2.5,
   "hypotheses": "SHIB : 31 décembre au soir. Range de 6 h sur l'EMA 200 plate, bandes au plus étroit (centile 6), Supertrend baissier, sous le nuage, 7 jours −8,9 %. Le prix touche le bas du range ; la zone OB / FVG est à −1 / −2,5 ATR. Baisse par défaut, vers cette zone.",
   "ecrit": "2026-12-14T06:12:42.477Z"
+ },
+ {
+  "n": 51,
+  "scenario": "median",
+  "sens": "achat",
+  "entree": -0.5,
+  "stop": -2.5,
+  "objectif": 1.5,
+  "hypotheses": "NEIRO : samedi 03 h, volume quasi nul (0,11×), bandes au plus étroit (centile 0) après un rebond en V. Range de 6 h sous l'OB baissier, avec un Supertrend haussier. Rien ne pousse le prix, ni dans un sens ni dans l'autre : médian. Achat limite à −0,5 ATR.",
+  "ecrit": "2026-12-14T06:13:11.986Z"
+ },
+ {
+  "n": 52,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "TRX : pic vertical à 13 h 30 (mèche jusqu'à 0,258), puis repli ; ici une bougie rouge de −1,5 ATR (pas une purge éclair) ramène le prix sur l'EMA 200. BTC touche aussi sa bande basse (%B 0,00). Baisse par défaut, vers les FVG haussiers en dessous.",
+  "ecrit": "2026-12-14T06:13:11.986Z"
+ },
+ {
+  "n": 53,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "XRP : vendredi soir, lente descente depuis le sommet de midi ; plateau sur l'EMA 200 / 0,382, bandes étroites (centile 10), Supertrend baissier, moyenne de Bollinger qui descend. Le prix sort du plateau par le bas, au début d'une bougie. Baisse par défaut, objectif le 0,618 (−2,5 ATR).",
+  "ecrit": "2026-12-14T06:13:11.986Z"
+ },
+ {
+  "n": 54,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "XLM : samedi matin, range après un V, bandes au plus étroit (centile 4). Le prix glisse vers le FVG haussier / 0,618 ; BTC touche aussi sa bande basse. Baisse par défaut, vers le bas du V.",
+  "ecrit": "2026-12-14T06:13:11.986Z"
+ },
+ {
+  "n": 55,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "USUAL : samedi soir, tendance baissière lourde (7 jours −39 %, sous l'EMA 200 qui descend). Rebond rejeté au 0,5 / FVG baissier ; marubozu de −1,2 ATR, CMF −0,23. Le FVG haussier au contact est fin ; la grosse zone de demande est à −2 / −2,5 ATR. Baisse par défaut.",
+  "ecrit": "2026-12-14T06:13:11.986Z"
+ },
+ {
+  "n": 56,
+  "scenario": "median",
+  "sens": "achat",
+  "entree": -0.5,
+  "stop": -2.5,
+  "objectif": 1.5,
+  "hypotheses": "TRX : ATR minuscule (0,22 %), tendance haussière (au-dessus de l'EMA 200, Supertrend haussier), bandes au plus étroit (centile 6). La bande basse monte vers le prix pendant qu'il fait un plateau sous le FVG baissier : exception, médian. Achat limite à −0,5 ATR.",
+  "ecrit": "2026-12-14T06:13:30.527Z"
+ },
+ {
+  "n": 57,
+  "scenario": "hausse",
+  "sens": "achat",
+  "entree": -0.5,
+  "stop": -2.5,
+  "objectif": 2.5,
+  "hypotheses": "AVAX : marubozu de −2,65 ATR en 4 minutes (volume 3,4×), juste après un rebond jusqu'au FVG baissier. C'est la purge éclair type de la leçon 2 (rapide et grande ; INJ n° 33 avait mis 13 minutes). Achat limite à −0,5 ATR, objectif le retour au niveau d'avant la purge.",
+  "ecrit": "2026-12-14T06:13:30.527Z"
+ },
+ {
+  "n": 58,
+  "scenario": "median",
+  "sens": "achat",
+  "entree": -0.5,
+  "stop": -2.5,
+  "objectif": 1.5,
+  "hypotheses": "LTC : samedi matin, tendance haussière (au-dessus de l'EMA 200, 4h %B 0,71). Bandes au plus étroit (centile 2), la bande basse monte vite. Rejet sous le FVG baissier puis bougie de −1,2 ATR jusqu'au haut du FVG / OB haussier. Exception, médian. Achat limite à −0,5 ATR dans la zone haussière.",
+  "ecrit": "2026-12-14T06:13:30.527Z"
+ },
+ {
+  "n": 59,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "WIF : vendredi soir, tendance baissière (7 jours −40 %, sous l'EMA 200). Pompe à 0,79 complètement effacée, 6 bougies rouges sous le 0,786, nouveau plus bas, sous Keltner, CMF −0,25. BTC touche aussi sa bande basse. Baisse par défaut.",
+  "ecrit": "2026-12-14T06:13:30.528Z"
+ },
+ {
+  "n": 60,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "MOVE : samedi, escalier baissier continu (−11,7 ATR sous l'EMA 200, ADX 41, 7 jours −29,5 %). Le prix marche le long de la bande sous des FVG baissiers empilés ; nouveau plus bas sur 20 et 100 bougies. Une petite divergence RSI existe, mais la pente domine. Baisse par défaut.",
+  "ecrit": "2026-12-14T06:13:30.528Z"
+ },
+ {
+  "n": 61,
+  "scenario": "hausse",
+  "sens": "achat",
+  "entree": -0.5,
+  "stop": -2.5,
+  "objectif": 2.5,
+  "hypotheses": "LINK : deux marubozus rouges, −1,85 ATR en 5 minutes, depuis le sommet d'une pompe (rejet sous l'OB). Purge rapide : selon la leçon 2 (5 cas sur 5 sous 10 minutes), achat limite à −0,5 ATR, objectif le retour au niveau d'avant. Contre : BTC touche aussi sa bande basse. Note : date connue (piratage de Bybit, 21 février 2025) ; j'ai appliqué la règle sans tenir compte de ce souvenir.",
+  "ecrit": "2026-12-14T06:13:54.528Z"
+ },
+ {
+  "n": 62,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "AAVE : bandes au plus étroit (centile 0) sur l'EMA 200 plate ; la bande basse a monté vers le prix. L'exception « médian » a échoué 4 fois sur 5 : abandonnée. BTC −2,6 % sur 24 h, 7 jours −20 % : baisse par défaut, vers le 0,382 et en dessous.",
+  "ecrit": "2026-12-14T06:13:54.528Z"
+ },
+ {
+  "n": 63,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "XLM : séance américaine, BTC touche sa bande basse. Le prix casse le bas d'un range de 6 h et l'EMA 200, avec de longues mèches hautes de rejet (vendeurs au-dessus). Baisse par défaut, vers les FVG / OB à −1 / −2,5 ATR.",
+  "ecrit": "2026-12-14T06:13:54.528Z"
+ },
+ {
+  "n": 64,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "ETH : vendredi soir. Rebond en V rejeté sous le FVG baissier et l'EMA 200 ; 4 bougies rouges (marubozu) jusqu'à la bande basse, qui monte. Acheteurs absents (22 %), ATR faible. Baisse par défaut, vers le 0,618 / 0,786.",
+  "ecrit": "2026-12-14T06:13:54.528Z"
+ },
+ {
+  "n": 65,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "VANA : séance américaine, trois corbeaux noirs sous le FVG baissier ; sous l'EMA 200, pente de la moyenne négative. BTC touche aussi sa bande basse (−1,8 %). Baisse par défaut, sous le creux de 15 h.",
+  "ecrit": "2026-12-14T06:13:54.528Z"
  }
 ]

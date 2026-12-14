@@ -21,3 +21,5 @@ Après le lot 9 (45 paris) : scénario 17/45 (38 %), trade gagnant 16/45, R moye
 **Mi-parcours (50 paris)** : scénario 17/50 = 34 % (IC 95 % 22-48 %), soit le hasard. Trade gagnant 17/50, R moyen −0,28 (total −13,9 R) ; le même trade à l'envers fait −0,02, l'achat témoin −0,39. Issues : baisse 21, médian 16, hausse 13. Le lot 10, avec la règle « baisse par défaut », a fait 0/5 : les règles apprises sur une poignée de cas ne tiennent pas.
 
 Procédure pour continuer (lots 11 à 20) : regarder `coupe_0NN.jpg`, ajouter 5 paris avec le petit script d'ajout (refuse d'écraser un pari), puis `node study/test_aveugle_reveal.js <lot> <fichier scellé> <dossier CSV 15m 2023-2025>`.
+
+Après le lot 13 (65 paris) : scénario 22/65 = 34 %. Exception « médian quand la bande monte » abandonnée (1 sur 5). Chute éclair : 5 sur 6 ; l'échec (LINK n° 61) avait lieu pendant une chute de tout le marché (BTC touchait aussi). Règle précisée : purge éclair isolée (BTC calme) → hausse.
