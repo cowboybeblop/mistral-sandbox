@@ -248,5 +248,155 @@
   "objectif": -2.6,
   "hypotheses": "BAKE : samedi soir, bandes au plus étroit (centile 2), marubozu de −1,15 ATR avec un volume de 1,7×, CMF −0,25, MFI 20. Le prix casse le bas d'un range de 4 h, posé sur l'EMA 200 plate. Compression de week-end qui casse avec du volume (leçon 3). Vente, stop au-dessus du range.",
   "ecrit": "2026-12-14T06:10:10.514Z"
+ },
+ {
+  "n": 26,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.6,
+  "hypotheses": "DOT : lundi 01 h, glissade continue sous l'EMA 200 qui descend : 14 touches basses sur 50 bougies (le prix marche le long de la bande), Supertrend baissier, ADX 30. Rebonds de plus en plus faibles sous les FVG baissiers. Je parie sur la poursuite de la glissade, sous le creux à −0,6 ATR. Seul risque : la 4h est déjà au bas de ses bandes (%B 0,04).",
+  "ecrit": "2026-12-14T06:10:44.247Z"
+ },
+ {
+  "n": 27,
+  "scenario": "hausse",
+  "sens": "achat",
+  "entree": -0.5,
+  "stop": -2.5,
+  "objectif": 2.5,
+  "hypotheses": "OP : vendredi 05 h, marubozu de −1,76 ATR en 10 minutes (volume 1,3×), juste sous les creux du range. Selon la leçon 2 (purge rapide → rachat, 4 cas sur 4), j'attends un balayage des creux puis un retour au-dessus du range. Achat limite à −0,5 ATR, sous les creux.",
+  "ecrit": "2026-12-14T06:10:44.247Z"
+ },
+ {
+  "n": 28,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.6,
+  "hypotheses": "BTC : vendredi 01 h, 8 h de plateau après la chute du 13 juin, bandes étroites (centile 12), tout sous l'EMA 200 qui descend (4h %B 0,26). Le prix touche le bas du plateau. Compression en tendance baissière (leçon 3) : je joue la reprise de la baisse vers le creux de la chute (−2,6 ATR).",
+  "ecrit": "2026-12-14T06:10:44.247Z"
+ },
+ {
+  "n": 29,
+  "scenario": "median",
+  "sens": "achat",
+  "entree": -1,
+  "stop": -2.8,
+  "objectif": 1.2,
+  "hypotheses": "TIA : jeudi matin Europe. Pompe à 6,80 puis repli ; la bande basse monte vers le prix, au 0,5 / EMA 50. Le FVG et le 0,618 sont à −0,6 / −1 ATR. Tendance de fond baissière (7 jours −18 %) mais intraday haussière : je n'attends pas de direction franche. Achat limite à −1 ATR sur le FVG / 0,618.",
+  "ecrit": "2026-12-14T06:10:44.247Z"
+ },
+ {
+  "n": 30,
+  "scenario": "median",
+  "sens": "achat",
+  "entree": -0.9,
+  "stop": -2.7,
+  "objectif": 1.3,
+  "hypotheses": "ICP : mercredi, séance américaine. Range plat de 6 h, bandes au plus étroit (centile 6), plancher 7,19 testé pour la 4e fois. Au-dessus de l'EMA 200 (−0,8 ATR plus bas), qui sert de support. BTC faible (%B 0,16) : le plancher peut céder un peu, mais l'EMA 200 / FVG doit tenir. Achat limite sur l'EMA 200.",
+  "ecrit": "2026-12-14T06:10:44.247Z"
+ },
+ {
+  "n": 31,
+  "scenario": "median",
+  "sens": "achat",
+  "entree": -0.6,
+  "stop": -2.5,
+  "objectif": 1.5,
+  "hypotheses": "TIA : vendredi, séance américaine. Plus bas montants depuis 06 h, range 6,50-6,60 sous l'EMA 200 plate ; un engulfing de −1,2 ATR touche la bande basse au 0,5. Le FVG haussier commence à −0,6 ATR. Sans tendance claire, j'attends un médian. L'achat limite est moins bas qu'avant (les ordres à −1 ATR n'ont pas été exécutés au lot 6).",
+  "ecrit": "2026-12-14T06:11:17.182Z"
+ },
+ {
+  "n": 32,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.6,
+  "hypotheses": "1000SATS : tendance baissière très nette (−10 ATR sous l'EMA 200, ADX 40, 7 jours −10 %). Drapeau baissier de 4 h sous le FVG / OB ; le contact se fait avec un volume de 2,2× qui casse le plancher du drapeau. Je joue la reprise de la baisse sous le creux de 05 h (−1,1 ATR), vers −2,6 ATR.",
+  "ecrit": "2026-12-14T06:11:17.182Z"
+ },
+ {
+  "n": 33,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.6,
+  "hypotheses": "INJ : dimanche, séance américaine, tendance baissière (−7,9 ATR sous l'EMA 200, 7 jours −26 %). Le rebond a été rejeté sous le FVG / OB baissier, puis −2 ATR en 13 minutes avec un volume énorme (4,6×), CMF −0,34. C'est plus lent et plus lourd que les purges éclair de la leçon 2 : je lis une vente réelle. Note : la date (veille du krach du 5 août 2024) m'est connue ; pari fait sur le graphique.",
+  "ecrit": "2026-12-14T06:11:17.182Z"
+ },
+ {
+  "n": 34,
+  "scenario": "median",
+  "sens": "achat",
+  "entree": -0.8,
+  "stop": -2.6,
+  "objectif": 1.5,
+  "hypotheses": "FIL : lundi soir, volatilité extrême (ATR 1,7 %) après un krach. Rebond en V de 2,95 à 3,30, puis repli de 5 bougies jusqu'à la bande basse, qui monte vite. Après un V aussi violent, j'attends une consolidation entre le 0,382 et le haut du V. Achat limite à −0,8 ATR. Note : jour de krach connu (5 août 2024) ; je ne me souviens pas de la suite intraday, pari fait sur le graphique.",
+  "ecrit": "2026-12-14T06:11:17.182Z"
+ },
+ {
+  "n": 35,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "RUNE : cascade baissière, le prix marche le long de la bande (14 touches sur 50), ADX 48, sous Keltner, BTC touche aussi (−3,3 %). Le RSI est à 18, mais sans volume de capitulation (0,25×) : la pression continue. Objectif le FVG / S2 à −2,5 ATR. Risque connu : survente extrême (la série 1 montre une petite dérive haussière après les touches violentes).",
+  "ecrit": "2026-12-14T06:11:17.182Z"
+ },
+ {
+  "n": 36,
+  "scenario": "median",
+  "sens": "achat",
+  "entree": -0.5,
+  "stop": -2.5,
+  "objectif": 1.5,
+  "hypotheses": "JTO : tendance haussière forte (7 ATR au-dessus de l'EMA 200, 4h %B 0,94, BTC +6,8 % sur 24 h). Bandes très étroites (centile 4) : la bande basse a monté jusqu'au prix, ce n'est pas une vente. Nuit asiatique. +2,5 ATR demanderait un nouveau plus haut, −2,5 ATR casserait toute la structure : j'attends une digestion. Achat limite à −0,5 ATR.",
+  "ecrit": "2026-12-14T06:11:41.096Z"
+ },
+ {
+  "n": 37,
+  "scenario": "median",
+  "sens": "achat",
+  "entree": -0.6,
+  "stop": -2.5,
+  "objectif": 1.5,
+  "hypotheses": "ADA : dimanche 23 h 49, range de 8 h entre 0,384 et 0,389, juste au-dessus de l'EMA 200 plate. 3 bougies rouges ramènent le prix du haut au bas du range ; FVG haussier sous l'EMA 200. Nuit de dimanche sans tendance : médian. Achat limite sur l'EMA 200.",
+  "ecrit": "2026-12-14T06:11:41.096Z"
+ },
+ {
+  "n": 38,
+  "scenario": "median",
+  "sens": "achat",
+  "entree": -0.5,
+  "stop": -2.3,
+  "objectif": 1.5,
+  "hypotheses": "1000SATS : dimanche matin asiatique, volume quasi nul (0,11×). Range de 16 h entre l'EMA 200 / FVG haussier (0,0003) et le FVG baissier (0,000308). Le prix teste le plancher. Je n'attends pas de mouvement de ±2,5 ATR en 4 h. Achat limite dans le FVG haussier.",
+  "ecrit": "2026-12-14T06:11:41.096Z"
+ },
+ {
+  "n": 39,
+  "scenario": "median",
+  "sens": "achat",
+  "entree": -0.8,
+  "stop": -2.6,
+  "objectif": 1.4,
+  "hypotheses": "SEI : dimanche matin (même heure que le n° 38), glissade depuis le sommet de 0,392 jusqu'au FVG haussier ; MFI 12, CMF −0,28. Contexte 4h haussier (%B 0,75), EMA 200 à −2,8 ATR, volume nul. La glissade ralentit sur la zone de demande : médian, achat limite à −0,8 ATR.",
+  "ecrit": "2026-12-14T06:11:41.096Z"
+ },
+ {
+  "n": 40,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.6,
+  "hypotheses": "BAKE : mercredi, séance américaine, tendance baissière (sous l'EMA 200 qui descend, FVG baissiers empilés au-dessus). Nouveau plus bas sur 20 et 100 bougies, sous Keltner, BTC touche aussi sa bande basse (−1,5 %). Une divergence RSI haussière existe, mais le contexte de marché domine : vente au contact.",
+  "ecrit": "2026-12-14T06:11:41.096Z"
  }
 ]
