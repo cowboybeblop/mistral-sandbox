@@ -498,5 +498,105 @@
   "objectif": -2.5,
   "hypotheses": "1000SATS : règle 4h, 4h sous son EMA 200 → baisse. −11,6 ATR sous l'EMA 200 15 min, 7 jours −26 %, BTC −2,7 %.",
   "ecrit": "2026-12-14T06:39:24.919Z"
+ },
+ {
+  "n": 51,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2.5,
+  "objectif": -2.5,
+  "hypotheses": "DOGE : règle 4h, 4h sous son EMA 200 → baisse. −8,8 ATR sous l'EMA 200 15 min, 7 jours −18 %, BTC −3,2 %. Note : début février 2025, période de chute dont je me souviens vaguement.",
+  "ecrit": "2026-12-14T06:39:42.503Z"
+ },
+ {
+  "n": 52,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2.5,
+  "objectif": -2.5,
+  "hypotheses": "DOT : règle 4h, 4h sous son EMA 200 → baisse. Rebond après une chute, retour sur la bande basse, sous l'EMA 200 qui descend.",
+  "ecrit": "2026-12-14T06:39:42.503Z"
+ },
+ {
+  "n": 53,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2.5,
+  "objectif": -2.5,
+  "hypotheses": "PEPE : règle 4h, 4h sous son EMA 200 → baisse. Rejet sous l'EMA 200 / FVG baissier, −1,6 ATR.",
+  "ecrit": "2026-12-14T06:39:42.503Z"
+ },
+ {
+  "n": 54,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2.5,
+  "objectif": -2.5,
+  "hypotheses": "USUAL : règle 4h, 4h sous son EMA 200 → baisse. Trois corbeaux noirs, glissade sous l'EMA 200, 7 jours −37 %.",
+  "ecrit": "2026-12-14T06:39:42.503Z"
+ },
+ {
+  "n": 55,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2.5,
+  "objectif": -2.5,
+  "hypotheses": "HBAR : règle 4h, 4h sous son EMA 200 → baisse. Cassure de l'EMA 200 puis glissade, nouveau plus bas sur 20 et 100 bougies, au bord de l'OB.",
+  "ecrit": "2026-12-14T06:39:42.503Z"
+ },
+ {
+  "n": 56,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2.5,
+  "objectif": -2.5,
+  "hypotheses": "XLM : règle 4h, 4h sous son EMA 200 → baisse. Rejet sous l'EMA 200, retour sur le FVG haussier ; BTC touche aussi sa bande basse.",
+  "ecrit": "2026-12-14T06:39:54.444Z"
+ },
+ {
+  "n": 57,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2.5,
+  "objectif": -2.5,
+  "hypotheses": "WLD : règle 4h, 4h sous son EMA 200 → baisse. Glissade lente sous l'EMA 200 après un rebond, bandes au plus étroit (centile 4).",
+  "ecrit": "2026-12-14T06:39:54.444Z"
+ },
+ {
+  "n": 58,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2.5,
+  "objectif": -2.5,
+  "hypotheses": "UNI : règle 4h, 4h sous son EMA 200 → baisse. Rejet sous le FVG baissier, 6 bougies rouges, nouveau plus bas sur 100 bougies.",
+  "ecrit": "2026-12-14T06:39:54.444Z"
+ },
+ {
+  "n": 59,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2.5,
+  "objectif": -2.5,
+  "hypotheses": "PEPE : règle 4h, 4h sous son EMA 200 → baisse. −7,6 ATR sous l'EMA 200 15 min, BTC −4,8 % (il touche aussi), 24 h −14,5 %.",
+  "ecrit": "2026-12-14T06:39:54.444Z"
+ },
+ {
+  "n": 60,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2.5,
+  "objectif": -2.5,
+  "hypotheses": "WLD : règle 4h, 4h sous son EMA 200 → baisse. Pic rejeté sous l'EMA 200 / OB baissier (engulfing), retour au 0,382.",
+  "ecrit": "2026-12-14T06:39:54.444Z"
  }
 ]

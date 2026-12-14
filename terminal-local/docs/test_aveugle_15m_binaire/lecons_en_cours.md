@@ -16,3 +16,5 @@ Après le lot 8 (40 paris) : 17/40 (43 %). Issues : 21 hausses, 19 baisses, soit
 **Règle pour les n° 41 à 60** (une seule, fixée maintenant) : suivre la 4h. Hausse si la 4h est au-dessus de son EMA 200, baisse sinon (contexte d'une échelle de temps au-dessus, comme le filtre EMA 200 du bot 4h).
 
 Mi-parcours (50 paris) : 22/50 = 44 % (IC 29-58 %). Issues 24 hausses / 26 baisses. Règle 4h (n° 41-50) : 5/10.
+
+Après le lot 12 (60 paris) : 28/60 (47 %). Règle 4h (n° 41-60) : 11/20 (55 %), la meilleure des trois règles, mais 20 cas ne prouvent rien. **Je la garde jusqu'au bout (n° 61-100)** : c'est la seule règle simple et calculable, et la garder 40 cas de plus la teste mieux qu'une nouvelle impression.
