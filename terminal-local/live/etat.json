@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 75,
+ "passages": 76,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -48,7 +48,7 @@
     "UNIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 14
+     "rang": 15
     },
     "DOGEUSDT": {
      "depuis": 1797177600,
@@ -183,7 +183,7 @@
     "MIRAUSDT": {
      "depuis": 1797220800,
      "jusqua": null,
-     "rang": 15
+     "rang": 14
     },
     "ONDOUSDT": {
      "depuis": 1797235200,
@@ -256,7 +256,7 @@
     "UNIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 14
+     "rang": 15
     },
     "DOGEUSDT": {
      "depuis": 1797177600,
@@ -391,7 +391,7 @@
     "MIRAUSDT": {
      "depuis": 1797231600,
      "jusqua": null,
-     "rang": 15
+     "rang": 14
     },
     "ONDOUSDT": {
      "depuis": 1797238800,
@@ -459,7 +459,7 @@
     "UNIUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 14
+     "rang": 15
     },
     "DOGEUSDT": {
      "depuis": 1797203700,
@@ -589,7 +589,7 @@
     "MIRAUSDT": {
      "depuis": 1797234300,
      "jusqua": null,
-     "rang": 15
+     "rang": 14
     },
     "ONDOUSDT": {
      "depuis": 1797239700,
@@ -629,7 +629,7 @@
      "frais": true
     }
    ],
-   "capital": 9944.501250471838,
+   "capital": 9945.527551655547,
    "wallet_saver": 0
   },
   "15m expérimental v2": {
@@ -856,7 +856,7 @@
     "UNIUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 14
+     "rang": 15
     },
     "LTCUSDT": {
      "depuis": 1797246000,
@@ -926,7 +926,7 @@
     "MIRAUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 15
+     "rang": 14
     },
     "AAVEUSDT": {
      "depuis": 1797246000,
@@ -959,6 +959,6 @@
    "wallet_saver": 0
   }
  },
- "dernier": 1797264197,
+ "dernier": 1797265098,
  "financement": {}
 }
