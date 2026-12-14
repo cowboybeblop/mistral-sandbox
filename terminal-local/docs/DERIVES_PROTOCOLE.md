@@ -1,0 +1,42 @@
+# Étude des données des contrats à terme (positions ouvertes, ratios long/short, prime) — protocole (figé avant le premier lancement)
+
+Écrit le 14 décembre 2026, avant tout calcul. Données : `DONNEES_DERIVES.md` (archives Binance, jamais utilisées). Méthode : skill `createur-strategie-crypto`. Idée directrice : ce sont des données **neuves**, et le seul résultat qui a tenu en 2026 vient de la même famille (le financement, `FINANCEMENT_FILTRE.md`). **Chaque mesure est regardée dans les deux sens** : une mesure qui fait nettement perdre est aussi intéressante qu'une qui fait gagner, puisqu'on peut la prendre à l'envers (en vérifiant qu'elle perd avant frais, `INVERSION.md`).
+
+## Découpage du temps
+
+- **Sélection : 2022-2023** (les metrics commencent en décembre 2021 pour la plupart des cryptos). Top 30 de chaque année.
+- **Validation (une fois) : 2024-2025**, top 30.
+- **Test final (une fois) : 2026 top 30 + cryptos n° 31-100 2024-2026.**
+
+## Mesures (à la clôture de la bougie, aucune information future)
+
+Une valeur des metrics « vaut » pour le quart d'heure qui la contient. À la clôture d'une bougie à l'instant T, on prend la dernière valeur dont le quart d'heure est terminé (au plus tard T). Pour la prime (bougies 1h), on prend la dernière bougie 1h close à T. Les mesures orientées sont multipliées par le sens s du trade envisagé (+1 achat, −1 vente).
+
+| Clé | Mesure | Orientée |
+|---|---|---|
+| oi24 | variation des positions ouvertes sur 24 h (%) | non |
+| oi7j | variation des positions ouvertes sur 7 jours (%) | non |
+| oiZ | positions ouvertes : écart à leur moyenne sur 30 jours, en écarts-types | non |
+| oiPrix | variation des positions ouvertes sur 24 h × signe de la variation du prix sur 24 h × s (achat : positif si prix et positions montent ensemble) | oui |
+| topComptes | log du ratio long/short des comptes des gros traders | oui |
+| topPositions | log du ratio long/short des positions des gros traders | oui |
+| tousComptes | log du ratio long/short de tous les comptes | oui |
+| tousComptes24 | variation sur 24 h de ce log | oui |
+| preneurs | log du ratio volume acheteur / vendeur des preneurs, moyenne des 4 dernières heures | oui |
+| prime | prime perpétuel / indice, moyenne des 8 dernières heures | oui |
+| primeZ | prime : écart à sa moyenne sur 30 jours, en écarts-types | oui |
+| financement | dernier taux de financement − 0,01 % (pour comparaison avec F3) | oui |
+
+## Deux contextes, mesurés dans les deux sens
+
+1. **N'importe quand (4h)** : bougies 4h tirées au hasard, dans les deux sens. Tiers haut contre tiers bas de la mesure ; **écart** = rendement dans le sens s à **+16 bougies 4h** (2,7 jours ; +64 publié pour information), en ATR ; t sur les écarts hebdomadaires.
+2. **Aux signaux du bot** : trades de la cassure de Bollinger du bot, 4h et 1h (réglages de `live/config.json`, frais OKX). Tiers haut contre tiers bas de la mesure à l'entrée ; **écart** = différence de R moyen entre les deux tiers ; t sur les écarts mensuels.
+
+**Une mesure ressort** si |t| ≥ 3 (contexte 1) ou |t| ≥ 2,5 (contexte 2), avec le même signe en 2022 et en 2023, et pour les achats comme pour les ventes. Il faut aussi |écart| ≥ coût d'un aller-retour + 0,1 ATR (contexte 1), ou ≥ 0,3 R (contexte 2). Environ 50 essais : on attend environ 0,1 faux positif au seuil de t du contexte 1 et environ 0,3 au contexte 2.
+
+## Phase 2 (seulement pour les mesures qui ressortent)
+
+- **Contexte 2 → taille de position du bot**, sur le modèle de F3 : risque de 1 % quand la mesure est dans le tiers favorable, de 0,5 % dans le tiers défavorable, de 0,75 % sinon ou sans donnée. Les tiers sont fixés sur 2022-2023. La règle est **retenue** si, en validation 2024-2025 puis au test final, le portefeuille fait un meilleur MAR que le bot avec une pire baisse au plus 2 points au-dessus.
+- **Contexte 1 → règle autonome**, fixée dans un ajout daté avant son premier backtest, puis jugée comme dans `SCAN_SUITE_PROTOCOLE.md`.
+
+Rapports : `DERIVES.md` (phase 1), puis `DERIVES_VALIDATION.md` et `DERIVES_FINAL.md`.
