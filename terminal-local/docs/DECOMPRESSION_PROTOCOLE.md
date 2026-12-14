@@ -33,3 +33,11 @@ Chacune en **4h** et en **1h** (8 règles). Voisin : compression de 10 bougies a
 - Une règle qui passe devient un **onglet expérimental** du bot (risque 0,25 %).
 
 Rapport : `DECOMPRESSION.md` ; script : `study/decompression.js`.
+
+## Ajout du 14 décembre 2026 — stop serré sur la bande médiane (avant tout calcul)
+
+Même entrée que D-tendance (décompression, sens de l'EMA 200, à la clôture). Deux stops plus serrés :
+- **M1** : stop initial = bande médiane (moyenne 20) au moment de l'entrée, puis stop suiveur à 3 ATR comme D-tendance ;
+- **M2** : le stop suit la bande médiane, mise à jour à chaque clôture (il ne fait que se resserrer), touché en cours de bougie ; 100 bougies au plus.
+
+On les compare à D-tendance, en **4h, 1h et 15 min** (bougies 15 min agrégées des 5 min). Mêmes critères de sélection (2020-2023), puis validation 2024-2025 et test final (2026 top 30 + n° 31-100) une seule fois, pour la meilleure MAR admissible par unité. Pour la 4h, D-tendance a déjà été jugée en validation : seules M1 et M2 sont candidates. Script : `study/decompression_sl.js` ; rapports : `DECOMPRESSION_SL*.md`.
