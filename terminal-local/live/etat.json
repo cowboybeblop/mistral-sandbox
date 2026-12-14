@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 38,
+ "passages": 39,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -113,12 +113,12 @@
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -138,7 +138,7 @@
     "XLMUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "GIGGLEUSDT": {
      "depuis": 1797177600,
@@ -148,7 +148,7 @@
     "ARKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "DYMUSDT": {
      "depuis": 1797177600,
@@ -178,7 +178,7 @@
     "SAPIENUSDT": {
      "depuis": 1797220800,
      "jusqua": null,
-     "rang": 28
+     "rang": 24
     }
    },
    "journal": [],
@@ -296,12 +296,12 @@
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -321,7 +321,7 @@
     "XLMUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "GIGGLEUSDT": {
      "depuis": 1797177600,
@@ -331,7 +331,7 @@
     "ARKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "DYMUSDT": {
      "depuis": 1797177600,
@@ -361,7 +361,7 @@
     "SAPIENUSDT": {
      "depuis": 1797224400,
      "jusqua": null,
-     "rang": 28
+     "rang": 24
     }
    },
    "journal": [],
@@ -489,12 +489,12 @@
     "LINKUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "PUMPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "AVAXUSDT": {
      "depuis": 1797203700,
@@ -504,12 +504,12 @@
     "XLMUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "ARKUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "QNTUSDT": {
      "depuis": 1797203700,
@@ -534,11 +534,11 @@
     "SAPIENUSDT": {
      "depuis": 1797225300,
      "jusqua": null,
-     "rang": 28
+     "rang": 24
     }
    },
    "journal": [],
-   "capital": 9994.75505385344,
+   "capital": 9991.270618612409,
    "wallet_saver": 0
   },
   "15m expérimental v2": {
@@ -700,6 +700,6 @@
    "wallet_saver": 0
   }
  },
- "dernier": 1797230894,
+ "dernier": 1797231795,
  "financement": {}
 }
