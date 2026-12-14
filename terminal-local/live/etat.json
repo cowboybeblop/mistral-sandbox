@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 36,
+ "passages": 37,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -113,7 +113,7 @@
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "LINKUSDT": {
      "depuis": 1797177600,
@@ -148,7 +148,7 @@
     "ARKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 25
     },
     "DYMUSDT": {
      "depuis": 1797177600,
@@ -296,7 +296,7 @@
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "LINKUSDT": {
      "depuis": 1797177600,
@@ -331,7 +331,7 @@
     "ARKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 25
     },
     "DYMUSDT": {
      "depuis": 1797177600,
@@ -494,7 +494,7 @@
     "PUMPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "AVAXUSDT": {
      "depuis": 1797203700,
@@ -509,7 +509,7 @@
     "ARKUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 26
+     "rang": 25
     },
     "QNTUSDT": {
      "depuis": 1797203700,
@@ -538,7 +538,7 @@
     }
    },
    "journal": [],
-   "capital": 9995.843939866261,
+   "capital": 9991.923950220102,
    "wallet_saver": 0
   },
   "15m expérimental v2": {
@@ -700,6 +700,6 @@
    "wallet_saver": 0
   }
  },
- "dernier": 1797229094,
+ "dernier": 1797229997,
  "financement": {}
 }
