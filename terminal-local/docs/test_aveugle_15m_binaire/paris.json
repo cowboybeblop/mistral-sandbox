@@ -598,5 +598,105 @@
   "objectif": -2.5,
   "hypotheses": "WLD : règle 4h, 4h sous son EMA 200 → baisse. Pic rejeté sous l'EMA 200 / OB baissier (engulfing), retour au 0,382.",
   "ecrit": "2026-12-14T06:39:54.444Z"
+ },
+ {
+  "n": 61,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2.5,
+  "objectif": -2.5,
+  "hypotheses": "LINK : règle 4h, 4h sous son EMA 200 → baisse. Ici, la 15 min est haussière (au-dessus de l'EMA 200, bandes au plus étroit) : conflit, j'applique la règle.",
+  "ecrit": "2026-12-14T06:40:10.054Z"
+ },
+ {
+  "n": 62,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2.5,
+  "objectif": -2.5,
+  "hypotheses": "AAVE : règle 4h, 4h sous son EMA 200 → baisse. Marubozu de −2,1 ATR, rejet sous l'OB baissier.",
+  "ecrit": "2026-12-14T06:40:10.054Z"
+ },
+ {
+  "n": 63,
+  "scenario": "hausse",
+  "sens": "achat",
+  "entree": 0,
+  "stop": -2.5,
+  "objectif": 2.5,
+  "hypotheses": "LTC : règle 4h, 4h au-dessus de son EMA 200 → hausse. En 15 min, rejet sous le FVG / OB baissiers ; BTC touche aussi sa bande basse.",
+  "ecrit": "2026-12-14T06:40:10.054Z"
+ },
+ {
+  "n": 64,
+  "scenario": "hausse",
+  "sens": "achat",
+  "entree": 0,
+  "stop": -2.5,
+  "objectif": 2.5,
+  "hypotheses": "VANA : règle 4h, 4h au-dessus de son EMA 200 → hausse. En 15 min, glissade baissière (−6,3 ATR sous l'EMA 200) : conflit, j'applique la règle.",
+  "ecrit": "2026-12-14T06:40:10.054Z"
+ },
+ {
+  "n": 65,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2.5,
+  "objectif": -2.5,
+  "hypotheses": "USUAL : règle 4h, 4h sous son EMA 200 → baisse. −1,8 ATR en 14 minutes avec un volume de 3,4×.",
+  "ecrit": "2026-12-14T06:40:10.054Z"
+ },
+ {
+  "n": 66,
+  "scenario": "hausse",
+  "sens": "achat",
+  "entree": 0,
+  "stop": -2.5,
+  "objectif": 2.5,
+  "hypotheses": "XLM : règle 4h, 4h au-dessus de son EMA 200 → hausse. Pic rejeté, repli jusqu'au 0,382 / FVG haussier, au-dessus de l'EMA 200 15 min.",
+  "ecrit": "2026-12-14T06:40:22.964Z"
+ },
+ {
+  "n": 67,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2.5,
+  "objectif": -2.5,
+  "hypotheses": "LTC : règle 4h, 4h sous son EMA 200 → baisse. −7,7 ATR sous l'EMA 200 15 min, ADX 51, base de 4 h après une chute.",
+  "ecrit": "2026-12-14T06:40:22.964Z"
+ },
+ {
+  "n": 68,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2.5,
+  "objectif": -2.5,
+  "hypotheses": "XLM : règle 4h, 4h sous son EMA 200 → baisse. Marubozu de −1,4 ATR depuis le haut du range, sous l'EMA 200 15 min.",
+  "ecrit": "2026-12-14T06:40:22.964Z"
+ },
+ {
+  "n": 69,
+  "scenario": "hausse",
+  "sens": "achat",
+  "entree": 0,
+  "stop": -2.5,
+  "objectif": 2.5,
+  "hypotheses": "TRX : règle 4h, 4h au-dessus de son EMA 200 (%B 1,04) → hausse. Trois corbeaux noirs jusqu'à l'OB / FVG haussier.",
+  "ecrit": "2026-12-14T06:40:22.964Z"
+ },
+ {
+  "n": 70,
+  "scenario": "hausse",
+  "sens": "achat",
+  "entree": 0,
+  "stop": -2.5,
+  "objectif": 2.5,
+  "hypotheses": "BNB : règle 4h, 4h au-dessus de son EMA 200 → hausse. En 15 min, sous l'EMA 200 (−4,7 ATR), et BTC touche aussi sa bande basse (−2,7 %) : conflit, j'applique la règle.",
+  "ecrit": "2026-12-14T06:40:22.964Z"
  }
 ]
