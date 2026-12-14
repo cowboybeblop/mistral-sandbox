@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-14 06:03 UTC** · démarré le 2026-12-13 16:00 UTC · 35 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-14 06:18 UTC** · démarré le 2026-12-13 16:00 UTC · 36 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -44,12 +44,13 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 000 $** | **0 $** | 10 000 $ | +0.0 % | 0.0 % | 0 | — |
+| **9 996 $** | **0 $** | 9 996 $ | -0.0 % | 0.0 % | 0 | — |
 
-**Positions ouvertes (0)**
+**Positions ouvertes (1)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
+| LINK | ACHAT | 2026-12-14 06:00 | 7.3400 | 7.2252 | 7.3400 | 0 b. | -0.17 R · −4 $ |
 
 **10 derniers trades terminés**
 
@@ -66,7 +67,7 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. HYPE · 8. DOGE · 9. TRX · 10. NEAR · 11. PEPE · 12. ENA · 13. UNI · 14. ETC · 15. LTC · 16. WLD · 17. XPL · 18. CFX · 19. SUI · 20. ADA · 21. TRUMP · 22. AVAX · 23. TAO · 24. PUMP · 25. LINK · 26. ARK · 27. XLM · 28. AAVE · 29. KAIA · 30. SAPIEN
+1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. HYPE · 8. DOGE · 9. TRX · 10. NEAR · 11. PEPE · 12. ENA · 13. UNI · 14. ETC · 15. LTC · 16. WLD · 17. XPL · 18. SUI · 19. CFX · 20. TRUMP · 21. ADA · 22. AVAX · 23. TAO · 24. LINK · 25. PUMP · 26. ARK · 27. XLM · 28. AAVE · 29. SAPIEN · 30. KAIA
 
 
-Écartées : EDEN (corrélation BTC 0.18), INIT (corrélation BTC 0.09), AT (corrélation BTC 0.10), STRK (corrélation BTC 0.04), EUL (corrélation BTC 0.25), PREDICT (historique court), RWUSD (historique court), SHELL (corrélation BTC 0.25), BARD (corrélation BTC 0.27), PORTAL (corrélation BTC 0.13), MON (historique court), HEI (corrélation BTC 0.26).
+Écartées : EDEN (corrélation BTC 0.18), INIT (corrélation BTC 0.09), AT (corrélation BTC 0.10), STRK (corrélation BTC 0.04), EUL (corrélation BTC 0.25), PREDICT (historique court), RWUSD (historique court), SHELL (corrélation BTC 0.25), MON (historique court), PORTAL (corrélation BTC 0.13), HEI (corrélation BTC 0.26), BARD (corrélation BTC 0.27).
