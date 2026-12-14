@@ -43,19 +43,20 @@
       "protection_btc": false
     },
     {
-      "nom": "15m expérimental",
+      "nom": "15m expérimental v2",
       "tf": "15m",
-      "periode": 130,
-      "multiplicateur": 2.9,
-      "duree_max": 81,
-      "stop_atr": 2,
+      "periode": 1040,
+      "multiplicateur": 2.0,
+      "sortie": "bandClose",
+      "duree_max": 1300,
+      "bougies": 3000,
       "anti_epuisement": true,
       "vraie_cassure": true,
-      "premiere_cassure": 50,
-      "volume_min": 2,
+      "premiere_cassure": 400,
+      "volume_min": 0,
       "protection_btc": false,
       "risque_pct": 0.25,
-      "note": "EXPÉRIMENTALE, PERDANTE ATTENDUE : meilleur des 54 réglages 15 min, mais aucun ne gagne en 2020-2023 ; vérifiée à −36 % sur 2024-2025 et −37 % en 2026 au risque de 0,75 % (docs/M15_BOT_EXPERIMENTAL.md). Suivie pour l'animation, avec un risque réduit"
+      "note": "EXPÉRIMENTALE : meilleur des 1 470 réglages 15 min sur 2020-2023 (+0,24 R par trade), mais elle a échoué à la vérification : +0,14 R sur 2024-2025, +0,05 R en 2026, +0,03 R sur les n° 31-100, portefeuille négatif en 2026 et sur les n° 31-100 (docs/M15_GRILLE.md). C'est presque la stratégie 4h lue en bougies 15 min. Risque réduit"
     }
   ],
   "variantes": [

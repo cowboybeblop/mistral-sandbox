@@ -25,11 +25,13 @@ const isLev = (b) => /(UP|DOWN|BULL|BEAR)$/.test(b) && b.length > 4;
 async function get(p) { let err; for (const h of HOSTS) { try { const r = await fetch(h + p, { headers: { 'User-Agent': 'bot-fictif' } }); if (r.ok) return r.json(); err = new Error(`${h} : ${r.status}`); } catch (e) { err = e; } } throw err; }
 /* ---------- données ---------- */
 const cache = {};
-async function candles(sym, tf) {
-  const key = sym + tf; if (cache[key]) return cache[key];
+async function candles(sym, tf, nb = 1000) {   // nb : nombre de bougies voulues (plusieurs requêtes de 1000 si besoin, ex. 15m à grande période)
+  const key = sym + tf + ':' + nb; if (cache[key]) return cache[key];
   if (OFF['4h']) { const dir = OFF[tf], f = dir && path.join(dir, `${sym}-${tf}.csv`), all = f && fs.existsSync(f) ? fs.readFileSync(f, 'utf8').trim().split('\n').map(l => l.split(',').map(Number)).filter(r => r[4] > 0).map(r => ({ time: r[0], open: r[1], high: r[2], low: r[3], close: r[4], volume: r[5] })) : [];
-    return cache[key] = all.filter(c => c.time + TFS[tf] <= NOW).slice(-1000); }
-  const k = await get(`/api/v3/klines?symbol=${sym}&interval=${tf}&limit=1000`);
+    return cache[key] = all.filter(c => c.time + TFS[tf] <= NOW).slice(-nb); }
+  let k = await get(`/api/v3/klines?symbol=${sym}&interval=${tf}&limit=1000`);
+  while (k.length < nb && k.length) { const avant = await get(`/api/v3/klines?symbol=${sym}&interval=${tf}&limit=1000&endTime=${k[0][0] - 1}`); if (!avant.length) break; k = avant.concat(k); }
+  k = k.slice(-nb);
   return cache[key] = k.map(x => ({ time: Math.floor(x[0] / 1000), open: +x[1], high: +x[2], low: +x[3], close: +x[4], volume: +x[5] })).filter(c => c.time + TFS[tf] <= NOW);   // bougies clôturées seulement
 }
 async function topList() {
@@ -82,9 +84,9 @@ function radar(k, S, sym, rang) {
     for (const [sym, s] of Object.entries(E.suivis)) if (!rangNow.has(sym) && s.jusqua === null) s.jusqua = Math.floor(NOW / TF) * TF;
     const radarL = [], btc = await candles('BTCUSDT', tf), known = new Set(E.journal.map(t => t.sym + ':' + t.tIn)), ouverts = [], prix = {}, maxB = S.duree_max || 40;
     for (const [sym, s] of Object.entries(E.suivis)) {
-      let k; try { k = await candles(sym, tf); } catch (e) { continue; } if (k.length < 400) continue;
+      let k; try { k = await candles(sym, tf, S.bougies || 1000); } catch (e) { continue; } if (k.length < Math.max(400, (S.periode || 0) + 300)) continue;
       prix[sym] = k[k.length - 1].close; const n = k.length, rk = s.rang || 30; if (s.jusqua === null && rangNow.has(sym)) try { radarL.push(radar(k, S, sym, rangNow.get(sym))); } catch (e) { }
-      const opt = { period: S.periode, mult: S.multiplicateur, cost: 0, from: 300, exit: 'mid', live: true, maxBars: maxB, stopATR: S.stop_atr ?? 0.5,
+      const opt = { period: S.periode, mult: S.multiplicateur, cost: 0, from: Math.max(300, (S.periode || 0) + 20), exit: S.sortie || 'mid', live: true, maxBars: maxB, stopATR: S.stop_atr ?? 0.5,
         pre: { minBeyond20: 0.3, trend200: true, antiClimax: !!S.anti_epuisement, trueBreak: !!S.vraie_cassure, fresh: S.premiere_cassure || 0, minVolR: S.volume_min || 0 } };
       if (S.protection_btc && sym !== 'BTCUSDT') { opt.exitFn = ST.btcGuard(k, btc); opt.exitWhy = 'protection BTC'; }
       const n7 = 7 * 86400 / TF;
@@ -105,7 +107,7 @@ function radar(k, S, sym, rang) {
     E.capital = st.capital; E.wallet_saver = st.ws;
     fs.writeFileSync(path.join(OUTD, `journal_${S.nom.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').toLowerCase()}.csv`), ['entree_utc,crypto,sens,prix_entree,stop,sortie_utc,prix_sortie,raison,R,resultat_usd,pris_en_portefeuille'].concat(E.journal.map(t => { const p = P.trades.find(x => x.sym === t.sym && x.tIn === t.tIn);
       return [fmtD(t.tIn), t.sym, t.side > 0 ? 'achat' : 'vente', t.entry, t.sl.toFixed(6), fmtD(t.tOut), t.exit, `"${t.why}"`, t.R.toFixed(3), p ? p.pnl.toFixed(2) : '', pris.has(t.sym + ':' + t.tIn) ? 'oui' : 'non (positions max)'].join(','); })).join('\n') + '\n');
-    const desc = `Bollinger ${S.periode} × ${S.multiplicateur} en ${tf}, sortie à la moyenne (${maxB} bougies max), stop ${S.stop_atr ?? 0.5} ATR, filtres cassure franche${S.anti_epuisement ? ', anti-épuisement' : ''}${S.vraie_cassure ? ', vraie cassure' : ''}${S.premiere_cassure ? `, première cassure (${S.premiere_cassure} b.)` : ''}${S.volume_min ? `, volume ≥ ${S.volume_min} ×` : ''}${S.protection_btc ? ', protection BTC' : ''}`;
+    const desc = `Bollinger ${S.periode} × ${S.multiplicateur} en ${tf}, ${S.sortie === 'bandClose' ? 'stop sur la bande opposée et sortie à la clôture au-delà de la bande opposée' : 'sortie à la moyenne'} (${maxB} bougies max)${S.sortie === 'bandClose' ? '' : `, stop ${S.stop_atr ?? 0.5} ATR`}, filtres cassure franche${S.anti_epuisement ? ', anti-épuisement' : ''}${S.vraie_cassure ? ', vraie cassure' : ''}${S.premiere_cassure ? `, première cassure (${S.premiere_cassure} b.)` : ''}${S.volume_min ? `, volume ≥ ${S.volume_min} ×` : ''}${S.protection_btc ? ', protection BTC' : ''}`;
     const descX = desc + (S.risque_pct != null && S.risque_pct !== CFG.risque_pct ? `, risque ${S.risque_pct} % par trade` : '') + (S.note ? `. ${S.note}` : '');
     RAP.push(`## Stratégie ${S.nom}\n`, `${descX}.\n`, '| Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |', '|---|---|---|---|---|---|---|',
       `| **${usd(st.capital)}** | **${usd(st.ws)}** | ${usd(st.trading)} | ${(st.ret >= 0 ? '+' : '') + (st.ret * 100).toFixed(1)} % | ${(st.maxDD * 100).toFixed(1)} % | ${fermes.length} | ${fermes.length ? (fermes.filter(t => t.pnl > 0).length / fermes.length * 100).toFixed(0) + ' %' : '—'} |\n`,
