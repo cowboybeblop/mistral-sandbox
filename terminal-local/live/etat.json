@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 86,
+ "passages": 87,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -68,7 +68,7 @@
     "ENAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 12
+     "rang": 13
     },
     "LTCUSDT": {
      "depuis": 1797177600,
@@ -183,7 +183,7 @@
     "MIRAUSDT": {
      "depuis": 1797220800,
      "jusqua": null,
-     "rang": 13
+     "rang": 12
     },
     "ONDOUSDT": {
      "depuis": 1797235200,
@@ -286,7 +286,7 @@
     "ENAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 12
+     "rang": 13
     },
     "LTCUSDT": {
      "depuis": 1797177600,
@@ -401,7 +401,7 @@
     "MIRAUSDT": {
      "depuis": 1797231600,
      "jusqua": null,
-     "rang": 13
+     "rang": 12
     },
     "ONDOUSDT": {
      "depuis": 1797238800,
@@ -514,7 +514,7 @@
     "ENAUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 12
+     "rang": 13
     },
     "WLDUSDT": {
      "depuis": 1797203700,
@@ -609,7 +609,7 @@
     "MIRAUSDT": {
      "depuis": 1797234300,
      "jusqua": null,
-     "rang": 13
+     "rang": 12
     },
     "ONDOUSDT": {
      "depuis": 1797239700,
@@ -654,8 +654,8 @@
      "frais": true
     }
    ],
-   "capital": 9977.548947604997,
-   "wallet_saver": 1.6189320158412261,
+   "capital": 9978.575906430287,
+   "wallet_saver": 2.0785324065921005,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -885,7 +885,7 @@
     "ENAUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 12
+     "rang": 13
     },
     "UNIUSDT": {
      "depuis": 1797246000,
@@ -960,7 +960,7 @@
     "MIRAUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 13
+     "rang": 12
     },
     "AAVEUSDT": {
      "depuis": 1797246000,
@@ -999,7 +999,7 @@
     }
    },
    "journal": [],
-   "capital": 9984.037037634158,
+   "capital": 9953.760006011033,
    "wallet_saver": 0,
    "regles": {
     "sig": "[65,2.9,40,0.5,null,true,0,true,25,0,false,null]",
@@ -1013,6 +1013,6 @@
    ]
   }
  },
- "dernier": 1797274093,
+ "dernier": 1797274992,
  "financement": {}
 }
