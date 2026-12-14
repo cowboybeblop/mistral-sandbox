@@ -14,3 +14,5 @@ Après le lot 4 (20 paris) : 10/20 (50 %) avec la règle de tendance. Issues : 1
 
 Après le lot 8 (40 paris) : 17/40 (43 %). Issues : 21 hausses, 19 baisses, soit pile 50/50. La règle « hausse par défaut » (n° 21 à 40) a fait 9/20. Ni la tendance (lots 1-4 : 10/20) ni « hausse par défaut » ne battent 50 %.
 **Règle pour les n° 41 à 60** (une seule, fixée maintenant) : suivre la 4h. Hausse si la 4h est au-dessus de son EMA 200, baisse sinon (contexte d'une échelle de temps au-dessus, comme le filtre EMA 200 du bot 4h).
+
+Mi-parcours (50 paris) : 22/50 = 44 % (IC 29-58 %). Issues 24 hausses / 26 baisses. Règle 4h (n° 41-50) : 5/10.
