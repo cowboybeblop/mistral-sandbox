@@ -648,5 +648,105 @@
   "objectif": -2.5,
   "hypotheses": "VANA : séance américaine, trois corbeaux noirs sous le FVG baissier ; sous l'EMA 200, pente de la moyenne négative. BTC touche aussi sa bande basse (−1,8 %). Baisse par défaut, sous le creux de 15 h.",
   "ecrit": "2026-12-14T06:13:54.528Z"
+ },
+ {
+  "n": 66,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "AAVE : jeudi matin. Rejet sous l'OB / FVG baissier, puis engulfing baissier avec un volume de 4,4× (vente réelle, pas une purge), CMF −0,28. BTC touche aussi sa bande basse. Baisse par défaut, vers le FVG haussier à −1 / −2,5 ATR.",
+  "ecrit": "2026-12-14T06:14:19.832Z"
+ },
+ {
+  "n": 67,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "DOGE : dimanche soir, tendance baissière (−6,5 ATR sous l'EMA 200), plus hauts plus bas sous l'OB / FVG baissiers. 3 bougies rouges, sous Keltner, BTC touche aussi (corrélation 0,86). Baisse par défaut.",
+  "ecrit": "2026-12-14T06:14:19.832Z"
+ },
+ {
+  "n": 68,
+  "scenario": "hausse",
+  "sens": "achat",
+  "entree": -0.5,
+  "stop": -2.5,
+  "objectif": 2.5,
+  "hypotheses": "XRP : marubozu de −1,75 ATR en 2 minutes, depuis le haut d'un range sous le FVG baissier. BTC ne touche pas (%B 0,35) : c'est une purge éclair isolée, donc hausse selon la leçon 2. Note : date connue (9 avril 2025, pause des droits de douane annoncée plus tard dans la journée) ; la règle mène ici au même pari, risque de contamination signalé.",
+  "ecrit": "2026-12-14T06:14:19.832Z"
+ },
+ {
+  "n": 69,
+  "scenario": "hausse",
+  "sens": "achat",
+  "entree": -0.5,
+  "stop": -2.5,
+  "objectif": 2.5,
+  "hypotheses": "SUI : dimanche, −1,7 ATR en 9 minutes jusque sous l'EMA 200, nouveau plus bas, divergence RSI haussière. BTC calme (%B 0,59). Purge éclair isolée : hausse selon la leçon 2. Achat limite à −0,5 ATR.",
+  "ecrit": "2026-12-14T06:14:19.832Z"
+ },
+ {
+  "n": 70,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "VANA : séance américaine. Rallye jusqu'à R1 puis 3 bougies rouges jusqu'à la bande basse ; sous l'EMA 200 en 15 min, 7 jours −3 %, MACD qui se retourne. Pas une purge éclair (−0,76 ATR). Baisse par défaut, vers le 0,618 / FVG.",
+  "ecrit": "2026-12-14T06:14:19.832Z"
+ },
+ {
+  "n": 71,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "CRV : samedi matin. Range haussier sous le FVG baissier ; une grande bougie rouge ramène le prix du haut du range à la bande basse (24 % d'acheteurs). BTC touche aussi sa bande basse. Baisse par défaut, vers le FVG / 0,5 en dessous.",
+  "ecrit": "2026-12-14T06:14:40.119Z"
+ },
+ {
+  "n": 72,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "PNUT : mardi matin, sous l'EMA 200, Supertrend baissier. Le rebond a été rejeté sous les FVG baissiers, puis engulfing de −1,4 ATR jusqu'à un nouveau plus bas sur 20 bougies. Baisse par défaut.",
+  "ecrit": "2026-12-14T06:14:40.120Z"
+ },
+ {
+  "n": 73,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "DOGE : dimanche matin, tendance baissière (−4,6 ATR sous l'EMA 200), bandes étroites (centile 8). Le prix casse le bas d'un range au bord du FVG haussier, avec un volume de 2,1× et un marubozu. Baisse par défaut, vers S1.",
+  "ecrit": "2026-12-14T06:14:40.120Z"
+ },
+ {
+  "n": 74,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "BTC : jeudi, séance américaine, tendance haussière (5 ATR au-dessus de l'EMA 200). Marubozu de −1,16 ATR depuis le haut du range jusqu'à la bande basse, qui monte. Pas une purge éclair. J'applique la baisse par défaut (l'exception médian a été abandonnée). Note : jour de record historique de BTC (22 mai 2025) ; je ne me souviens pas du détail intraday.",
+  "ecrit": "2026-12-14T06:14:40.120Z"
+ },
+ {
+  "n": 75,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "PENGU : dimanche matin, tendance baissière, 12 touches basses sur 50 bougies, nouveau plus bas sur 20 et 100. MFI 13, CMF −0,41, volume 5,5× au contact. BTC touche aussi sa bande basse. Le volume peut être une capitulation, mais la pente et BTC dominent : baisse par défaut.",
+  "ecrit": "2026-12-14T06:14:40.120Z"
  }
 ]
