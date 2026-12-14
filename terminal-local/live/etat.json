@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 64,
+ "passages": 65,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -599,8 +599,8 @@
      "frais": true
     }
    ],
-   "capital": 9989.957667544597,
-   "wallet_saver": 1.911372767833473
+   "capital": 9972.322106580465,
+   "wallet_saver": 0.14781667142023944
   },
   "15m expérimental v2": {
    "debut": 1797221700,
@@ -919,6 +919,6 @@
    "wallet_saver": 0
   }
  },
- "dernier": 1797254293,
+ "dernier": 1797255194,
  "financement": {}
 }
