@@ -51,3 +51,15 @@ La phase 1 (`DERIVES.md`) n'a fait ressortir aucune mesure. À la demande, on te
 - Appliquée à la **4h**. Appliquée aussi à la **1h** avec les mêmes seuils (la 1h n'avait pas assez de trades pour fixer les siens) ; c'est un essai annoncé.
 - **Critère** (comme F3) : MAR meilleur que le bot, avec une pire baisse au plus 2 points au-dessus. Il est jugé **une fois en validation 2024-2025 (top 30)**, puis, si la règle passe, **une fois au test final** : 2026 top 30 et n° 31-100 2024-2026, chacun séparément. On publie aussi, pour comparaison, F3 (financement) sur les mêmes périodes, quand le financement est disponible.
 - Pour information seulement : le résultat de F4 sur la sélection 2022-2023 (forcément favorable, puisque les seuils en viennent).
+
+## Ajout du 14 décembre 2026 (2) — repêchage annoncé : « à contre-courant du ratio long/short » (règle autonome 4h, avant tout jugement)
+
+En phase 1, la variation sur 24 h du ratio long/short de tous les comptes n'a manqué le critère que par le t (−2,9 au lieu de −3). Elle avait le même signe en 2022 et en 2023, dans les deux sens, avec un écart de 0,23 ATR. C'est un **repêchage** : la règle est choisie après avoir vu 2022-2023, et seules la validation et le test final la jugent.
+
+- **Mesure** : d = ln(ratio long/short de tous les comptes à la clôture) − ln(ratio 24 h plus tôt). Valeurs connues au plus tard à la clôture.
+- **Signal (à contre-courant)** : **achat** quand d ≤ −0,0584 (la foule est devenue plus vendeuse sur 24 h), **vente** quand d ≥ +0,0584 (plus acheteuse). Le seuil 0,0584 est la limite du tiers de la phase 1, figée. Il faut que la condition soit vraie à la clôture de la bougie 4h i et fausse à i − 1 (on entre au franchissement), avec un seul trade à la fois par crypto.
+- **Trade** : entrée à la clôture de i, stop de protection à 3 ATR, sortie à la clôture de i + 16 (l'horizon mesuré, 2,7 jours). Frais OKX taker + glissement. Unité R = 3 ATR.
+- **Portefeuille** : 10 000 $, risque 0,75 %, 5 positions, levier 3. Témoin : bougie au hasard, même crypto, même année, même sens, même stop et même sortie.
+- **Pour information** : 2022-2023 (forcément favorable).
+- **Validation (une fois) : 2024-2025, top 30** — R net > 0, chaque année ≥ 0, portefeuille positif avec pire baisse ≤ 30 %.
+- **Test final (une fois, si la validation passe) : 2026 top 30 et n° 31-100 2024-2026** — R net > 0 et portefeuille positif sur chacun. Une règle qui passe devient au mieux un onglet expérimental du bot. Elle demande de lire le ratio long/short en direct (API des contrats à terme de Binance, à vérifier depuis GitHub).
