@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 15,
+ "passages": 16,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -68,12 +68,12 @@
     "ENAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 15
+     "rang": 14
     },
     "LTCUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 14
+     "rang": 15
     },
     "ETCUSDT": {
      "depuis": 1797177600,
@@ -98,7 +98,7 @@
     "TNSRUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "CFXUSDT": {
      "depuis": 1797177600,
@@ -173,7 +173,7 @@
     "KAIAUSDT": {
      "depuis": 1797206400,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     }
    },
    "journal": [],
@@ -246,12 +246,12 @@
     "ENAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 15
+     "rang": 14
     },
     "LTCUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 14
+     "rang": 15
     },
     "ETCUSDT": {
      "depuis": 1797177600,
@@ -276,7 +276,7 @@
     "TNSRUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "CFXUSDT": {
      "depuis": 1797177600,
@@ -351,7 +351,7 @@
     "KAIAUSDT": {
      "depuis": 1797206400,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     }
    },
    "journal": [],
@@ -424,7 +424,7 @@
     "LTCUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 14
+     "rang": 15
     },
     "ETCUSDT": {
      "depuis": 1797203700,
@@ -434,7 +434,7 @@
     "ENAUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 15
+     "rang": 14
     },
     "WLDUSDT": {
      "depuis": 1797203700,
@@ -474,7 +474,7 @@
     "TNSRUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "LINKUSDT": {
      "depuis": 1797203700,
@@ -514,7 +514,7 @@
     "KAIAUSDT": {
      "depuis": 1797208200,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     }
    },
    "journal": [],
@@ -522,6 +522,6 @@
    "wallet_saver": 0
   }
  },
- "dernier": 1797210193,
+ "dernier": 1797211096,
  "financement": {}
 }
