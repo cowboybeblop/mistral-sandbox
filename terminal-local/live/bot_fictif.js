@@ -65,8 +65,11 @@ function radar(k, S, sym, rang) {
   const s = c[i] >= e ? 1 : -1, band = s > 0 ? B.up[i] : B.lo[i], seuil = s > 0 ? Math.max(band, B20.up[i] + 0.3 * A[i]) : Math.min(band, B20.lo[i] - 0.3 * A[i]);
   const N = S.premiere_cassure || 0; let last = -1; for (let q = Math.max(0, i - N); q <= i; q++) if (s > 0 ? c[q] > B.up[q] : c[q] < B.lo[q]) last = q;
   const vol = k.map(x => x.volume || 0), avg = vol.slice(i - 24, i).reduce((a, b) => a + b, 0) / 24, band5 = s > 0 ? B.up[i - 5] : B.lo[i - 5];
+  /* dehors = nombre de clôtures de suite déjà hors de la bande (dernière comprise) : seule la 1re peut donner un signal,
+     donc plus rien tant que le prix ne revient pas dans la bande (docs/CASSURE_RETARDEE.md) */
+  let dehors = 0; while (dehors < i && (s > 0 ? c[i - dehors] > B.up[i - dehors] : c[i - dehors] < B.lo[i - dehors])) dehors++;
   return { sym, rang, s, prix: c[i], seuil, dist: s * (seuil - c[i]) / A[i], pct: s * (seuil - c[i]) / c[i],
-    bloque: N && last >= 0 ? (last === i ? -1 : last + N - i) : 0, ouvre: s * (band - band5) >= 0, volR: avg > 0 ? vol[i] / avg : null, volMin: S.volume_min || 0 };
+    bloque: N && last >= 0 ? (last === i ? -1 : last + N - i) : 0, ouvre: s * (band - band5) >= 0, volR: avg > 0 ? vol[i] / avg : null, volMin: S.volume_min || 0, dehors };
 }
 (async () => {
   const etat = fs.existsSync(F_ETAT) ? JSON.parse(fs.readFileSync(F_ETAT, 'utf8')) : { debut: Math.floor(NOW / 3600) * 3600, passages: 0, strategies: {} };
@@ -120,7 +123,7 @@ function radar(k, S, sym, rang) {
     PAGE_DATA.strategies.push({ nom: S.nom, tf, desc: descX, periode: S.periode, mult: S.multiplicateur, debut: E.debut, stats: { total: st.capital, ws: st.ws, trading: st.trading, ret: st.ret, maxDD: st.maxDD, n: fermes.length, win: fermes.length ? fermes.filter(t => t.pnl > 0).length / fermes.length : null, avgR: fermes.length ? fermes.reduce((a, t) => a + t.R, 0) / fermes.length : null },
       curve, ouvertes: opens.map(t => ({ sym: t.sym, side: t.side, tIn: t.tIn, entry: t.entry, sl: t.sl, prix: prix[t.sym], R: t.R, pnl: t.pnl, bougies: t.bougies })),
       trades: fermes.slice(-60).reverse().map(t => ({ sym: t.sym, side: t.side, tIn: t.tIn, tOut: t.tOut, entry: t.entry, sl: t.sl, exit: t.exit, why: t.why, R: t.R, pnl: t.pnl })), ignores: ouverts.length - opens.length,
-      radar: radarL.map(r => Object.assign(r, { pos: opens.some(o => o.sym === r.sym) })).sort((a, b) => (a.bloque !== 0) - (b.bloque !== 0) || a.dist - b.dist) });
+      radar: radarL.map(r => Object.assign(r, { pos: opens.some(o => o.sym === r.sym) })).sort((a, b) => (a.bloque !== 0 || a.dehors > 0) - (b.bloque !== 0 || b.dehors > 0) || a.dist - b.dist) });
     console.log(`[${S.nom}] passage ${fmtD(NOW)} : total ${usd(st.capital)} (WS ${usd(st.ws)}), ${opens.length} position(s) ouverte(s), ${fermes.length} trade(s) terminé(s)`);
   }
   /* ---------- variantes en test : mêmes signaux, autre taille de position, portefeuille à part ---------- */
