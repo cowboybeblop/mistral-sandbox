@@ -43,6 +43,21 @@
       "protection_btc": false
     },
     {
+      "nom": "1h d'origine",
+      "tf": "1h",
+      "periode": 65,
+      "multiplicateur": 2.9,
+      "duree_max": 40,
+      "stop_atr": 0.5,
+      "anti_epuisement": true,
+      "vraie_cassure": true,
+      "premiere_cassure": 25,
+      "volume_min": 0,
+      "protection_btc": false,
+      "risque_pct": 0.25,
+      "note": "EXPÉRIMENTALE : la cassure de Bollinger avec sa propre fenêtre 1h (65 bougies = 2,7 jours), au lieu de la fenêtre de 11 jours de la stratégie 1h (260 × 2,9), qui reprend en partie les cassures de la 4h. Testée dans docs/TEST_1H.md : +0,03 R par trade avant juillet 2024, +0,00 R jusqu'à fin 2025, −0,04 R en 2026, portefeuille −49 % depuis juillet 2024 à 0,75 % de risque. Suivie en direct avec un risque réduit"
+    },
+    {
       "nom": "15m expérimental",
       "tf": "15m",
       "periode": 130,

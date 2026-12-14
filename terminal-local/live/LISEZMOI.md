@@ -57,3 +57,7 @@ BOT_DONNEES=<dossier de CSV SYMBOLE-4h.csv> BOT_MAINTENANT=2026-11-30T00:07:00Z 
 ## Stratégie « 15m expérimental »
 
 Ajoutée à la demande, pour animer le tableau de bord. C'est le meilleur des 54 réglages 15 min de la cassure de Bollinger (130 × 2,9, stop 2 ATR, volume ≥ 2×), mais **aucun réglage ne gagne** une fois les frais payés : à 0,75 % de risque, il fait −36 % sur 2024-2025 et −37 % en 2026 (`docs/M15_BOT_EXPERIMENTAL.md`). Il tourne donc avec un risque réduit à **0,25 % par trade** (`risque_pct` dans sa ligne de `config.json`), dans son propre portefeuille de 10 000 $. Pour le retirer : supprimer sa ligne dans `strategies`.
+
+## Stratégie « 1h d'origine »
+
+Ajoutée le 14/12/2026 à la demande : la cassure de Bollinger avec **sa propre fenêtre 1h** (65 × 2,9, soit 2,7 jours, mêmes filtres que la 4h, stop 0,5 ATR, 40 bougies au plus). La stratégie 1h principale (260 × 2,9) couvre 11 jours, comme la 4h : 30 % de ses trades sont des cassures que la 4h prend aussi, et ce sont eux qui font l'essentiel de son gain. La « 1h d'origine » trade beaucoup plus, mais elle était à environ 0 R par trade dans les tests (`docs/TEST_1H.md`). Elle tourne donc à **0,25 % de risque**, dans son propre portefeuille. Pour la retirer : supprimer sa ligne dans `strategies`.
