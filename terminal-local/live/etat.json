@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 69,
+ "passages": 70,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -78,7 +78,7 @@
     "ETCUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "QNTUSDT": {
      "depuis": 1797177600,
@@ -103,7 +103,7 @@
     "CFXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "ADAUSDT": {
      "depuis": 1797177600,
@@ -133,7 +133,7 @@
     "AVAXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 27
+     "rang": 25
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -276,7 +276,7 @@
     "ETCUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "QNTUSDT": {
      "depuis": 1797177600,
@@ -301,7 +301,7 @@
     "CFXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "ADAUSDT": {
      "depuis": 1797177600,
@@ -331,7 +331,7 @@
     "AVAXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 27
+     "rang": 25
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -469,7 +469,7 @@
     "ETCUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "ENAUSDT": {
      "depuis": 1797203700,
@@ -484,7 +484,7 @@
     "CFXUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "XPLUSDT": {
      "depuis": 1797203700,
@@ -529,7 +529,7 @@
     "AVAXUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 27
+     "rang": 25
     },
     "XLMUSDT": {
      "depuis": 1797203700,
@@ -599,8 +599,8 @@
      "frais": true
     }
    ],
-   "capital": 9959.609196134692,
-   "wallet_saver": 0.6078747835280389
+   "capital": 9977.006481894918,
+   "wallet_saver": 1.1907854838390042
   },
   "15m expérimental v2": {
    "debut": 1797221700,
@@ -856,12 +856,12 @@
     "ETCUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "CFXUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "TAOUSDT": {
      "depuis": 1797246000,
@@ -886,7 +886,7 @@
     "AVAXUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 27
+     "rang": 25
     },
     "PUMPUSDT": {
      "depuis": 1797246000,
@@ -919,6 +919,6 @@
    "wallet_saver": 0
   }
  },
- "dernier": 1797258796,
+ "dernier": 1797259697,
  "financement": {}
 }
