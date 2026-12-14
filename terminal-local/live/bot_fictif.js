@@ -69,7 +69,24 @@ function radar(k, S, sym, rang) {
      donc plus rien tant que le prix ne revient pas dans la bande (docs/CASSURE_RETARDEE.md) */
   let dehors = 0; while (dehors < i && (s > 0 ? c[i - dehors] > B.up[i - dehors] : c[i - dehors] < B.lo[i - dehors])) dehors++;
   return { sym, rang, s, prix: c[i], seuil, dist: s * (seuil - c[i]) / A[i], pct: s * (seuil - c[i]) / c[i],
-    bloque: N && last >= 0 ? (last === i ? -1 : last + N - i) : 0, ouvre: s * (band - band5) >= 0, volR: avg > 0 ? vol[i] / avg : null, volMin: S.volume_min || 0, dehors };
+    bloque: N && last >= 0 ? (last === i ? -1 : last + N - i) : 0, ouvre: s * (band - band5) >= 0, volR: avg > 0 ? vol[i] / avg : null, volMin: S.volume_min || 0, dehors,
+    refus: dehors > 0 ? refusCassure(k, S, i - dehors + 1, s, { A, B, B20, c, vol }) : null };
+}
+/* pourquoi la 1re clôture hors bande (bougie j) n'a pas donné de signal : mêmes filtres que le moteur (app/strat_engine.js), dans le même ordre d'idée.
+   Liste vide = signal valide (trade pris, ou ignoré parce que 5 positions étaient déjà ouvertes). */
+function refusCassure(k, S, j, s, { A, B, B20, c, vol }) {
+  const R = [], a = A[j], f = (x, d = 1) => x.toFixed(d).replace('.', ','), N = S.premiere_cassure || 0;
+  let e = c[0]; const k2 = 2 / 201; for (let q = 1; q <= j; q++) e += k2 * (c[q] - e);
+  if (N) for (let q = Math.max(1, j - N); q < j; q++) if (s > 0 ? c[q] > B.up[q] : c[q] < B.lo[q]) { R.push(`déjà cassée il y a ${j - q} bougies (règle de première cassure)`); break; }
+  if (S.volume_min && j >= 24) { const m = vol.slice(j - 24, j).reduce((x, y) => x + y, 0) / 24; if (!(vol[j] > S.volume_min * m)) R.push(`volume trop faible (×${f(m > 0 ? vol[j] / m : 0)}, il faut ×${S.volume_min})`); }
+  if (S.anti_epuisement) { const h = k[j].high, l = k[j].low, o = k[j].open, rg = h - l;
+    if (rg > 0) { if (rg / a > 2.5) R.push(`bougie trop grande (${f(rg / a)} ATR, maximum 2,5)`); const wk = s > 0 ? h - Math.max(o, c[j]) : Math.min(o, c[j]) - l; if (wk / rg > 0.3) R.push(`mèche contre le trade (${f(100 * wk / rg, 0)} % de la bougie, maximum 30 %)`); }
+    if (j >= 20) { const m = vol.slice(j - 19, j + 1).reduce((x, y) => x + y, 0) / 20; if (vol[j] > 4 * m) R.push(`volume extrême (×${f(vol[j] / m)} la moyenne des 20 dernières bougies, maximum ×4)`); } }
+  if (S.vraie_cassure) { if (!(j >= 5 && s * ((s > 0 ? B.up[j] : B.lo[j]) - (s > 0 ? B.up[j - 5] : B.lo[j - 5])) >= 0)) R.push('bande qui se resserre');
+    if (!(s * (c[j] - e) / a < 10)) R.push(`trop loin de l'EMA 200 (${f(s * (c[j] - e) / a)} ATR, maximum 10)`); }
+  if (!(s * (c[j] - (s > 0 ? B20.up[j] : B20.lo[j])) / a >= 0.3)) R.push(`cassure pas franche (${f(s * (c[j] - (s > 0 ? B20.up[j] : B20.lo[j])) / a, 2)} ATR au-delà de la bande 20 × 2, il faut 0,3)`);
+  if (!(s * (c[j] - e) > 0)) R.push('contre la tendance (EMA 200)');
+  return R;
 }
 (async () => {
   const etat = fs.existsSync(F_ETAT) ? JSON.parse(fs.readFileSync(F_ETAT, 'utf8')) : { debut: Math.floor(NOW / 3600) * 3600, passages: 0, strategies: {} };
