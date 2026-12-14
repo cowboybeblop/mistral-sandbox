@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 48,
+ "passages": 49,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -78,7 +78,7 @@
     "ETCUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 15
+     "rang": 17
     },
     "QNTUSDT": {
      "depuis": 1797177600,
@@ -123,7 +123,7 @@
     "WLDUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 16
+     "rang": 15
     },
     "TAOUSDT": {
      "depuis": 1797177600,
@@ -168,7 +168,7 @@
     "XPLUSDT": {
      "depuis": 1797192000,
      "jusqua": null,
-     "rang": 17
+     "rang": 16
     },
     "KAIAUSDT": {
      "depuis": 1797206400,
@@ -271,7 +271,7 @@
     "ETCUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 15
+     "rang": 17
     },
     "QNTUSDT": {
      "depuis": 1797177600,
@@ -316,7 +316,7 @@
     "WLDUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 16
+     "rang": 15
     },
     "TAOUSDT": {
      "depuis": 1797177600,
@@ -361,7 +361,7 @@
     "XPLUSDT": {
      "depuis": 1797199200,
      "jusqua": null,
-     "rang": 17
+     "rang": 16
     },
     "KAIAUSDT": {
      "depuis": 1797206400,
@@ -459,7 +459,7 @@
     "ETCUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 15
+     "rang": 17
     },
     "ENAUSDT": {
      "depuis": 1797203700,
@@ -469,7 +469,7 @@
     "WLDUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 16
+     "rang": 15
     },
     "CFXUSDT": {
      "depuis": 1797203700,
@@ -479,7 +479,7 @@
     "XPLUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 17
+     "rang": 16
     },
     "SUIUSDT": {
      "depuis": 1797203700,
@@ -746,6 +746,6 @@
    "wallet_saver": 0
   }
  },
- "dernier": 1797239895,
+ "dernier": 1797240799,
  "financement": {}
 }
