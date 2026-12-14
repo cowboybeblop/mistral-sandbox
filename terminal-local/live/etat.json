@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 45,
+ "passages": 46,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -93,7 +93,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -113,12 +113,12 @@
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 24
+     "rang": 23
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -133,7 +133,7 @@
     "AVAXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -147,7 +147,7 @@
     },
     "ARKUSDT": {
      "depuis": 1797177600,
-     "jusqua": null,
+     "jusqua": 1797235200,
      "rang": 26
     },
     "DYMUSDT": {
@@ -172,8 +172,8 @@
     },
     "KAIAUSDT": {
      "depuis": 1797206400,
-     "jusqua": 1797220800,
-     "rang": 30
+     "jusqua": null,
+     "rang": 29
     },
     "SAPIENUSDT": {
      "depuis": 1797220800,
@@ -183,7 +183,7 @@
     "MIRAUSDT": {
      "depuis": 1797220800,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     }
    },
    "journal": [],
@@ -281,7 +281,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -301,12 +301,12 @@
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 24
+     "rang": 23
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -321,7 +321,7 @@
     "AVAXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -335,7 +335,7 @@
     },
     "ARKUSDT": {
      "depuis": 1797177600,
-     "jusqua": null,
+     "jusqua": 1797235200,
      "rang": 26
     },
     "DYMUSDT": {
@@ -360,8 +360,8 @@
     },
     "KAIAUSDT": {
      "depuis": 1797206400,
-     "jusqua": 1797231600,
-     "rang": 30
+     "jusqua": null,
+     "rang": 29
     },
     "SAPIENUSDT": {
      "depuis": 1797224400,
@@ -371,7 +371,7 @@
     "MIRAUSDT": {
      "depuis": 1797231600,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     }
    },
    "journal": [],
@@ -479,7 +479,7 @@
     "AAVEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "TAOUSDT": {
      "depuis": 1797203700,
@@ -499,17 +499,17 @@
     "LINKUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 24
+     "rang": 23
     },
     "PUMPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "AVAXUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "XLMUSDT": {
      "depuis": 1797203700,
@@ -518,7 +518,7 @@
     },
     "ARKUSDT": {
      "depuis": 1797203700,
-     "jusqua": null,
+     "jusqua": 1797237900,
      "rang": 26
     },
     "QNTUSDT": {
@@ -533,8 +533,8 @@
     },
     "KAIAUSDT": {
      "depuis": 1797208200,
-     "jusqua": 1797234300,
-     "rang": 30
+     "jusqua": null,
+     "rang": 29
     },
     "FILUSDT": {
      "depuis": 1797214500,
@@ -549,11 +549,27 @@
     "MIRAUSDT": {
      "depuis": 1797234300,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     }
    },
-   "journal": [],
-   "capital": 9974.501774014949,
+   "journal": [
+    {
+     "sym": "LINKUSDT",
+     "rang": 23,
+     "tIn": 1797228000,
+     "side": 1,
+     "entry": 7.34,
+     "sl": 7.22520377842301,
+     "stopDist": 0.015639812203949558,
+     "tOut": 1797237000,
+     "exit": 7.22520377842301,
+     "why": "stop",
+     "ret": -0.01823981220394961,
+     "R": -1.1662424053495646,
+     "frais": true
+    }
+   ],
+   "capital": 9970.843939866261,
    "wallet_saver": 0
   },
   "15m expérimental v2": {
@@ -715,6 +731,6 @@
    "wallet_saver": 0
   }
  },
- "dernier": 1797237194,
+ "dernier": 1797238093,
  "financement": {}
 }
