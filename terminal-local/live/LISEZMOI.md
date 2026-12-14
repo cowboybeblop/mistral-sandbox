@@ -63,3 +63,12 @@ Ajoutée à la demande, pour animer le tableau de bord. C'est le meilleur des 54
 Ajoutée le 14/12/2026 à la demande : la cassure de Bollinger avec **sa propre fenêtre 1h** (65 × 2,9, soit 2,7 jours, mêmes filtres que la 4h, stop 0,5 ATR, 40 bougies au plus). La stratégie 1h principale (260 × 2,9) couvre 11 jours, comme la 4h : 30 % de ses trades sont des cassures que la 4h prend aussi, et ce sont eux qui font l'essentiel de son gain. La « 1h d'origine » trade beaucoup plus, mais elle était à environ 0 R par trade dans les tests (`docs/TEST_1H.md`). Elle tourne donc à **0,25 % de risque**, dans son propre portefeuille. Pour la retirer : supprimer sa ligne dans `strategies`.
 
 Depuis le 14/12/2026 (à la demande), elle tourne **sans la limite « volume > 4 × la moyenne »** de l'anti-épuisement : `"volume_max_epuisement": 0` dans sa ligne de `config.json` (absent = limite ×4, comme les autres stratégies). Les deux autres parties de l'anti-épuisement (bougie > 2,5 ATR, mèche > 30 %) restent. Effet mesuré sur ce réglage : à peu près neutre (±0,01 R par trade, 5 à 10 % de trades en plus).
+
+## Changer une règle sans tricher
+
+Le bot recalcule à chaque passage toutes les cassures depuis le début de chaque stratégie. Sans garde-fou, assouplir une règle (par exemple enlever un filtre après avoir vu des graphiques) ferait apparaître **après coup** des trades sur des cassures passées, dont on connaît déjà la suite : c'est de la triche.
+
+Garde-fou (depuis le 14/12/2026) : le bot garde dans `etat.json` une signature des règles de chaque stratégie. Quand elle change, les nouvelles règles ne s'appliquent qu'aux bougies de signal qui clôturent **après** le changement. Une cassure plus ancienne n'est gardée que si le bot l'avait déjà vue : dans le journal, ou ouverte au passage précédent. `regles_depuis` dans `config.json` donne la date d'effet des changements faits avant ce garde-fou :
+
+- 15m expérimental : règle de première cassure enlevée le 14/12/2026 à 13h12 UTC. Le trade TRUMP 15 min (signal du 14/12 à 9h30 UTC) était apparu après coup à cause de ce changement : il est retiré.
+- 1h d'origine : limite de volume de l'anti-épuisement enlevée le 14/12/2026 à 16h47 UTC. Aucun trade n'était apparu après coup.

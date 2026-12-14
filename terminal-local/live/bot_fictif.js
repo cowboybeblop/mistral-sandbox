@@ -102,6 +102,14 @@ function refusCassure(k, S, j, s, { A, B, B20, c, vol }) {
     const tf = S.tf, TF = TFS[tf], E = etat.strategies[S.nom] = etat.strategies[S.nom] || { debut: Math.floor(NOW / TF) * TF, suivis: {}, journal: [] };
     for (const [i, r] of top.entries()) { const s = E.suivis[r.sym]; if (!s) E.suivis[r.sym] = { depuis: Math.floor(NOW / TF) * TF, jusqua: null, rang: i + 1 }; else { s.jusqua = null; s.rang = i + 1; } }
     for (const [sym, s] of Object.entries(E.suivis)) if (!rangNow.has(sym) && s.jusqua === null) s.jusqua = Math.floor(NOW / TF) * TF;
+    /* Pas de triche après un changement de règles : une cassure dont la bougie de signal a clôturé AVANT que les règles actuelles
+       s'appliquent n'est prise que si le bot l'avait déjà vue (dans le journal, ou ouverte au passage précédent). Sinon, changer une règle
+       en regardant des graphiques ferait apparaître après coup des trades sur des cassures déjà connues. La signature des règles est
+       suivie dans etat.json ; regles_depuis (config.json) donne la date d'effet d'un changement fait avant ce garde-fou. */
+    const sig = JSON.stringify(['periode', 'multiplicateur', 'duree_max', 'stop_atr', 'sortie', 'anti_epuisement', 'volume_max_epuisement', 'vraie_cassure', 'premiere_cassure', 'volume_min', 'protection_btc', 'bougies'].map(x => S[x] ?? null));
+    if (!E.regles) E.regles = { sig, depuis: S.regles_depuis ? Math.floor(Date.parse(S.regles_depuis) / 1000) : E.debut };
+    else if (E.regles.sig !== sig) E.regles = { sig, depuis: Math.floor(NOW) };
+    const vusOuverts = new Set(E.ouverts_vus || []);
     const radarL = [], btc = await candles('BTCUSDT', tf), known = new Set(E.journal.map(t => t.sym + ':' + t.tIn)), ouverts = [], prix = {}, maxB = S.duree_max || 40;
     for (const [sym, s] of Object.entries(E.suivis)) {
       let k; try { k = await candles(sym, tf, S.bougies || 1000); } catch (e) { continue; } if (k.length < Math.max(400, (S.periode || 0) + 300)) continue;
@@ -112,6 +120,7 @@ function refusCassure(k, S, j, s, { A, B, B20, c, vol }) {
       const n7 = 7 * 86400 / TF;
       for (const t of ST.trades(k, opt)) {
         if (t.tIn < Math.max(E.debut, s.depuis) || (s.jusqua && t.tIn >= s.jusqua)) continue;
+        if (t.tIn + TF <= E.regles.depuis && !known.has(sym + ':' + t.tIn) && !vusOuverts.has(sym + ':' + t.tIn)) continue;   // signal antérieur aux règles actuelles, jamais vu : ignoré
         const enCours = t.j === n - 1 && /^durée/.test(t.why) && t.j - t.i < maxB, net = t.ret - 2 * (fees.taker + slip(rk));
         const frais = t.i > n7 ? t.side * (k[t.i - 1].close / k[t.i - 1 - n7].close - 1) * 100 <= 5 : null;
         const rec = { sym, rang: rk, tIn: t.tIn, side: t.side, entry: t.entry, sl: t.sl, stopDist: t.stopDist, tOut: t.tOut, exit: t.exit, why: t.why, ret: net, R: net / t.stopDist, frais };
@@ -119,7 +128,7 @@ function refusCassure(k, S, j, s, { A, B, B20, c, vol }) {
         else if (!known.has(sym + ':' + t.tIn)) { E.journal.push(rec); known.add(sym + ':' + t.tIn); }
       }
     }
-    E.journal.sort((a, b) => a.tIn - b.tIn);
+    E.journal.sort((a, b) => a.tIn - b.tIn); E.ouverts_vus = ouverts.map(t => t.sym + ':' + t.tIn);
     SIGNAUX[S.nom] = { tf, TF, periode: S.periode, mult: S.multiplicateur, trades: E.journal.concat(ouverts), prix };
     const P = ST.portfolio([{ sym: '', tf, market: 'spot', trades: E.journal.concat(ouverts.map(o => Object.assign({}, o, { tOut: NOW }))).map(t => Object.assign({ rank: t.rang }, t)) }],
       { capital: CFG.capital, risk: S.risque_pct ?? CFG.risque_pct, maxPos: S.positions_max ?? CFG.positions_max, lev: CFG.levier_max, cost: 0, ws: CFG.wallet_saver_pct / 100 });   // risque et places propres à la stratégie si indiqués (15m expérimental)
