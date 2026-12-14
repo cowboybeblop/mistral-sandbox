@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 42,
+ "passages": 43,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -43,7 +43,7 @@
     "NEARUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "UNIUSDT": {
      "depuis": 1797177600,
@@ -63,7 +63,7 @@
     "PEPEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "ENAUSDT": {
      "depuis": 1797177600,
@@ -231,7 +231,7 @@
     "NEARUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "UNIUSDT": {
      "depuis": 1797177600,
@@ -251,7 +251,7 @@
     "PEPEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "ENAUSDT": {
      "depuis": 1797177600,
@@ -434,12 +434,12 @@
     "NEARUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "PEPEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "LTCUSDT": {
      "depuis": 1797203700,
@@ -553,7 +553,7 @@
     }
    },
    "journal": [],
-   "capital": 9985.39063414317,
+   "capital": 9986.261742953428,
    "wallet_saver": 0
   },
   "15m expérimental v2": {
@@ -715,6 +715,6 @@
    "wallet_saver": 0
   }
  },
- "dernier": 1797234495,
+ "dernier": 1797235396,
  "financement": {}
 }
