@@ -748,5 +748,105 @@
   "objectif": -2.5,
   "hypotheses": "PENGU : dimanche matin, tendance baissière, 12 touches basses sur 50 bougies, nouveau plus bas sur 20 et 100. MFI 13, CMF −0,41, volume 5,5× au contact. BTC touche aussi sa bande basse. Le volume peut être une capitulation, mais la pente et BTC dominent : baisse par défaut.",
   "ecrit": "2026-12-14T06:14:40.120Z"
+ },
+ {
+  "n": 76,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "UNI : dimanche matin. Après une pompe verticale, plateau de 4 h bloqué sous l'EMA 200 et le FVG baissier ; le prix glisse vers le 0,382, au rythme de la bande basse qui monte. Volume très faible. Baisse par défaut, vers le 0,618 / OB.",
+  "ecrit": "2026-12-14T06:15:01.920Z"
+ },
+ {
+  "n": 77,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "CRV : nuit asiatique, 4h très haussière (%B 1,01), mais en 15 min le prix fait des plus hauts plus bas sous le FVG baissier, Supertrend baissier. Il casse le 0,786 et atteint la bande basse. Baisse par défaut, vers le FVG haussier à −1 / −2,5 ATR.",
+  "ecrit": "2026-12-14T06:15:01.921Z"
+ },
+ {
+  "n": 78,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "WLD : jeudi, séance américaine, tendance baissière (−6 ATR sous l'EMA 200, 24 h −10,7 %). Le rebond a été rejeté sous le FVG baissier ; 5 bougies rouges jusqu'à un nouveau plus bas, sous Keltner. BTC −2,1 %. Baisse par défaut.",
+  "ecrit": "2026-12-14T06:15:01.921Z"
+ },
+ {
+  "n": 79,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "CRV : jeudi matin, forte tendance haussière (4,7 ATR au-dessus de l'EMA 200, 4h %B 1,17). Repli de 3 bougies jusqu'au FVG / 0,382, volume quasi nul. Je m'en tiens à la baisse par défaut (vers le 0,786, à −2,5 ATR), en sachant que le contexte haussier joue contre ce pari.",
+  "ecrit": "2026-12-14T06:15:01.921Z"
+ },
+ {
+  "n": 80,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "PEPE : séance américaine, pic rejeté sous le FVG, 4 bougies rouges ; la dernière fait −1,36 ATR en 6 minutes. C'est sous mon seuil de purge éclair (~1,7 ATR) : baisse par défaut, vers l'OB / FVG haussier.",
+  "ecrit": "2026-12-14T06:15:01.921Z"
+ },
+ {
+  "n": 81,
+  "scenario": "median",
+  "sens": "achat",
+  "entree": -0.5,
+  "stop": -2.5,
+  "objectif": 1.5,
+  "hypotheses": "TRX : samedi matin, ATR minuscule (0,17 %), tendance haussière (3 ATR au-dessus de l'EMA 200, 4h %B 0,87). Repli du sommet jusqu'au 0,382 avec 13 % d'acheteurs. TRX bouge très peu, et le week-end est calme : je fais une exception, médian. Achat limite à −0,5 ATR, sur le FVG / 0,5.",
+  "ecrit": "2026-12-14T06:15:20.628Z"
+ },
+ {
+  "n": 82,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "WIF : mardi matin, tendance baissière (−7,5 ATR sous l'EMA 200), FVG baissiers empilés. Base de 4 h sous le 0,786, que le prix casse par le bas ; BTC −2,4 % sur 24 h. Baisse par défaut.",
+  "ecrit": "2026-12-14T06:15:20.628Z"
+ },
+ {
+  "n": 83,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "PENGU : même minute que WIF n° 82 (marché commun). Tendance baissière (−9,4 ATR sous l'EMA 200, ADX 35), nouveau plus bas sur 20 et 100 bougies, sous Keltner, CMF −0,28. Baisse par défaut. Les n° 82 et 83 forment en réalité un seul pari sur le marché.",
+  "ecrit": "2026-12-14T06:15:20.628Z"
+ },
+ {
+  "n": 84,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "WIF : jeudi soir. Après la chute de 13 h, base de 8 h dans la zone OB / FVG haussière, bandes au plus étroit (centile 0). BTC −3,7 % sur 24 h. Je parie que la base cède, avec la tendance (ADX 47) : baisse par défaut.",
+  "ecrit": "2026-12-14T06:15:20.628Z"
+ },
+ {
+  "n": 85,
+  "scenario": "baisse",
+  "sens": "vente",
+  "entree": 0,
+  "stop": 2,
+  "objectif": -2.5,
+  "hypotheses": "BTC : même moment que WIF n° 84. Base de 7 h après la chute de 13 h, sous l'EMA 200 et les FVG baissiers, vers S2. Bandes étroites (centile 16), rebonds de plus en plus courts. Baisse par défaut. Pari lié au n° 84.",
+  "ecrit": "2026-12-14T06:15:20.628Z"
  }
 ]
