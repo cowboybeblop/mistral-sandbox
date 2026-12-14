@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 19,
+ "passages": 20,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -97,7 +97,7 @@
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
-     "jusqua": null,
+     "jusqua": 1797206400,
      "rang": 30
     },
     "CFXUSDT": {
@@ -162,7 +162,7 @@
     },
     "FILUSDT": {
      "depuis": 1797177600,
-     "jusqua": 1797192000,
+     "jusqua": null,
      "rang": 30
     },
     "XPLUSDT": {
@@ -275,7 +275,7 @@
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
-     "jusqua": null,
+     "jusqua": 1797213600,
      "rang": 30
     },
     "CFXUSDT": {
@@ -340,7 +340,7 @@
     },
     "FILUSDT": {
      "depuis": 1797184800,
-     "jusqua": 1797199200,
+     "jusqua": null,
      "rang": 30
     },
     "XPLUSDT": {
@@ -473,7 +473,7 @@
     },
     "TNSRUSDT": {
      "depuis": 1797203700,
-     "jusqua": null,
+     "jusqua": 1797214500,
      "rang": 30
     },
     "LINKUSDT": {
@@ -515,6 +515,11 @@
      "depuis": 1797208200,
      "jusqua": null,
      "rang": 23
+    },
+    "FILUSDT": {
+     "depuis": 1797214500,
+     "jusqua": null,
+     "rang": 30
     }
    },
    "journal": [],
@@ -522,6 +527,6 @@
    "wallet_saver": 0
   }
  },
- "dernier": 1797213796,
+ "dernier": 1797214693,
  "financement": {}
 }
