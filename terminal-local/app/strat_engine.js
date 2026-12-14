@@ -29,7 +29,7 @@ function trades(k, opt) {
   const EX = opt.exit || 'mid', maxBars = opt.maxBars || (EX === 'mid' ? 40 : EX === 'trail' ? 100 : 150), pre = opt.pre || null;
   let rank = null, dur = null, B20 = null, E200 = null;
   if (pre && (pre.minBeyond20 !== undefined || pre.trend200 || pre.trueBreak)) { B20 = bands(c, 20, 2); E200 = c.map(() => NaN); const k2 = 2 / 201; let e = NaN; for (let i = 0; i < n; i++) { e = nn(e) ? e + k2 * (c[i] - e) : c[i]; if (i >= 199) E200[i] = e; } }
-  if (pre || opt.feat) { const bw = c.map((_, i) => nn(B.up[i]) ? (B.up[i] - B.lo[i]) / B.mid[i] : NaN); rank = new Array(n).fill(NaN); for (let i = 270; i < n; i++) { let b = 0, m = 0; for (let q = i - 250; q < i; q++) if (nn(bw[q])) { m++; if (bw[q] < bw[i]) b++; } rank[i] = m ? b / m : NaN; }
+  if (pre || opt.feat) { if (opt.rankCache && opt.rankCache.rank && opt.rankCache.rank.length === n) rank = opt.rankCache.rank; else { const bw = c.map((_, i) => nn(B.up[i]) ? (B.up[i] - B.lo[i]) / B.mid[i] : NaN); rank = new Array(n).fill(NaN); for (let i = 270; i < n; i++) { let b = 0, m = 0; for (let q = i - 250; q < i; q++) if (nn(bw[q])) { m++; if (bw[q] < bw[i]) b++; } rank[i] = m ? b / m : NaN; } if (opt.rankCache) opt.rankCache.rank = rank; }   // rankCache (études) : même bougies, même période et même multiplicateur → on réutilise le classement de largeur des bandes
     const dr = pre && pre.durRank !== undefined ? pre.durRank : 0.2; dur = new Array(n).fill(0); for (let i = 1; i < n; i++) dur[i] = rank[i] <= dr ? dur[i - 1] + 1 : 0; }
   /* anti-épuisement (docs/AUTOCRITIQUE_CASSURES.md) : pas d'entrée sur une bougie énorme (> 2,5 ATR), à volume extrême (> 4 × la moyenne 20)
      ou avec une mèche contre le trade de plus de 30 % de la bougie */
