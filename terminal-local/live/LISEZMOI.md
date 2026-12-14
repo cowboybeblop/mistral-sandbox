@@ -72,3 +72,9 @@ Garde-fou (depuis le 14/12/2026) : le bot garde dans `etat.json` une signature d
 
 - 15m expérimental : règle de première cassure enlevée le 14/12/2026 à 13h12 UTC. Le trade TRUMP 15 min (signal du 14/12 à 9h30 UTC) était apparu après coup à cause de ce changement : il est retiré.
 - 1h d'origine : limite de volume de l'anti-épuisement enlevée le 14/12/2026 à 16h47 UTC. Aucun trade n'était apparu après coup.
+
+## Trades manuels
+
+`trades_manuels` dans `config.json` permet d'ouvrir un trade à la main dans le portefeuille d'une stratégie : `strategie` (son nom), `crypto`, `sens` (achat ou vente), `demande` (date ISO de la demande). Pour éviter toute triche, l'entrée se fait à la **clôture de la 1re bougie qui se termine après la demande**, jamais à un prix passé. Ensuite, le trade suit les règles de la stratégie : stop de l'autre côté de la bougie d'entrée + `stop_atr` ATR, sortie à la clôture de l'autre côté de la moyenne des bandes, `duree_max` bougies au plus. Il est marqué « manuel » sur le site et « (trade manuel) » dans le journal. Il compte dans le résultat de la stratégie.
+
+- 14/12/2026 : vente ZEC dans la « 1h d'origine », à la demande. La 1re clôture sous la bande (16h-17h UTC, 690,58) avait été refusée pour une mèche de 32 % (maximum 30 %).
