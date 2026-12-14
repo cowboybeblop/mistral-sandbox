@@ -40,3 +40,14 @@ Une valeur des metrics « vaut » pour le quart d'heure qui la contient. À la c
 - **Contexte 1 → règle autonome**, fixée dans un ajout daté avant son premier backtest, puis jugée comme dans `SCAN_SUITE_PROTOCOLE.md`.
 
 Rapports : `DERIVES.md` (phase 1), puis `DERIVES_VALIDATION.md` et `DERIVES_FINAL.md`.
+
+## Ajout du 14 décembre 2026 — règle F4 « risque selon la prime » (après la phase 1, avant tout jugement)
+
+La phase 1 (`DERIVES.md`) n'a fait ressortir aucune mesure. À la demande, on teste quand même **une seule** hypothèse, choisie pour sa cohérence avec F3 (le financement, seule règle qui a tenu en 2026) : la prime perpétuel/spot mesure la même chose, la foule déjà placée.
+
+- **Mesure** : primeZ orientée dans le sens du trade, à la clôture de la bougie signal (prime moyenne des 8 dernières heures, écart à sa moyenne sur 30 jours, en écarts-types).
+- **Seuils figés** (tiers des trades 4h du bot, 2022-2023) : q1 = **0,212**, q2 = **0,809**.
+- **Règle F4** : risque de **1 %** si primeZ ≤ 0,212 (prime basse, foule pas du côté du trade), de **0,5 %** si primeZ ≥ 0,809, de **0,75 %** sinon ou sans donnée. Mêmes signaux, même portefeuille (5 places, levier 3, wallet saver 10 %) que le bot.
+- Appliquée à la **4h**. Appliquée aussi à la **1h** avec les mêmes seuils (la 1h n'avait pas assez de trades pour fixer les siens) ; c'est un essai annoncé.
+- **Critère** (comme F3) : MAR meilleur que le bot, avec une pire baisse au plus 2 points au-dessus. Il est jugé **une fois en validation 2024-2025 (top 30)**, puis, si la règle passe, **une fois au test final** : 2026 top 30 et n° 31-100 2024-2026, chacun séparément. On publie aussi, pour comparaison, F3 (financement) sur les mêmes périodes, quand le financement est disponible.
+- Pour information seulement : le résultat de F4 sur la sélection 2022-2023 (forcément favorable, puisque les seuils en viennent).
