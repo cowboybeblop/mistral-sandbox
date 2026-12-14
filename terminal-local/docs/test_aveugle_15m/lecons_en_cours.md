@@ -1,0 +1,15 @@
+# Ce que j'apprends au fil des paris (notes de travail, mises à jour après chaque lot)
+
+Après le lot 4 (20 paris) : scénario juste 8/20 (40 %), trade gagnant 9/20, R moyen −0,10. Issues réelles : baisse 9, hausse 6, médian 5.
+
+1. **Au contact, la bougie continue souvent plus bas** : l'achat témoin au contact (±1,5 ATR) a été stoppé 10 fois sur 10 au lot 1-2. Un achat limite à −1,2 / −1,3 ATR avec stop à −3 ATR a mieux marché (n° 11, 14). Il n'est pas exécuté si le prix repart tout de suite (n° 17).
+2. **Chute éclair (≥ 1,5 ATR en moins de 10 minutes) → rachat** : SHIB n° 3, LINK n° 5, FIL n° 16 ont tous fini en hausse. Ne pas vendre ces purges.
+3. **Compression (bandes très étroites) le week-end ou en tendance baissière → baisse** : MEME n° 4, MEME n° 13, RUNE n° 18 ; BNB n° 9 et FIL n° 8 ont aussi glissé ensuite.
+4. **Digestion après un pic dans une tendance forte → médian** : DOT n° 2, JTO n° 6. Mais OP n° 7 a baissé.
+5. **Trade et scénario n'ont pas le même horizon** (8 h contre 4 h) : un médian juste peut finir stoppé après 4 h (FIL n° 8). Une vente juste peut être stoppée par une mèche avant de descendre (RUNE n° 18) : stop trop serré à 1,5 ATR.
+6. Je reconnais parfois une date marquante : je parie sur le graphique seul et je le signale (n° 20).
+
+Après le lot 5 (25 paris) : scénario 10/25 (40 %), trade gagnant 12/25, R moyen −0,05 ; issues : baisse 11, hausse 7, médian 7.
+- Leçon 2 confirmée : LINK n° 24 (−2,3 ATR en 5 minutes, dimanche, tendance baissière) → hausse. 4 cas sur 4. À la limite : MATIC n° 22 (corps −1,15 ATR en 6 minutes) → baisse. Le seuil semble être un corps ≥ ~1,8 ATR.
+- Leçon 3 nuancée : BAKE n° 25 (compression du samedi, cassure avec volume) → médian. RUNE n° 18 → baisse, mais d'abord une mèche contre moi.
+- La baisse est l'issue la plus fréquente (11/25 = 44 %) : « toujours baisse » ferait aussi bien que moi jusqu'ici.
