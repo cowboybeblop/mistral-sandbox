@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-14 02:48 UTC** · démarré le 2026-12-13 16:00 UTC · 22 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-14 03:03 UTC** · démarré le 2026-12-13 16:00 UTC · 23 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -66,7 +66,7 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. HYPE · 7. BNB · 8. DOGE · 9. TRX · 10. UNI · 11. NEAR · 12. PEPE · 13. ENA · 14. ETC · 15. LTC · 16. WLD · 17. XPL · 18. CFX · 19. SUI · 20. ADA · 21. AAVE · 22. TAO · 23. LINK · 24. KAIA · 25. AVAX · 26. ARK · 27. PUMP · 28. TRUMP · 29. XLM · 30. FIL
+1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. HYPE · 7. BNB · 8. DOGE · 9. TRX · 10. UNI · 11. NEAR · 12. PEPE · 13. ENA · 14. ETC · 15. LTC · 16. WLD · 17. XPL · 18. CFX · 19. SUI · 20. ADA · 21. AAVE · 22. KAIA · 23. TAO · 24. LINK · 25. TRUMP · 26. AVAX · 27. ARK · 28. PUMP · 29. XLM · 30. FIL
 
 
-Écartées : EDEN (corrélation BTC 0.18), INIT (corrélation BTC 0.09), AT (corrélation BTC 0.10), STRK (corrélation BTC 0.05), RWUSD (historique court), EUL (corrélation BTC 0.25), PREDICT (historique court), SHELL (corrélation BTC 0.27), BARD (corrélation BTC 0.27), MON (historique court), PORTAL (corrélation BTC 0.13).
+Écartées : EDEN (corrélation BTC 0.18), INIT (corrélation BTC 0.09), AT (corrélation BTC 0.10), STRK (corrélation BTC 0.05), RWUSD (historique court), EUL (corrélation BTC 0.25), PREDICT (historique court), SHELL (corrélation BTC 0.27), BARD (corrélation BTC 0.27), PORTAL (corrélation BTC 0.13), MON (historique court), HEI (corrélation BTC 0.27).
