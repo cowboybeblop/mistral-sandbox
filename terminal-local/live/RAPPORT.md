@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-14 04:18 UTC** · démarré le 2026-12-13 16:00 UTC · 28 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-14 10:33 UTC** · démarré le 2026-12-13 16:00 UTC · 53 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -38,13 +38,13 @@ Bollinger 260 × 2.9 en 1h, sortie à la moyenne (160 bougies max), stop 2 ATR, 
 | Crypto | Sens | Entrée | Sortie | Raison | R | Résultat |
 |---|---|---|---|---|---|---|
 
-## Stratégie 15m expérimental v2
+## Stratégie 15m expérimental
 
-Bollinger 1040 × 2 en 15m, stop sur la bande opposée et sortie à la clôture au-delà de la bande opposée (1300 bougies max), filtres cassure franche, anti-épuisement, vraie cassure, première cassure (400 b.), risque 0.25 % par trade. EXPÉRIMENTALE : meilleur des 1 470 réglages 15 min sur 2020-2023 (+0,24 R par trade), mais elle a échoué à la vérification : +0,14 R sur 2024-2025, +0,05 R en 2026, +0,03 R sur les n° 31-100, portefeuille négatif en 2026 et sur les n° 31-100 (docs/M15_GRILLE.md). C'est presque la stratégie 4h lue en bougies 15 min. Risque réduit.
+Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, filtres cassure franche, anti-épuisement, vraie cassure, première cassure (50 b.), volume ≥ 2 ×, risque 0.25 % par trade. EXPÉRIMENTALE, PERDANTE ATTENDUE : l'ancien système 15 min (beaucoup de trades courts). Aucun des 1 470 réglages 15 min ne passe la vérification (docs/M15_GRILLE.md), ni la version « hybride » à sortie lente (docs/M15_HYBRIDE.md). Vérifié à −36 % sur 2024-2025 et −37 % en 2026 au risque de 0,75 %. Suivie pour l'animation, avec un risque réduit.
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 000 $** | **0 $** | 10 000 $ | +0.0 % | 0.0 % | 0 | — |
+| **9 971 $** | **0 $** | 9 971 $ | -0.3 % | 0.3 % | 1 | 0 % |
 
 **Positions ouvertes (0)**
 
@@ -55,6 +55,7 @@ Bollinger 1040 × 2 en 15m, stop sur la bande opposée et sortie à la clôture 
 
 | Crypto | Sens | Entrée | Sortie | Raison | R | Résultat |
 |---|---|---|---|---|---|---|
+| LINK | achat | 2026-12-14 06:00 | 2026-12-14 08:30 | stop | -1.17 | −29 $ |
 
 ## Variantes en test (même signaux, autre taille de position)
 
@@ -66,7 +67,7 @@ Bollinger 1040 × 2 en 15m, stop sur la bande opposée et sortie à la clôture 
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. HYPE · 7. BNB · 8. DOGE · 9. TRX · 10. UNI · 11. NEAR · 12. PEPE · 13. ENA · 14. ETC · 15. LTC · 16. WLD · 17. XPL · 18. CFX · 19. SUI · 20. ADA · 21. TRUMP · 22. AAVE · 23. TAO · 24. LINK · 25. AVAX · 26. PUMP · 27. ARK · 28. KAIA · 29. XLM · 30. FIL
+1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. HYPE · 8. DOGE · 9. TRX · 10. NEAR · 11. PEPE · 12. ENA · 13. UNI · 14. LTC · 15. TRUMP · 16. XPL · 17. WLD · 18. SAPIEN · 19. ETC · 20. CFX · 21. SUI · 22. TAO · 23. ADA · 24. LINK · 25. AVAX · 26. PUMP · 27. MIRA · 28. AAVE · 29. ASTER · 30. KAIA
 
 
-Écartées : EDEN (corrélation BTC 0.18), INIT (corrélation BTC 0.09), AT (corrélation BTC 0.10), STRK (corrélation BTC 0.04), EUL (corrélation BTC 0.25), PREDICT (historique court), RWUSD (historique court), SHELL (corrélation BTC 0.25), BARD (corrélation BTC 0.27), PORTAL (corrélation BTC 0.13), MON (historique court), HEI (corrélation BTC 0.26).
+Écartées : INIT (corrélation BTC 0.09), EDEN (corrélation BTC 0.18), STRK (corrélation BTC 0.04), AT (corrélation BTC 0.10), PREDICT (historique court), MON (historique court), SHELL (corrélation BTC 0.25), RWUSD (historique court), EUL (corrélation BTC 0.25), HEI (corrélation BTC 0.25).
