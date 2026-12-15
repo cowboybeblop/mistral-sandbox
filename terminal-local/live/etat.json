@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 129,
+ "passages": 130,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -118,7 +118,7 @@
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 17
+     "rang": 16
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -183,7 +183,7 @@
     "MIRAUSDT": {
      "depuis": 1797220800,
      "jusqua": null,
-     "rang": 16
+     "rang": 17
     },
     "ONDOUSDT": {
      "depuis": 1797235200,
@@ -361,7 +361,7 @@
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 17
+     "rang": 16
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -426,7 +426,7 @@
     "MIRAUSDT": {
      "depuis": 1797231600,
      "jusqua": null,
-     "rang": 16
+     "rang": 17
     },
     "ONDOUSDT": {
      "depuis": 1797238800,
@@ -609,7 +609,7 @@
     "LINKUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 17
+     "rang": 16
     },
     "PUMPUSDT": {
      "depuis": 1797203700,
@@ -659,7 +659,7 @@
     "MIRAUSDT": {
      "depuis": 1797234300,
      "jusqua": null,
-     "rang": 16
+     "rang": 17
     },
     "ONDOUSDT": {
      "depuis": 1797239700,
@@ -1061,7 +1061,7 @@
     "LINKUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 17
+     "rang": 16
     },
     "AVAXUSDT": {
      "depuis": 1797246000,
@@ -1076,7 +1076,7 @@
     "MIRAUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 16
+     "rang": 17
     },
     "AAVEUSDT": {
      "depuis": 1797246000,
@@ -1161,8 +1161,8 @@
      "frais": true
     }
    ],
-   "capital": 10320.861281743923,
-   "wallet_saver": 32.086128174392364,
+   "capital": 10379.706364754205,
+   "wallet_saver": 37.97063647542048,
    "regles": {
     "sig": "[65,2.9,40,0.5,null,true,0,true,25,0,false,null,\"filtre_btc:moyenne\"]",
     "depuis": 1797320994
@@ -1177,7 +1177,7 @@
    ]
   }
  },
- "dernier": 1797349695,
+ "dernier": 1797350594,
  "financement": {},
  "sans_garde_fou": {
   "journal": [],
