@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 103,
+ "passages": 104,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -168,7 +168,7 @@
     "XPLUSDT": {
      "depuis": 1797192000,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "KAIAUSDT": {
      "depuis": 1797206400,
@@ -223,7 +223,7 @@
     "INJUSDT": {
      "depuis": 1797307200,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "ERAUSDT": {
      "depuis": 1797321600,
@@ -406,7 +406,7 @@
     "XPLUSDT": {
      "depuis": 1797199200,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "KAIAUSDT": {
      "depuis": 1797206400,
@@ -461,7 +461,7 @@
     "INJUSDT": {
      "depuis": 1797314400,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "ERAUSDT": {
      "depuis": 1797325200,
@@ -569,7 +569,7 @@
     "XPLUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "SUIUSDT": {
      "depuis": 1797203700,
@@ -689,7 +689,7 @@
     "INJUSDT": {
      "depuis": 1797314400,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "ERAUSDT": {
      "depuis": 1797325200,
@@ -729,8 +729,8 @@
      "frais": false
     }
    ],
-   "capital": 10069.439754970737,
-   "wallet_saver": 12.218635332529928,
+   "capital": 10074.855735704461,
+   "wallet_saver": 12.760233405902163,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -979,7 +979,7 @@
     "XPLUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "WLDUSDT": {
      "depuis": 1797246000,
@@ -1089,7 +1089,7 @@
     "INJUSDT": {
      "depuis": 1797314400,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "ERAUSDT": {
      "depuis": 1797325200,
@@ -1115,10 +1115,11 @@
    ]
   }
  },
- "dernier": 1797326295,
+ "dernier": 1797327193,
  "financement": {},
  "sans_garde_fou": {
   "journal": [],
-  "faits": []
+  "faits": [],
+  "vus": []
  }
 }

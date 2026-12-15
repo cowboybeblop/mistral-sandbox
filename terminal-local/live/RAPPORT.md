@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-15 09:18 UTC** · démarré le 2026-12-13 16:00 UTC · 103 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-15 09:33 UTC** · démarré le 2026-12-13 16:00 UTC · 104 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -67,14 +67,14 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 069 $** | **12 $** | 10 057 $ | +0.7 % | 0.5 % | 2 | 0 % |
+| **10 075 $** | **13 $** | 10 062 $ | +0.7 % | 0.5 % | 2 | 0 % |
 
 **Positions ouvertes (2)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| ZEC | VENTE | 2026-12-14 14:15 | 696.5000 | 713.7001 | 626.2200 | 75 b. | +4.00 R · 100 $ |
-| ADA | VENTE | 2026-12-14 16:30 | 0.1219 | 0.1242 | 0.1195 | 66 b. | +0.90 R · 23 $ |
+| ZEC | VENTE | 2026-12-14 14:15 | 696.5000 | 713.7001 | 623.2300 | 76 b. | +4.17 R · 104 $ |
+| ADA | VENTE | 2026-12-14 16:30 | 0.1219 | 0.1242 | 0.1194 | 67 b. | +0.95 R · 24 $ |
 
 **10 derniers trades terminés**
 
@@ -93,7 +93,7 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 ## Sans garde-fou (BTC)
 
-Inactif jusqu'au 2026-12-15 16:00 UTC.
+Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'en approche à moins de 1 ATR (mêmes réglages de bandes que la stratégie), toute cassure d'une crypto du top dans le même sens est prise sans aucun filtre. S'y ajoutent tous les signaux des stratégies 4h, 1h, 1h expérimentale, 15m expérimental. En direct seulement : un trade n'est pris qu'au passage du bot qui suit la clôture de sa bougie de signal (moins de 20 min) ; un signal manqué n'est jamais rattrapé. Positions illimitées, levier ×3 au plus, risque de la stratégie d'origine, mêmes stops et sorties. Aucune protection automatique : bouton « Sortir tous les trades sans garde-fou ». Demandé le 15/12/2026, en direct depuis le 15/12/2026 à 10h28 (heure de Paris). NON VALIDÉ : dans les tests (docs/SANS_GARDE_FOU.md), sans limite de places la pire baisse monte à 45-64 % ; c'est l'utilisateur qui joue le rôle de garde-fou.
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
@@ -101,7 +101,7 @@ Inactif jusqu'au 2026-12-15 16:00 UTC.
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. HYPE · 8. NEAR · 9. DOGE · 10. TRX · 11. MIRA · 12. UNI · 13. PEPE · 14. TRUMP · 15. TAO · 16. LTC · 17. ENA · 18. LINK · 19. SUI · 20. ADA · 21. WLD · 22. AAVE · 23. ASTER · 24. PUMP · 25. CFG · 26. AVAX · 27. XPL · 28. INJ · 29. QNT · 30. ERA
+1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. HYPE · 8. NEAR · 9. DOGE · 10. TRX · 11. MIRA · 12. UNI · 13. PEPE · 14. TRUMP · 15. TAO · 16. LTC · 17. ENA · 18. LINK · 19. SUI · 20. ADA · 21. WLD · 22. AAVE · 23. ASTER · 24. PUMP · 25. CFG · 26. AVAX · 27. INJ · 28. XPL · 29. QNT · 30. ERA
 
 
-Écartées : EDEN (corrélation BTC 0.18), STRK (corrélation BTC 0.02), INIT (corrélation BTC 0.09), RWUSD (historique court), MON (historique court), MEME (corrélation BTC 0.17), ALGO (corrélation BTC 0.02), PREDICT (historique court), SAPIEN (corrélation BTC 0.29), ACT (corrélation BTC 0.08).
+Écartées : EDEN (corrélation BTC 0.18), STRK (corrélation BTC 0.02), INIT (corrélation BTC 0.09), RWUSD (historique court), MON (historique court), MEME (corrélation BTC 0.17), ALGO (corrélation BTC 0.02), PREDICT (historique court), ACT (corrélation BTC 0.08), SAPIEN (corrélation BTC 0.29).
