@@ -27,7 +27,7 @@
 </head>
 <body><main>
 <div class="top"><h1>Bot de trading fictif</h1><span id="maj" class="mut">chargement…</span></div>
-<div class="mut">Simulation en direct avec les prix réels de Binance — <b>aucun ordre réel</b>. Stratégies Bollinger 4h et 1h (et un 15m expérimental, perdant attendu, à risque réduit) sur le top 30 du moment, un portefeuille fictif de 10 000 $ par stratégie, frais OKX. Onglet « Variantes » : les mêmes signaux avec une autre taille de position, en test. Mise à jour toutes les 15 minutes ; la page se recharge seule.</div>
+<div class="mut">Simulation en direct avec les prix réels de Binance — <b>aucun ordre réel</b>. Stratégies Bollinger 4h et 1h (et un 15m expérimental, perdant attendu, à risque réduit) sur le top 30 du moment, un portefeuille fictif de 10 000 $ par stratégie, frais OKX. Onglet « Variantes » : les mêmes signaux avec une autre taille de position, en test. Onglet « Trades manuels » : votre propre portefeuille de simulation, à part. Mise à jour toutes les 15 minutes ; la page se recharge seule.</div>
 <div class="card" id="resume"></div>
 <div class="tabs" id="tabs"></div>
 <div id="strat"></div>
@@ -38,7 +38,7 @@
 const usd = v => (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('fr-FR', { maximumFractionDigits: 0 }) + ' $', pc = (v, d = 1) => (v >= 0 ? '+' : '') + (v * 100).toFixed(d).replace('.', ',') + ' %';
 const dt = t => new Date(t * 1000).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }), px = v => v >= 1000 ? v.toFixed(1) : v >= 1 ? v.toFixed(4) : v.toPrecision(4);
 const cls = v => v >= 0 ? 'up' : 'dn'; let D = null, cur = 0, vcur = 0;
-const sel = () => cur === 'v' ? (D.variantes || [])[vcur] : D.strategies[cur];
+const sel = () => cur === 'v' ? (D.variantes || [])[vcur] : cur === 'm' ? mVue() : D.strategies[cur];
 function chart(c) {
   if (!c || c.length < 2) return '<div class="mut">La courbe apparaîtra après les premiers trades.</div>';
   const W = 1000, H = 260, t0 = c[0].t, t1 = c[c.length - 1].t || t0 + 1, vs = c.map(p => p.v), lo = Math.min(...vs, 10000) * 0.99, hi = Math.max(...vs, 10000) * 1.01, wsMax = Math.max(1, ...c.map(p => p.ws));
@@ -53,7 +53,8 @@ function render() {
   const tot = S.reduce((a, s) => a + s.stats.total, 0), ws = S.reduce((a, s) => a + s.stats.ws, 0), cap0 = 10000 * S.length;
   document.getElementById('resume').innerHTML = `<h2>Ensemble des stratégies</h2><div class="kpis"><div class="kpi"><span>Total</span><b>${usd(tot)}</b></div><div class="kpi"><span>Résultat</span><b class="${cls(tot - cap0)}">${pc(tot / cap0 - 1)}</b></div><div class="kpi ws"><span>Wallet saver</span><b>${usd(ws)}</b></div><div class="kpi"><span>Positions ouvertes</span><b>${S.reduce((a, s) => a + s.ouvertes.length, 0)}</b></div></div>`;
   const VV = D.variantes || []; if (cur === 'v' && !VV.length) cur = 0;
-  document.getElementById('tabs').innerHTML = S.map((s, i) => `<button class="${i === cur ? 'on' : ''}" onclick="cur=${i};render()">Stratégie ${s.nom}</button>`).join('') + (VV.length ? `<button class="${cur === 'v' ? 'on' : ''}" onclick="cur='v';render()">Variantes (test)</button>` : '');
+  document.getElementById('tabs').innerHTML = S.map((s, i) => `<button class="${i === cur ? 'on' : ''}" onclick="cur=${i};render()">Stratégie ${s.nom}</button>`).join('') + (VV.length ? `<button class="${cur === 'v' ? 'on' : ''}" onclick="cur='v';render()">Variantes (test)</button>` : '') + `<button class="${cur === 'm' ? 'on' : ''}" onclick="cur='m';render()">Trades manuels</button>`;
+  if (cur === 'm') { document.getElementById('strat').innerHTML = manuelCard(); document.getElementById('topl').innerHTML = D.top.map((b, i) => `<span>${i + 1}. ${b}</span>`).join(''); mApercu(); mDirect(); return; }
   const V = cur === 'v', s = sel(), st = s.stats;
   document.getElementById('strat').innerHTML = (V ? varCard(S, VV) : '') + `<div class="card"><h2>${V ? 'Variante' : 'Stratégie'} ${s.nom}</h2><div class="mut" style="font-size:12px">${s.desc}</div>
     <div class="kpis"><div class="kpi"><span>Total</span><b>${usd(st.total)}</b></div><div class="kpi ws"><span>Wallet saver</span><b>${usd(st.ws)}</b></div><div class="kpi"><span>Résultat</span><b class="${cls(st.ret)}">${pc(st.ret)}</b></div><div class="kpi"><span>Pire baisse</span><b class="dn">${pc(-st.maxDD)}</b></div>
@@ -77,7 +78,7 @@ function latentDirect(t, p) {
   return { R, pnl: Math.abs(t.R) > 0.02 ? t.pnl / t.R * R : null };
 }
 async function majDirect() {
-  const s = sel(); if (!s || !s.ouvertes || !s.ouvertes.length) return; const m = await prixDirect(s.ouvertes.map(o => o.sym));
+  if (cur === 'm') return; const s = sel(); if (!s || !s.ouvertes || !s.ouvertes.length) return; const m = await prixDirect(s.ouvertes.map(o => o.sym));
   s.ouvertes.forEach((o, i) => { const p = m[o.sym], a = document.getElementById('lp' + i), b = document.getElementById('ll' + i); if (!p || !a || !b) return; const L = latentDirect(o, p); if (!L) return;
     a.textContent = px(p); b.className = cls(L.R); b.textContent = (L.R >= 0 ? '+' : '') + L.R.toFixed(2) + ' R' + (L.pnl === null ? '' : ' · ' + usd(L.pnl)); });
 }
@@ -175,6 +176,154 @@ async function voirRadar(i) {
     <div class="mut" style="font-size:12px">Ligne pointillée colorée = clôture qu'il faut atteindre. La dernière bougie peut être encore en cours. Il faut aussi que les filtres passent : ${r.bloque > 0 ? `<b class="dn">bloquée encore ${r.bloque} bougies</b> (cassée récemment), ` : ''}${r.ouvre ? 'bande qui s’écarte ✓' : '<span class="dn">bande qui se resserre ✗</span>'}${r.volMin ? `, volume ≥ ×${r.volMin} sur la bougie de cassure` : ''}, pas de bougie d'épuisement.</div>`;
   box.innerHTML = titre + info + svg;
 }
+/* ---------- Trades manuels : portefeuille séparé, simulé dans CE navigateur (localStorage), jamais compté dans le total du haut ----------
+   Entrée au prix du marché (prix Binance du moment) ou par ordre limite ; stop et objectif facultatifs ; frais OKX à l'entrée et à la sortie.
+   Les ordres, stops et objectifs sont vérifiés sur les vraies bougies Binance depuis le dernier contrôle, même si la page était fermée :
+   si une bougie touche le stop et l'objectif, on compte le stop (cas le plus défavorable). */
+const MK = 'bot_trades_manuels_v1', MFEE = 0.001, MSLIP = 0.0003, MSEC = { '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '4h': 14400 };
+let MF = { sym: '', side: 1, type: 'marche', limite: '', sl: '', tp: '', mode: 'risque', risque: 0.75, montant: 1000, lev: 3, note: '' }, MP = {}, mBusy = false;
+function mLoad() { try { const s = JSON.parse(localStorage.getItem(MK)); if (s && s.v === 1) return s; } catch (e) { } return { v: 1, cap0: 10000, debut: Math.floor(Date.now() / 1000), ordres: [], ouverts: [], fermes: [], n: 0 }; }
+let M = mLoad();
+const mSave = () => localStorage.setItem(MK, JSON.stringify(M)), mNow = () => Math.floor(Date.now() / 1000);
+const mEq = () => M.cap0 + M.fermes.reduce((a, t) => a + t.pnl, 0);
+const mSym = s => { s = (s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return s && !s.endsWith('USDT') ? s + 'USDT' : s; };
+const mNum = v => { const x = parseFloat(String(v).replace(',', '.')); return Number.isFinite(x) && x > 0 ? x : null; };
+const mPnl = (t, p) => t.side * (p / t.entry - 1) * t.notional - t.notional * 2 * (MFEE + MSLIP);   // frais d'entrée et de sortie compris
+const mR = (t, pnl) => t.risk > 0 ? pnl / t.risk : null;
+const mRtxt = r => r === null || !Number.isFinite(r) ? '—' : (r >= 0 ? '+' : '') + r.toFixed(2) + ' R';
+async function mPrix(sym) { const m = await prixDirect([sym]); if (m[sym]) MP[sym] = m[sym]; return m[sym] || null; }
+/* taille : risque en % du capital (stop obligatoire) ou montant fixe ; plafonnée par le levier */
+function mTaille(o, entry) {
+  const E = mEq(), used = M.ouverts.reduce((a, t) => a + t.notional, 0), fr = 2 * (MFEE + MSLIP);
+  const sd = o.sl ? Math.abs(entry - o.sl) / entry : null;
+  let notional = o.mode === 'risque' ? (sd ? E * o.risque / 100 / (sd + fr) : null) : o.montant;
+  if (!notional) return { err: 'Avec une taille « risque », il faut un stop.' };
+  const libre = o.lev * E - used; if (libre <= 0) return { err: `Levier maximal atteint (×${o.lev}) : fermez une position ou montez le levier.` };
+  const cap = notional > libre; if (cap) notional = libre;
+  return { notional, risk: sd ? notional * (sd + fr) : null, cap, sd };
+}
+function mCheckSides(side, ref, sl, tp) {
+  if (sl && !(side > 0 ? sl < ref : sl > ref)) return `Le stop doit être ${side > 0 ? 'sous' : 'au-dessus du'} prix d'entrée (${px(ref)}).`;
+  if (tp && !(side > 0 ? tp > ref : tp < ref)) return `L'objectif doit être ${side > 0 ? 'au-dessus du' : 'sous le'} prix d'entrée (${px(ref)}).`;
+  return null;
+}
+async function mOuvrir() {
+  const sym = mSym(MF.sym), side = +MF.side, sl = mNum(MF.sl), tp = mNum(MF.tp), lev = mNum(MF.lev) || 3, risque = mNum(MF.risque), montant = mNum(MF.montant);
+  if (!sym) return alert('Indiquez une crypto (ex. BTC, ETH, SOL).');
+  if (MF.mode === 'risque' && !risque) return alert('Indiquez le risque en % du capital.'); if (MF.mode === 'montant' && !montant) return alert('Indiquez le montant en $.');
+  const o = { sym, side, sl, tp, mode: MF.mode, risque, montant, lev, note: (MF.note || '').slice(0, 120) };
+  if (MF.type === 'limite') {
+    const lim = mNum(MF.limite); if (!lim) return alert('Indiquez le prix de l\'ordre limite.');
+    const e = mCheckSides(side, lim, sl, tp); if (e) return alert(e);
+    const p = await mPrix(sym); if (!p) return alert(`${sym} introuvable sur Binance (au comptant, contre USDT).`);
+    if (side > 0 ? lim >= p : lim <= p) return alert(`Un ordre limite d'${side > 0 ? 'achat doit être sous' : 'vente doit être au-dessus du'} prix actuel (${px(p)}). Sinon, choisissez « au marché ».`);
+    M.ordres.push(Object.assign(o, { id: ++M.n, limite: lim, created: mNow(), checked: mNow() })); mSave(); MF.sl = MF.tp = MF.limite = MF.note = ''; render(); return;
+  }
+  const p = await mPrix(sym); if (!p) return alert(`${sym} introuvable sur Binance (au comptant, contre USDT).`);
+  const e = mCheckSides(side, p, sl, tp); if (e) return alert(e);
+  const T = mTaille(o, p); if (T.err) return alert(T.err);
+  if (T.cap && !confirm(`Taille réduite à ${usd(T.notional)} par le levier maximal ×${lev}. Ouvrir quand même ?`)) return;
+  M.ouverts.push({ id: ++M.n, sym, side, entry: p, tIn: mNow(), sl, sl0: sl, tp, notional: T.notional, risk: T.risk, lev, note: o.note, checked: mNow() });
+  mSave(); MF.sl = MF.tp = MF.limite = MF.note = ''; render();
+}
+function mFermerT(t, prix, tOut, why) {
+  const pnl = mPnl(t, prix); M.ouverts = M.ouverts.filter(x => x.id !== t.id);
+  M.fermes.push(Object.assign({}, t, { exit: prix, tOut, why, pnl, R: mR(t, pnl) }));
+}
+async function mFermer(id) {
+  const t = M.ouverts.find(x => x.id === id); if (!t) return; const p = await mPrix(t.sym); if (!p) return alert('Prix indisponible, réessayez.');
+  if (!confirm(`Fermer ${t.sym.replace('USDT', '')} au prix actuel (${px(p)}) ? Résultat : ${usd(mPnl(t, p))}`)) return;
+  mFermerT(t, p, mNow(), 'fermé à la main'); mSave(); render();
+}
+function mModif(id, champ) {
+  const t = M.ouverts.find(x => x.id === id); if (!t) return;
+  const v = prompt(`${champ === 'sl' ? 'Nouveau stop' : 'Nouvel objectif'} pour ${t.sym.replace('USDT', '')} (vide = aucun) :`, t[champ] || ''); if (v === null) return;
+  const x = v.trim() ? mNum(v) : null; if (v.trim() && !x) return alert('Prix invalide.');
+  const ref = MP[t.sym] || t.entry; if (x && (champ === 'sl' ? !(t.side > 0 ? x < ref : x > ref) : !(t.side > 0 ? x > ref : x < ref))) return alert(`Ce niveau est déjà dépassé par le prix actuel (${px(ref)}).`);
+  t[champ] = x; mSave(); render();
+}
+function mAnnuler(id) { M.ordres = M.ordres.filter(o => o.id !== id); mSave(); render(); }
+/* vérification sur les bougies Binance depuis le dernier contrôle (ordres limites, stops, objectifs) */
+async function mVerifier() {
+  if (mBusy || (!M.ordres.length && !M.ouverts.length)) return; mBusy = true; let chg = false;
+  try {
+    const now = mNow();
+    for (const o of M.ordres.slice()) {
+      const tf = Object.keys(MSEC).find(k => (now - o.checked) / MSEC[k] <= 900) || '4h', sec = MSEC[tf]; let k; try { k = await klines(o.sym, tf, o.checked, now); } catch (e) { continue; }
+      for (const b of k) { if (b.t < o.checked) continue;   // bougies commencées après l'ordre seulement
+        if (o.side > 0 ? b.l <= o.limite : b.h >= o.limite) { const fill = o.side > 0 ? Math.min(o.limite, b.o) : Math.max(o.limite, b.o), T = mTaille(o, fill);
+          M.ordres = M.ordres.filter(x => x.id !== o.id); chg = true;
+          if (T.err) { M.fermes.push({ id: o.id, sym: o.sym, side: o.side, entry: fill, tIn: b.t, exit: fill, tOut: b.t, why: 'ordre exécuté mais refusé : ' + T.err, pnl: 0, R: null, notional: 0, risk: null }); break; }
+          M.ouverts.push({ id: o.id, sym: o.sym, side: o.side, entry: fill, tIn: b.t, sl: o.sl, sl0: o.sl, tp: o.tp, notional: T.notional, risk: T.risk, lev: o.lev, note: o.note, checked: b.t + sec }); break; }
+        o.checked = Math.min(now, b.t + sec > now ? b.t : b.t + sec); chg = true; }
+    }
+    for (const t of M.ouverts.slice()) {
+      const tf = Object.keys(MSEC).find(k => (now - t.checked) / MSEC[k] <= 900) || '4h', sec = MSEC[tf]; let k; try { k = await klines(t.sym, tf, t.checked, now); } catch (e) { continue; }
+      for (const b of k) { if (b.t < t.checked) continue;
+        const stop = t.sl && (t.side > 0 ? b.l <= t.sl : b.h >= t.sl), obj = t.tp && (t.side > 0 ? b.h >= t.tp : b.l <= t.tp);
+        if (stop) { mFermerT(t, t.side > 0 ? Math.min(t.sl, b.o) : Math.max(t.sl, b.o), b.t + sec, t.sl === t.sl0 ? 'stop' : 'stop déplacé'); chg = true; break; }
+        if (obj) { mFermerT(t, t.side > 0 ? Math.max(t.tp, b.o) : Math.min(t.tp, b.o), b.t + sec, 'objectif atteint'); chg = true; break; }
+        t.checked = b.t + sec > now ? b.t : b.t + sec; chg = true; }
+    }
+  } finally { mBusy = false; }
+  if (chg) { mSave(); if (cur === 'm') render(); }
+}
+/* vue pour le graphique de la fenêtre de détail (même fonction que les stratégies) */
+function mVue() {
+  const v = (t, ouvert) => { const p = ouvert ? (MP[t.sym] || t.entry) : t.exit, pnl = ouvert ? mPnl(t, p) : t.pnl, age = (ouvert ? mNow() : t.tOut) - t.tIn;
+    return { sym: t.sym, side: t.side, tIn: t.tIn, entry: t.entry, sl: t.sl || t.sl0 || t.entry, exit: t.exit, tOut: t.tOut, why: t.why, R: mR(t, pnl) ?? 0, pnl, prix: ouvert ? p : undefined,
+      tf: age < 2 * 86400 ? '15m' : age < 10 * 86400 ? '1h' : '4h', periode: 65, mult: 2.9, manuel: true }; };
+  return { nom: 'manuel', tf: '1h', periode: 65, mult: 2.9, ouvertes: M.ouverts.map(t => v(t, true)), trades: M.fermes.slice().reverse().map(t => v(t, false)) };
+}
+async function mApercu() {
+  const el = document.getElementById('mprev'); if (!el) return; const sym = mSym(MF.sym); if (!sym) { el.textContent = 'Choisissez une crypto.'; return; }
+  const p = MP[sym] || await mPrix(sym); if (!p) { el.textContent = `${sym} introuvable sur Binance (au comptant, contre USDT).`; return; }
+  const side = +MF.side, ref = MF.type === 'limite' ? (mNum(MF.limite) || p) : p, sl = mNum(MF.sl), tp = mNum(MF.tp);
+  const T = mTaille({ sl, mode: MF.mode, risque: mNum(MF.risque), montant: mNum(MF.montant), lev: mNum(MF.lev) || 3 }, ref), err = mCheckSides(side, ref, sl, tp);
+  el.innerHTML = `Prix actuel <b>${px(p)}</b>${MF.type === 'limite' ? ` · ordre à ${px(ref)}` : ''}` + (err ? ` · <span class="dn">${err}</span>` : '') + (T.err ? ` · <span class="dn">${T.err}</span>` : ` · taille <b>${usd(T.notional)}</b> (${(T.notional / mEq()).toFixed(2).replace('.', ',')} × le capital)${T.cap ? ' <span class="dn">réduite par le levier</span>' : ''}`
+    + (T.risk ? ` · perte au stop <b class="dn">${usd(-T.risk)}</b> (${(100 * T.sd).toFixed(2).replace('.', ',')} % du prix)` : ' · sans stop : perte non limitée')
+    + (tp && T.risk ? ` · gain à l'objectif <b class="up">${usd(mPnl({ side, entry: ref, notional: T.notional }, tp))}</b> (${mRtxt(mPnl({ side, entry: ref, notional: T.notional }, tp) / T.risk)})` : ''));
+}
+function mSet(k, v) { MF[k] = v; if (k === 'type' || k === 'mode') render(); else { clearTimeout(mSet.t); mSet.t = setTimeout(mApercu, 350); } }
+function mExporter() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(M, null, 1)], { type: 'application/json' })); a.download = 'trades_manuels.json'; a.click(); }
+function mImporter(inp) { const f = inp.files[0]; if (!f) return; f.text().then(s => { const x = JSON.parse(s); if (!(x && x.v === 1 && Array.isArray(x.ouverts))) throw 0; if (!confirm('Remplacer le portefeuille manuel de ce navigateur par ce fichier ?')) return; M = x; mSave(); render(); }).catch(() => alert('Fichier invalide.')); }
+function mReset() { if (!confirm('Effacer tous les trades manuels de ce navigateur ?')) return; const c = mNum(prompt('Capital de départ ($) :', M.cap0)) || 10000; localStorage.removeItem(MK); M = mLoad(); M.cap0 = c; mSave(); render(); }
+function mDirect() {   // prix et latent en direct, toutes les 30 s
+  if (cur !== 'm' || !M.ouverts.length) return;
+  prixDirect(M.ouverts.map(t => t.sym)).then(m => { Object.assign(MP, m); let lat = 0;
+    M.ouverts.forEach(t => { const p = MP[t.sym]; if (!p) return; const pnl = mPnl(t, p); lat += pnl; const a = document.getElementById('mlp' + t.id), b = document.getElementById('mll' + t.id);
+      if (a) a.textContent = px(p); if (b) { b.className = cls(pnl); b.textContent = mRtxt(mR(t, pnl)) + ' · ' + usd(pnl); } });
+    const tot = document.getElementById('mtot'), res = document.getElementById('mres'); if (tot) tot.textContent = usd(mEq() + lat); if (res) { const r = (mEq() + lat) / M.cap0 - 1; res.textContent = pc(r); res.className = cls(r); } });
+}
+function manuelCard() {
+  const f = M.fermes, gag = f.filter(t => t.pnl > 0).length, Rs = f.map(t => t.R).filter(r => r !== null && Number.isFinite(r)), E = mEq();
+  const opt = (k, v, lab) => `<option value="${v}" ${String(MF[k]) === String(v) ? 'selected' : ''}>${lab}</option>`, inp = (k, ph, w = 110) => `<input value="${MF[k] ?? ''}" placeholder="${ph}" style="width:${w}px" oninput="mSet('${k}',this.value)">`;
+  const st = 'background:#10141d;color:var(--txt);border:1px solid #33405a;border-radius:6px;padding:6px', btn = 'background:#232a3b;color:var(--txt);border:1px solid #33405a;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:13px';
+  const form = `<div class="card"><h2>Nouveau trade</h2><style>#mform input,#mform select{${st}}#mform label{display:inline-flex;flex-direction:column;font-size:11px;color:var(--mut);margin:0 8px 8px 0}</style><div id="mform">
+    <label>Crypto<input list="mlist" value="${MF.sym}" placeholder="BTC, ETH…" style="width:110px" oninput="mSet('sym',this.value)"></label><datalist id="mlist">${(D.top || []).map(b => `<option value="${b}">`).join('')}</datalist>
+    <label>Sens<select onchange="mSet('side',this.value)">${opt('side', 1, 'Achat')}${opt('side', -1, 'Vente')}</select></label>
+    <label>Entrée<select onchange="mSet('type',this.value)">${opt('type', 'marche', 'Au marché (maintenant)')}${opt('type', 'limite', 'Ordre limite')}</select></label>
+    ${MF.type === 'limite' ? `<label>Prix limite${inp('limite', 'prix')}</label>` : ''}
+    <label>Stop (prix)${inp('sl', 'facultatif')}</label><label>Objectif (prix)${inp('tp', 'facultatif')}</label>
+    <label>Taille<select onchange="mSet('mode',this.value)">${opt('mode', 'risque', 'Risque en % du capital')}${opt('mode', 'montant', 'Montant fixe en $')}</select></label>
+    ${MF.mode === 'risque' ? `<label>Risque (%)${inp('risque', '0,75', 70)}</label>` : `<label>Montant ($)${inp('montant', '1000', 90)}</label>`}
+    <label>Levier max${inp('lev', '3', 60)}</label><label>Note${inp('note', 'pourquoi ce trade', 170)}</label>
+    <div><button style="${btn};background:#2962ff;border-color:#2962ff" onclick="mOuvrir()">${MF.type === 'limite' ? 'Placer l\'ordre' : 'Ouvrir le trade'}</button></div>
+    <div id="mprev" class="mut" style="font-size:12px;margin-top:8px">Choisissez une crypto.</div></div>
+    <div class="hint" style="margin-top:8px">Le stop et l'objectif sont exécutés dès que le prix les touche (vérifié sur les bougies Binance, même page fermée ; si une bougie touche les deux, on compte le stop). Frais OKX : 0,1 % + 0,03 % de glissement à l'entrée et à la sortie. Avec une taille « risque », la position est calculée pour perdre ce pourcentage du capital si le stop est touché, frais compris.</div></div>`;
+  const ordres = M.ordres.length ? `<div class="card"><h2>Ordres limites en attente (${M.ordres.length})</h2><div class="scroll"><table><tr><th>Crypto</th><th>Sens</th><th>Prix limite</th><th>Stop</th><th>Objectif</th><th>Placé le</th><th></th></tr>${M.ordres.map(o => `<tr><td>${o.sym.replace('USDT', '')}</td><td class="${o.side > 0 ? 'up' : 'dn'}">${o.side > 0 ? 'Achat' : 'Vente'}</td><td>${px(o.limite)}</td><td>${o.sl ? px(o.sl) : '—'}</td><td>${o.tp ? px(o.tp) : '—'}</td><td>${dt(o.created)}</td><td><button style="${btn}" onclick="mAnnuler(${o.id})">Annuler</button></td></tr>`).join('')}</table></div></div>` : '';
+  const ouv = `<div class="card"><h2>Positions ouvertes (${M.ouverts.length})</h2>${M.ouverts.length ? `<div class="hint">Touchez une ligne pour voir le graphique.</div><div class="scroll"><table><tr><th>Crypto</th><th>Sens</th><th>Entrée</th><th>Prix d’entrée</th><th>Taille</th><th>Stop</th><th>Objectif</th><th>Prix (direct)</th><th>Latent</th><th></th></tr>${M.ouverts.map((t, i) => { const p = MP[t.sym] || t.entry, pnl = mPnl(t, p);
+    return `<tr class="clic" onclick="voir('o',${i})"><td>${t.sym.replace('USDT', '')}${t.note ? ` <span class="mut" title="${t.note.replace(/"/g, '&quot;')}">✎</span>` : ''}</td><td class="${t.side > 0 ? 'up' : 'dn'}">${t.side > 0 ? 'Achat' : 'Vente'}</td><td>${dt(t.tIn)}</td><td>${px(t.entry)}</td><td>${usd(t.notional)}</td><td>${t.sl ? px(t.sl) : '—'}</td><td>${t.tp ? px(t.tp) : '—'}</td><td id="mlp${t.id}">${px(p)}</td><td id="mll${t.id}" class="${cls(pnl)}">${mRtxt(mR(t, pnl))} · ${usd(pnl)}</td>
+      <td onclick="event.stopPropagation()"><button style="${btn}" onclick="mModif(${t.id},'sl')">Stop</button> <button style="${btn}" onclick="mModif(${t.id},'tp')">Objectif</button> <button style="${btn};border-color:var(--dn)" onclick="mFermer(${t.id})">Fermer</button></td></tr>`; }).join('')}</table></div>` : '<div class="mut">Aucune position ouverte.</div>'}</div>`;
+  const ferm = `<div class="card"><h2>Trades terminés (${f.length})</h2>${f.length ? `<div class="hint">Touchez une ligne pour voir le graphique.</div><div class="scroll"><table><tr><th>Crypto</th><th>Sens</th><th>Entrée</th><th>Sortie</th><th>Prix</th><th>Raison</th><th>R</th><th>Résultat</th></tr>${f.slice().reverse().map((t, i) => `<tr class="clic" onclick="voir('t',${i})"><td>${t.sym.replace('USDT', '')}</td><td class="${t.side > 0 ? 'up' : 'dn'}">${t.side > 0 ? 'Achat' : 'Vente'}</td><td>${dt(t.tIn)}</td><td>${dt(t.tOut)}</td><td>${px(t.entry)} → ${px(t.exit)}</td><td style="text-align:left">${t.why}</td><td class="${cls(t.R || 0)}">${mRtxt(t.R)}</td><td class="${cls(t.pnl)}">${usd(t.pnl)}</td></tr>`).join('')}</table></div>` : '<div class="mut">Aucun trade terminé.</div>'}</div>`;
+  return `<div class="card"><h2>Trades manuels</h2><div class="mut" style="font-size:12px">Votre portefeuille de simulation, <b>séparé des bots et non compté dans le total du haut</b>. Il est enregistré dans ce navigateur seulement : utilisez « Exporter » pour le garder ou le passer sur un autre appareil. Aucun ordre réel.</div>
+    <div class="kpis"><div class="kpi"><span>Total (avec le latent)</span><b id="mtot">${usd(E)}</b></div><div class="kpi"><span>Résultat</span><b id="mres" class="${cls(E / M.cap0 - 1)}">${pc(E / M.cap0 - 1)}</b></div><div class="kpi"><span>Capital de départ</span><b>${usd(M.cap0)}</b></div>
+    <div class="kpi"><span>Trades terminés</span><b>${f.length}</b></div><div class="kpi"><span>Gagnants</span><b>${f.length ? Math.round(100 * gag / f.length) + ' %' : '—'}</b></div><div class="kpi"><span>Moyenne par trade</span><b class="${cls(Rs.length ? Rs.reduce((a, b) => a + b, 0) / Rs.length : 0)}">${Rs.length ? mRtxt(Rs.reduce((a, b) => a + b, 0) / Rs.length) : '—'}</b></div></div>
+    <div><button style="${btn}" onclick="mExporter()">Exporter</button> <label style="${btn};display:inline-block">Importer<input type="file" accept=".json" style="display:none" onchange="mImporter(this)"></label> <button style="${btn}" onclick="mVerifier()">Vérifier maintenant</button> <button style="${btn};border-color:var(--dn)" onclick="mReset()">Tout effacer…</button></div></div>`
+    + form + ordres + ouv + ferm;
+}
+setInterval(mVerifier, 60 * 1000); setInterval(mDirect, 30 * 1000); mVerifier();
+
 async function load() { try { const r = await fetch('data/tableau.json?' + Date.now()); if (!r.ok) throw new Error(r.status); D = await r.json(); render(); } catch (e) { document.getElementById('maj').textContent = 'Pas encore de données : le premier passage du bot n’a pas eu lieu.'; } }
 load(); setInterval(load, 5 * 60 * 1000);
 </script>
