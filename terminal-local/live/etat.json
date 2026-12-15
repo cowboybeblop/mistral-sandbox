@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 122,
+ "passages": 123,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -48,7 +48,7 @@
     "UNIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 13
+     "rang": 12
     },
     "DOGEUSDT": {
      "depuis": 1797177600,
@@ -183,7 +183,7 @@
     "MIRAUSDT": {
      "depuis": 1797220800,
      "jusqua": null,
-     "rang": 12
+     "rang": 13
     },
     "ONDOUSDT": {
      "depuis": 1797235200,
@@ -291,7 +291,7 @@
     "UNIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 13
+     "rang": 12
     },
     "DOGEUSDT": {
      "depuis": 1797177600,
@@ -426,7 +426,7 @@
     "MIRAUSDT": {
      "depuis": 1797231600,
      "jusqua": null,
-     "rang": 12
+     "rang": 13
     },
     "ONDOUSDT": {
      "depuis": 1797238800,
@@ -529,7 +529,7 @@
     "UNIUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 13
+     "rang": 12
     },
     "DOGEUSDT": {
      "depuis": 1797203700,
@@ -659,7 +659,7 @@
     "MIRAUSDT": {
      "depuis": 1797234300,
      "jusqua": null,
-     "rang": 12
+     "rang": 13
     },
     "ONDOUSDT": {
      "depuis": 1797239700,
@@ -1006,7 +1006,7 @@
     "UNIUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 13
+     "rang": 12
     },
     "LTCUSDT": {
      "depuis": 1797246000,
@@ -1076,7 +1076,7 @@
     "MIRAUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 12
+     "rang": 13
     },
     "AAVEUSDT": {
      "depuis": 1797246000,
@@ -1177,7 +1177,7 @@
    ]
   }
  },
- "dernier": 1797343399,
+ "dernier": 1797344296,
  "financement": {},
  "sans_garde_fou": {
   "journal": [],
