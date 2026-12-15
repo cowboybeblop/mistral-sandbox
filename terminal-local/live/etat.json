@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 128,
+ "passages": 129,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -73,7 +73,7 @@
     "LTCUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 16
+     "rang": 15
     },
     "ETCUSDT": {
      "depuis": 1797177600,
@@ -183,7 +183,7 @@
     "MIRAUSDT": {
      "depuis": 1797220800,
      "jusqua": null,
-     "rang": 15
+     "rang": 16
     },
     "ONDOUSDT": {
      "depuis": 1797235200,
@@ -316,7 +316,7 @@
     "LTCUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 16
+     "rang": 15
     },
     "ETCUSDT": {
      "depuis": 1797177600,
@@ -426,7 +426,7 @@
     "MIRAUSDT": {
      "depuis": 1797231600,
      "jusqua": null,
-     "rang": 15
+     "rang": 16
     },
     "ONDOUSDT": {
      "depuis": 1797238800,
@@ -554,7 +554,7 @@
     "LTCUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 16
+     "rang": 15
     },
     "ETCUSDT": {
      "depuis": 1797203700,
@@ -659,7 +659,7 @@
     "MIRAUSDT": {
      "depuis": 1797234300,
      "jusqua": null,
-     "rang": 15
+     "rang": 16
     },
     "ONDOUSDT": {
      "depuis": 1797239700,
@@ -1011,7 +1011,7 @@
     "LTCUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 16
+     "rang": 15
     },
     "TRUMPUSDT": {
      "depuis": 1797246000,
@@ -1076,7 +1076,7 @@
     "MIRAUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 15
+     "rang": 16
     },
     "AAVEUSDT": {
      "depuis": 1797246000,
@@ -1177,7 +1177,7 @@
    ]
   }
  },
- "dernier": 1797348793,
+ "dernier": 1797349695,
  "financement": {},
  "sans_garde_fou": {
   "journal": [],
