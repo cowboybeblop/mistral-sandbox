@@ -86,3 +86,31 @@ Protocole ajouté le 15/12/2026, **avant** le lancement de `TFS=15m node study/m
 - 2026 : bougies 15 min du top 30 téléchargées à part (depuis juin 2025).
 - Rappel : le 15 min perd partout avec les réglages actuels, à cause des frais (docs/M15_GRILLE.md).
 
+### Résultats 15 min (130 × 2.9)
+
+Classement des 96 réglages par la moyenne géométrique des deux cycles haussiers (pire baisse ≤ 35 % sur les deux). Chaque case : portefeuille (pire baisse). Les trois dernières colonnes sont pour information.
+
+| Rang | Mode haussier | Cycle haussier 2023-01 → 2025-09 | Cycle haussier 2020-10 → 2021-11 | 2022 (baissier) | 2026 | n° 31-100, 2024-01 → 2025-09 |
+|---|---|---|---|---|---|---|
+| réf. | bot actuel | -60 % (67 %) | +72 % (21 %) | -18 % (36 %) | -37 % (51 %) | -75 % (76 %) |
+| 1 | pas de vente + achats × 2 + sans anti-épuisement + sans volume minimum | -50 % (64 %) | +273 % (35 %) | -42 % (54 %) | -47 % (54 %) | -73 % (73 %) |
+| 2 | pas de vente + achats × 2 + sans anti-épuisement + sans volume minimum + 8 positions | -48 % (64 %) | +212 % (41 %) | -48 % (56 %) | -51 % (58 %) | -80 % (81 %) |
+| 3 | achats × 2 + sans anti-épuisement + sans volume minimum | -58 % (69 %) | +286 % (31 %) | -48 % (56 %) | -41 % (49 %) | -79 % (79 %) |
+| 4 | pas de vente + achats × 2 | -45 % (57 %) | +186 % (22 %) | -4 % (36 %) | -47 % (55 %) | -72 % (73 %) |
+| 5 | pas de vente + achats × 2 + sans volume minimum | -43 % (59 %) | +169 % (26 %) | -17 % (38 %) | -51 % (57 %) | -77 % (79 %) |
+| 6 | pas de vente + achats × 2 + sans volume minimum + 8 positions | -41 % (57 %) | +160 % (26 %) | -24 % (40 %) | -53 % (60 %) | -78 % (79 %) |
+| 7 | pas de vente + achats × 1,5 + sans anti-épuisement + sans volume minimum | -52 % (64 %) | +201 % (28 %) | -35 % (49 %) | -42 % (50 %) | -70 % (71 %) |
+| 8 | pas de vente + achats × 2 + durée × 2 + sans anti-épuisement + sans volume minimum | -53 % (70 %) | +200 % (41 %) | -45 % (53 %) | -51 % (58 %) | -82 % (82 %) |
+| 9 | pas de vente + achats × 1,5 | -43 % (54 %) | +129 % (18 %) | -3 % (34 %) | -42 % (51 %) | -71 % (72 %) |
+| 10 | achats × 2 + sans anti-épuisement + sans volume minimum + 8 positions | -56 % (68 %) | +184 % (34 %) | -54 % (61 %) | -47 % (55 %) | -83 % (83 %) |
+
+Rang du bot actuel : 70 sur 96.
+
+### Verdict 15 min
+
+**Aucun mode haussier ne sauve le 15 min.** Aucun des 96 réglages ne garde sa pire baisse sous 35 % sur le cycle 2023-2025 : le classement se fait donc sans ce garde-fou.
+
+- Sur le cycle **2020-2021**, le mode haussier multiplie les gains (jusqu'à +273 % au lieu de +72 %) : les mouvements étaient assez grands pour payer les frais.
+- Sur le cycle **2023-2025**, tout perd quand même : de −41 % à −60 %, avec des pires baisses de 54 à 70 % (le bot actuel : −60 %). Les mouvements en 15 min y sont trop petits pour les frais, même en ne prenant que des achats en marché haussier.
+- Hors cycle, c'est souvent pire que le bot actuel.
+- Les meilleurs réglages ressemblent à ceux de la 4h et de la 1h (pas de vente, risque × 2, sans l'anti-épuisement), mais ici ça ne suffit pas : le problème du 15 min reste les frais (docs/M15_GRILLE.md, docs/INVERSION.md).
