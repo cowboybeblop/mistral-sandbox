@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-15 19:48 UTC** · démarré le 2026-12-13 16:00 UTC · 145 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-15 20:03 UTC** · démarré le 2026-12-13 16:00 UTC · 146 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -44,22 +44,22 @@ Bollinger 65 × 2.9 en 1h, sortie à la moyenne (40 bougies max), stop 0.5 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 301 $** | **30 $** | 10 270 $ | +3.0 % | 0.0 % | 0 | — |
+| **10 218 $** | **25 $** | 10 193 $ | +2.2 % | 0.3 % | 1 | 0 % |
 
-**Positions ouvertes (5)**
+**Positions ouvertes (4)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| ZEC | VENTE | 2026-12-14 17:00 | 688.5700 | 699.5297 | 615.2000 | 25 b. | +6.56 R · 164 $ |
-| DOGE | VENTE | 2026-12-14 17:00 | 0.04670 | 0.04733 | 0.04506 | 25 b. | +2.46 R · 61 $ |
-| LINK | VENTE | 2026-12-14 17:00 | 7.0640 | 7.1748 | 7.0530 | 25 b. | -0.07 R · −2 $ |
-| SUI | VENTE | 2026-12-14 17:00 | 0.5677 | 0.5764 | 0.5438 | 25 b. | +2.59 R · 65 $ |
-| BNB | VENTE | 2026-12-14 20:00 | 439.7900 | 446.4151 | 435.6000 | 22 b. | +0.49 R · 12 $ |
+| ZEC | VENTE | 2026-12-14 17:00 | 688.5700 | 699.5297 | 632.9900 | 26 b. | +4.93 R · 123 $ |
+| DOGE | VENTE | 2026-12-14 17:00 | 0.04670 | 0.04733 | 0.04506 | 26 b. | +2.46 R · 61 $ |
+| SUI | VENTE | 2026-12-14 17:00 | 0.5677 | 0.5764 | 0.5457 | 26 b. | +2.37 R · 59 $ |
+| BNB | VENTE | 2026-12-14 20:00 | 439.7900 | 446.4151 | 437.9600 | 23 b. | +0.13 R · 3 $ |
 
 **10 derniers trades terminés**
 
 | Crypto | Sens | Entrée | Sortie | Raison | R | Résultat |
 |---|---|---|---|---|---|---|
+| LINK | vente | 2026-12-14 17:00 | 2026-12-15 19:00 | stop | -1.17 | −29 $ |
 
 ## Stratégie 15m expérimental
 
@@ -101,7 +101,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. NEAR · 8. DOGE · 9. HYPE · 10. TRX · 11. ENA · 12. PEPE · 13. UNI · 14. TAO · 15. LTC · 16. LINK · 17. ADA · 18. SUI · 19. CFG · 20. AAVE · 21. ASTER · 22. MIRA · 23. TRUMP · 24. PUMP · 25. WLD · 26. BANK · 27. AVAX · 28. QNT · 29. XPL · 30. INJ
+1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. NEAR · 8. DOGE · 9. HYPE · 10. TRX · 11. ENA · 12. PEPE · 13. UNI · 14. TAO · 15. LTC · 16. LINK · 17. ADA · 18. SUI · 19. CFG · 20. AAVE · 21. ASTER · 22. MIRA · 23. TRUMP · 24. PUMP · 25. WLD · 26. BANK · 27. AVAX · 28. INJ · 29. QNT · 30. XPL
 
 
-Écartées : EDEN (corrélation BTC 0.08), STRK (corrélation BTC 0.02), RWUSD (historique court), ARK (corrélation BTC 0.15), INIT (corrélation BTC 0.06), MEME (corrélation BTC 0.18), ALGO (corrélation BTC 0.03).
+Écartées : EDEN (corrélation BTC 0.08), STRK (corrélation BTC 0.02), RWUSD (historique court), ARK (corrélation BTC 0.10), INIT (corrélation BTC 0.06), MEME (corrélation BTC 0.18), ALGO (corrélation BTC 0.03).
