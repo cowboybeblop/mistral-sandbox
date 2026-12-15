@@ -7,7 +7,7 @@ name: Bot de trading fictif
 # (13/12/2026 : 0 passage programmé en plus de 6 h, seulement des lancements manuels). GitHub ne garantit pas les tâches programmées :
 # il les retarde ou les saute. Donc, à la fin de chaque passage, le bot attend le créneau suivant (03, 18, 33 ou 48) puis relance ce même
 # workflow (workflow_dispatch avec le jeton du dépôt, ce que GitHub autorise). La planification reste en secours.
-# Garde-fou : avant de se relancer, il vérifie qu'aucun autre passage n'attend déjà ; il n'y a donc jamais plus d'une chaîne.
+# Une seule chaîne : avec « concurrency », un seul passage tourne à la fois et GitHub ne garde qu'un passage en attente.
 # Pour arrêter le bot : désactiver le workflow (onglet Actions > Bot de trading fictif > … > Disable workflow).
 # Pour le redémarrer si la chaîne s'est cassée (passage annulé à la main, panne de GitHub) : Actions > Run workflow.
 # Coût : dépôt public, minutes GitHub Actions gratuites (le passage attend la plupart du temps). Environ 96 commits du bot par jour sur main.
@@ -53,11 +53,11 @@ jobs:
           now=$(date -u +%s); next=$(( now / 900 * 900 + 3 * 60 ))
           while [ "$next" -le $(( now + 60 )) ]; do next=$(( next + 900 )); done
           echo "Attente jusqu'à $(date -u -d @$next '+%H:%M') UTC"; sleep $(( next - now ))
-          attente=0
-          for st in queued pending waiting requested; do
-            n=$(gh api "repos/$REPO/actions/workflows/bot_fictif.yml/runs?status=$st&per_page=1" --jq '.total_count' || echo 0)
-            attente=$(( attente + n ))
+          # Toujours relancer. Il ne peut pas y avoir deux chaînes : avec « concurrency », un seul passage tourne à la fois et GitHub
+          # ne garde qu'un seul passage en attente (le plus récent remplace l'autre). L'ancien garde-fou (« un passage attend déjà :
+          # pas de relance ») a cassé la chaîne le 14/12/2026 à 19h48 UTC : un passage fantôme compté en attente n'a jamais démarré.
+          for essai in 1 2 3; do
+            if gh workflow run bot_fictif.yml --ref main -R "$REPO"; then echo "Passage suivant lancé."; exit 0; fi
+            sleep 20
           done
-          if [ "$attente" -gt 0 ]; then echo "Un passage attend déjà : pas de relance (une seule chaîne)."; exit 0; fi
-          gh workflow run bot_fictif.yml --ref main -R "$REPO"
-          echo "Passage suivant lancé."
+          echo "Relance impossible après 3 essais"; exit 1
