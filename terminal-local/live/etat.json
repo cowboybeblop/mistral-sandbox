@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 158,
+ "passages": 159,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -223,7 +223,7 @@
     "INJUSDT": {
      "depuis": 1797307200,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "ERAUSDT": {
      "depuis": 1797321600,
@@ -238,7 +238,7 @@
     "FRAXUSDT": {
      "depuis": 1797364800,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     }
    },
    "journal": [],
@@ -471,7 +471,7 @@
     "INJUSDT": {
      "depuis": 1797314400,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "ERAUSDT": {
      "depuis": 1797325200,
@@ -486,7 +486,7 @@
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     }
    },
    "journal": [],
@@ -709,7 +709,7 @@
     "INJUSDT": {
      "depuis": 1797314400,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "ERAUSDT": {
      "depuis": 1797325200,
@@ -724,7 +724,7 @@
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     }
    },
    "journal": [
@@ -1146,7 +1146,7 @@
     "INJUSDT": {
      "depuis": 1797314400,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "ERAUSDT": {
      "depuis": 1797325200,
@@ -1161,7 +1161,7 @@
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     }
    },
    "journal": [
@@ -1211,7 +1211,7 @@
    ]
   }
  },
- "dernier": 1797375793,
+ "dernier": 1797376694,
  "financement": {},
  "sans_garde_fou": {
   "journal": [],
