@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-15 07:48 UTC** · démarré le 2026-12-13 16:00 UTC · 97 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-15 08:03 UTC** · démarré le 2026-12-13 16:00 UTC · 98 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -38,23 +38,23 @@ Bollinger 260 × 2.9 en 1h, sortie à la moyenne (160 bougies max), stop 2 ATR, 
 | Crypto | Sens | Entrée | Sortie | Raison | R | Résultat |
 |---|---|---|---|---|---|---|
 
-## Stratégie 1h d'origine
+## Stratégie 1h expérimentale
 
-Bollinger 65 × 2.9 en 1h, sortie à la moyenne (40 bougies max), stop 0.5 ATR, filtres cassure franche, anti-épuisement sans limite de volume, vraie cassure, première cassure (25 b.), risque 0.25 % par trade. EXPÉRIMENTALE : la cassure de Bollinger avec sa propre fenêtre 1h (65 bougies = 2,7 jours), au lieu de la fenêtre de 11 jours de la stratégie 1h (260 × 2,9), qui reprend en partie les cassures de la 4h. Testée dans docs/TEST_1H.md : +0,03 R par trade avant juillet 2024, +0,00 R jusqu'à fin 2025, −0,04 R en 2026, portefeuille −49 % depuis juillet 2024 à 0,75 % de risque. Suivie en direct avec un risque réduit. Depuis le 14/12/2026, sans la limite « volume > 4 × la moyenne » de l'anti-épuisement (demande de l'utilisateur). Effet vérifié sur ce réglage, à 0,75 % de risque : R par trade +0,08 → +0,09 (2020-2023), +0,00 → +0,00 (2024-2025), −0,07 → −0,06 (2026), +0,11 → +0,10 (n° 31-100), environ 5 à 10 % de trades en plus ; portefeuille meilleur en 2020-2023 (+101 % au lieu de +61 %) et en 2026 (+2 % au lieu de −4 %), moins bon en 2024-2025 (−21 % au lieu de −18 %) et sur les n° 31-100 (−33 % au lieu de −23 %) : à peu près neutre.
+Bollinger 65 × 2.9 en 1h, sortie à la moyenne (40 bougies max), stop 0.5 ATR, filtres cassure franche, anti-épuisement sans limite de volume, vraie cassure, première cassure (25 b.), BTC du même côté de sa moyenne, risque 0.25 % par trade. EXPÉRIMENTALE (anciennement « 1h d'origine ») : la cassure de Bollinger avec sa propre fenêtre 1h (65 bougies = 2,7 jours), au lieu de la fenêtre de 11 jours de la stratégie 1h (260 × 2,9). Sans la limite « volume > 4 × la moyenne » de l'anti-épuisement depuis le 14/12/2026. Depuis le 15/12/2026, règle BTC : une cassure n'est prise que si BTC est du même côté de sa moyenne des bandes 1h (65 × 2,9) à la même clôture (docs/CORRELATION_REGIMES.md, règle E2 : R par trade +0,01 / −0,04 / +0,13 au lieu de +0,00 / −0,06 / +0,10 sur 2024-2025 / 2026 / n° 31-100). Les trades ouverts avant cette règle restent tels quels. Suivie en direct avec un risque réduit.
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 464 $** | **46 $** | 10 418 $ | +4.6 % | 0.0 % | 0 | — |
+| **10 440 $** | **44 $** | 10 396 $ | +4.4 % | 0.0 % | 0 | — |
 
 **Positions ouvertes (5)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| ZEC | VENTE | 2026-12-14 17:00 | 688.5700 | 699.5297 | 624.6000 | 13 b. | +5.70 R · 142 $ |
-| DOGE | VENTE | 2026-12-14 17:00 | 0.04670 | 0.04733 | 0.04431 | 13 b. | +3.66 R · 91 $ |
-| LINK | VENTE | 2026-12-14 17:00 | 7.0640 | 7.1748 | 6.7470 | 13 b. | +2.70 R · 67 $ |
-| SUI | VENTE | 2026-12-14 17:00 | 0.5677 | 0.5764 | 0.5360 | 13 b. | +3.49 R · 87 $ |
-| BNB | VENTE | 2026-12-14 20:00 | 439.7900 | 446.4151 | 418.7900 | 10 b. | +3.02 R · 76 $ |
+| ZEC | VENTE | 2026-12-14 17:00 | 688.5700 | 699.5297 | 625.1000 | 14 b. | +5.65 R · 141 $ |
+| DOGE | VENTE | 2026-12-14 17:00 | 0.04670 | 0.04733 | 0.04443 | 14 b. | +3.47 R · 87 $ |
+| LINK | VENTE | 2026-12-14 17:00 | 7.0640 | 7.1748 | 6.8000 | 14 b. | +2.22 R · 55 $ |
+| SUI | VENTE | 2026-12-14 17:00 | 0.5677 | 0.5764 | 0.5355 | 14 b. | +3.54 R · 89 $ |
+| BNB | VENTE | 2026-12-14 20:00 | 439.7900 | 446.4151 | 420.7700 | 11 b. | +2.72 R · 68 $ |
 
 **10 derniers trades terminés**
 
@@ -67,14 +67,14 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 095 $** | **15 $** | 10 080 $ | +0.9 % | 0.5 % | 2 | 0 % |
+| **10 092 $** | **14 $** | 10 077 $ | +0.9 % | 0.5 % | 2 | 0 % |
 
 **Positions ouvertes (2)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| ZEC | VENTE | 2026-12-14 14:15 | 696.5000 | 713.7001 | 624.3300 | 69 b. | +4.11 R · 102 $ |
-| ADA | VENTE | 2026-12-14 16:30 | 0.1219 | 0.1242 | 0.1174 | 60 b. | +1.82 R · 45 $ |
+| ZEC | VENTE | 2026-12-14 14:15 | 696.5000 | 713.7001 | 625.1000 | 70 b. | +4.06 R · 101 $ |
+| ADA | VENTE | 2026-12-14 16:30 | 0.1219 | 0.1242 | 0.1176 | 61 b. | +1.73 R · 43 $ |
 
 **10 derniers trades terminés**
 
@@ -93,7 +93,7 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. HYPE · 7. BNB · 8. NEAR · 9. DOGE · 10. TRX · 11. MIRA · 12. UNI · 13. TRUMP · 14. PEPE · 15. TAO · 16. LTC · 17. ENA · 18. LINK · 19. SUI · 20. ADA · 21. ASTER · 22. WLD · 23. AAVE · 24. PUMP · 25. CFG · 26. XPL · 27. AVAX · 28. INJ · 29. QNT · 30. ONDO
+1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. HYPE · 7. BNB · 8. NEAR · 9. DOGE · 10. TRX · 11. MIRA · 12. UNI · 13. TRUMP · 14. PEPE · 15. TAO · 16. LTC · 17. ENA · 18. LINK · 19. SUI · 20. ADA · 21. ASTER · 22. WLD · 23. AAVE · 24. PUMP · 25. CFG · 26. XPL · 27. AVAX · 28. QNT · 29. INJ · 30. ONDO
 
 
-Écartées : EDEN (corrélation BTC 0.18), STRK (corrélation BTC 0.03), INIT (corrélation BTC 0.08), RWUSD (historique court), MON (historique court), SAPIEN (corrélation BTC 0.29), MEME (corrélation BTC 0.17), PREDICT (historique court), ALGO (corrélation BTC 0.02), ACT (corrélation BTC 0.09).
+Écartées : EDEN (corrélation BTC 0.18), STRK (corrélation BTC 0.02), INIT (corrélation BTC 0.09), RWUSD (historique court), MON (historique court), SAPIEN (corrélation BTC 0.29), MEME (corrélation BTC 0.17), PREDICT (historique court), ALGO (corrélation BTC 0.02), ACT (corrélation BTC 0.08).
