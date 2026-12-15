@@ -40,7 +40,13 @@
       "vraie_cassure": true,
       "premiere_cassure": 100,
       "volume_min": 2,
-      "protection_btc": false
+      "protection_btc": false,
+      "haussier": {
+        "pas_de_vente": true,
+        "risque_achats_x": 1.5
+      },
+      "regles_depuis": "2026-12-15T12:05:48Z",
+      "note": "Depuis le 15/12/2026 : quand BTC est en tendance haussière (au-dessus de son EMA 200 en 4h et +5 % sur 30 jours), pas de vente, et achats à risque × 1,5 (docs/REGLES_HAUSSIER.md, règle H6 : +87 % au lieu de +55 % sur 2023-2025, +89 % au lieu de +59 % sur 2020-2021, +85 % au lieu de +62 % en 2026). Ne s'applique qu'aux signaux suivants."
     },
     {
       "nom": "1h expérimentale",
