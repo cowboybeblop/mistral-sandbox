@@ -82,3 +82,12 @@ Part des trades du bot sortis par le TP suiveur T1 : 2020-2023 30 %, 2024-2025 2
 - **Bot actuel** : les baisses fondent (4h 2024-2025 : 5 % au lieu de 20 %), mais le gain aussi : 4h 2026 +30 % au lieu de +65 %, 2020-2023 +20 % au lieu de +168 % ; 1h 2026 +19 % au lieu de +62 %. Le R par trade baisse sur presque toutes les périodes. Sur la 1h expérimentale et le 15 min, rien ne s'arrange.
 - **Sans garde-fou, positions illimitées** : le TP suiveur fait bien tomber les baisses (4h 2024-2025 : 12 % au lieu de 45 % ; n° 31-100 : 37 % au lieu de 64 %), mais il reste au-dessus de 30 % sur les n° 31-100 et le résultat devient moins bon que le bot actuel (4h 2024-2025 : +79 % contre +90 % ; 1h 2026 : +24 % contre +62 %).
 - Même conclusion que docs/SORTIES_EVOLUTIVES.md et docs/SORTIES_PROTECTION.md : le résultat du bot vient des quelques trades qui vont très loin ; toute sortie qui serre le prix de près les coupe.
+
+## Complément : T3, dès +8 %, suiveur à 3 %
+
+Protocole ajouté le 15/12/2026, **avant** le lancement de `VARIANTES=t3 node study/tp_suiveur.js`.
+
+- **T3** : activation quand le meilleur prix atteint +8 % (−8 % pour une vente), puis sortie si le prix revient à 3 % du meilleur prix. Mêmes mécanismes que T1 (meilleur prix compté à partir de la bougie suivante, stop d'origine, sortie à la moyenne et durée maximale conservés).
+- Testé sur les 4 stratégies du bot, et en 4h et 1h sur deux versions sans garde-fou avec positions illimitées et levier ×3 : **D1** (BTC a cassé sa bande dans les 24 h, comme au test T1) et **D2** (BTC à moins de 1 ATR de sa bande).
+- Mêmes critères que T1, appliqués à T3.
+
