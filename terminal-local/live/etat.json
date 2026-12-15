@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 143,
+ "passages": 144,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -93,7 +93,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 19
+     "rang": 20
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -218,7 +218,7 @@
     "CFGUSDT": {
      "depuis": 1797307200,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "INJUSDT": {
      "depuis": 1797307200,
@@ -336,7 +336,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 19
+     "rang": 20
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -461,7 +461,7 @@
     "CFGUSDT": {
      "depuis": 1797314400,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "INJUSDT": {
      "depuis": 1797314400,
@@ -589,7 +589,7 @@
     "AAVEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 19
+     "rang": 20
     },
     "TAOUSDT": {
      "depuis": 1797203700,
@@ -694,7 +694,7 @@
     "CFGUSDT": {
      "depuis": 1797314400,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "INJUSDT": {
      "depuis": 1797314400,
@@ -1081,7 +1081,7 @@
     "AAVEUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 19
+     "rang": 20
     },
     "ASTERUSDT": {
      "depuis": 1797246000,
@@ -1121,7 +1121,7 @@
     "CFGUSDT": {
      "depuis": 1797314400,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "QNTUSDT": {
      "depuis": 1797314400,
@@ -1177,7 +1177,7 @@
    ]
   }
  },
- "dernier": 1797362293,
+ "dernier": 1797363194,
  "financement": {},
  "sans_garde_fou": {
   "journal": [],
