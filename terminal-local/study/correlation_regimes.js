@@ -83,7 +83,7 @@ for (const [id, tf, B] of STRATS) {
         L.d3.push(fin(Object.assign(t, { tOut: e.tOut, ret: e.ret, entry: c[i], exit: e.exit }), sym, q, { corr: cor[i] })); }
     }
   }
-  const P = Object.keys(R), row = (lab, f, o) => say(`| ${lab} | ` + P.map(nm => cell(f(R[nm]), tf, o)).join(' | ') + ' |'), head = h => say(`\n| ${h} | ` + P.join(' | ') + ' |\n|---|' + P.map(() => '---|').join(''));
+  const P = SETS(tf).map(x => x[0]), row = (lab, f, o) => say(`| ${lab} | ` + P.map(nm => cell(f(R[nm]), tf, o)).join(' | ') + ' |'), head = h => say(`\n| ${h} | ` + P.join(' | ') + ' |\n|---|' + P.map(() => '---|').join(''));
   say(`\n## ${NOMS[id]}\n\nContrôle : sorties recalculées identiques au moteur pour ` + P.map(nm => `${R[nm].ctrl}/${R[nm].base.length}`).join(', ') + ' trades.');
   say('\nChaque case : R moyen par trade · trades · portefeuille (pire baisse).');
   head('A. Positions dans le même sens (portefeuille)'); row('bot (5 positions, sans limite de sens)', x => x.base);
@@ -99,6 +99,11 @@ for (const [id, tf, B] of STRATS) {
   row('D1. + cassures sans filtre si BTC a cassé sa bande dans le même sens (24 h)', x => x.base.concat(x.d1)); row('D1, trades ajoutés seuls', x => x.d1);
   row('D2. + cassures sans filtre si BTC est à moins de 1 ATR de sa bande', x => x.base.concat(x.d2)); row('D2, trades ajoutés seuls', x => x.d2);
   row('D3. Panier : toutes les cryptos corrélées quand BTC sort de sa bande (seul)', x => x.d3); row('D3 + bot (même portefeuille)', x => x.base.concat(x.d3));
+  // D3 : les trades d'un même panier ne sont pas indépendants ; on compte par événement BTC (moyenne des trades du panier) et par semaine
+  say('\nD3, solidité (trades d\'un même panier regroupés) : ' + P.map(nm => { const g = {}; for (const t of R[nm].d3) (g[t.tIn] = g[t.tIn] || []).push(t.R); const ev = Object.values(g).map(a => a.reduce((x, y) => x + y, 0) / a.length);
+    const m = ev.reduce((x, y) => x + y, 0) / ev.length, sd = Math.sqrt(ev.reduce((x, y) => x + (y - m) ** 2, 0) / (ev.length - 1)), w = {}; for (const t of R[nm].d3) { const k = Math.floor(t.tIn / 604800); w[k] = (w[k] || 0) + t.R; }
+    const wv = Object.values(w), wm = wv.reduce((x, y) => x + y, 0) / wv.length, wsd = Math.sqrt(wv.reduce((x, y) => x + (y - wm) ** 2, 0) / (wv.length - 1));
+    return `${nm} : ${ev.length} événements, ${ev.filter(x => x > 0).length} gagnants, R moyen par événement ${m >= 0 ? '+' : ''}${m.toFixed(2)} (t ${(m / sd * Math.sqrt(ev.length)).toFixed(1)}), t hebdo ${(wm / wsd * Math.sqrt(wv.length)).toFixed(1)}`; }).join(' ; ') + '.');
   head('E. Corrélation avec BTC : R moyen (trades)');
   for (const [lab, f] of [['corrélation < 0,5', t => t.corr < 0.5], ['0,5 à 0,75', t => t.corr >= 0.5 && t.corr < 0.75], ['> 0,75', t => t.corr >= 0.75],
     ['BTC du même côté de sa moyenne', t => t.bMid], ['BTC de l\'autre côté de sa moyenne', t => !t.bMid], ['BTC a cassé sa bande dans le même sens (24 h)', t => t.bBrk], ['BTC n\'a pas cassé', t => !t.bBrk]])
