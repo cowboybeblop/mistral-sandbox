@@ -26,4 +26,53 @@ Cela fait 2 × 3 × 2 × 2 × 2 × 2 = 96 réglages par stratégie. Frais OKX co
 
 ## Résultats
 
-(à remplir après le lancement)
+Lancé le 15/12/2026 (41 secondes).
+
+### 4h (65 × 2.9)
+
+Classement des 96 réglages par la moyenne géométrique des deux cycles haussiers (pire baisse ≤ 35 % sur les deux). Chaque case : portefeuille (pire baisse). Les trois dernières colonnes sont pour information.
+
+| Rang | Mode haussier | Cycle haussier 2023-01 → 2025-09 | Cycle haussier 2020-10 → 2021-11 | 2022 (baissier) | 2026 | n° 31-100, 2024-01 → 2025-09 |
+|---|---|---|---|---|---|---|
+| réf. | bot actuel | +115 % (21 %) | +25 % (13 %) | +18 % (8 %) | +65 % (7 %) | +4 % (17 %) |
+| 1 | pas de vente + achats × 1,5 + durée × 2 + sans anti-épuisement + 8 positions | +473 % (35 %) | +241 % (27 %) | -2 % (19 %) | +81 % (18 %) | -36 % (44 %) |
+| 2 | pas de vente + achats × 2 + durée × 2 + sans 1re cassure | +250 % (35 %) | +351 % (22 %) | +5 % (19 %) | +62 % (14 %) | +5 % (33 %) |
+| 3 | pas de vente + achats × 1,5 + durée × 2 + sans anti-épuisement + sans 1re cassure | +320 % (34 %) | +245 % (21 %) | +4 % (15 %) | +66 % (13 %) | -24 % (33 %) |
+| 4 | pas de vente + achats × 2 + durée × 2 | +389 % (33 %) | +178 % (23 %) | +4 % (18 %) | +65 % (11 %) | +10 % (24 %) |
+| 5 | pas de vente + achats × 2 + sans anti-épuisement | +496 % (33 %) | +120 % (26 %) | +1 % (21 %) | +108 % (14 %) | -5 % (40 %) |
+| 6 | pas de vente + achats × 1,5 + durée × 2 + sans anti-épuisement | +348 % (30 %) | +153 % (20 %) | +0 % (16 %) | +70 % (11 %) | -20 % (31 %) |
+| 7 | pas de vente + durée × 2 + sans anti-épuisement + 8 positions | +308 % (27 %) | +156 % (18 %) | +9 % (14 %) | +60 % (13 %) | -30 % (35 %) |
+| 8 | pas de vente + achats × 1,5 + durée × 2 + sans 1re cassure | +197 % (29 %) | +240 % (16 %) | +10 % (14 %) | +51 % (11 %) | +5 % (23 %) |
+| 9 | pas de vente + achats × 1,5 + sans anti-épuisement + 8 positions | +407 % (29 %) | +96 % (22 %) | +5 % (17 %) | +104 % (16 %) | -10 % (31 %) |
+| 10 | pas de vente + achats × 2 + durée × 2 + 8 positions | +297 % (33 %) | +141 % (21 %) | +11 % (16 %) | +59 % (15 %) | +15 % (30 %) |
+
+Rang du bot actuel : 68 sur 96.
+
+### 1h (260 × 2.9)
+
+Classement des 96 réglages par la moyenne géométrique des deux cycles haussiers (pire baisse ≤ 35 % sur les deux). Chaque case : portefeuille (pire baisse). Les trois dernières colonnes sont pour information.
+
+| Rang | Mode haussier | Cycle haussier 2023-01 → 2025-09 | Cycle haussier 2020-10 → 2021-11 | 2022 (baissier) | 2026 | n° 31-100, 2024-01 → 2025-09 |
+|---|---|---|---|---|---|---|
+| réf. | bot actuel | +55 % (17 %) | +59 % (6 %) | +75 % (6 %) | +62 % (6 %) | -6 % (26 %) |
+| 1 | pas de vente + achats × 1,5 + durée × 2 + sans anti-épuisement + 8 positions | +277 % (34 %) | +378 % (26 %) | +35 % (18 %) | +53 % (20 %) | -1 % (36 %) |
+| 2 | pas de vente + achats × 2 + sans anti-épuisement + 8 positions | +382 % (33 %) | +202 % (26 %) | +44 % (20 %) | +120 % (22 %) | +3 % (39 %) |
+| 3 | pas de vente + achats × 2 + sans anti-épuisement | +399 % (31 %) | +186 % (17 %) | +67 % (13 %) | +86 % (18 %) | -13 % (37 %) |
+| 4 | pas de vente + achats × 1,5 + durée × 2 + sans anti-épuisement | +268 % (29 %) | +259 % (15 %) | +56 % (11 %) | +43 % (14 %) | -12 % (29 %) |
+| 5 | achats × 2 + sans anti-épuisement + 8 positions | +337 % (35 %) | +196 % (26 %) | +47 % (19 %) | +122 % (22 %) | -11 % (41 %) |
+| 6 | pas de vente + durée × 2 + sans anti-épuisement + sans 1re cassure + 8 positions | +146 % (33 %) | +322 % (21 %) | +43 % (13 %) | +33 % (14 %) | +23 % (27 %) |
+| 7 | pas de vente + achats × 1,5 + sans anti-épuisement + 8 positions | +300 % (28 %) | +147 % (20 %) | +50 % (16 %) | +89 % (16 %) | +6 % (30 %) |
+| 8 | pas de vente + durée × 2 + sans anti-épuisement + 8 positions | +203 % (26 %) | +221 % (18 %) | +46 % (13 %) | +41 % (13 %) | +4 % (25 %) |
+| 9 | pas de vente + achats × 1,5 + sans anti-épuisement | +292 % (26 %) | +135 % (13 %) | +69 % (10 %) | +65 % (13 %) | -6 % (29 %) |
+| 10 | durée × 2 + sans anti-épuisement + sans 1re cassure + 8 positions | +118 % (35 %) | +314 % (21 %) | +47 % (11 %) | +35 % (15 %) | +5 % (34 %) |
+
+Rang du bot actuel : 74 sur 96.
+
+## Ce qu'on retient
+
+- **Le bot actuel est mal réglé pour un cycle haussier** : il est classé 68e sur 96 en 4h et 74e sur 96 en 1h, jugé sur les deux cycles.
+- **Le même réglage arrive premier en 4h et en 1h** : quand BTC est haussier, **pas de vente, achats à risque × 1,5, durée maximale × 2, sans l'anti-épuisement, 8 positions**. 4h : +473 % au lieu de +115 % (2023-2025) et +241 % au lieu de +25 % (2020-2021). 1h : +277 % au lieu de +55 % et +378 % au lieu de +59 %. Pire baisse : 27 à 35 % au lieu de 6 à 21 %.
+- **Ce que les meilleurs ont en commun** : pas de vente (dans les 10 premiers des deux stratégies, sauf 2 en 1h), sans l'anti-épuisement (les grosses bougies de cassure sont des départs, pas des fins, en marché haussier), un risque plus élevé sur les achats, et souvent la durée × 2.
+- **Le prix à payer** : des baisses de 27 à 35 % pendant les cycles, et hors cycle, ces réglages font moins bien. 4h : 2022 −2 % au lieu de +18 %, n° 31-100 −36 % au lieu de +4 %. 1h : 2022 +35 % au lieu de +75 %. Ils ne s'appliquent pourtant que quand BTC est haussier : la perte vient des faux départs haussiers pendant les marchés baissiers.
+- **Un réglage plus équilibré en 4h** (5e de la liste en valeur, 4e au classement) : pas de vente + achats × 2 + durée × 2, avec +389 % et +178 % sur les deux cycles, +4 % en 2022, +65 % en 2026, +10 % sur les n° 31-100, pire baisse 33 % au plus.
+- Avec 96 réglages, le premier est en partie chanceux ; le fait qu'il soit le même en 4h et en 1h, et que les dix premiers se ressemblent, rend la direction crédible.
