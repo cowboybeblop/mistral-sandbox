@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-15 18:18 UTC** · démarré le 2026-12-13 16:00 UTC · 139 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-15 18:33 UTC** · démarré le 2026-12-13 16:00 UTC · 140 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -101,7 +101,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. NEAR · 8. DOGE · 9. HYPE · 10. TRX · 11. ENA · 12. PEPE · 13. UNI · 14. LTC · 15. TAO · 16. LINK · 17. SUI · 18. ADA · 19. AAVE · 20. ASTER · 21. MIRA · 22. PUMP · 23. TRUMP · 24. WLD · 25. BANK · 26. CFG · 27. AVAX · 28. XPL · 29. QNT · 30. INJ
+1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. NEAR · 8. DOGE · 9. HYPE · 10. TRX · 11. ENA · 12. PEPE · 13. UNI · 14. LTC · 15. TAO · 16. LINK · 17. SUI · 18. ADA · 19. AAVE · 20. ASTER · 21. MIRA · 22. CFG · 23. PUMP · 24. TRUMP · 25. WLD · 26. BANK · 27. AVAX · 28. QNT · 29. XPL · 30. INJ
 
 
-Écartées : EDEN (corrélation BTC 0.08), STRK (corrélation BTC 0.02), RWUSD (historique court), INIT (corrélation BTC 0.06), ARK (corrélation BTC 0.15), MEME (corrélation BTC 0.18), ALGO (corrélation BTC 0.03).
+Écartées : EDEN (corrélation BTC 0.08), STRK (corrélation BTC 0.02), RWUSD (historique court), ARK (corrélation BTC 0.15), INIT (corrélation BTC 0.06), MEME (corrélation BTC 0.18), ALGO (corrélation BTC 0.03).
