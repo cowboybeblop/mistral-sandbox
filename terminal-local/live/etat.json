@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 108,
+ "passages": 109,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -742,16 +742,30 @@
      "ret": -0.022120318725099584,
      "R": -0.9463808023913469,
      "frais": false
+    },
+    {
+     "sym": "ZECUSDT",
+     "rang": 4,
+     "tIn": 1797257700,
+     "side": -1,
+     "entry": 696.5,
+     "sl": 713.700053599699,
+     "stopDist": 0.02469498004264035,
+     "tOut": 1797330600,
+     "exit": 628.2,
+     "why": "durée (81 bougies)",
+     "ret": 0.09586173725771706,
+     "R": 3.8818309264552724,
+     "frais": false
     }
    ],
-   "capital": 10069.48133844379,
-   "wallet_saver": 12.222793679835085,
+   "capital": 10061.156572653957,
+   "wallet_saver": 11.390317100852153,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
    },
    "ouverts_vus": [
-    "ZECUSDT:1797257700",
     "ADAUSDT:1797265800"
    ]
   },
@@ -1135,7 +1149,7 @@
    ]
   }
  },
- "dernier": 1797330794,
+ "dernier": 1797331698,
  "financement": {},
  "sans_garde_fou": {
   "journal": [],
