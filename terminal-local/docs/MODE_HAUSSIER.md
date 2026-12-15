@@ -114,3 +114,25 @@ Rang du bot actuel : 70 sur 96.
 - Sur le cycle **2023-2025**, tout perd quand même : de −41 % à −60 %, avec des pires baisses de 54 à 70 % (le bot actuel : −60 %). Les mouvements en 15 min y sont trop petits pour les frais, même en ne prenant que des achats en marché haussier.
 - Hors cycle, c'est souvent pire que le bot actuel.
 - Les meilleurs réglages ressemblent à ceux de la 4h et de la 1h (pas de vente, risque × 2, sans l'anti-épuisement), mais ici ça ne suffit pas : le problème du 15 min reste les frais (docs/M15_GRILLE.md, docs/INVERSION.md).
+
+### 15 min sans frais (information)
+
+Classement des 96 réglages par la moyenne géométrique des deux cycles haussiers (pire baisse ≤ 35 % sur les deux). Chaque case : portefeuille (pire baisse). Les trois dernières colonnes sont pour information.
+
+| Rang | Mode haussier | Cycle haussier 2023-01 → 2025-09 | Cycle haussier 2020-10 → 2021-11 | 2022 (baissier) | 2026 | n° 31-100, 2024-01 → 2025-09 |
+|---|---|---|---|---|---|---|
+| réf. | bot actuel | +39 % (28 %) | +208 % (17 %) | +36 % (20 %) | +25 % (26 %) | -21 % (45 %) |
+| 1 | pas de vente + achats × 2 + sans anti-épuisement + sans volume minimum | +63 % (35 %) | +929 % (32 %) | -3 % (44 %) | +23 % (25 %) | -34 % (55 %) |
+| 2 | achats × 2 + sans anti-épuisement + sans volume minimum | +25 % (33 %) | +1088 % (28 %) | -13 % (46 %) | +43 % (23 %) | -47 % (59 %) |
+| 3 | pas de vente + achats × 2 + sans volume minimum + 8 positions | +100 % (31 %) | +519 % (19 %) | +34 % (24 %) | -0 % (28 %) | -31 % (57 %) |
+| 4 | achats × 2 + sans anti-épuisement + sans volume minimum + 8 positions | +24 % (35 %) | +892 % (31 %) | -19 % (44 %) | +31 % (27 %) | -65 % (69 %) |
+| 5 | pas de vente + achats × 2 + sans volume minimum | +85 % (31 %) | +510 % (19 %) | +39 % (22 %) | +4 % (27 %) | -25 % (58 %) |
+| 6 | pas de vente + achats × 1,5 + sans anti-épuisement + sans volume minimum | +62 % (34 %) | +590 % (25 %) | +8 % (37 %) | +31 % (22 %) | -21 % (49 %) |
+| 7 | pas de vente + achats × 2 | +97 % (28 %) | +462 % (20 %) | +58 % (21 %) | +6 % (28 %) | -22 % (46 %) |
+| 8 | pas de vente + achats × 1,5 + sans anti-épuisement + sans volume minimum + 8 positions | +53 % (30 %) | +583 % (32 %) | +1 % (39 %) | +17 % (29 %) | -53 % (60 %) |
+| 9 | achats × 1,5 + sans anti-épuisement + sans volume minimum | +21 % (31 %) | +668 % (23 %) | -5 % (41 %) | +49 % (22 %) | -40 % (55 %) |
+| 10 | pas de vente + achats × 2 + sans anti-épuisement + 8 positions | +41 % (30 %) | +555 % (35 %) | -7 % (42 %) | +40 % (29 %) | -53 % (58 %) |
+
+Rang du bot actuel : 48 sur 96.
+
+**Lecture.** Sans frais ni glissement (`SANS_FRAIS=1`, pour information seulement : impossible en réalité), la stratégie 15 min actuelle gagne : +39 % sur 2023-2025 (au lieu de −60 %), +208 % sur 2020-2021 (au lieu de +72 %), +25 % en 2026 (au lieu de −37 %). Les frais coûtent donc environ 100 points sur chaque cycle. Le mode haussier double ou triple encore les gains de 2020-2021 (jusqu'à +1 088 %) et monte jusqu'à +100 % sur 2023-2025 (pas de vente + achats × 2 + sans volume minimum + 8 positions). Même sans frais, les n° 31-100 restent perdants (−21 % pour le bot) et les pires baisses vont de 20 à 45 % : le 15 min est faible avant frais, et les frais le rendent perdant.
