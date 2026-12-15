@@ -141,13 +141,16 @@ function varCard(S, VV) {
 /* radar : qui est le plus proche de casser sa bande et de déclencher un trade */
 let radarAll = false;
 const coulR = d => d <= 1 ? '#ef5350' : d <= 2.5 ? '#ff9800' : d <= 4 ? '#f7c948' : '#4fc3f7';
+/* motif de refus en version courte pour la liste (le détail complet reste dans la fenêtre de la crypto) */
+const refCourt = x => /^déjà cassée/.test(x) ? '1re cassure' : /^volume trop faible/.test(x) ? 'volume faible' : /^bougie trop grande/.test(x) ? 'bougie trop grande' : /^mèche/.test(x) ? 'mèche ' + ((x.match(/\((\d+ %)/) || [])[1] || '')
+  : /^volume extrême/.test(x) ? 'volume extrême' : /^bande qui se resserre/.test(x) ? 'bande se resserre' : /^trop loin/.test(x) ? 'trop loin EMA 200' : /^cassure pas franche/.test(x) ? 'pas franche' : /^contre la tendance/.test(x) ? 'contre tendance' : /^BTC/.test(x) ? 'BTC contre' : x;
 function radarCard(S) {
   const R = S.radar || []; if (!R.length) return '';
   const libres = R.filter(r => !r.bloque && !r.dehors), vis = radarAll ? R : libres.slice(0, 8), best = libres[0], max = 6;
   const ligne = r => { const i = R.indexOf(r), d = Math.max(0, r.dist), hors = r.dehors > 0, f = Math.max(0.03, 1 - d / max), col = coulR(d), b = r.sym.replace('USDT', '');
-    const chips = [r.s > 0 ? '<span class="ok">▲ cassure par le haut (achat)</span>' : '<span class="ko">▼ cassure par le bas (vente)</span>',
-      hors ? `<span class="ko">déjà hors de la bande depuis ${r.dehors} b. : plus de signal avant un retour dans la bande</span>${r.refus ? `<span class="ko">1re clôture hors bande : ${r.refus.length ? 'refusée, ' + r.refus.join(' ; ') : r.pos ? 'prise' : 'signal valide (trade pris puis clos, ou 5 positions déjà ouvertes)'}</span>` : ''}` : r.bloque > 0 ? `<span class="ko">bloquée encore ${r.bloque} b. (déjà cassée récemment)</span>` : '',
-      r.ouvre ? '' : '<span class="ko">bande qui se resserre</span>', r.volMin && r.volR !== null ? `<span class="${r.volR >= r.volMin ? 'ok' : ''}">volume ×${r.volR.toFixed(1)} (il faut ×${r.volMin})</span>` : '', r.pos ? '<span class="ok">position ouverte</span>' : ''].join('');
+    const chips = [r.s > 0 ? '<span class="ok">▲ achat</span>' : '<span class="ko">▼ vente</span>',
+      hors ? `<span class="ko">hors bande ${r.dehors} b.</span>${r.refus ? `<span class="${r.refus.length ? 'ko' : 'ok'}">${r.refus.length ? 'refusée : ' + r.refus.map(refCourt).join(' · ') : r.pos ? 'prise' : 'signal valide'}</span>` : ''}` : r.bloque > 0 ? `<span class="ko">bloquée ${r.bloque} b.</span>` : '',
+      r.ouvre ? '' : '<span class="ko">bande se resserre</span>', r.volMin && r.volR !== null ? `<span class="${r.volR >= r.volMin ? 'ok' : ''}">vol. ×${r.volR.toFixed(1).replace('.', ',')} / ×${r.volMin}</span>` : '', r.pos ? '<span class="ok">position ouverte</span>' : ''].join('');
     return `<div class="rad ${r.bloque > 0 || hors ? 'dim' : ''} ${d <= 1 && !r.bloque && !hors ? 'hot' : ''}" onclick="voirRadar(${i})"><div class="nm"><b>${b}</b><small>n° ${r.rang} · ${px(r.prix)}</small></div>
       <div class="gauge"><i style="width:${(f * 100).toFixed(0)}%;background:${col}"></i></div><div class="d"><b style="color:${col}">${hors ? 'hors bande' : r.dist <= 0 ? 'cassée' : r.dist.toFixed(1).replace('.', ',') + ' ATR'}</b><br>${(r.pct * 100).toFixed(1).replace('.', ',')} %</div><div class="chips">${chips}</div></div>`; };
   return `<div class="card"><h2>Radar : les plus proches d'un signal</h2>
