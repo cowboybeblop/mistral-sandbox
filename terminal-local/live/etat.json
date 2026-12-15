@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 134,
+ "passages": 135,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -83,7 +83,7 @@
     "QNTUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     },
     "SUIUSDT": {
      "depuis": 1797177600,
@@ -133,7 +133,7 @@
     "AVAXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -326,7 +326,7 @@
     "QNTUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     },
     "SUIUSDT": {
      "depuis": 1797177600,
@@ -376,7 +376,7 @@
     "AVAXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -619,7 +619,7 @@
     "AVAXUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "XLMUSDT": {
      "depuis": 1797203700,
@@ -634,7 +634,7 @@
     "QNTUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     },
     "TRUMPUSDT": {
      "depuis": 1797203700,
@@ -1066,7 +1066,7 @@
     "AVAXUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "PUMPUSDT": {
      "depuis": 1797246000,
@@ -1126,7 +1126,7 @@
     "QNTUSDT": {
      "depuis": 1797314400,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     },
     "INJUSDT": {
      "depuis": 1797314400,
@@ -1177,7 +1177,7 @@
    ]
   }
  },
- "dernier": 1797354203,
+ "dernier": 1797355098,
  "financement": {},
  "sans_garde_fou": {
   "journal": [],
