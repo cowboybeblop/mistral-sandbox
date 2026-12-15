@@ -76,3 +76,13 @@ Rang du bot actuel : 74 sur 96.
 - **Le prix à payer** : des baisses de 27 à 35 % pendant les cycles, et hors cycle, ces réglages font moins bien. 4h : 2022 −2 % au lieu de +18 %, n° 31-100 −36 % au lieu de +4 %. 1h : 2022 +35 % au lieu de +75 %. Ils ne s'appliquent pourtant que quand BTC est haussier : la perte vient des faux départs haussiers pendant les marchés baissiers.
 - **Un réglage plus équilibré en 4h** (4e au classement) : pas de vente + achats × 2 + durée × 2, avec +389 % et +178 % sur les deux cycles, +4 % en 2022, +65 % en 2026, +10 % sur les n° 31-100, pire baisse 33 % au plus.
 - Avec 96 réglages, le premier est en partie chanceux ; le fait qu'il soit le même en 4h et en 1h, et que les dix premiers se ressemblent, rend la direction crédible.
+
+## Complément : le 15 min
+
+Protocole ajouté le 15/12/2026, **avant** le lancement de `TFS=15m node study/mode_haussier.js`.
+
+- Même grille et même jugement, sur la stratégie 15 min du bot (130 × 2,9, stop 2 ATR, 81 bougies au plus, volume ≥ 2 ×, sans règle de première cassure).
+- Comme le 15 min n'a pas de règle de première cassure, ce réglage de la grille est remplacé par « volume minimum gardé ou enlevé » pour les achats en haussier.
+- 2026 : bougies 15 min du top 30 téléchargées à part (depuis juin 2025).
+- Rappel : le 15 min perd partout avec les réglages actuels, à cause des frais (docs/M15_GRILLE.md).
+
