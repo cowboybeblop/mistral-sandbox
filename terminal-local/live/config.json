@@ -123,6 +123,21 @@
       "description": "Trades 4h et 1h dans un seul portefeuille de 8 places. Risque 0,67 % si la cassure arrive après ≤ 5 % de mouvement sur 7 jours, 0,33 % sinon. Échec de justesse au test 2026 ; sur 2024-2026 : +245 % contre +201 % pour la 4h seule."
     }
   ],
+  "sans_garde_fou": {
+    "nom": "Sans garde-fou (BTC)",
+    "actif_depuis": "2026-12-15T16:00:00Z",
+    "sources": [
+      "4h",
+      "1h",
+      "1h expérimentale",
+      "15m expérimental"
+    ],
+    "btc_casse_heures": 24,
+    "btc_proche_atr": 1,
+    "positions_max": 1000000,
+    "levier_max": 3,
+    "note": "Demandé le 15/12/2026, actif à partir de 17h (heure de Paris). NON VALIDÉ : dans les tests (docs/SANS_GARDE_FOU.md), sans limite de places la pire baisse monte à 45-64 % ; c'est l'utilisateur qui joue le rôle de garde-fou."
+  },
   "frais": {
     "maker": 0.0008,
     "taker": 0.001,

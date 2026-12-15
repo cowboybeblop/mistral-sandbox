@@ -84,3 +84,12 @@ Garde-fou (depuis le 14/12/2026) : le bot garde dans `etat.json` une signature d
 La « 1h d'origine » s'appelle maintenant « 1h expérimentale » (`ancien_nom` dans `config.json` : le bot reprend son état, son journal et ses trades sous le nouveau nom ; journal `journal_1h_experimentale.csv`).
 
 Règle BTC (`"filtre_btc": "moyenne"`) : une cassure n'est prise que si BTC, à la même clôture 1h, est du même côté de sa moyenne des bandes (65 × 2,9). C'est la règle E2 de `docs/CORRELATION_REGIMES.md`, la seule règle BTC qui a passé le critère sur cette stratégie. Elle ne s'applique qu'aux bougies de signal qui clôturent après `regles_depuis` (15/12/2026, 07h49 UTC) : les trades ouverts avant restent tels quels, et aucun trade passé n'est ajouté ni retiré. Sur le site, le radar indique « BTC de l'autre côté de sa moyenne (règle BTC) » quand c'est elle qui a refusé une cassure.
+
+## Mode « Sans garde-fou (BTC) » (15/12/2026)
+
+Demandé par l'utilisateur, **non validé** (docs/SANS_GARDE_FOU.md : sans limite de places, pires baisses de 45 à 64 % dans les tests). Réglages dans `config.json`, bloc `sans_garde_fou` ; actif à partir de `actif_depuis` (15/12/2026, 16h00 UTC = 17h00 à Paris) : aucun trade avant cette heure, donc rien de rétroactif.
+
+- **Quels trades** : pour chaque stratégie de `sources` (4h, 1h, 1h expérimentale, 15m expérimental), tous ses signaux, plus **toute cassure sans aucun filtre** dans le sens où BTC a clôturé au-delà de sa bande (mêmes réglages que la stratégie) dans les `btc_casse_heures` dernières heures, ou s'en approche à moins de `btc_proche_atr` ATR.
+- **Portefeuille à part** de 10 000 $, positions illimitées (`positions_max`), levier ×3 au plus (`levier_max`), risque de la stratégie d'origine, mêmes stops et sorties. Non compté dans le total du site. Journal : `journal_sans_garde_fou.csv`.
+- **Bouton « Sortir tous les trades sans garde-fou »** (onglet du site) : il ajoute l'heure du clic dans `live/commandes.json` (API GitHub, avec un jeton de l'utilisateur gardé dans son navigateur). Au passage suivant, le bot ferme toutes les positions sans garde-fou ouvertes à cette heure, au prix d'ouverture de la bougie 1 min qui suit le clic. On peut aussi ajouter l'heure à la main dans ce fichier.
+- Pour arrêter le mode : supprimer le bloc `sans_garde_fou` de `config.json`.

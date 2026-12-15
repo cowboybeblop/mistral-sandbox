@@ -56,6 +56,8 @@ async function financement(sym, t) {
     if (r.ok) { const a = ((await r.json()).data || []).filter(x => +x.fundingTime < t * 1000); if (a.length >= 3) return { f: a.slice(0, 3).reduce((s, x) => s + +(x.realizedRate || x.fundingRate), 0) / 3, src: 'OKX' }; } } catch (e) { }
   return null;
 }
+/* prix d'une crypto à l'instant T (s) : ouverture de la bougie 1 min qui commence à T ou juste après ; null hors ligne ou si indisponible */
+async function prixA(sym, T) { if (OFF['4h']) return null; try { const k = await get(`/api/v3/klines?symbol=${sym}&interval=1m&startTime=${T * 1000}&limit=1`); return k.length ? +k[0][1] : null; } catch (e) { return null; } }
 const fmtD = (t) => new Date(t * 1000).toISOString().slice(0, 16).replace('T', ' '), usd = (v) => (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('fr-FR', { maximumFractionDigits: 0 }) + ' $';
 const fmtP = (v) => v >= 1000 ? v.toFixed(1) : v >= 1 ? v.toFixed(4) : v.toPrecision(4);
 /* radar : à quelle distance (en ATR) chaque crypto suivie est-elle de déclencher un signal, sur la dernière bougie clôturée */
@@ -113,6 +115,8 @@ function tradeManuel(k, S, M, TF) {
     const k = await candles(r.sym, '4h'); if (k.length < 400) { refus.push(`${r.base} (historique court)`); continue; } const c = corrBTC(k, btc4);
     if (!(c >= CFG.correlation_min)) { refus.push(`${r.base} (corrélation BTC ${Number.isFinite(c) ? c.toFixed(2) : '?'})`); continue; } top.push(r); }
   const rangNow = new Map(top.map((r, i) => [r.sym, i + 1])), PAGE_DATA = { maj: Math.floor(NOW), debut: etat.debut, top: top.map(r => r.base), refus, strategies: [], variantes: [] }, RAP = [], SIGNAUX = {};
+  /* mode « sans garde-fou quand BTC casse » (config.json « sans_garde_fou ») : trades collectés stratégie par stratégie, portefeuille à part plus bas */
+  const SG = CFG.sans_garde_fou, SG_T = SG ? Math.floor(Date.parse(SG.actif_depuis) / 1000) : Infinity, SGF_TR = [];
   for (const S of CFG.strategies) {
     if (S.ancien_nom && !etat.strategies[S.nom] && etat.strategies[S.ancien_nom]) { etat.strategies[S.nom] = etat.strategies[S.ancien_nom]; delete etat.strategies[S.ancien_nom]; }   // renommage : on garde l'état, le journal et les trades
     const tf = S.tf, TF = TFS[tf], E = etat.strategies[S.nom] = etat.strategies[S.nom] || { debut: Math.floor(NOW / TF) * TF, suivis: {}, journal: [] };
@@ -135,6 +139,11 @@ function tradeManuel(k, S, M, TF) {
     const btcC = btc.map(x => x.close), btcMid = S.filtre_btc ? ST.bands(btcC, S.periode, S.multiplicateur).mid : null, btcIdx = new Map(btc.map((x, q) => [x.time, q]));
     const regleBtc = (t, s) => { if (!S.filtre_btc || t + TF <= E.regles.depuis) return true; const q = btcIdx.get(t); return q !== undefined && Number.isFinite(btcMid[q]) && s * (btcC[q] - btcMid[q]) > 0; };
     const radarL = [], known = new Set(E.journal.map(t => t.sym + ':' + t.tIn)), ouverts = [], prix = {}, maxB = S.duree_max || 40;
+    /* BTC a cassé sa bande (mêmes réglages que la stratégie, dans les btc_casse_heures dernières heures) ou en est à moins de btc_proche_atr ATR, dans un sens donné */
+    const SGsrc = SG && NOW >= SG_T && (SG.sources || []).includes(S.nom); let sgCasse = () => false, sgProche = () => false;
+    if (SGsrc) { const BBb = ST.bands(btcC, S.periode, S.multiplicateur), BAb = ST.atr(btc.map(x => x.high), btc.map(x => x.low), btcC, 14), brk = btcC.map((c, q) => c > BBb.up[q] ? 1 : c < BBb.lo[q] ? -1 : 0), W = Math.max(1, Math.round((SG.btc_casse_heures ?? 24) * 3600 / TF));
+      sgCasse = (sd, t) => { const j = btcIdx.get(t); if (j === undefined) return false; for (let q = Math.max(0, j - W + 1); q <= j; q++) if (brk[q] === sd) return true; return false; };
+      sgProche = (sd, t) => { const j = btcIdx.get(t); return j !== undefined && BAb[j] > 0 && sd * (btcC[j] - (sd > 0 ? BBb.up[j] : BBb.lo[j])) / BAb[j] >= -(SG.btc_proche_atr ?? 1); }; }
     for (const [sym, s] of Object.entries(E.suivis)) {
       let k; try { k = await candles(sym, tf, S.bougies || 1000); } catch (e) { continue; } if (k.length < Math.max(400, (S.periode || 0) + 300)) continue;
       prix[sym] = k[k.length - 1].close; const n = k.length, rk = s.rang || 30; if (s.jusqua === null && rangNow.has(sym)) try { radarL.push(radar(k, S, sym, rangNow.get(sym), regleBtc)); } catch (e) { }
@@ -143,7 +152,8 @@ function tradeManuel(k, S, M, TF) {
       if (S.filtre_btc) opt.accept = (q, sd) => regleBtc(k[q].time, sd);
       if (S.protection_btc && sym !== 'BTCUSDT') { opt.exitFn = ST.btcGuard(k, btc); opt.exitWhy = 'protection BTC'; }
       let midK = null; const n7 = 7 * 86400 / TF, manuels = (CFG.trades_manuels || []).filter(M => M.strategie === S.nom && M.crypto === sym).map(M => tradeManuel(k, S, M, TF)).filter(Boolean);
-      for (const t of ST.trades(k, opt).concat(manuels)) {
+      const tradesS = ST.trades(k, opt);
+      for (const t of tradesS.concat(manuels)) {
         if (t.tIn < Math.max(E.debut, s.depuis) || (s.jusqua && t.tIn >= s.jusqua)) continue;
         if (!t.manuel && t.tIn + TF <= E.regles.depuis && !known.has(sym + ':' + t.tIn) && !vusOuverts.has(sym + ':' + t.tIn)) continue;   // signal antérieur aux règles actuelles, jamais vu : ignoré
         const enCours = t.j === n - 1 && /^durée/.test(t.why) && t.j - t.i < maxB, net = t.ret - 2 * (fees.taker + slip(rk));
@@ -153,6 +163,16 @@ function tradeManuel(k, S, M, TF) {
         if (enCours) ouverts.push(Object.assign(rec, { bougies: t.j - t.i, why: 'en cours', limite: k[t.i].time + (maxB + 1) * TF,   // sortie au plus tard : clôture de la bougie i + duree_max
           objectif: (S.sortie || 'mid') === 'mid' ? (midK || (midK = ST.bands(k.map(x => x.close), S.periode, S.multiplicateur).mid))[n - 1] : null }));   // moyenne des bandes à la dernière clôture
         else if (!known.has(sym + ':' + t.tIn)) { E.journal.push(rec); known.add(sym + ':' + t.tIn); }
+      }
+      if (SGsrc) {   // les signaux du bot + toute cassure sans filtre quand BTC casse ou s'approche de sa bande dans le même sens
+        const seenI = new Set(tradesS.map(t => t.i)), raw = ST.trades(k, { period: S.periode, mult: S.multiplicateur, cost: 0, from: opt.from, exit: S.sortie || 'mid', live: true, maxBars: maxB, stopATR: S.stop_atr ?? 0.5 });
+        for (const [t, typ] of tradesS.map(t => [t, 'signal du bot']).concat(raw.filter(t => !seenI.has(t.i)).map(t => [t, null]))) {
+          if (t.tIn + TF <= SG_T || t.tIn < Math.max(E.debut, s.depuis) || (s.jusqua && t.tIn >= s.jusqua)) continue;   // rien avant l'activation : pas de trade rétroactif
+          let motif = typ; if (!motif) { const c1 = sgCasse(t.side, t.tIn), c2 = sgProche(t.side, t.tIn); if (!c1 && !c2) continue; motif = c1 ? 'BTC a cassé sa bande' : 'BTC proche de sa bande'; }
+          const net = t.ret - 2 * (fees.taker + slip(rk));
+          SGF_TR.push({ key: S.nom + ':' + sym + ':' + t.tIn, src: S.nom, tf, TF, periode: S.periode, mult0: S.multiplicateur, sym, rang: rk, tIn: t.tIn, side: t.side, entry: t.entry, sl: t.sl, stopDist: t.stopDist, tOut: t.tOut, exit: t.exit, why: t.why, ret: net, R: net / t.stopDist,
+            enCours: t.j === n - 1 && /^durée/.test(t.why) && t.j - t.i < maxB, bougies: t.j - t.i, motif, mult: (S.risque_pct ?? CFG.risque_pct) / CFG.risque_pct, prixNow: prix[sym] });
+        }
       }
     }
     E.journal.sort((a, b) => a.tIn - b.tIn); E.ouverts_vus = ouverts.map(t => t.sym + ':' + t.tIn);
@@ -210,6 +230,33 @@ function tradeManuel(k, S, M, TF) {
   if (finKo) console.log(`financement indisponible pour ${finKo} trade(s) : taille normale (× 1) en attendant`);
   PAGE_DATA.financementKo = finKo;
   if (RAPV.length) RAP.push('## Variantes en test (même signaux, autre taille de position)\n', '| Variante | Total | Résultat | Pire baisse | Trades terminés | Ouvertes | À comparer avec |', '|---|---|---|---|---|---|---|', ...RAPV, finKo ? `\nFinancement indisponible pour ${finKo} trade(s) : taille normale en attendant.\n` : '');
+  /* ---------- sans garde-fou quand BTC casse : portefeuille à part, positions illimitées, commande « tout fermer » (live/commandes.json) ---------- */
+  if (SG) {
+    const G = etat.sans_garde_fou = etat.sans_garde_fou || { journal: [], faits: [] }, knownG = new Set(G.journal.map(t => t.key));
+    let cmds = []; try { const f = path.join(DIR, 'commandes.json'); if (fs.existsSync(f)) cmds = JSON.parse(fs.readFileSync(f, 'utf8')).fermer_sans_garde_fou || []; } catch (e) { console.log('commandes.json illisible :', e.message); }
+    const cmdT = [...new Set(cmds.map(x => Math.floor(Date.parse(x) / 1000)).filter(t => Number.isFinite(t) && t >= SG_T && t <= NOW))].sort((a, b) => a - b);
+    for (const T of cmdT) { if (G.faits.includes(T)) continue;   // « tout fermer » : chaque position ouverte à l'instant T sort au prix de la minute T
+      for (const t of SGF_TR) { if (knownG.has(t.key)) continue; const tE = t.tIn + t.TF, tX = t.enCours ? Infinity : t.tOut + t.TF; if (!(tE <= T && tX > T)) continue;
+        const px = (await prixA(t.sym, T)) || t.prixNow, net = t.side * (px / t.entry - 1) - 2 * (fees.taker + slip(t.rang));
+        G.journal.push(Object.assign({}, t, { tE, tX: T, exit: px, why: 'sortie manuelle (tout fermer)', ret: net, R: net / t.stopDist, enCours: false })); knownG.add(t.key); }
+      G.faits.push(T); }
+    const ouvG = [];
+    for (const t of SGF_TR) { if (knownG.has(t.key)) continue; if (t.enCours) ouvG.push(Object.assign({}, t, { tE: t.tIn + t.TF, tX: NOW, why: 'en cours' })); else { G.journal.push(Object.assign({}, t, { tE: t.tIn + t.TF, tX: t.tOut + t.TF })); knownG.add(t.key); } }
+    G.journal.sort((a, b) => a.tE - b.tE);
+    const P = ST.portfolio([{ sym: '', tf: 'mix', market: 'spot', trades: G.journal.concat(ouvG).map(t => Object.assign({}, t, { tInC: t.tIn, tIn: t.tE, tOut: t.tX, rank: t.rang })) }],
+      { capital: CFG.capital, risk: CFG.risque_pct, maxPos: SG.positions_max ?? 1e6, lev: SG.levier_max ?? CFG.levier_max, cost: 0, ws: CFG.wallet_saver_pct / 100 });
+    const st = P.stats, fermes = P.trades.filter(t => t.why !== 'en cours'), opens = P.trades.filter(t => t.why === 'en cours');
+    const back = t => ({ sym: t.sym, tf: t.tf, periode: t.periode, mult: t.mult0, side: t.side, tIn: t.tInC, tOut: t.why === 'en cours' ? NOW : /^sortie manuelle/.test(t.why) ? t.tX : t.tX - t.TF, entry: t.entry, sl: t.sl, exit: t.exit, why: t.why,
+      R: t.R, pnl: t.pnl, prix: t.prixNow, bougies: t.bougies, motif: t.motif, src: t.src, risque: +(CFG.risque_pct * t.mult).toFixed(2) });
+    fs.writeFileSync(path.join(OUTD, 'journal_sans_garde_fou.csv'), ['entree_utc,crypto,strategie,sens,motif,prix_entree,stop,sortie_utc,prix_sortie,raison,R,risque_pct,resultat_usd'].concat(fermes.map(t => { const b = back(t);
+      return [fmtD(t.tIn), b.sym, `"${b.src}"`, b.side > 0 ? 'achat' : 'vente', `"${b.motif}"`, b.entry, b.sl.toFixed(6), fmtD(t.tOut), b.exit, `"${b.why}"`, b.R.toFixed(3), b.risque, t.pnl.toFixed(2)].join(','); })).join('\n') + '\n');
+    const curve = [{ t: Math.max(SG_T, etat.debut), v: CFG.capital, ws: 0 }].concat(P.curve.filter(p => p.time).map(p => ({ t: p.time, v: +p.value.toFixed(2), ws: +(p.ws || 0).toFixed(2) })));
+    const desc = `Quand BTC a clôturé au-delà de sa bande dans les ${SG.btc_casse_heures ?? 24} dernières heures, ou s'en approche à moins de ${SG.btc_proche_atr ?? 1} ATR (mêmes réglages de bandes que la stratégie), toute cassure d'une crypto du top dans le même sens est prise sans aucun filtre. S'y ajoutent tous les signaux des stratégies ${(SG.sources || []).join(', ')}. Positions illimitées, levier ×${SG.levier_max ?? CFG.levier_max} au plus, risque de la stratégie d'origine, mêmes stops et sorties. Aucune protection automatique : bouton « Sortir tous les trades sans garde-fou ».` + (SG.note ? ' ' + SG.note : '');
+    PAGE_DATA.sans_garde_fou = { nom: SG.nom, desc, actif: NOW >= SG_T, actif_depuis: SG_T, sources: SG.sources, stats: { total: st.capital, ws: st.ws, trading: st.trading, ret: st.ret, maxDD: st.maxDD, n: fermes.length, win: fermes.length ? fermes.filter(t => t.pnl > 0).length / fermes.length : null, avgR: fermes.length ? fermes.reduce((a, t) => a + t.R, 0) / fermes.length : null },
+      curve, ouvertes: opens.map(back), trades: fermes.slice(-80).reverse().map(back), commandes: cmds.map(x => { const T = Math.floor(Date.parse(x) / 1000); return { t: T, faite: G.faits.includes(T) }; }).filter(c => Number.isFinite(c.t)).slice(-10) };
+    RAP.push(`## ${SG.nom}\n`, NOW >= SG_T ? `${desc}\n` : `Inactif jusqu'au ${fmtD(SG_T)} UTC.\n`, '| Total | Résultat | Pire baisse | Trades terminés | Ouvertes |', '|---|---|---|---|---|', `| **${usd(st.capital)}** | ${(st.ret >= 0 ? '+' : '') + (st.ret * 100).toFixed(1)} % | ${(st.maxDD * 100).toFixed(1)} % | ${fermes.length} | ${opens.length} |\n`);
+    console.log(`[${SG.nom}] ${NOW >= SG_T ? 'actif' : 'inactif jusqu\'au ' + fmtD(SG_T) + ' UTC'} : total ${usd(st.capital)}, ${opens.length} position(s) ouverte(s), ${fermes.length} trade(s) terminé(s)`);
+  }
   etat.passages++; etat.dernier = Math.floor(NOW);
   fs.writeFileSync(F_ETAT, JSON.stringify(etat, null, 1));
   fs.writeFileSync(F_RAP, [`# Bot de trading fictif — rapport\n`, `**Dernier passage : ${fmtD(NOW)} UTC** · démarré le ${fmtD(etat.debut)} UTC · ${etat.passages} passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de ${usd(CFG.capital)} (risque ${CFG.risque_pct} %, ${CFG.positions_max} positions max, levier max ${CFG.levier_max}, wallet saver ${CFG.wallet_saver_pct} %, frais OKX).\n`,

@@ -1,0 +1,4 @@
+{
+ "_note": "Écrit par le bouton « Sortir tous les trades sans garde-fou » du tableau de bord (ou à la main) : chaque heure UTC ajoutée à la liste ferme, au prochain passage du bot, toutes les positions sans garde-fou ouvertes à cet instant, au prix de cette minute.",
+ "fermer_sans_garde_fou": []
+}
