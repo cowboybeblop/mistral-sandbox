@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 92,
+ "passages": 93,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -83,7 +83,7 @@
     "QNTUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "SUIUSDT": {
      "depuis": 1797177600,
@@ -223,7 +223,7 @@
     "INJUSDT": {
      "depuis": 1797307200,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     }
    },
    "journal": [],
@@ -316,7 +316,7 @@
     "QNTUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "SUIUSDT": {
      "depuis": 1797177600,
@@ -456,7 +456,7 @@
     "INJUSDT": {
      "depuis": 1797314400,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     }
    },
    "journal": [],
@@ -614,7 +614,7 @@
     "QNTUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "TRUMPUSDT": {
      "depuis": 1797203700,
@@ -679,7 +679,7 @@
     "INJUSDT": {
      "depuis": 1797314400,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     }
    },
    "journal": [
@@ -714,8 +714,8 @@
      "frais": false
     }
    ],
-   "capital": 10091.642863363735,
-   "wallet_saver": 14.43894617182971,
+   "capital": 10092.288930663177,
+   "wallet_saver": 14.503552901773979,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1069,12 +1069,12 @@
     "QNTUSDT": {
      "depuis": 1797314400,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "INJUSDT": {
      "depuis": 1797314400,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     }
    },
    "journal": [],
@@ -1095,6 +1095,6 @@
    ]
   }
  },
- "dernier": 1797316393,
+ "dernier": 1797317293,
  "financement": {}
 }
