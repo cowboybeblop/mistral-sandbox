@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 142,
+ "passages": 143,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -1177,7 +1177,7 @@
    ]
   }
  },
- "dernier": 1797361393,
+ "dernier": 1797362293,
  "financement": {},
  "sans_garde_fou": {
   "journal": [],
