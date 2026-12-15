@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-15 21:48 UTC** · démarré le 2026-12-13 16:00 UTC · 153 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-15 22:03 UTC** · démarré le 2026-12-13 16:00 UTC · 154 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -44,16 +44,16 @@ Bollinger 65 × 2.9 en 1h, sortie à la moyenne (40 bougies max), stop 0.5 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 242 $** | **27 $** | 10 215 $ | +2.4 % | 0.3 % | 1 | 0 % |
+| **10 264 $** | **29 $** | 10 234 $ | +2.6 % | 0.3 % | 1 | 0 % |
 
 **Positions ouvertes (4)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| ZEC | VENTE | 2026-12-14 17:00 | 688.5700 | 699.5297 | 629.1500 | 27 b. | +5.28 R · 132 $ |
-| DOGE | VENTE | 2026-12-14 17:00 | 0.04670 | 0.04733 | 0.04501 | 27 b. | +2.54 R · 63 $ |
-| SUI | VENTE | 2026-12-14 17:00 | 0.5677 | 0.5764 | 0.5412 | 27 b. | +2.89 R · 72 $ |
-| BNB | VENTE | 2026-12-14 20:00 | 439.7900 | 446.4151 | 437.8400 | 24 b. | +0.15 R · 4 $ |
+| ZEC | VENTE | 2026-12-14 17:00 | 688.5700 | 699.5297 | 627.9000 | 28 b. | +5.40 R · 135 $ |
+| DOGE | VENTE | 2026-12-14 17:00 | 0.04670 | 0.04733 | 0.04491 | 28 b. | +2.70 R · 67 $ |
+| SUI | VENTE | 2026-12-14 17:00 | 0.5677 | 0.5764 | 0.5381 | 28 b. | +3.24 R · 81 $ |
+| BNB | VENTE | 2026-12-14 20:00 | 439.7900 | 446.4151 | 436.3400 | 25 b. | +0.37 R · 9 $ |
 
 **10 derniers trades terminés**
 
