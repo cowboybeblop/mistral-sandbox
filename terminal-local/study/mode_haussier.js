@@ -33,7 +33,7 @@ for (const [tf, B] of STRATS) {
       const mid = ST.bands(k.map(x => x.close), B.period, B.mult).mid, inSet = t => t.tIn >= a && t.tIn < b && rk(sym, t.tIn) >= r0 && rk(sym, t.tIn) <= r1, cache = {};
       const gen = (anti, fresh) => ST.trades(k, { period: B.period, mult: B.mult, cost: 0, from: Math.max(300, B.period + 20), exit: 'mid', maxBars: B.maxBars, stopATR: B.stopATR, rankCache: cache,
         pre: { minBeyond20: 0.3, trend200: true, antiClimax: anti, trueBreak: true, fresh: B.alt === 'vol' ? B.fresh : fresh ? B.fresh : 0, minVolR: B.alt === 'vol' && !fresh ? 0 : B.vol } }).filter(inSet)
-        .map(t => { const q = rk(sym, t.tIn), fee = process.env.SANS_FRAIS === '1' ? 0 : 2 * (0.001 + slip(q));   // SANS_FRAIS=1 : information seulement return Object.assign({}, t, { sym, rank: q, fee, ret: t.ret - fee, R: (t.ret - fee) / t.stopDist, haus: haussierAt(t.tIn + TF) }); });
+        .map(t => { const q = rk(sym, t.tIn), fee = process.env.SANS_FRAIS === '1' ? 0 : 2 * (0.001 + slip(q)); /* SANS_FRAIS=1 : information seulement */ return Object.assign({}, t, { sym, rank: q, fee, ret: t.ret - fee, R: (t.ret - fee) / t.stopDist, haus: haussierAt(t.tIn + TF) }); });
       base.push(...gen(true, true));
       for (const [key, anti, fresh] of [['tt', true, true], ['ft', false, true], ['tf', true, false], ['ff', false, false]]) for (const t of gen(anti, fresh).filter(t => t.haus && t.side > 0)) {
         sets[key].e1.push(t); const e = sim(k, mid, t, 2 * B.maxBars), ret = e.ret - t.fee; sets[key].e2.push(Object.assign({}, t, { tOut: e.tOut, ret, R: ret / t.stopDist })); }
