@@ -117,6 +117,7 @@ function tradeManuel(k, S, M, TF) {
   const rangNow = new Map(top.map((r, i) => [r.sym, i + 1])), PAGE_DATA = { maj: Math.floor(NOW), debut: etat.debut, top: top.map(r => r.base), refus, strategies: [], variantes: [] }, RAP = [], SIGNAUX = {};
   /* mode « sans garde-fou quand BTC casse » (config.json « sans_garde_fou ») : trades collectés stratégie par stratégie, portefeuille à part plus bas */
   const SG = CFG.sans_garde_fou, SG_T = SG ? Math.floor(Date.parse(SG.actif_depuis) / 1000) : Infinity, SGF_TR = [];
+  const SG_VUS = new Set(((etat.sans_garde_fou || {}).vus || []).concat(((etat.sans_garde_fou || {}).journal || []).map(t => t.key)));   // trades sans garde-fou déjà vus
   for (const S of CFG.strategies) {
     if (S.ancien_nom && !etat.strategies[S.nom] && etat.strategies[S.ancien_nom]) { etat.strategies[S.nom] = etat.strategies[S.ancien_nom]; delete etat.strategies[S.ancien_nom]; }   // renommage : on garde l'état, le journal et les trades
     const tf = S.tf, TF = TFS[tf], E = etat.strategies[S.nom] = etat.strategies[S.nom] || { debut: Math.floor(NOW / TF) * TF, suivis: {}, journal: [] };
@@ -168,6 +169,9 @@ function tradeManuel(k, S, M, TF) {
         const seenI = new Set(tradesS.map(t => t.i)), raw = ST.trades(k, { period: S.periode, mult: S.multiplicateur, cost: 0, from: opt.from, exit: S.sortie || 'mid', live: true, maxBars: maxB, stopATR: S.stop_atr ?? 0.5 });
         for (const [t, typ] of tradesS.map(t => [t, 'signal du bot']).concat(raw.filter(t => !seenI.has(t.i)).map(t => [t, null]))) {
           if (t.tIn + TF <= SG_T || t.tIn < Math.max(E.debut, s.depuis) || (s.jusqua && t.tIn >= s.jusqua)) continue;   // rien avant l'activation : pas de trade rétroactif
+          // en direct seulement : un trade nouveau n'est pris que si sa bougie de signal vient de clôturer (moins de 20 min) ; un signal manqué
+          // (passage en retard, chaîne cassée) est perdu, jamais rattrapé après coup à un prix passé. Les trades déjà vus continuent.
+          if (!SG_VUS.has(S.nom + ':' + sym + ':' + t.tIn) && t.tIn + TF < NOW - (SG.fraicheur_min ?? 20) * 60) continue;
           let motif = typ; if (!motif) { const c1 = sgCasse(t.side, t.tIn), c2 = sgProche(t.side, t.tIn); if (!c1 && !c2) continue; motif = c1 ? 'BTC a cassé sa bande' : 'BTC proche de sa bande'; }
           const net = t.ret - 2 * (fees.taker + slip(rk));
           SGF_TR.push({ key: S.nom + ':' + sym + ':' + t.tIn, src: S.nom, tf, TF, periode: S.periode, mult0: S.multiplicateur, sym, rang: rk, tIn: t.tIn, side: t.side, entry: t.entry, sl: t.sl, stopDist: t.stopDist, tOut: t.tOut, exit: t.exit, why: t.why, ret: net, R: net / t.stopDist,
@@ -242,7 +246,7 @@ function tradeManuel(k, S, M, TF) {
       G.faits.push(T); }
     const ouvG = [];
     for (const t of SGF_TR) { if (knownG.has(t.key)) continue; if (t.enCours) ouvG.push(Object.assign({}, t, { tE: t.tIn + t.TF, tX: NOW, why: 'en cours' })); else { G.journal.push(Object.assign({}, t, { tE: t.tIn + t.TF, tX: t.tOut + t.TF })); knownG.add(t.key); } }
-    G.journal.sort((a, b) => a.tE - b.tE);
+    G.journal.sort((a, b) => a.tE - b.tE); G.vus = ouvG.map(t => t.key);   // positions ouvertes vues à ce passage (les terminées sont dans le journal)
     const P = ST.portfolio([{ sym: '', tf: 'mix', market: 'spot', trades: G.journal.concat(ouvG).map(t => Object.assign({}, t, { tInC: t.tIn, tIn: t.tE, tOut: t.tX, rank: t.rang })) }],
       { capital: CFG.capital, risk: CFG.risque_pct, maxPos: SG.positions_max ?? 1e6, lev: SG.levier_max ?? CFG.levier_max, cost: 0, ws: CFG.wallet_saver_pct / 100 });
     const st = P.stats, fermes = P.trades.filter(t => t.why !== 'en cours'), opens = P.trades.filter(t => t.why === 'en cours');
@@ -251,7 +255,7 @@ function tradeManuel(k, S, M, TF) {
     fs.writeFileSync(path.join(OUTD, 'journal_sans_garde_fou.csv'), ['entree_utc,crypto,strategie,sens,motif,prix_entree,stop,sortie_utc,prix_sortie,raison,R,risque_pct,resultat_usd'].concat(fermes.map(t => { const b = back(t);
       return [fmtD(t.tIn), b.sym, `"${b.src}"`, b.side > 0 ? 'achat' : 'vente', `"${b.motif}"`, b.entry, b.sl.toFixed(6), fmtD(t.tOut), b.exit, `"${b.why}"`, b.R.toFixed(3), b.risque, t.pnl.toFixed(2)].join(','); })).join('\n') + '\n');
     const curve = [{ t: Math.max(SG_T, etat.debut), v: CFG.capital, ws: 0 }].concat(P.curve.filter(p => p.time).map(p => ({ t: p.time, v: +p.value.toFixed(2), ws: +(p.ws || 0).toFixed(2) })));
-    const desc = `Quand BTC a clôturé au-delà de sa bande dans les ${SG.btc_casse_heures ?? 24} dernières heures, ou s'en approche à moins de ${SG.btc_proche_atr ?? 1} ATR (mêmes réglages de bandes que la stratégie), toute cassure d'une crypto du top dans le même sens est prise sans aucun filtre. S'y ajoutent tous les signaux des stratégies ${(SG.sources || []).join(', ')}. Positions illimitées, levier ×${SG.levier_max ?? CFG.levier_max} au plus, risque de la stratégie d'origine, mêmes stops et sorties. Aucune protection automatique : bouton « Sortir tous les trades sans garde-fou ».` + (SG.note ? ' ' + SG.note : '');
+    const desc = `Quand BTC a clôturé au-delà de sa bande dans les ${SG.btc_casse_heures ?? 24} dernières heures, ou s'en approche à moins de ${SG.btc_proche_atr ?? 1} ATR (mêmes réglages de bandes que la stratégie), toute cassure d'une crypto du top dans le même sens est prise sans aucun filtre. S'y ajoutent tous les signaux des stratégies ${(SG.sources || []).join(', ')}. En direct seulement : un trade n'est pris qu'au passage du bot qui suit la clôture de sa bougie de signal (moins de ${SG.fraicheur_min ?? 20} min) ; un signal manqué n'est jamais rattrapé. Positions illimitées, levier ×${SG.levier_max ?? CFG.levier_max} au plus, risque de la stratégie d'origine, mêmes stops et sorties. Aucune protection automatique : bouton « Sortir tous les trades sans garde-fou ».` + (SG.note ? ' ' + SG.note : '');
     PAGE_DATA.sans_garde_fou = { nom: SG.nom, desc, actif: NOW >= SG_T, actif_depuis: SG_T, sources: SG.sources, stats: { total: st.capital, ws: st.ws, trading: st.trading, ret: st.ret, maxDD: st.maxDD, n: fermes.length, win: fermes.length ? fermes.filter(t => t.pnl > 0).length / fermes.length : null, avgR: fermes.length ? fermes.reduce((a, t) => a + t.R, 0) / fermes.length : null },
       curve, ouvertes: opens.map(back), trades: fermes.slice(-80).reverse().map(back), commandes: cmds.map(x => { const T = Math.floor(Date.parse(x) / 1000); return { t: T, faite: G.faits.includes(T) }; }).filter(c => Number.isFinite(c.t)).slice(-10) };
     RAP.push(`## ${SG.nom}\n`, NOW >= SG_T ? `${desc}\n` : `Inactif jusqu'au ${fmtD(SG_T)} UTC.\n`, '| Total | Résultat | Pire baisse | Trades terminés | Ouvertes |', '|---|---|---|---|---|', `| **${usd(st.capital)}** | ${(st.ret >= 0 ? '+' : '') + (st.ret * 100).toFixed(1)} % | ${(st.maxDD * 100).toFixed(1)} % | ${fermes.length} | ${opens.length} |\n`);

@@ -87,7 +87,7 @@ Règle BTC (`"filtre_btc": "moyenne"`) : une cassure n'est prise que si BTC, à 
 
 ## Mode « Sans garde-fou (BTC) » (15/12/2026)
 
-Demandé par l'utilisateur, **non validé** (docs/SANS_GARDE_FOU.md : sans limite de places, pires baisses de 45 à 64 % dans les tests). Réglages dans `config.json`, bloc `sans_garde_fou` ; actif à partir de `actif_depuis` (15/12/2026, 16h00 UTC = 17h00 à Paris) : aucun trade avant cette heure, donc rien de rétroactif.
+Demandé par l'utilisateur, **non validé** (docs/SANS_GARDE_FOU.md : sans limite de places, pires baisses de 45 à 64 % dans les tests). Réglages dans `config.json`, bloc `sans_garde_fou` ; actif à partir de `actif_depuis` (mis en direct le 15/12/2026 au matin, à la demande). **En direct seulement** : un trade n'est pris qu'au passage du bot qui suit la clôture de sa bougie de signal (moins de `fraicheur_min` = 20 minutes). Un signal manqué (passage en retard, chaîne de passages cassée) est perdu, jamais rattrapé à un prix passé. Les positions déjà ouvertes continuent d'être suivies normalement.
 
 - **Quels trades** : pour chaque stratégie de `sources` (4h, 1h, 1h expérimentale, 15m expérimental), tous ses signaux, plus **toute cassure sans aucun filtre** dans le sens où BTC a clôturé au-delà de sa bande (mêmes réglages que la stratégie) dans les `btc_casse_heures` dernières heures, ou s'en approche à moins de `btc_proche_atr` ATR.
 - **Portefeuille à part** de 10 000 $, positions illimitées (`positions_max`), levier ×3 au plus (`levier_max`), risque de la stratégie d'origine, mêmes stops et sorties. Non compté dans le total du site. Journal : `journal_sans_garde_fou.csv`.

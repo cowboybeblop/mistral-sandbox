@@ -125,7 +125,7 @@
   ],
   "sans_garde_fou": {
     "nom": "Sans garde-fou (BTC)",
-    "actif_depuis": "2026-12-15T16:00:00Z",
+    "actif_depuis": "2026-12-15T09:28:31Z",
     "sources": [
       "4h",
       "1h",
@@ -136,7 +136,8 @@
     "btc_proche_atr": 1,
     "positions_max": 1000000,
     "levier_max": 3,
-    "note": "Demandé le 15/12/2026, actif à partir de 17h (heure de Paris). NON VALIDÉ : dans les tests (docs/SANS_GARDE_FOU.md), sans limite de places la pire baisse monte à 45-64 % ; c'est l'utilisateur qui joue le rôle de garde-fou."
+    "note": "Demandé le 15/12/2026, en direct depuis le 15/12/2026 à 10h28 (heure de Paris). NON VALIDÉ : dans les tests (docs/SANS_GARDE_FOU.md), sans limite de places la pire baisse monte à 45-64 % ; c'est l'utilisateur qui joue le rôle de garde-fou.",
+    "fraicheur_min": 20
   },
   "frais": {
     "maker": 0.0008,
