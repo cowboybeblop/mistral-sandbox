@@ -1,2 +1,3 @@
 entree_utc,crypto,sens,prix_entree,stop,sortie_utc,prix_sortie,raison,R,resultat_usd,pris_en_portefeuille
 2026-12-14 06:00,LINKUSDT,achat,7.34,7.225204,2026-12-14 08:30,7.22520377842301,"stop",-1.166,-29.16,oui
+2026-12-14 13:45,HYPEUSDT,achat,62.75,61.283307,2026-12-14 20:30,61.5,"retour à la moyenne des bandes",-0.946,-23.59,oui
