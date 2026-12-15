@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 117,
+ "passages": 118,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -1144,9 +1144,25 @@
      "rang": 26
     }
    },
-   "journal": [],
-   "capital": 10337.297882002027,
-   "wallet_saver": 33.72978820020282,
+   "journal": [
+    {
+     "sym": "WLDUSDT",
+     "rang": 22,
+     "tIn": 1797292800,
+     "side": -1,
+     "entry": 0.1939,
+     "sl": 0.19892293664019822,
+     "stopDist": 0.02590477895924824,
+     "tOut": 1797336000,
+     "exit": 0.19892293664019822,
+     "why": "stop",
+     "ret": -0.02850477895924814,
+     "R": -1.1003675809814883,
+     "frais": true
+    }
+   ],
+   "capital": 10227.20323642457,
+   "wallet_saver": 22.72032364245676,
    "regles": {
     "sig": "[65,2.9,40,0.5,null,true,0,true,25,0,false,null,\"filtre_btc:moyenne\"]",
     "depuis": 1797320994
@@ -1155,14 +1171,13 @@
     "ZECUSDT:1797267600",
     "BNBUSDT:1797278400",
     "DOGEUSDT:1797267600",
-    "WLDUSDT:1797292800",
     "SUIUSDT:1797267600",
     "LINKUSDT:1797267600",
     "GRAMUSDT:1797285600"
    ]
   }
  },
- "dernier": 1797338896,
+ "dernier": 1797339795,
  "financement": {},
  "sans_garde_fou": {
   "journal": [],
