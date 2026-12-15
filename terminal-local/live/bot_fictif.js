@@ -131,7 +131,7 @@ function tradeManuel(k, S, M, TF) {
       const opt = { period: S.periode, mult: S.multiplicateur, cost: 0, from: Math.max(300, (S.periode || 0) + 20), exit: S.sortie || 'mid', live: true, maxBars: maxB, stopATR: S.stop_atr ?? 0.5,
         pre: { minBeyond20: 0.3, trend200: true, antiClimax: !!S.anti_epuisement, climaxVol: S.volume_max_epuisement, trueBreak: !!S.vraie_cassure, fresh: S.premiere_cassure || 0, minVolR: S.volume_min || 0 } };
       if (S.protection_btc && sym !== 'BTCUSDT') { opt.exitFn = ST.btcGuard(k, btc); opt.exitWhy = 'protection BTC'; }
-      const n7 = 7 * 86400 / TF, manuels = (CFG.trades_manuels || []).filter(M => M.strategie === S.nom && M.crypto === sym).map(M => tradeManuel(k, S, M, TF)).filter(Boolean);
+      let midK = null; const n7 = 7 * 86400 / TF, manuels = (CFG.trades_manuels || []).filter(M => M.strategie === S.nom && M.crypto === sym).map(M => tradeManuel(k, S, M, TF)).filter(Boolean);
       for (const t of ST.trades(k, opt).concat(manuels)) {
         if (t.tIn < Math.max(E.debut, s.depuis) || (s.jusqua && t.tIn >= s.jusqua)) continue;
         if (!t.manuel && t.tIn + TF <= E.regles.depuis && !known.has(sym + ':' + t.tIn) && !vusOuverts.has(sym + ':' + t.tIn)) continue;   // signal antérieur aux règles actuelles, jamais vu : ignoré
@@ -139,7 +139,8 @@ function tradeManuel(k, S, M, TF) {
         const frais = t.i > n7 ? t.side * (k[t.i - 1].close / k[t.i - 1 - n7].close - 1) * 100 <= 5 : null;
         const rec = { sym, rang: rk, tIn: t.tIn, side: t.side, entry: t.entry, sl: t.sl, stopDist: t.stopDist, tOut: t.tOut, exit: t.exit, why: t.manuel ? t.why + ' (trade manuel)' : t.why, ret: net, R: net / t.stopDist, frais };
         if (t.manuel) rec.manuel = true;
-        if (enCours) ouverts.push(Object.assign(rec, { bougies: t.j - t.i, why: 'en cours' }));
+        if (enCours) ouverts.push(Object.assign(rec, { bougies: t.j - t.i, why: 'en cours', limite: k[t.i].time + (maxB + 1) * TF,   // sortie au plus tard : clôture de la bougie i + duree_max
+          objectif: (S.sortie || 'mid') === 'mid' ? (midK || (midK = ST.bands(k.map(x => x.close), S.periode, S.multiplicateur).mid))[n - 1] : null }));   // moyenne des bandes à la dernière clôture
         else if (!known.has(sym + ':' + t.tIn)) { E.journal.push(rec); known.add(sym + ':' + t.tIn); }
       }
     }
@@ -162,7 +163,7 @@ function tradeManuel(k, S, M, TF) {
     /* données du tableau de bord */
     const curve = [{ t: E.debut, v: CFG.capital, ws: 0 }].concat(P.curve.filter(p => p.time).map(p => ({ t: p.time, v: +p.value.toFixed(2), ws: +(p.ws || 0).toFixed(2) })));
     PAGE_DATA.strategies.push({ nom: S.nom, tf, desc: descX, periode: S.periode, mult: S.multiplicateur, debut: E.debut, stats: { total: st.capital, ws: st.ws, trading: st.trading, ret: st.ret, maxDD: st.maxDD, n: fermes.length, win: fermes.length ? fermes.filter(t => t.pnl > 0).length / fermes.length : null, avgR: fermes.length ? fermes.reduce((a, t) => a + t.R, 0) / fermes.length : null },
-      curve, ouvertes: opens.map(t => ({ sym: t.sym, side: t.side, tIn: t.tIn, entry: t.entry, sl: t.sl, prix: prix[t.sym], R: t.R, pnl: t.pnl, bougies: t.bougies, manuel: t.manuel || undefined })),
+      curve, ouvertes: opens.map(t => ({ sym: t.sym, side: t.side, tIn: t.tIn, entry: t.entry, sl: t.sl, prix: prix[t.sym], R: t.R, pnl: t.pnl, bougies: t.bougies, manuel: t.manuel || undefined, objectif: t.objectif, limite: t.limite })),
       trades: fermes.slice(-60).reverse().map(t => ({ sym: t.sym, side: t.side, tIn: t.tIn, tOut: t.tOut, entry: t.entry, sl: t.sl, exit: t.exit, why: t.why, R: t.R, pnl: t.pnl, manuel: t.manuel || undefined })), ignores: ouverts.length - opens.length,
       radar: radarL.map(r => Object.assign(r, { pos: opens.some(o => o.sym === r.sym) })).sort((a, b) => (a.bloque !== 0 || a.dehors > 0) - (b.bloque !== 0 || b.dehors > 0) || a.dist - b.dist) });
     console.log(`[${S.nom}] passage ${fmtD(NOW)} : total ${usd(st.capital)} (WS ${usd(st.ws)}), ${opens.length} position(s) ouverte(s), ${fermes.length} trade(s) terminé(s)`);
