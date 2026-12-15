@@ -58,7 +58,7 @@ BOT_DONNEES=<dossier de CSV SYMBOLE-4h.csv> BOT_MAINTENANT=2026-11-30T00:07:00Z 
 
 Ajoutée à la demande, pour animer le tableau de bord. C'est le meilleur des 54 réglages 15 min de la cassure de Bollinger (130 × 2,9, stop 2 ATR, volume ≥ 2×), mais **aucun réglage ne gagne** une fois les frais payés : à 0,75 % de risque, il fait −36 % sur 2024-2025 et −37 % en 2026 (`docs/M15_BOT_EXPERIMENTAL.md`). Il tourne donc avec un risque réduit à **0,25 % par trade** (`risque_pct` dans sa ligne de `config.json`), dans son propre portefeuille de 10 000 $. Pour le retirer : supprimer sa ligne dans `strategies`.
 
-## Stratégie « 1h d'origine »
+## Stratégie « 1h expérimentale » (anciennement « 1h d'origine »)
 
 Ajoutée le 14/12/2026 à la demande : la cassure de Bollinger avec **sa propre fenêtre 1h** (65 × 2,9, soit 2,7 jours, mêmes filtres que la 4h, stop 0,5 ATR, 40 bougies au plus). La stratégie 1h principale (260 × 2,9) couvre 11 jours, comme la 4h : 30 % de ses trades sont des cassures que la 4h prend aussi, et ce sont eux qui font l'essentiel de son gain. La « 1h d'origine » trade beaucoup plus, mais elle était à environ 0 R par trade dans les tests (`docs/TEST_1H.md`). Elle tourne donc à **0,25 % de risque**, dans son propre portefeuille. Pour la retirer : supprimer sa ligne dans `strategies`.
 
@@ -78,3 +78,9 @@ Garde-fou (depuis le 14/12/2026) : le bot garde dans `etat.json` une signature d
 `trades_manuels` dans `config.json` permet d'ouvrir un trade à la main dans le portefeuille d'une stratégie : `strategie` (son nom), `crypto`, `sens` (achat ou vente), `demande` (date ISO de la demande). Pour éviter toute triche, l'entrée se fait à la **clôture de la 1re bougie qui se termine après la demande**, jamais à un prix passé. Ensuite, le trade suit les règles de la stratégie : stop de l'autre côté de la bougie d'entrée + `stop_atr` ATR, sortie à la clôture de l'autre côté de la moyenne des bandes, `duree_max` bougies au plus. Il est marqué « manuel » sur le site et « (trade manuel) » dans le journal. Il compte dans le résultat de la stratégie.
 
 - 14/12/2026 : vente ZEC dans la « 1h d'origine », à la demande. La 1re clôture sous la bande (16h-17h UTC, 690,58) avait été refusée pour une mèche de 32 % (maximum 30 %).
+
+## 1h expérimentale : renommage et règle BTC (15/12/2026)
+
+La « 1h d'origine » s'appelle maintenant « 1h expérimentale » (`ancien_nom` dans `config.json` : le bot reprend son état, son journal et ses trades sous le nouveau nom ; journal `journal_1h_experimentale.csv`).
+
+Règle BTC (`"filtre_btc": "moyenne"`) : une cassure n'est prise que si BTC, à la même clôture 1h, est du même côté de sa moyenne des bandes (65 × 2,9). C'est la règle E2 de `docs/CORRELATION_REGIMES.md`, la seule règle BTC qui a passé le critère sur cette stratégie. Elle ne s'applique qu'aux bougies de signal qui clôturent après `regles_depuis` (15/12/2026, 07h49 UTC) : les trades ouverts avant restent tels quels, et aucun trade passé n'est ajouté ni retiré. Sur le site, le radar indique « BTC de l'autre côté de sa moyenne (règle BTC) » quand c'est elle qui a refusé une cassure.

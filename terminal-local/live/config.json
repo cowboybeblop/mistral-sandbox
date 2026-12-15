@@ -43,7 +43,9 @@
       "protection_btc": false
     },
     {
-      "nom": "1h d'origine",
+      "nom": "1h expérimentale",
+      "ancien_nom": "1h d'origine",
+      "filtre_btc": "moyenne",
       "tf": "1h",
       "periode": 65,
       "multiplicateur": 2.9,
@@ -55,9 +57,9 @@
       "volume_min": 0,
       "protection_btc": false,
       "risque_pct": 0.25,
-      "note": "EXPÉRIMENTALE : la cassure de Bollinger avec sa propre fenêtre 1h (65 bougies = 2,7 jours), au lieu de la fenêtre de 11 jours de la stratégie 1h (260 × 2,9), qui reprend en partie les cassures de la 4h. Testée dans docs/TEST_1H.md : +0,03 R par trade avant juillet 2024, +0,00 R jusqu'à fin 2025, −0,04 R en 2026, portefeuille −49 % depuis juillet 2024 à 0,75 % de risque. Suivie en direct avec un risque réduit. Depuis le 14/12/2026, sans la limite « volume > 4 × la moyenne » de l'anti-épuisement (demande de l'utilisateur). Effet vérifié sur ce réglage, à 0,75 % de risque : R par trade +0,08 → +0,09 (2020-2023), +0,00 → +0,00 (2024-2025), −0,07 → −0,06 (2026), +0,11 → +0,10 (n° 31-100), environ 5 à 10 % de trades en plus ; portefeuille meilleur en 2020-2023 (+101 % au lieu de +61 %) et en 2026 (+2 % au lieu de −4 %), moins bon en 2024-2025 (−21 % au lieu de −18 %) et sur les n° 31-100 (−33 % au lieu de −23 %) : à peu près neutre",
+      "note": "EXPÉRIMENTALE (anciennement « 1h d'origine ») : la cassure de Bollinger avec sa propre fenêtre 1h (65 bougies = 2,7 jours), au lieu de la fenêtre de 11 jours de la stratégie 1h (260 × 2,9). Sans la limite « volume > 4 × la moyenne » de l'anti-épuisement depuis le 14/12/2026. Depuis le 15/12/2026, règle BTC : une cassure n'est prise que si BTC est du même côté de sa moyenne des bandes 1h (65 × 2,9) à la même clôture (docs/CORRELATION_REGIMES.md, règle E2 : R par trade +0,01 / −0,04 / +0,13 au lieu de +0,00 / −0,06 / +0,10 sur 2024-2025 / 2026 / n° 31-100). Les trades ouverts avant cette règle restent tels quels. Suivie en direct avec un risque réduit",
       "volume_max_epuisement": 0,
-      "regles_depuis": "2026-12-14T16:47:21Z"
+      "regles_depuis": "2026-12-15T07:49:54Z"
     },
     {
       "nom": "15m expérimental",
@@ -78,7 +80,7 @@
   ],
   "trades_manuels": [
     {
-      "strategie": "1h d'origine",
+      "strategie": "1h expérimentale",
       "crypto": "ZECUSDT",
       "sens": "vente",
       "demande": "2026-12-14T17:10:00Z",

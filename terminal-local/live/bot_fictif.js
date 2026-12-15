@@ -59,7 +59,7 @@ async function financement(sym, t) {
 const fmtD = (t) => new Date(t * 1000).toISOString().slice(0, 16).replace('T', ' '), usd = (v) => (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('fr-FR', { maximumFractionDigits: 0 }) + ' $';
 const fmtP = (v) => v >= 1000 ? v.toFixed(1) : v >= 1 ? v.toFixed(4) : v.toPrecision(4);
 /* radar : à quelle distance (en ATR) chaque crypto suivie est-elle de déclencher un signal, sur la dernière bougie clôturée */
-function radar(k, S, sym, rang) {
+function radar(k, S, sym, rang, regleBtc) {
   const c = k.map(x => x.close), n = c.length, i = n - 1, A = ST.atr(k.map(x => x.high), k.map(x => x.low), c, 14), B = ST.bands(c, S.periode, S.multiplicateur), B20 = ST.bands(c, 20, 2);
   let e = c[0]; const k2 = 2 / 201; for (let q = 1; q < n; q++) e += k2 * (c[q] - e);
   const s = c[i] >= e ? 1 : -1, band = s > 0 ? B.up[i] : B.lo[i], seuil = s > 0 ? Math.max(band, B20.up[i] + 0.3 * A[i]) : Math.min(band, B20.lo[i] - 0.3 * A[i]);
@@ -70,11 +70,11 @@ function radar(k, S, sym, rang) {
   let dehors = 0; while (dehors < i && (s > 0 ? c[i - dehors] > B.up[i - dehors] : c[i - dehors] < B.lo[i - dehors])) dehors++;
   return { sym, rang, s, prix: c[i], seuil, dist: s * (seuil - c[i]) / A[i], pct: s * (seuil - c[i]) / c[i],
     bloque: N && last >= 0 ? (last === i ? -1 : last + N - i) : 0, ouvre: s * (band - band5) >= 0, volR: avg > 0 ? vol[i] / avg : null, volMin: S.volume_min || 0, dehors,
-    refus: dehors > 0 ? refusCassure(k, S, i - dehors + 1, s, { A, B, B20, c, vol }) : null };
+    refus: dehors > 0 ? refusCassure(k, S, i - dehors + 1, s, { A, B, B20, c, vol, regleBtc }) : null };
 }
 /* pourquoi la 1re clôture hors bande (bougie j) n'a pas donné de signal : mêmes filtres que le moteur (app/strat_engine.js), dans le même ordre d'idée.
    Liste vide = signal valide (trade pris, ou ignoré parce que 5 positions étaient déjà ouvertes). */
-function refusCassure(k, S, j, s, { A, B, B20, c, vol }) {
+function refusCassure(k, S, j, s, { A, B, B20, c, vol, regleBtc }) {
   const R = [], a = A[j], f = (x, d = 1) => x.toFixed(d).replace('.', ','), N = S.premiere_cassure || 0;
   let e = c[0]; const k2 = 2 / 201; for (let q = 1; q <= j; q++) e += k2 * (c[q] - e);
   if (N) for (let q = Math.max(1, j - N); q < j; q++) if (s > 0 ? c[q] > B.up[q] : c[q] < B.lo[q]) { R.push(`déjà cassée il y a ${j - q} bougies (règle de première cassure)`); break; }
@@ -86,6 +86,7 @@ function refusCassure(k, S, j, s, { A, B, B20, c, vol }) {
     if (!(s * (c[j] - e) / a < 10)) R.push(`trop loin de l'EMA 200 (${f(s * (c[j] - e) / a)} ATR, maximum 10)`); }
   if (!(s * (c[j] - (s > 0 ? B20.up[j] : B20.lo[j])) / a >= 0.3)) R.push(`cassure pas franche (${f(s * (c[j] - (s > 0 ? B20.up[j] : B20.lo[j])) / a, 2)} ATR au-delà de la bande 20 × 2, il faut 0,3)`);
   if (!(s * (c[j] - e) > 0)) R.push('contre la tendance (EMA 200)');
+  if (regleBtc && !regleBtc(k[j].time, s)) R.push(`BTC de l'autre côté de sa moyenne (règle BTC)`);
   return R;
 }
 /* trade manuel (config.json → trades_manuels) : entrée à la clôture de la 1re bougie qui se termine APRÈS la demande (pas d'entrée
@@ -113,6 +114,7 @@ function tradeManuel(k, S, M, TF) {
     if (!(c >= CFG.correlation_min)) { refus.push(`${r.base} (corrélation BTC ${Number.isFinite(c) ? c.toFixed(2) : '?'})`); continue; } top.push(r); }
   const rangNow = new Map(top.map((r, i) => [r.sym, i + 1])), PAGE_DATA = { maj: Math.floor(NOW), debut: etat.debut, top: top.map(r => r.base), refus, strategies: [], variantes: [] }, RAP = [], SIGNAUX = {};
   for (const S of CFG.strategies) {
+    if (S.ancien_nom && !etat.strategies[S.nom] && etat.strategies[S.ancien_nom]) { etat.strategies[S.nom] = etat.strategies[S.ancien_nom]; delete etat.strategies[S.ancien_nom]; }   // renommage : on garde l'état, le journal et les trades
     const tf = S.tf, TF = TFS[tf], E = etat.strategies[S.nom] = etat.strategies[S.nom] || { debut: Math.floor(NOW / TF) * TF, suivis: {}, journal: [] };
     for (const [i, r] of top.entries()) { const s = E.suivis[r.sym]; if (!s) E.suivis[r.sym] = { depuis: Math.floor(NOW / TF) * TF, jusqua: null, rang: i + 1 }; else { s.jusqua = null; s.rang = i + 1; } }
     for (const [sym, s] of Object.entries(E.suivis)) if (!rangNow.has(sym) && s.jusqua === null) s.jusqua = Math.floor(NOW / TF) * TF;
@@ -120,16 +122,25 @@ function tradeManuel(k, S, M, TF) {
        s'appliquent n'est prise que si le bot l'avait déjà vue (dans le journal, ou ouverte au passage précédent). Sinon, changer une règle
        en regardant des graphiques ferait apparaître après coup des trades sur des cassures déjà connues. La signature des règles est
        suivie dans etat.json ; regles_depuis (config.json) donne la date d'effet d'un changement fait avant ce garde-fou. */
-    const sig = JSON.stringify(['periode', 'multiplicateur', 'duree_max', 'stop_atr', 'sortie', 'anti_epuisement', 'volume_max_epuisement', 'vraie_cassure', 'premiere_cassure', 'volume_min', 'protection_btc', 'bougies'].map(x => S[x] ?? null));
-    if (!E.regles) E.regles = { sig, depuis: S.regles_depuis ? Math.floor(Date.parse(S.regles_depuis) / 1000) : E.debut };
-    else if (E.regles.sig !== sig) E.regles = { sig, depuis: Math.floor(NOW) };
+    const sigA = ['periode', 'multiplicateur', 'duree_max', 'stop_atr', 'sortie', 'anti_epuisement', 'volume_max_epuisement', 'vraie_cassure', 'premiere_cassure', 'volume_min', 'protection_btc', 'bougies'].map(x => S[x] ?? null);
+    if (S.filtre_btc) sigA.push('filtre_btc:' + S.filtre_btc);   // ajouté seulement s'il existe : la signature des autres stratégies ne change pas
+    const sig = JSON.stringify(sigA), tReg = S.regles_depuis ? Math.floor(Date.parse(S.regles_depuis) / 1000) : null;
+    if (!E.regles) E.regles = { sig, depuis: tReg ?? E.debut };
+    else if (E.regles.sig !== sig) E.regles = { sig, depuis: tReg && tReg > E.regles.depuis && tReg <= NOW ? tReg : Math.floor(NOW) };   // date d'effet = regles_depuis (heure du changement) si indiquée
     const vusOuverts = new Set(E.ouverts_vus || []);
-    const radarL = [], btc = await candles('BTCUSDT', tf), known = new Set(E.journal.map(t => t.sym + ':' + t.tIn)), ouverts = [], prix = {}, maxB = S.duree_max || 40;
+    const btc = await candles('BTCUSDT', tf);
+    /* filtre_btc = 'moyenne' : une cassure n'est prise que si BTC, à la même clôture, est du même côté de sa moyenne des bandes (mêmes réglages
+       que la stratégie). docs/CORRELATION_REGIMES.md, règle E2. Seulement pour les signaux qui clôturent après la mise en place de la règle :
+       les trades plus anciens restent tels quels. */
+    const btcC = btc.map(x => x.close), btcMid = S.filtre_btc ? ST.bands(btcC, S.periode, S.multiplicateur).mid : null, btcIdx = new Map(btc.map((x, q) => [x.time, q]));
+    const regleBtc = (t, s) => { if (!S.filtre_btc || t + TF <= E.regles.depuis) return true; const q = btcIdx.get(t); return q !== undefined && Number.isFinite(btcMid[q]) && s * (btcC[q] - btcMid[q]) > 0; };
+    const radarL = [], known = new Set(E.journal.map(t => t.sym + ':' + t.tIn)), ouverts = [], prix = {}, maxB = S.duree_max || 40;
     for (const [sym, s] of Object.entries(E.suivis)) {
       let k; try { k = await candles(sym, tf, S.bougies || 1000); } catch (e) { continue; } if (k.length < Math.max(400, (S.periode || 0) + 300)) continue;
-      prix[sym] = k[k.length - 1].close; const n = k.length, rk = s.rang || 30; if (s.jusqua === null && rangNow.has(sym)) try { radarL.push(radar(k, S, sym, rangNow.get(sym))); } catch (e) { }
+      prix[sym] = k[k.length - 1].close; const n = k.length, rk = s.rang || 30; if (s.jusqua === null && rangNow.has(sym)) try { radarL.push(radar(k, S, sym, rangNow.get(sym), regleBtc)); } catch (e) { }
       const opt = { period: S.periode, mult: S.multiplicateur, cost: 0, from: Math.max(300, (S.periode || 0) + 20), exit: S.sortie || 'mid', live: true, maxBars: maxB, stopATR: S.stop_atr ?? 0.5,
         pre: { minBeyond20: 0.3, trend200: true, antiClimax: !!S.anti_epuisement, climaxVol: S.volume_max_epuisement, trueBreak: !!S.vraie_cassure, fresh: S.premiere_cassure || 0, minVolR: S.volume_min || 0 } };
+      if (S.filtre_btc) opt.accept = (q, sd) => regleBtc(k[q].time, sd);
       if (S.protection_btc && sym !== 'BTCUSDT') { opt.exitFn = ST.btcGuard(k, btc); opt.exitWhy = 'protection BTC'; }
       let midK = null; const n7 = 7 * 86400 / TF, manuels = (CFG.trades_manuels || []).filter(M => M.strategie === S.nom && M.crypto === sym).map(M => tradeManuel(k, S, M, TF)).filter(Boolean);
       for (const t of ST.trades(k, opt).concat(manuels)) {
@@ -152,7 +163,7 @@ function tradeManuel(k, S, M, TF) {
     E.capital = st.capital; E.wallet_saver = st.ws;
     fs.writeFileSync(path.join(OUTD, `journal_${S.nom.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').toLowerCase()}.csv`), ['entree_utc,crypto,sens,prix_entree,stop,sortie_utc,prix_sortie,raison,R,resultat_usd,pris_en_portefeuille'].concat(E.journal.map(t => { const p = P.trades.find(x => x.sym === t.sym && x.tIn === t.tIn);
       return [fmtD(t.tIn), t.sym, t.side > 0 ? 'achat' : 'vente', t.entry, t.sl.toFixed(6), fmtD(t.tOut), t.exit, `"${t.why}"`, t.R.toFixed(3), p ? p.pnl.toFixed(2) : '', pris.has(t.sym + ':' + t.tIn) ? 'oui' : 'non (positions max)'].join(','); })).join('\n') + '\n');
-    const desc = `Bollinger ${S.periode} × ${S.multiplicateur} en ${tf}, ${S.sortie === 'bandClose' ? 'stop sur la bande opposée et sortie à la clôture au-delà de la bande opposée' : 'sortie à la moyenne'} (${maxB} bougies max)${S.sortie === 'bandClose' ? '' : `, stop ${S.stop_atr ?? 0.5} ATR`}, filtres cassure franche${S.anti_epuisement ? (S.volume_max_epuisement === 0 ? ', anti-épuisement sans limite de volume' : ', anti-épuisement') : ''}${S.vraie_cassure ? ', vraie cassure' : ''}${S.premiere_cassure ? `, première cassure (${S.premiere_cassure} b.)` : ''}${S.volume_min ? `, volume ≥ ${S.volume_min} ×` : ''}${S.protection_btc ? ', protection BTC' : ''}`;
+    const desc = `Bollinger ${S.periode} × ${S.multiplicateur} en ${tf}, ${S.sortie === 'bandClose' ? 'stop sur la bande opposée et sortie à la clôture au-delà de la bande opposée' : 'sortie à la moyenne'} (${maxB} bougies max)${S.sortie === 'bandClose' ? '' : `, stop ${S.stop_atr ?? 0.5} ATR`}, filtres cassure franche${S.anti_epuisement ? (S.volume_max_epuisement === 0 ? ', anti-épuisement sans limite de volume' : ', anti-épuisement') : ''}${S.vraie_cassure ? ', vraie cassure' : ''}${S.premiere_cassure ? `, première cassure (${S.premiere_cassure} b.)` : ''}${S.volume_min ? `, volume ≥ ${S.volume_min} ×` : ''}${S.protection_btc ? ', protection BTC' : ''}${S.filtre_btc ? ', BTC du même côté de sa moyenne' : ''}`;
     const descX = desc + (S.risque_pct != null && S.risque_pct !== CFG.risque_pct ? `, risque ${S.risque_pct} % par trade` : '') + (S.note ? `. ${S.note}` : '');
     RAP.push(`## Stratégie ${S.nom}\n`, `${descX}.\n`, '| Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |', '|---|---|---|---|---|---|---|',
       `| **${usd(st.capital)}** | **${usd(st.ws)}** | ${usd(st.trading)} | ${(st.ret >= 0 ? '+' : '') + (st.ret * 100).toFixed(1)} % | ${(st.maxDD * 100).toFixed(1)} % | ${fermes.length} | ${fermes.length ? (fermes.filter(t => t.pnl > 0).length / fermes.length * 100).toFixed(0) + ' %' : '—'} |\n`,
