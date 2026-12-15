@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-15 17:48 UTC** · démarré le 2026-12-13 16:00 UTC · 137 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-15 18:03 UTC** · démarré le 2026-12-13 16:00 UTC · 138 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -44,17 +44,17 @@ Bollinger 65 × 2.9 en 1h, sortie à la moyenne (40 bougies max), stop 0.5 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 379 $** | **38 $** | 10 341 $ | +3.8 % | 0.0 % | 0 | — |
+| **10 385 $** | **39 $** | 10 347 $ | +3.9 % | 0.0 % | 0 | — |
 
 **Positions ouvertes (5)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| ZEC | VENTE | 2026-12-14 17:00 | 688.5700 | 699.5297 | 612.1000 | 23 b. | +6.84 R · 171 $ |
-| DOGE | VENTE | 2026-12-14 17:00 | 0.04670 | 0.04733 | 0.04465 | 23 b. | +3.11 R · 78 $ |
-| LINK | VENTE | 2026-12-14 17:00 | 7.0640 | 7.1748 | 6.9450 | 23 b. | +0.91 R · 23 $ |
-| SUI | VENTE | 2026-12-14 17:00 | 0.5677 | 0.5764 | 0.5384 | 23 b. | +3.21 R · 80 $ |
-| BNB | VENTE | 2026-12-14 20:00 | 439.7900 | 446.4151 | 431.6200 | 20 b. | +1.09 R · 27 $ |
+| ZEC | VENTE | 2026-12-14 17:00 | 688.5700 | 699.5297 | 608.0800 | 24 b. | +7.21 R · 180 $ |
+| DOGE | VENTE | 2026-12-14 17:00 | 0.04670 | 0.04733 | 0.04455 | 24 b. | +3.27 R · 82 $ |
+| LINK | VENTE | 2026-12-14 17:00 | 7.0640 | 7.1748 | 6.9700 | 24 b. | +0.68 R · 17 $ |
+| SUI | VENTE | 2026-12-14 17:00 | 0.5677 | 0.5764 | 0.5377 | 24 b. | +3.29 R · 82 $ |
+| BNB | VENTE | 2026-12-14 20:00 | 439.7900 | 446.4151 | 432.5000 | 21 b. | +0.95 R · 24 $ |
 
 **10 derniers trades terminés**
 
