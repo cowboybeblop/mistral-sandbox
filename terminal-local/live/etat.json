@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 131,
+ "passages": 132,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -108,7 +108,7 @@
     "ADAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "PUMPUSDT": {
      "depuis": 1797177600,
@@ -183,7 +183,7 @@
     "MIRAUSDT": {
      "depuis": 1797220800,
      "jusqua": null,
-     "rang": 18
+     "rang": 19
     },
     "ONDOUSDT": {
      "depuis": 1797235200,
@@ -351,7 +351,7 @@
     "ADAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "PUMPUSDT": {
      "depuis": 1797177600,
@@ -426,7 +426,7 @@
     "MIRAUSDT": {
      "depuis": 1797231600,
      "jusqua": null,
-     "rang": 18
+     "rang": 19
     },
     "ONDOUSDT": {
      "depuis": 1797238800,
@@ -599,7 +599,7 @@
     "ADAUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "TNSRUSDT": {
      "depuis": 1797203700,
@@ -659,7 +659,7 @@
     "MIRAUSDT": {
      "depuis": 1797234300,
      "jusqua": null,
-     "rang": 18
+     "rang": 19
     },
     "ONDOUSDT": {
      "depuis": 1797239700,
@@ -1056,7 +1056,7 @@
     "ADAUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "LINKUSDT": {
      "depuis": 1797246000,
@@ -1076,7 +1076,7 @@
     "MIRAUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 18
+     "rang": 19
     },
     "AAVEUSDT": {
      "depuis": 1797246000,
@@ -1177,7 +1177,7 @@
    ]
   }
  },
- "dernier": 1797351495,
+ "dernier": 1797352398,
  "financement": {},
  "sans_garde_fou": {
   "journal": [],
