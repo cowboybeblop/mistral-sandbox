@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 163,
+ "passages": 164,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -123,7 +123,7 @@
     "WLDUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "TAOUSDT": {
      "depuis": 1797177600,
@@ -183,7 +183,7 @@
     "MIRAUSDT": {
      "depuis": 1797220800,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "ONDOUSDT": {
      "depuis": 1797235200,
@@ -233,12 +233,12 @@
     "BANKUSDT": {
      "depuis": 1797321600,
      "jusqua": null,
-     "rang": 23
+     "rang": 22
     },
     "FRAXUSDT": {
      "depuis": 1797364800,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     }
    },
    "journal": [],
@@ -371,7 +371,7 @@
     "WLDUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "TAOUSDT": {
      "depuis": 1797177600,
@@ -431,7 +431,7 @@
     "MIRAUSDT": {
      "depuis": 1797231600,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "ONDOUSDT": {
      "depuis": 1797238800,
@@ -481,12 +481,12 @@
     "BANKUSDT": {
      "depuis": 1797328800,
      "jusqua": null,
-     "rang": 23
+     "rang": 22
     },
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     }
    },
    "journal": [],
@@ -579,7 +579,7 @@
     "WLDUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "CFXUSDT": {
      "depuis": 1797203700,
@@ -669,7 +669,7 @@
     "MIRAUSDT": {
      "depuis": 1797234300,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "ONDOUSDT": {
      "depuis": 1797239700,
@@ -719,12 +719,12 @@
     "BANKUSDT": {
      "depuis": 1797330600,
      "jusqua": null,
-     "rang": 23
+     "rang": 22
     },
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     }
    },
    "journal": [
@@ -1041,7 +1041,7 @@
     "WLDUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "SAPIENUSDT": {
      "depuis": 1797246000,
@@ -1091,7 +1091,7 @@
     "MIRAUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "AAVEUSDT": {
      "depuis": 1797246000,
@@ -1156,12 +1156,12 @@
     "BANKUSDT": {
      "depuis": 1797328800,
      "jusqua": null,
-     "rang": 23
+     "rang": 22
     },
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     }
    },
    "journal": [
@@ -1211,7 +1211,7 @@
    ]
   }
  },
- "dernier": 1797380292,
+ "dernier": 1797381193,
  "financement": {},
  "sans_garde_fou": {
   "journal": [],
