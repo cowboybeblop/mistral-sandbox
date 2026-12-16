@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 199,
+ "passages": 200,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -93,7 +93,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 25
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -123,7 +123,7 @@
     "WLDUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 24
+     "rang": 22
     },
     "TAOUSDT": {
      "depuis": 1797177600,
@@ -218,7 +218,7 @@
     "CFGUSDT": {
      "depuis": 1797307200,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "INJUSDT": {
      "depuis": 1797307200,
@@ -233,7 +233,7 @@
     "BANKUSDT": {
      "depuis": 1797321600,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "FRAXUSDT": {
      "depuis": 1797364800,
@@ -253,7 +253,7 @@
     "币安人生USDT": {
      "depuis": 1797393600,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "VTHOUSDT": {
      "depuis": 1797408000,
@@ -366,7 +366,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 25
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -396,7 +396,7 @@
     "WLDUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 24
+     "rang": 22
     },
     "TAOUSDT": {
      "depuis": 1797177600,
@@ -491,7 +491,7 @@
     "CFGUSDT": {
      "depuis": 1797314400,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "INJUSDT": {
      "depuis": 1797314400,
@@ -506,7 +506,7 @@
     "BANKUSDT": {
      "depuis": 1797328800,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "FRAXUSDT": {
      "depuis": 1797375600,
@@ -526,7 +526,7 @@
     "币安人生USDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "VTHOUSDT": {
      "depuis": 1797408000,
@@ -629,7 +629,7 @@
     "WLDUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 24
+     "rang": 22
     },
     "CFXUSDT": {
      "depuis": 1797203700,
@@ -649,7 +649,7 @@
     "AAVEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 26
+     "rang": 25
     },
     "TAOUSDT": {
      "depuis": 1797203700,
@@ -754,7 +754,7 @@
     "CFGUSDT": {
      "depuis": 1797314400,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "INJUSDT": {
      "depuis": 1797314400,
@@ -769,7 +769,7 @@
     "BANKUSDT": {
      "depuis": 1797330600,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "FRAXUSDT": {
      "depuis": 1797375600,
@@ -789,7 +789,7 @@
     "币安人生USDT": {
      "depuis": 1797402600,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "VTHOUSDT": {
      "depuis": 1797408000,
@@ -864,8 +864,8 @@
      "frais": true
     }
    ],
-   "capital": 10046.147455107537,
-   "wallet_saver": 9.907746877533508,
+   "capital": 10037.769740538619,
+   "wallet_saver": 9.676282592157998,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1118,7 +1118,7 @@
     "WLDUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 24
+     "rang": 22
     },
     "SAPIENUSDT": {
      "depuis": 1797246000,
@@ -1173,7 +1173,7 @@
     "AAVEUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 26
+     "rang": 25
     },
     "ASTERUSDT": {
      "depuis": 1797246000,
@@ -1213,7 +1213,7 @@
     "CFGUSDT": {
      "depuis": 1797314400,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "QNTUSDT": {
      "depuis": 1797314400,
@@ -1233,7 +1233,7 @@
     "BANKUSDT": {
      "depuis": 1797328800,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "FRAXUSDT": {
      "depuis": 1797375600,
@@ -1253,7 +1253,7 @@
     "币安人生USDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "VTHOUSDT": {
      "depuis": 1797408000,
@@ -1313,7 +1313,7 @@
    ]
   }
  },
- "dernier": 1797412698,
+ "dernier": 1797413594,
  "financement": {},
  "sans_garde_fou": {
   "journal": [],
