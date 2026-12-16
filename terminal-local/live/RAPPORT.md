@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-16 11:33 UTC** · démarré le 2026-12-13 16:00 UTC · 208 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-16 11:48 UTC** · démarré le 2026-12-13 16:00 UTC · 209 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -73,7 +73,7 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| TRUMP | ACHAT | 2026-12-16 05:00 | 0.8200 | 0.7781 | 0.8090 | 25 b. | -0.31 R · −8 $ |
+| TRUMP | ACHAT | 2026-12-16 05:00 | 0.8200 | 0.7781 | 0.8090 | 26 b. | -0.31 R · −8 $ |
 
 **10 derniers trades terminés**
 
@@ -102,7 +102,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. NEAR · 7. BNB · 8. ENA · 9. HYPE · 10. DOGE · 11. TRX · 12. PEPE · 13. LTC · 14. TRUMP · 15. SUI · 16. ADA · 17. FRAX · 18. UNI · 19. LINK · 20. TAO · 21. PUMP · 22. WLD · 23. CFG · 24. 币安人生 · 25. AVAX · 26. HBAR · 27. VTHO · 28. PNUT · 29. AAVE · 30. ASTER
+1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. NEAR · 7. BNB · 8. HYPE · 9. ENA · 10. DOGE · 11. TRX · 12. PEPE · 13. LTC · 14. TRUMP · 15. SUI · 16. FRAX · 17. ADA · 18. UNI · 19. LINK · 20. TAO · 21. PUMP · 22. WLD · 23. CFG · 24. 币安人生 · 25. AVAX · 26. HBAR · 27. VTHO · 28. PNUT · 29. CFX · 30. AAVE
 
 
 Écartées : STRK (corrélation BTC 0.03), EDEN (corrélation BTC 0.06), ARK (corrélation BTC 0.11), RWUSD (historique court), ALGO (corrélation BTC 0.03), INIT (corrélation BTC 0.07), PROM (corrélation BTC 0.18), BEAMX (corrélation BTC 0.27), BARD (corrélation BTC 0.26).
