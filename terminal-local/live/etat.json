@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 205,
+ "passages": 206,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -48,7 +48,7 @@
     "UNIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 17
+     "rang": 18
     },
     "DOGEUSDT": {
      "depuis": 1797177600,
@@ -238,7 +238,7 @@
     "FRAXUSDT": {
      "depuis": 1797364800,
      "jusqua": null,
-     "rang": 18
+     "rang": 17
     },
     "LUMIAUSDT": {
      "depuis": 1797393600,
@@ -321,7 +321,7 @@
     "UNIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 17
+     "rang": 18
     },
     "DOGEUSDT": {
      "depuis": 1797177600,
@@ -511,7 +511,7 @@
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 18
+     "rang": 17
     },
     "LUMIAUSDT": {
      "depuis": 1797397200,
@@ -589,7 +589,7 @@
     "UNIUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 17
+     "rang": 18
     },
     "DOGEUSDT": {
      "depuis": 1797203700,
@@ -774,7 +774,7 @@
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 18
+     "rang": 17
     },
     "LUMIAUSDT": {
      "depuis": 1797398100,
@@ -864,8 +864,8 @@
      "frais": true
     }
    ],
-   "capital": 10047.942679658017,
-   "wallet_saver": 10.087269332581734,
+   "capital": 10039.564965089101,
+   "wallet_saver": 9.676282592157998,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1098,7 +1098,7 @@
     "UNIUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 17
+     "rang": 18
     },
     "LTCUSDT": {
      "depuis": 1797246000,
@@ -1238,7 +1238,7 @@
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 18
+     "rang": 17
     },
     "LUMIAUSDT": {
      "depuis": 1797397200,
@@ -1344,8 +1344,8 @@
      "frais": true
     }
    ],
-   "capital": 10432.646121804095,
-   "wallet_saver": 46.17913101334496,
+   "capital": 10434.230999425166,
+   "wallet_saver": 46.33761877545211,
    "regles": {
     "sig": "[65,2.9,40,0.5,null,true,0,true,25,0,false,null,\"filtre_btc:moyenne\"]",
     "depuis": 1797320994
@@ -1356,7 +1356,7 @@
    ]
   }
  },
- "dernier": 1797418094,
+ "dernier": 1797418994,
  "financement": {},
  "sans_garde_fou": {
   "journal": [
