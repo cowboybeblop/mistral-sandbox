@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 237,
+ "passages": 238,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -123,7 +123,7 @@
     "WLDUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 17
+     "rang": 16
     },
     "TAOUSDT": {
      "depuis": 1797177600,
@@ -238,7 +238,7 @@
     "FRAXUSDT": {
      "depuis": 1797364800,
      "jusqua": null,
-     "rang": 16
+     "rang": 17
     },
     "LUMIAUSDT": {
      "depuis": 1797393600,
@@ -411,7 +411,7 @@
     "WLDUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 17
+     "rang": 16
     },
     "TAOUSDT": {
      "depuis": 1797177600,
@@ -526,7 +526,7 @@
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 16
+     "rang": 17
     },
     "LUMIAUSDT": {
      "depuis": 1797397200,
@@ -659,7 +659,7 @@
     "WLDUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 17
+     "rang": 16
     },
     "CFXUSDT": {
      "depuis": 1797203700,
@@ -804,7 +804,7 @@
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 16
+     "rang": 17
     },
     "LUMIAUSDT": {
      "depuis": 1797398100,
@@ -922,9 +922,24 @@
      "ret": -0.053722196325235956,
      "R": -1.050858534783189,
      "frais": false
+    },
+    {
+     "sym": "AAVEUSDT",
+     "rang": 24,
+     "tIn": 1797444900,
+     "side": -1,
+     "entry": 83.16,
+     "sl": 84.75757591642974,
+     "stopDist": 0.019210869605937316,
+     "tOut": 1797446700,
+     "exit": 84.75757591642974,
+     "why": "stop",
+     "ret": -0.021810869605937207,
+     "R": -1.135340047240565,
+     "frais": false
     }
    ],
-   "capital": 9980.409944689045,
+   "capital": 9979.570883337567,
    "wallet_saver": 9.676282592157998,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
@@ -932,7 +947,6 @@
    },
    "ouverts_vus": [
     "PEPEUSDT:1797425100",
-    "AAVEUSDT:1797444900",
     "BCHUSDT:1797444000"
    ]
   },
@@ -1180,7 +1194,7 @@
     "WLDUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 17
+     "rang": 16
     },
     "SAPIENUSDT": {
      "depuis": 1797246000,
@@ -1300,7 +1314,7 @@
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 16
+     "rang": 17
     },
     "LUMIAUSDT": {
      "depuis": 1797397200,
@@ -1460,7 +1474,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797446895,
+ "dernier": 1797447794,
  "financement": {},
  "sans_garde_fou": {
   "journal": [
@@ -1517,6 +1531,33 @@
     "prixNow": 0.779,
     "tE": 1797398100,
     "tX": 1797444000
+   },
+   {
+    "key": "15m expérimental:AAVEUSDT:1797444900",
+    "src": "15m expérimental",
+    "tf": "15m",
+    "TF": 900,
+    "periode": 130,
+    "mult0": 2.9,
+    "sym": "AAVEUSDT",
+    "rang": 24,
+    "tIn": 1797444900,
+    "side": -1,
+    "entry": 83.16,
+    "sl": 84.75757591642974,
+    "stopDist": 0.019210869605937316,
+    "tOut": 1797446700,
+    "exit": 84.75757591642974,
+    "why": "stop",
+    "ret": -0.021810869605937207,
+    "R": -1.135340047240565,
+    "enCours": false,
+    "bougies": 2,
+    "motif": "signal du bot",
+    "mult": 0.3333333333333333,
+    "prixNow": 84.86,
+    "tE": 1797445800,
+    "tX": 1797447600
    }
   ],
   "faits": [],
@@ -1526,7 +1567,6 @@
    "1h:SUIUSDT:1797433200",
    "15m expérimental:SOLUSDT:1797434100",
    "15m expérimental:PEPEUSDT:1797425100",
-   "15m expérimental:AAVEUSDT:1797444900",
    "15m expérimental:AAVEUSDT:1797435900",
    "15m expérimental:BCHUSDT:1797444000"
   ]
