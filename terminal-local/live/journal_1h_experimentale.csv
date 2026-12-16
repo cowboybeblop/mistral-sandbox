@@ -1,3 +1,6 @@
 entree_utc,crypto,sens,prix_entree,stop,sortie_utc,prix_sortie,raison,R,resultat_usd,pris_en_portefeuille
 2026-12-14 17:00,LINKUSDT,vente,7.064,7.174769,2026-12-15 19:00,7.174769394178836,"stop",-1.166,-29.15,oui
+2026-12-14 17:00,ZECUSDT,vente,688.57,699.529656,2026-12-16 09:00,608.93,"durée (40 bougies) (trade manuel)",7.128,178.21,oui
+2026-12-14 17:00,DOGEUSDT,vente,0.0467,0.047325,2026-12-16 09:00,0.04352,"durée (40 bougies)",4.921,123.02,oui
+2026-12-14 17:00,SUIUSDT,vente,0.5677,0.576372,2026-12-16 09:00,0.5265,"durée (40 bougies)",4.581,114.52,oui
 2026-12-15 00:00,WLDUSDT,vente,0.1939,0.198923,2026-12-15 12:00,0.19892293664019822,"stop",-1.100,,non (positions max)

@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 201,
+ "passages": 202,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -118,7 +118,7 @@
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 19
+     "rang": 20
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -238,7 +238,7 @@
     "FRAXUSDT": {
      "depuis": 1797364800,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "LUMIAUSDT": {
      "depuis": 1797393600,
@@ -391,7 +391,7 @@
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 19
+     "rang": 20
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -511,7 +511,7 @@
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "LUMIAUSDT": {
      "depuis": 1797397200,
@@ -669,7 +669,7 @@
     "LINKUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 19
+     "rang": 20
     },
     "PUMPUSDT": {
      "depuis": 1797203700,
@@ -774,7 +774,7 @@
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "LUMIAUSDT": {
      "depuis": 1797398100,
@@ -1153,7 +1153,7 @@
     "LINKUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 19
+     "rang": 20
     },
     "AVAXUSDT": {
      "depuis": 1797246000,
@@ -1238,7 +1238,7 @@
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "LUMIAUSDT": {
      "depuis": 1797397200,
@@ -1283,6 +1283,52 @@
      "frais": true
     },
     {
+     "sym": "ZECUSDT",
+     "rang": 4,
+     "tIn": 1797267600,
+     "side": -1,
+     "entry": 688.57,
+     "sl": 699.5296563417144,
+     "stopDist": 0.01591654638121661,
+     "tOut": 1797411600,
+     "exit": 608.93,
+     "why": "durée (40 bougies) (trade manuel)",
+     "ret": 0.11345999099583214,
+     "R": 7.128430268624619,
+     "frais": false,
+     "manuel": true
+    },
+    {
+     "sym": "DOGEUSDT",
+     "rang": 8,
+     "tIn": 1797267600,
+     "side": -1,
+     "entry": 0.0467,
+     "sl": 0.04732536157032054,
+     "stopDist": 0.013391040049690337,
+     "tOut": 1797411600,
+     "exit": 0.04352,
+     "why": "durée (40 bougies)",
+     "ret": 0.06589421841541741,
+     "R": 4.920769273402419,
+     "frais": true
+    },
+    {
+     "sym": "SUIUSDT",
+     "rang": 18,
+     "tIn": 1797267600,
+     "side": -1,
+     "entry": 0.5677,
+     "sl": 0.5763722136639672,
+     "stopDist": 0.015276050139100227,
+     "tOut": 1797411600,
+     "exit": 0.5265,
+     "why": "durée (40 bougies)",
+     "ret": 0.06997354236392465,
+     "R": 4.580604392284756,
+     "frais": true
+    },
+    {
      "sym": "WLDUSDT",
      "rang": 22,
      "tIn": 1797292800,
@@ -1298,22 +1344,19 @@
      "frais": true
     }
    ],
-   "capital": 10382.873394201311,
-   "wallet_saver": 41.20185825306696,
+   "capital": 10432.646121804095,
+   "wallet_saver": 46.17913101334496,
    "regles": {
     "sig": "[65,2.9,40,0.5,null,true,0,true,25,0,false,null,\"filtre_btc:moyenne\"]",
     "depuis": 1797320994
    },
    "ouverts_vus": [
-    "ZECUSDT:1797267600",
     "BNBUSDT:1797278400",
-    "DOGEUSDT:1797267600",
-    "SUIUSDT:1797267600",
     "GRAMUSDT:1797285600"
    ]
   }
  },
- "dernier": 1797414494,
+ "dernier": 1797415399,
  "financement": {},
  "sans_garde_fou": {
   "journal": [],
