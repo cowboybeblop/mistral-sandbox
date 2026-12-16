@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 176,
+ "passages": 177,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -158,7 +158,7 @@
     "TRUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "FILUSDT": {
      "depuis": 1797177600,
@@ -218,7 +218,7 @@
     "CFGUSDT": {
      "depuis": 1797307200,
      "jusqua": null,
-     "rang": 19
+     "rang": 20
     },
     "INJUSDT": {
      "depuis": 1797307200,
@@ -406,7 +406,7 @@
     "TRUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "FILUSDT": {
      "depuis": 1797184800,
@@ -466,7 +466,7 @@
     "CFGUSDT": {
      "depuis": 1797314400,
      "jusqua": null,
-     "rang": 19
+     "rang": 20
     },
     "INJUSDT": {
      "depuis": 1797314400,
@@ -649,7 +649,7 @@
     "TRUMPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "KAIAUSDT": {
      "depuis": 1797208200,
@@ -704,7 +704,7 @@
     "CFGUSDT": {
      "depuis": 1797314400,
      "jusqua": null,
-     "rang": 19
+     "rang": 20
     },
     "INJUSDT": {
      "depuis": 1797314400,
@@ -1031,7 +1031,7 @@
     "TRUMPUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "XPLUSDT": {
      "depuis": 1797246000,
@@ -1136,7 +1136,7 @@
     "CFGUSDT": {
      "depuis": 1797314400,
      "jusqua": null,
-     "rang": 19
+     "rang": 20
     },
     "QNTUSDT": {
      "depuis": 1797314400,
@@ -1211,7 +1211,7 @@
    ]
   }
  },
- "dernier": 1797391997,
+ "dernier": 1797392893,
  "financement": {},
  "sans_garde_fou": {
   "journal": [],
