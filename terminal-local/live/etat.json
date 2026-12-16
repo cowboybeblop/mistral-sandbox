@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 206,
+ "passages": 207,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -864,7 +864,7 @@
      "frais": true
     }
    ],
-   "capital": 10039.564965089101,
+   "capital": 10038.966556905607,
    "wallet_saver": 9.676282592157998,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
@@ -1356,7 +1356,7 @@
    ]
   }
  },
- "dernier": 1797418994,
+ "dernier": 1797419892,
  "financement": {},
  "sans_garde_fou": {
   "journal": [
