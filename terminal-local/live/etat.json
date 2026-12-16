@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 172,
+ "passages": 173,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -93,7 +93,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 20
+     "rang": 22
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -113,7 +113,7 @@
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "LINKUSDT": {
      "depuis": 1797177600,
@@ -123,7 +123,7 @@
     "WLDUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     },
     "TAOUSDT": {
      "depuis": 1797177600,
@@ -158,7 +158,7 @@
     "TRUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "FILUSDT": {
      "depuis": 1797177600,
@@ -233,12 +233,12 @@
     "BANKUSDT": {
      "depuis": 1797321600,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "FRAXUSDT": {
      "depuis": 1797364800,
      "jusqua": null,
-     "rang": 26
+     "rang": 24
     }
    },
    "journal": [],
@@ -341,7 +341,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 20
+     "rang": 22
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -361,7 +361,7 @@
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "LINKUSDT": {
      "depuis": 1797177600,
@@ -371,7 +371,7 @@
     "WLDUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     },
     "TAOUSDT": {
      "depuis": 1797177600,
@@ -406,7 +406,7 @@
     "TRUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "FILUSDT": {
      "depuis": 1797184800,
@@ -481,12 +481,12 @@
     "BANKUSDT": {
      "depuis": 1797328800,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 26
+     "rang": 24
     }
    },
    "journal": [],
@@ -579,7 +579,7 @@
     "WLDUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     },
     "CFXUSDT": {
      "depuis": 1797203700,
@@ -599,7 +599,7 @@
     "AAVEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 20
+     "rang": 22
     },
     "TAOUSDT": {
      "depuis": 1797203700,
@@ -624,7 +624,7 @@
     "PUMPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "AVAXUSDT": {
      "depuis": 1797203700,
@@ -649,7 +649,7 @@
     "TRUMPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "KAIAUSDT": {
      "depuis": 1797208200,
@@ -719,12 +719,12 @@
     "BANKUSDT": {
      "depuis": 1797330600,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 26
+     "rang": 24
     }
    },
    "journal": [
@@ -1031,7 +1031,7 @@
     "TRUMPUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "XPLUSDT": {
      "depuis": 1797246000,
@@ -1041,7 +1041,7 @@
     "WLDUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     },
     "SAPIENUSDT": {
      "depuis": 1797246000,
@@ -1086,7 +1086,7 @@
     "PUMPUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "MIRAUSDT": {
      "depuis": 1797246000,
@@ -1096,7 +1096,7 @@
     "AAVEUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 20
+     "rang": 22
     },
     "ASTERUSDT": {
      "depuis": 1797246000,
@@ -1156,12 +1156,12 @@
     "BANKUSDT": {
      "depuis": 1797328800,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 26
+     "rang": 24
     }
    },
    "journal": [
@@ -1211,7 +1211,7 @@
    ]
   }
  },
- "dernier": 1797388391,
+ "dernier": 1797389292,
  "financement": {},
  "sans_garde_fou": {
   "journal": [],
