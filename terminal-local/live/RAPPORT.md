@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-16 17:18 UTC** · démarré le 2026-12-13 16:00 UTC · 231 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-16 17:33 UTC** · démarré le 2026-12-13 16:00 UTC · 232 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -67,14 +67,14 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 003 $** | **10 $** | 9 993 $ | +0.0 % | 0.5 % | 4 | 25 % |
+| **9 999 $** | **10 $** | 9 989 $ | -0.0 % | 0.5 % | 4 | 25 % |
 
 **Positions ouvertes (2)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| TRUMP | ACHAT | 2026-12-16 05:00 | 0.8200 | 0.7781 | 0.7860 | 48 b. | -0.86 R · −22 $ |
-| PEPE | ACHAT | 2026-12-16 12:45 | 0.000003640 | 0.000003500 | 0.000003540 | 17 b. | -0.78 R · −20 $ |
+| TRUMP | ACHAT | 2026-12-16 05:00 | 0.8200 | 0.7781 | 0.7860 | 49 b. | -0.86 R · −22 $ |
+| PEPE | ACHAT | 2026-12-16 12:45 | 0.000003640 | 0.000003500 | 0.000003520 | 18 b. | -0.93 R · −23 $ |
 
 **10 derniers trades terminés**
 
