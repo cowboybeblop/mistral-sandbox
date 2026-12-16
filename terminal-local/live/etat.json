@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 213,
+ "passages": 214,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -53,7 +53,7 @@
     "DOGEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 10
+     "rang": 9
     },
     "TRXUSDT": {
      "depuis": 1797177600,
@@ -68,7 +68,7 @@
     "ENAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 9
+     "rang": 10
     },
     "LTCUSDT": {
      "depuis": 1797177600,
@@ -103,7 +103,7 @@
     "CFXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "ADAUSDT": {
      "depuis": 1797177600,
@@ -133,7 +133,7 @@
     "AVAXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -331,7 +331,7 @@
     "DOGEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 10
+     "rang": 9
     },
     "TRXUSDT": {
      "depuis": 1797177600,
@@ -346,7 +346,7 @@
     "ENAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 9
+     "rang": 10
     },
     "LTCUSDT": {
      "depuis": 1797177600,
@@ -381,7 +381,7 @@
     "CFXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "ADAUSDT": {
      "depuis": 1797177600,
@@ -411,7 +411,7 @@
     "AVAXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -604,7 +604,7 @@
     "DOGEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 10
+     "rang": 9
     },
     "TRXUSDT": {
      "depuis": 1797203700,
@@ -634,7 +634,7 @@
     "ENAUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 9
+     "rang": 10
     },
     "WLDUSDT": {
      "depuis": 1797203700,
@@ -644,7 +644,7 @@
     "CFXUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "XPLUSDT": {
      "depuis": 1797203700,
@@ -689,7 +689,7 @@
     "AVAXUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "XLMUSDT": {
      "depuis": 1797203700,
@@ -879,13 +879,14 @@
      "frais": true
     }
    ],
-   "capital": 10040.163373272595,
+   "capital": 10039.060901552186,
    "wallet_saver": 9.676282592157998,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
    },
    "ouverts_vus": [
+    "PEPEUSDT:1797425100",
     "TRUMPUSDT:1797397200"
    ]
   },
@@ -1088,7 +1089,7 @@
     "DOGEUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 10
+     "rang": 9
     },
     "TRXUSDT": {
      "depuis": 1797246000,
@@ -1108,7 +1109,7 @@
     "ENAUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 9
+     "rang": 10
     },
     "UNIUSDT": {
      "depuis": 1797246000,
@@ -1148,7 +1149,7 @@
     "CFXUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "TAOUSDT": {
      "depuis": 1797246000,
@@ -1173,7 +1174,7 @@
     "AVAXUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "PUMPUSDT": {
      "depuis": 1797246000,
@@ -1349,6 +1350,21 @@
      "frais": true
     },
     {
+     "sym": "BNBUSDT",
+     "rang": 7,
+     "tIn": 1797278400,
+     "side": -1,
+     "entry": 439.79,
+     "sl": 446.41511720804124,
+     "stopDist": 0.015064274331024391,
+     "tOut": 1797422400,
+     "exit": 427.89,
+     "why": "durée (40 bougies)",
+     "ret": 0.02485836876691159,
+     "R": 1.6501537492394556,
+     "frais": true
+    },
+    {
      "sym": "WLDUSDT",
      "rang": 22,
      "tIn": 1797292800,
@@ -1364,19 +1380,18 @@
      "frais": true
     }
    ],
-   "capital": 10430.75936273139,
-   "wallet_saver": 45.990455106074556,
+   "capital": 10427.853753759426,
+   "wallet_saver": 45.69989420887813,
    "regles": {
     "sig": "[65,2.9,40,0.5,null,true,0,true,25,0,false,null,\"filtre_btc:moyenne\"]",
     "depuis": 1797320994
    },
    "ouverts_vus": [
-    "BNBUSDT:1797278400",
     "GRAMUSDT:1797285600"
    ]
   }
  },
- "dernier": 1797425293,
+ "dernier": 1797426199,
  "financement": {},
  "sans_garde_fou": {
   "journal": [
@@ -1410,6 +1425,7 @@
   ],
   "faits": [],
   "vus": [
+   "15m expérimental:PEPEUSDT:1797425100",
    "15m expérimental:TRUMPUSDT:1797397200"
   ]
  }
