@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-16 01:33 UTC** · démarré le 2026-12-13 16:00 UTC · 168 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-16 01:48 UTC** · démarré le 2026-12-13 16:00 UTC · 169 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -97,11 +97,11 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 990 $** | -0.1 % | 0.1 % | 0 | 1 |
+| **9 992 $** | -0.1 % | 0.1 % | 0 | 1 |
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. NEAR · 8. DOGE · 9. HYPE · 10. TRX · 11. ENA · 12. PEPE · 13. LTC · 14. UNI · 15. TAO · 16. LINK · 17. SUI · 18. ADA · 19. CFG · 20. AAVE · 21. ASTER · 22. BANK · 23. TRUMP · 24. WLD · 25. PUMP · 26. FRAX · 27. MIRA · 28. QNT · 29. AVAX · 30. INJ
+1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. NEAR · 8. DOGE · 9. HYPE · 10. TRX · 11. ENA · 12. PEPE · 13. LTC · 14. UNI · 15. TAO · 16. SUI · 17. LINK · 18. ADA · 19. CFG · 20. AAVE · 21. ASTER · 22. BANK · 23. TRUMP · 24. WLD · 25. PUMP · 26. FRAX · 27. MIRA · 28. QNT · 29. AVAX · 30. INJ
 
 
 Écartées : EDEN (corrélation BTC 0.08), STRK (corrélation BTC 0.03), RWUSD (historique court), ARK (corrélation BTC 0.11), MEME (corrélation BTC 0.18), ALGO (corrélation BTC 0.03), INIT (corrélation BTC 0.07).
