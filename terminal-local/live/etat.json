@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 162,
+ "passages": 163,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -88,7 +88,7 @@
     "SUIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 19
+     "rang": 17
     },
     "AAVEUSDT": {
      "depuis": 1797177600,
@@ -218,7 +218,7 @@
     "CFGUSDT": {
      "depuis": 1797307200,
      "jusqua": null,
-     "rang": 17
+     "rang": 19
     },
     "INJUSDT": {
      "depuis": 1797307200,
@@ -336,7 +336,7 @@
     "SUIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 19
+     "rang": 17
     },
     "AAVEUSDT": {
      "depuis": 1797177600,
@@ -466,7 +466,7 @@
     "CFGUSDT": {
      "depuis": 1797314400,
      "jusqua": null,
-     "rang": 17
+     "rang": 19
     },
     "INJUSDT": {
      "depuis": 1797314400,
@@ -594,7 +594,7 @@
     "SUIUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 19
+     "rang": 17
     },
     "AAVEUSDT": {
      "depuis": 1797203700,
@@ -704,7 +704,7 @@
     "CFGUSDT": {
      "depuis": 1797314400,
      "jusqua": null,
-     "rang": 17
+     "rang": 19
     },
     "INJUSDT": {
      "depuis": 1797314400,
@@ -1066,7 +1066,7 @@
     "SUIUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 19
+     "rang": 17
     },
     "ADAUSDT": {
      "depuis": 1797246000,
@@ -1136,7 +1136,7 @@
     "CFGUSDT": {
      "depuis": 1797314400,
      "jusqua": null,
-     "rang": 17
+     "rang": 19
     },
     "QNTUSDT": {
      "depuis": 1797314400,
@@ -1211,11 +1211,13 @@
    ]
   }
  },
- "dernier": 1797379394,
+ "dernier": 1797380292,
  "financement": {},
  "sans_garde_fou": {
   "journal": [],
   "faits": [],
-  "vus": []
+  "vus": [
+   "15m expérimental:ENAUSDT:1797379200"
+  ]
  }
 }
