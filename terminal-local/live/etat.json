@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 194,
+ "passages": 195,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -108,7 +108,7 @@
     "ADAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 16
+     "rang": 17
     },
     "PUMPUSDT": {
      "depuis": 1797177600,
@@ -158,7 +158,7 @@
     "TRUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 17
+     "rang": 16
     },
     "FILUSDT": {
      "depuis": 1797177600,
@@ -256,6 +256,11 @@
      "rang": 24
     },
     "VTHOUSDT": {
+     "depuis": 1797408000,
+     "jusqua": 1797408000,
+     "rang": 30
+    },
+    "PNUTUSDT": {
      "depuis": 1797408000,
      "jusqua": null,
      "rang": 30
@@ -376,7 +381,7 @@
     "ADAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 16
+     "rang": 17
     },
     "PUMPUSDT": {
      "depuis": 1797177600,
@@ -426,7 +431,7 @@
     "TRUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 17
+     "rang": 16
     },
     "FILUSDT": {
      "depuis": 1797184800,
@@ -524,6 +529,11 @@
      "rang": 24
     },
     "VTHOUSDT": {
+     "depuis": 1797408000,
+     "jusqua": 1797408000,
+     "rang": 30
+    },
+    "PNUTUSDT": {
      "depuis": 1797408000,
      "jusqua": null,
      "rang": 30
@@ -649,7 +659,7 @@
     "ADAUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 16
+     "rang": 17
     },
     "TNSRUSDT": {
      "depuis": 1797203700,
@@ -689,7 +699,7 @@
     "TRUMPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 17
+     "rang": 16
     },
     "KAIAUSDT": {
      "depuis": 1797208200,
@@ -783,6 +793,11 @@
     },
     "VTHOUSDT": {
      "depuis": 1797408000,
+     "jusqua": 1797408900,
+     "rang": 30
+    },
+    "PNUTUSDT": {
+     "depuis": 1797408900,
      "jusqua": null,
      "rang": 30
     }
@@ -849,7 +864,7 @@
      "frais": true
     }
    ],
-   "capital": 10036.57292417163,
+   "capital": 10041.360189639583,
    "wallet_saver": 9.676282592157998,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
@@ -1093,7 +1108,7 @@
     "TRUMPUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 17
+     "rang": 16
     },
     "XPLUSDT": {
      "depuis": 1797246000,
@@ -1133,7 +1148,7 @@
     "ADAUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 16
+     "rang": 17
     },
     "LINKUSDT": {
      "depuis": 1797246000,
@@ -1242,6 +1257,11 @@
     },
     "VTHOUSDT": {
      "depuis": 1797408000,
+     "jusqua": 1797408000,
+     "rang": 30
+    },
+    "PNUTUSDT": {
+     "depuis": 1797408000,
      "jusqua": null,
      "rang": 30
     }
@@ -1293,7 +1313,7 @@
    ]
   }
  },
- "dernier": 1797408195,
+ "dernier": 1797409092,
  "financement": {},
  "sans_garde_fou": {
   "journal": [],
