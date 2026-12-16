@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 185,
+ "passages": 186,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -168,7 +168,7 @@
     "XPLUSDT": {
      "depuis": 1797192000,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "KAIAUSDT": {
      "depuis": 1797206400,
@@ -242,8 +242,13 @@
     },
     "LUMIAUSDT": {
      "depuis": 1797393600,
-     "jusqua": null,
+     "jusqua": 1797393600,
      "rang": 30
+    },
+    "HBARUSDT": {
+     "depuis": 1797393600,
+     "jusqua": null,
+     "rang": 29
     }
    },
    "journal": [],
@@ -421,7 +426,7 @@
     "XPLUSDT": {
      "depuis": 1797199200,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "KAIAUSDT": {
      "depuis": 1797206400,
@@ -495,8 +500,13 @@
     },
     "LUMIAUSDT": {
      "depuis": 1797397200,
-     "jusqua": null,
+     "jusqua": 1797400800,
      "rang": 30
+    },
+    "HBARUSDT": {
+     "depuis": 1797400800,
+     "jusqua": null,
+     "rang": 29
     }
    },
    "journal": [],
@@ -599,7 +609,7 @@
     "XPLUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "SUIUSDT": {
      "depuis": 1797203700,
@@ -738,8 +748,13 @@
     },
     "LUMIAUSDT": {
      "depuis": 1797398100,
-     "jusqua": null,
+     "jusqua": 1797400800,
      "rang": 30
+    },
+    "HBARUSDT": {
+     "depuis": 1797400800,
+     "jusqua": null,
+     "rang": 29
     }
    },
    "journal": [
@@ -1053,7 +1068,7 @@
     "XPLUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "WLDUSDT": {
      "depuis": 1797246000,
@@ -1182,8 +1197,13 @@
     },
     "LUMIAUSDT": {
      "depuis": 1797397200,
-     "jusqua": null,
+     "jusqua": 1797400800,
      "rang": 30
+    },
+    "HBARUSDT": {
+     "depuis": 1797400800,
+     "jusqua": null,
+     "rang": 29
     }
    },
    "journal": [
@@ -1218,8 +1238,8 @@
      "frais": true
     }
    ],
-   "capital": 10272.640621428585,
-   "wallet_saver": 30.17858097579398,
+   "capital": 10305.412686955358,
+   "wallet_saver": 33.455787528471554,
    "regles": {
     "sig": "[65,2.9,40,0.5,null,true,0,true,25,0,false,null,\"filtre_btc:moyenne\"]",
     "depuis": 1797320994
@@ -1233,7 +1253,7 @@
    ]
   }
  },
- "dernier": 1797400094,
+ "dernier": 1797400993,
  "financement": {},
  "sans_garde_fou": {
   "journal": [],
