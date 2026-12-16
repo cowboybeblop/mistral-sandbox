@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 223,
+ "passages": 224,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -909,7 +909,7 @@
      "frais": true
     }
    ],
-   "capital": 10018.100728491467,
+   "capital": 10016.901926294675,
    "wallet_saver": 9.676282592157998,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
@@ -1444,7 +1444,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797434306,
+ "dernier": 1797435197,
  "financement": {},
  "sans_garde_fou": {
   "journal": [
@@ -1478,6 +1478,7 @@
   ],
   "faits": [],
   "vus": [
+   "15m expérimental:SOLUSDT:1797434100",
    "15m expérimental:PEPEUSDT:1797425100",
    "15m expérimental:TRUMPUSDT:1797397200"
   ]
