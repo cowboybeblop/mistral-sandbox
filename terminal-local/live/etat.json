@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 167,
+ "passages": 168,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -88,7 +88,7 @@
     "SUIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 18
+     "rang": 17
     },
     "AAVEUSDT": {
      "depuis": 1797177600,
@@ -108,7 +108,7 @@
     "ADAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 17
+     "rang": 18
     },
     "PUMPUSDT": {
      "depuis": 1797177600,
@@ -336,7 +336,7 @@
     "SUIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 18
+     "rang": 17
     },
     "AAVEUSDT": {
      "depuis": 1797177600,
@@ -356,7 +356,7 @@
     "ADAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 17
+     "rang": 18
     },
     "PUMPUSDT": {
      "depuis": 1797177600,
@@ -594,7 +594,7 @@
     "SUIUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 18
+     "rang": 17
     },
     "AAVEUSDT": {
      "depuis": 1797203700,
@@ -609,7 +609,7 @@
     "ADAUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 17
+     "rang": 18
     },
     "TNSRUSDT": {
      "depuis": 1797203700,
@@ -1066,12 +1066,12 @@
     "SUIUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 18
+     "rang": 17
     },
     "ADAUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 17
+     "rang": 18
     },
     "LINKUSDT": {
      "depuis": 1797246000,
@@ -1211,7 +1211,7 @@
    ]
   }
  },
- "dernier": 1797383894,
+ "dernier": 1797384796,
  "financement": {},
  "sans_garde_fou": {
   "journal": [],
