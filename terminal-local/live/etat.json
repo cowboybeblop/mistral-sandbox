@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 245,
+ "passages": 246,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -939,7 +939,7 @@
      "frais": false
     }
    ],
-   "capital": 9979.865639331585,
+   "capital": 9978.419560642928,
    "wallet_saver": 9.676282592157998,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
@@ -1474,7 +1474,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797454099,
+ "dernier": 1797454998,
  "financement": {},
  "sans_garde_fou": {
   "journal": [
@@ -1533,6 +1533,33 @@
     "tX": 1797444000
    },
    {
+    "key": "15m expérimental:AAVEUSDT:1797435900",
+    "src": "15m expérimental",
+    "tf": "15m",
+    "TF": 900,
+    "periode": 130,
+    "mult0": 2.9,
+    "sym": "AAVEUSDT",
+    "rang": 23,
+    "tIn": 1797435900,
+    "side": -1,
+    "entry": 83.92,
+    "sl": 85.48328665146433,
+    "stopDist": 0.01862829660944142,
+    "tOut": 1797453900,
+    "exit": 85.48328665146433,
+    "why": "stop",
+    "ret": -0.021228296609441318,
+    "R": -1.139572611200647,
+    "enCours": false,
+    "bougies": 20,
+    "motif": "BTC proche de sa bande",
+    "mult": 0.3333333333333333,
+    "prixNow": 85.44,
+    "tE": 1797436800,
+    "tX": 1797454800
+   },
+   {
     "key": "15m expérimental:AAVEUSDT:1797444900",
     "src": "15m expérimental",
     "tf": "15m",
@@ -1567,7 +1594,6 @@
    "1h:SUIUSDT:1797433200",
    "15m expérimental:SOLUSDT:1797434100",
    "15m expérimental:PEPEUSDT:1797425100",
-   "15m expérimental:AAVEUSDT:1797435900",
    "15m expérimental:BCHUSDT:1797444000"
   ]
  }

@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-16 20:48 UTC** · démarré le 2026-12-13 16:00 UTC · 245 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-16 21:03 UTC** · démarré le 2026-12-13 16:00 UTC · 246 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -67,14 +67,14 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **9 980 $** | **10 $** | 9 970 $ | -0.2 % | 0.6 % | 6 | 17 % |
+| **9 978 $** | **10 $** | 9 969 $ | -0.2 % | 0.7 % | 6 | 17 % |
 
 **Positions ouvertes (2)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| PEPE | ACHAT | 2026-12-16 12:45 | 0.000003640 | 0.000003500 | 0.000003600 | 31 b. | -0.35 R · −9 $ |
-| BCH | VENTE | 2026-12-16 18:00 | 174.6000 | 178.9462 | 174.2000 | 10 b. | -0.01 R · −0 $ |
+| PEPE | ACHAT | 2026-12-16 12:45 | 0.000003640 | 0.000003500 | 0.000003640 | 32 b. | -0.07 R · −2 $ |
+| BCH | VENTE | 2026-12-16 18:00 | 174.6000 | 178.9462 | 175.7000 | 11 b. | -0.36 R · −9 $ |
 
 **10 derniers trades terminés**
 
@@ -101,7 +101,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 762 $** | -2.4 % | 2.4 % | 3 | 7 |
+| **9 745 $** | -2.5 % | 2.5 % | 4 | 6 |
 
 ## Cryptos suivies (top 30 du moment)
 
