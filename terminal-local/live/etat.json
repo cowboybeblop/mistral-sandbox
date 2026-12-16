@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 177,
+ "passages": 178,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -123,7 +123,7 @@
     "WLDUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "TAOUSDT": {
      "depuis": 1797177600,
@@ -238,7 +238,7 @@
     "FRAXUSDT": {
      "depuis": 1797364800,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     }
    },
    "journal": [],
@@ -371,7 +371,7 @@
     "WLDUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "TAOUSDT": {
      "depuis": 1797177600,
@@ -486,7 +486,7 @@
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     }
    },
    "journal": [],
@@ -579,7 +579,7 @@
     "WLDUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "CFXUSDT": {
      "depuis": 1797203700,
@@ -724,7 +724,7 @@
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     }
    },
    "journal": [
@@ -1041,7 +1041,7 @@
     "WLDUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "SAPIENUSDT": {
      "depuis": 1797246000,
@@ -1161,7 +1161,7 @@
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     }
    },
    "journal": [
@@ -1196,8 +1196,8 @@
      "frais": true
     }
    ],
-   "capital": 10286.334499576846,
-   "wallet_saver": 31.547968790620182,
+   "capital": 10276.39237121645,
+   "wallet_saver": 30.55375595458062,
    "regles": {
     "sig": "[65,2.9,40,0.5,null,true,0,true,25,0,false,null,\"filtre_btc:moyenne\"]",
     "depuis": 1797320994
@@ -1211,7 +1211,7 @@
    ]
   }
  },
- "dernier": 1797392893,
+ "dernier": 1797393793,
  "financement": {},
  "sans_garde_fou": {
   "journal": [],
