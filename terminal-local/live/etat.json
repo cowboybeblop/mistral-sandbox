@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 235,
+ "passages": 236,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -93,7 +93,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 24
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -133,7 +133,7 @@
     "AVAXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -217,7 +217,7 @@
     },
     "CFGUSDT": {
      "depuis": 1797307200,
-     "jusqua": null,
+     "jusqua": 1797436800,
      "rang": 25
     },
     "INJUSDT": {
@@ -248,12 +248,12 @@
     "HBARUSDT": {
      "depuis": 1797393600,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "币安人生USDT": {
      "depuis": 1797393600,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "VTHOUSDT": {
      "depuis": 1797408000,
@@ -262,7 +262,7 @@
     },
     "PNUTUSDT": {
      "depuis": 1797408000,
-     "jusqua": 1797436800,
+     "jusqua": null,
      "rang": 30
     },
     "OPGUSDT": {
@@ -278,7 +278,7 @@
     "BCHUSDT": {
      "depuis": 1797422400,
      "jusqua": null,
-     "rang": 30
+     "rang": 28
     }
    },
    "journal": [],
@@ -381,7 +381,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 24
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -421,7 +421,7 @@
     "AVAXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -505,7 +505,7 @@
     },
     "CFGUSDT": {
      "depuis": 1797314400,
-     "jusqua": null,
+     "jusqua": 1797444000,
      "rang": 25
     },
     "INJUSDT": {
@@ -536,12 +536,12 @@
     "HBARUSDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "币安人生USDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "VTHOUSDT": {
      "depuis": 1797408000,
@@ -550,7 +550,7 @@
     },
     "PNUTUSDT": {
      "depuis": 1797408000,
-     "jusqua": 1797444000,
+     "jusqua": null,
      "rang": 30
     },
     "OPGUSDT": {
@@ -566,7 +566,7 @@
     "BCHUSDT": {
      "depuis": 1797433200,
      "jusqua": null,
-     "rang": 30
+     "rang": 28
     }
    },
    "journal": [],
@@ -679,7 +679,7 @@
     "AAVEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 26
+     "rang": 24
     },
     "TAOUSDT": {
      "depuis": 1797203700,
@@ -709,7 +709,7 @@
     "AVAXUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "XLMUSDT": {
      "depuis": 1797203700,
@@ -783,7 +783,7 @@
     },
     "CFGUSDT": {
      "depuis": 1797314400,
-     "jusqua": null,
+     "jusqua": 1797445800,
      "rang": 25
     },
     "INJUSDT": {
@@ -814,12 +814,12 @@
     "HBARUSDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "币安人生USDT": {
      "depuis": 1797402600,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "VTHOUSDT": {
      "depuis": 1797408000,
@@ -828,7 +828,7 @@
     },
     "PNUTUSDT": {
      "depuis": 1797408900,
-     "jusqua": 1797444000,
+     "jusqua": null,
      "rang": 30
     },
     "OPGUSDT": {
@@ -844,7 +844,7 @@
     "BCHUSDT": {
      "depuis": 1797433200,
      "jusqua": null,
-     "rang": 30
+     "rang": 28
     }
    },
    "journal": [
@@ -924,14 +924,15 @@
      "frais": false
     }
    ],
-   "capital": 10000.576989864221,
-   "wallet_saver": 9.676282592157998,
+   "capital": 9997.555833464017,
+   "wallet_saver": 9.990616714248599,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
    },
    "ouverts_vus": [
     "PEPEUSDT:1797425100",
+    "AAVEUSDT:1797444900",
     "BCHUSDT:1797444000"
    ]
   },
@@ -1219,7 +1220,7 @@
     "AVAXUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "PUMPUSDT": {
      "depuis": 1797246000,
@@ -1234,7 +1235,7 @@
     "AAVEUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 26
+     "rang": 24
     },
     "ASTERUSDT": {
      "depuis": 1797246000,
@@ -1273,7 +1274,7 @@
     },
     "CFGUSDT": {
      "depuis": 1797314400,
-     "jusqua": null,
+     "jusqua": 1797444000,
      "rang": 25
     },
     "QNTUSDT": {
@@ -1309,12 +1310,12 @@
     "HBARUSDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "币安人生USDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "VTHOUSDT": {
      "depuis": 1797408000,
@@ -1323,7 +1324,7 @@
     },
     "PNUTUSDT": {
      "depuis": 1797408000,
-     "jusqua": 1797444000,
+     "jusqua": null,
      "rang": 30
     },
     "OPGUSDT": {
@@ -1339,7 +1340,7 @@
     "BCHUSDT": {
      "depuis": 1797433200,
      "jusqua": null,
-     "rang": 30
+     "rang": 28
     }
    },
    "journal": [
@@ -1459,7 +1460,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797445095,
+ "dernier": 1797445996,
  "financement": {},
  "sans_garde_fou": {
   "journal": [
@@ -1525,6 +1526,7 @@
    "1h:SUIUSDT:1797433200",
    "15m expérimental:SOLUSDT:1797434100",
    "15m expérimental:PEPEUSDT:1797425100",
+   "15m expérimental:AAVEUSDT:1797444900",
    "15m expérimental:AAVEUSDT:1797435900",
    "15m expérimental:BCHUSDT:1797444000"
   ]
