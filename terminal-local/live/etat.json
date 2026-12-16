@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 200,
+ "passages": 201,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -133,7 +133,7 @@
     "AVAXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -233,7 +233,7 @@
     "BANKUSDT": {
      "depuis": 1797321600,
      "jusqua": null,
-     "rang": 26
+     "rang": 28
     },
     "FRAXUSDT": {
      "depuis": 1797364800,
@@ -248,7 +248,7 @@
     "HBARUSDT": {
      "depuis": 1797393600,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "币安人生USDT": {
      "depuis": 1797393600,
@@ -406,7 +406,7 @@
     "AVAXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -506,7 +506,7 @@
     "BANKUSDT": {
      "depuis": 1797328800,
      "jusqua": null,
-     "rang": 26
+     "rang": 28
     },
     "FRAXUSDT": {
      "depuis": 1797375600,
@@ -521,7 +521,7 @@
     "HBARUSDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "币安人生USDT": {
      "depuis": 1797400800,
@@ -679,7 +679,7 @@
     "AVAXUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "XLMUSDT": {
      "depuis": 1797203700,
@@ -769,7 +769,7 @@
     "BANKUSDT": {
      "depuis": 1797330600,
      "jusqua": null,
-     "rang": 26
+     "rang": 28
     },
     "FRAXUSDT": {
      "depuis": 1797375600,
@@ -784,7 +784,7 @@
     "HBARUSDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "币安人生USDT": {
      "depuis": 1797402600,
@@ -864,7 +864,7 @@
      "frais": true
     }
    ],
-   "capital": 10037.769740538619,
+   "capital": 10041.958597823077,
    "wallet_saver": 9.676282592157998,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
@@ -1158,7 +1158,7 @@
     "AVAXUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "PUMPUSDT": {
      "depuis": 1797246000,
@@ -1233,7 +1233,7 @@
     "BANKUSDT": {
      "depuis": 1797328800,
      "jusqua": null,
-     "rang": 26
+     "rang": 28
     },
     "FRAXUSDT": {
      "depuis": 1797375600,
@@ -1248,7 +1248,7 @@
     "HBARUSDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "币安人生USDT": {
      "depuis": 1797400800,
@@ -1313,7 +1313,7 @@
    ]
   }
  },
- "dernier": 1797413594,
+ "dernier": 1797414494,
  "financement": {},
  "sans_garde_fou": {
   "journal": [],
