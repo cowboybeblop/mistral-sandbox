@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 337,
+ "passages": 338,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -23,7 +23,7 @@
     "ZECUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 4
+     "rang": 5
     },
     "HYPEUSDT": {
      "depuis": 1797177600,
@@ -33,7 +33,7 @@
     "XRPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 5
+     "rang": 4
     },
     "BNBUSDT": {
      "depuis": 1797177600,
@@ -297,8 +297,8 @@
     }
    },
    "journal": [],
-   "capital": 9979.934461256957,
-   "wallet_saver": 0,
+   "capital": 9976.12541036538,
+   "wallet_saver": 0.5524569633970652,
    "regles": {
     "sig": "[65,2.9,40,0.5,null,true,null,true,25,0,false,null]",
     "depuis": 1797177600
@@ -329,7 +329,7 @@
     "ZECUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 4
+     "rang": 5
     },
     "HYPEUSDT": {
      "depuis": 1797177600,
@@ -339,7 +339,7 @@
     "XRPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 5
+     "rang": 4
     },
     "BNBUSDT": {
      "depuis": 1797177600,
@@ -603,7 +603,7 @@
     }
    },
    "journal": [],
-   "capital": 9979.906680579483,
+   "capital": 9973.051151931508,
    "wallet_saver": 0,
    "regles": {
     "sig": "[260,2.9,160,2,null,true,null,true,100,2,false,null,\"haussier:{\\\"pas_de_vente\\\":true,\\\"risque_achats_x\\\":1.5}\"]",
@@ -634,12 +634,12 @@
     "ZECUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 4
+     "rang": 5
     },
     "XRPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 5
+     "rang": 4
     },
     "HYPEUSDT": {
      "depuis": 1797203700,
@@ -1019,8 +1019,8 @@
      "frais": false
     }
    ],
-   "capital": 10061.36936058029,
-   "wallet_saver": 21.257526751629257,
+   "capital": 10064.36497286322,
+   "wallet_saver": 21.85927459875145,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1210,12 +1210,12 @@
     "ZECUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 4
+     "rang": 5
     },
     "XRPUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 5
+     "rang": 4
     },
     "BNBUSDT": {
      "depuis": 1797246000,
@@ -1571,8 +1571,8 @@
      "frais": true
     }
    ],
-   "capital": 10514.81910587288,
-   "wallet_saver": 55.639325344016626,
+   "capital": 10521.784551241162,
+   "wallet_saver": 56.95465646823709,
    "regles": {
     "sig": "[65,2.9,40,0.5,null,true,0,true,25,0,false,null,\"filtre_btc:moyenne\"]",
     "depuis": 1797320994
@@ -1585,7 +1585,7 @@
    ]
   }
  },
- "dernier": 1797536894,
+ "dernier": 1797537793,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
