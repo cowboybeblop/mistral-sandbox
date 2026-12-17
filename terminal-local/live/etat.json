@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 282,
+ "passages": 283,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -108,7 +108,7 @@
     "ADAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 16
+     "rang": 14
     },
     "PUMPUSDT": {
      "depuis": 1797177600,
@@ -158,7 +158,7 @@
     "TRUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 14
+     "rang": 18
     },
     "FILUSDT": {
      "depuis": 1797177600,
@@ -288,7 +288,7 @@
     "NOTUSDT": {
      "depuis": 1797465600,
      "jusqua": null,
-     "rang": 18
+     "rang": 16
     }
    },
    "journal": [],
@@ -408,7 +408,7 @@
     "ADAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 16
+     "rang": 14
     },
     "PUMPUSDT": {
      "depuis": 1797177600,
@@ -458,7 +458,7 @@
     "TRUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 14
+     "rang": 18
     },
     "FILUSDT": {
      "depuis": 1797184800,
@@ -588,7 +588,7 @@
     "NOTUSDT": {
      "depuis": 1797476400,
      "jusqua": null,
-     "rang": 18
+     "rang": 16
     }
    },
    "journal": [],
@@ -713,7 +713,7 @@
     "ADAUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 16
+     "rang": 14
     },
     "TNSRUSDT": {
      "depuis": 1797203700,
@@ -753,7 +753,7 @@
     "TRUMPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 14
+     "rang": 18
     },
     "KAIAUSDT": {
      "depuis": 1797208200,
@@ -878,7 +878,7 @@
     "NOTUSDT": {
      "depuis": 1797477300,
      "jusqua": null,
-     "rang": 18
+     "rang": 16
     }
    },
    "journal": [
@@ -988,15 +988,16 @@
      "frais": false
     }
    ],
-   "capital": 9987.078717951543,
-   "wallet_saver": 13.306503783504594,
+   "capital": 9979.883141290602,
+   "wallet_saver": 13.126782745476016,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
    },
    "ouverts_vus": [
     "HYPEUSDT:1797471900",
-    "PEPEUSDT:1797425100"
+    "PEPEUSDT:1797425100",
+    "ADAUSDT:1797487200"
    ]
   },
   "15m expérimental v2": {
@@ -1233,7 +1234,7 @@
     "TRUMPUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 14
+     "rang": 18
     },
     "XPLUSDT": {
      "depuis": 1797246000,
@@ -1273,7 +1274,7 @@
     "ADAUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 16
+     "rang": 14
     },
     "LINKUSDT": {
      "depuis": 1797246000,
@@ -1413,7 +1414,7 @@
     "NOTUSDT": {
      "depuis": 1797476400,
      "jusqua": null,
-     "rang": 18
+     "rang": 16
     }
    },
    "journal": [
@@ -1538,7 +1539,7 @@
    ]
   }
  },
- "dernier": 1797487394,
+ "dernier": 1797488298,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
@@ -1804,7 +1805,8 @@
    "1h expérimentale:LINKUSDT:1797483600",
    "1h expérimentale:PUMPUSDT:1797476400",
    "15m expérimental:HYPEUSDT:1797471900",
-   "15m expérimental:PEPEUSDT:1797425100"
+   "15m expérimental:PEPEUSDT:1797425100",
+   "15m expérimental:ADAUSDT:1797487200"
   ]
  }
 }
