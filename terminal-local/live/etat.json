@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 277,
+ "passages": 278,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -128,7 +128,7 @@
     "TAOUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "AVAXUSDT": {
      "depuis": 1797177600,
@@ -253,7 +253,7 @@
     "币安人生USDT": {
      "depuis": 1797393600,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "VTHOUSDT": {
      "depuis": 1797408000,
@@ -288,7 +288,7 @@
     "NOTUSDT": {
      "depuis": 1797465600,
      "jusqua": null,
-     "rang": 25
+     "rang": 23
     }
    },
    "journal": [],
@@ -428,7 +428,7 @@
     "TAOUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "AVAXUSDT": {
      "depuis": 1797177600,
@@ -553,7 +553,7 @@
     "币安人生USDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "VTHOUSDT": {
      "depuis": 1797408000,
@@ -588,12 +588,12 @@
     "NOTUSDT": {
      "depuis": 1797476400,
      "jusqua": null,
-     "rang": 25
+     "rang": 23
     }
    },
    "journal": [],
-   "capital": 10001.452627758832,
-   "wallet_saver": 0.1452627758831692,
+   "capital": 9990.679654169156,
+   "wallet_saver": 0,
    "regles": {
     "sig": "[260,2.9,160,2,null,true,null,true,100,2,false,null,\"haussier:{\\\"pas_de_vente\\\":true,\\\"risque_achats_x\\\":1.5}\"]",
     "depuis": 1797336348
@@ -708,7 +708,7 @@
     "TAOUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "ADAUSDT": {
      "depuis": 1797203700,
@@ -843,7 +843,7 @@
     "币安人生USDT": {
      "depuis": 1797402600,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "VTHOUSDT": {
      "depuis": 1797408000,
@@ -878,7 +878,7 @@
     "NOTUSDT": {
      "depuis": 1797477300,
      "jusqua": null,
-     "rang": 25
+     "rang": 23
     }
    },
    "journal": [
@@ -988,8 +988,8 @@
      "frais": false
     }
    ],
-   "capital": 9987.593461633254,
-   "wallet_saver": 12.767340669418887,
+   "capital": 9978.618971909938,
+   "wallet_saver": 12.048456517304633,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1263,7 +1263,7 @@
     "TAOUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "SUIUSDT": {
      "depuis": 1797246000,
@@ -1378,7 +1378,7 @@
     "币安人生USDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "VTHOUSDT": {
      "depuis": 1797408000,
@@ -1413,7 +1413,7 @@
     "NOTUSDT": {
      "depuis": 1797476400,
      "jusqua": null,
-     "rang": 25
+     "rang": 23
     }
    },
    "journal": [
@@ -1524,8 +1524,8 @@
      "frais": true
     }
    ],
-   "capital": 10426.804995822895,
-   "wallet_saver": 45.78974820873029,
+   "capital": 10418.384497000014,
+   "wallet_saver": 45.69989420887813,
    "regles": {
     "sig": "[65,2.9,40,0.5,null,true,0,true,25,0,false,null,\"filtre_btc:moyenne\"]",
     "depuis": 1797320994
@@ -1536,7 +1536,7 @@
    ]
   }
  },
- "dernier": 1797482893,
+ "dernier": 1797483798,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
