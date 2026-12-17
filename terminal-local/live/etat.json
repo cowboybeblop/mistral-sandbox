@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 273,
+ "passages": 274,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -58,12 +58,12 @@
     "TRXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 9
+     "rang": 10
     },
     "PEPEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 10
+     "rang": 9
     },
     "ENAUSDT": {
      "depuis": 1797177600,
@@ -88,12 +88,12 @@
     "SUIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 16
+     "rang": 15
     },
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -113,7 +113,7 @@
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "LINKUSDT": {
      "depuis": 1797177600,
@@ -123,7 +123,7 @@
     "WLDUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 15
+     "rang": 16
     },
     "TAOUSDT": {
      "depuis": 1797177600,
@@ -248,7 +248,7 @@
     "HBARUSDT": {
      "depuis": 1797393600,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "币安人生USDT": {
      "depuis": 1797393600,
@@ -288,17 +288,19 @@
     "NOTUSDT": {
      "depuis": 1797465600,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     }
    },
    "journal": [],
-   "capital": 10000,
+   "capital": 9997.30521550007,
    "wallet_saver": 0,
    "regles": {
     "sig": "[65,2.9,40,0.5,null,true,null,true,25,0,false,null]",
     "depuis": 1797177600
    },
-   "ouverts_vus": []
+   "ouverts_vus": [
+    "HYPEUSDT:1797465600"
+   ]
   },
   "1h": {
    "debut": 1797177600,
@@ -356,12 +358,12 @@
     "TRXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 9
+     "rang": 10
     },
     "PEPEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 10
+     "rang": 9
     },
     "ENAUSDT": {
      "depuis": 1797177600,
@@ -386,12 +388,12 @@
     "SUIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 16
+     "rang": 15
     },
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -411,7 +413,7 @@
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "LINKUSDT": {
      "depuis": 1797177600,
@@ -421,7 +423,7 @@
     "WLDUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 15
+     "rang": 16
     },
     "TAOUSDT": {
      "depuis": 1797177600,
@@ -546,7 +548,7 @@
     "HBARUSDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "币安人生USDT": {
      "depuis": 1797400800,
@@ -586,12 +588,12 @@
     "NOTUSDT": {
      "depuis": 1797476400,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     }
    },
    "journal": [],
-   "capital": 10002.431988994256,
-   "wallet_saver": 0.24319889942566786,
+   "capital": 10001.452627758832,
+   "wallet_saver": 0.1452627758831692,
    "regles": {
     "sig": "[260,2.9,160,2,null,true,null,true,100,2,false,null,\"haussier:{\\\"pas_de_vente\\\":true,\\\"risque_achats_x\\\":1.5}\"]",
     "depuis": 1797336348
@@ -651,7 +653,7 @@
     "TRXUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 9
+     "rang": 10
     },
     "NEARUSDT": {
      "depuis": 1797203700,
@@ -661,7 +663,7 @@
     "PEPEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 10
+     "rang": 9
     },
     "LTCUSDT": {
      "depuis": 1797203700,
@@ -681,7 +683,7 @@
     "WLDUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 15
+     "rang": 16
     },
     "CFXUSDT": {
      "depuis": 1797203700,
@@ -696,12 +698,12 @@
     "SUIUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 16
+     "rang": 15
     },
     "AAVEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "TAOUSDT": {
      "depuis": 1797203700,
@@ -726,7 +728,7 @@
     "PUMPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "AVAXUSDT": {
      "depuis": 1797203700,
@@ -836,7 +838,7 @@
     "HBARUSDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "币安人生USDT": {
      "depuis": 1797402600,
@@ -876,7 +878,7 @@
     "NOTUSDT": {
      "depuis": 1797477300,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     }
    },
    "journal": [
@@ -986,8 +988,8 @@
      "frais": false
     }
    ],
-   "capital": 9990.466408089416,
-   "wallet_saver": 12.587619631390323,
+   "capital": 9986.173637380665,
+   "wallet_saver": 12.15032362651189,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1201,7 +1203,7 @@
     "TRXUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 9
+     "rang": 10
     },
     "NEARUSDT": {
      "depuis": 1797246000,
@@ -1211,7 +1213,7 @@
     "PEPEUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 10
+     "rang": 9
     },
     "ENAUSDT": {
      "depuis": 1797246000,
@@ -1241,7 +1243,7 @@
     "WLDUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 15
+     "rang": 16
     },
     "SAPIENUSDT": {
      "depuis": 1797246000,
@@ -1266,7 +1268,7 @@
     "SUIUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 16
+     "rang": 15
     },
     "ADAUSDT": {
      "depuis": 1797246000,
@@ -1286,7 +1288,7 @@
     "PUMPUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "MIRAUSDT": {
      "depuis": 1797246000,
@@ -1296,7 +1298,7 @@
     "AAVEUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "ASTERUSDT": {
      "depuis": 1797246000,
@@ -1371,7 +1373,7 @@
     "HBARUSDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "币安人生USDT": {
      "depuis": 1797400800,
@@ -1411,7 +1413,7 @@
     "NOTUSDT": {
      "depuis": 1797476400,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     }
    },
    "journal": [
@@ -1522,20 +1524,25 @@
      "frais": true
     }
    ],
-   "capital": 10429.358089177786,
-   "wallet_saver": 45.850327750714165,
+   "capital": 10426.804995822895,
+   "wallet_saver": 45.78974820873029,
    "regles": {
     "sig": "[65,2.9,40,0.5,null,true,0,true,25,0,false,null,\"filtre_btc:moyenne\"]",
     "depuis": 1797320994
    },
    "ouverts_vus": [
-    "HYPEUSDT:1797469200"
+    "HYPEUSDT:1797469200",
+    "PUMPUSDT:1797476400"
    ]
   }
  },
- "dernier": 1797479293,
+ "dernier": 1797480195,
  "financement": {
   "HYPEUSDT:1797472800": {
+   "f": 0.000028032862191633337,
+   "src": "OKX"
+  },
+  "HYPEUSDT:1797480000": {
    "f": 0.000028032862191633337,
    "src": "OKX"
   }
@@ -1705,6 +1712,33 @@
     "tX": 1797472800
    },
    {
+    "key": "4h:ETHUSDT:1797422400",
+    "src": "4h",
+    "tf": "4h",
+    "TF": 14400,
+    "periode": 65,
+    "mult0": 2.9,
+    "sym": "ETHUSDT",
+    "rang": 2,
+    "tIn": 1797422400,
+    "side": -1,
+    "entry": 1315.1,
+    "sl": 1399.3433765195703,
+    "stopDist": 0.06405853282607434,
+    "tOut": 1797465600,
+    "exit": 1399.3433765195703,
+    "why": "stop",
+    "ret": -0.06625853282607432,
+    "R": -1.0343435901970033,
+    "enCours": false,
+    "bougies": 3,
+    "motif": "BTC proche de sa bande",
+    "mult": 1,
+    "prixNow": 1397.23,
+    "tE": 1797436800,
+    "tX": 1797480000
+   },
+   {
     "key": "15m expérimental:BCHUSDT:1797444000",
     "src": "15m expérimental",
     "tf": "15m",
@@ -1761,9 +1795,10 @@
   ],
   "faits": [],
   "vus": [
-   "4h:ETHUSDT:1797422400",
+   "4h:HYPEUSDT:1797465600",
    "1h:HYPEUSDT:1797469200",
    "1h expérimentale:HYPEUSDT:1797469200",
+   "1h expérimentale:PUMPUSDT:1797476400",
    "15m expérimental:HYPEUSDT:1797471900",
    "15m expérimental:PEPEUSDT:1797425100"
   ]

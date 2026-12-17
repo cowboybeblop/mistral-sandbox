@@ -7,3 +7,4 @@ entree_utc,crypto,strategie,sens,motif,prix_entree,stop,sortie_utc,prix_sortie,r
 2026-12-16 15:30,SOLUSDT,"15m expérimental",vente,"BTC proche de sa bande",54.15,55.245306,2026-12-17 01:45,55.24530586521346,"stop",-1.109,0.25,-27.65
 2026-12-16 18:15,BCHUSDT,"15m expérimental",vente,"signal du bot",174.6,178.946216,2026-12-17 01:45,178.94621647722312,"stop",-1.104,0.25,-27.47
 2026-12-16 16:00,SUIUSDT,"1h",vente,"BTC proche de sa bande",0.5182,0.534466,2026-12-17 02:00,0.5344655384719756,"stop",-1.083,0.75,-81.00
+2026-12-16 16:00,ETHUSDT,"4h",vente,"BTC proche de sa bande",1315.1,1399.343377,2026-12-17 04:00,1399.3433765195703,"stop",-1.034,0.75,-77.37
