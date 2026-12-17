@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 352,
+ "passages": 353,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -53,7 +53,7 @@
     "DOGEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 12
+     "rang": 11
     },
     "TRXUSDT": {
      "depuis": 1797177600,
@@ -123,7 +123,7 @@
     "WLDUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 11
+     "rang": 12
     },
     "TAOUSDT": {
      "depuis": 1797177600,
@@ -359,7 +359,7 @@
     "DOGEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 12
+     "rang": 11
     },
     "TRXUSDT": {
      "depuis": 1797177600,
@@ -429,7 +429,7 @@
     "WLDUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 11
+     "rang": 12
     },
     "TAOUSDT": {
      "depuis": 1797177600,
@@ -659,7 +659,7 @@
     "DOGEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 12
+     "rang": 11
     },
     "TRXUSDT": {
      "depuis": 1797203700,
@@ -694,7 +694,7 @@
     "WLDUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 11
+     "rang": 12
     },
     "CFXUSDT": {
      "depuis": 1797203700,
@@ -1034,8 +1034,8 @@
      "frais": true
     }
    ],
-   "capital": 10015.967466674087,
-   "wallet_saver": 17.81796530158706,
+   "capital": 10001.406767955596,
+   "wallet_saver": 16.361895429738084,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1244,7 +1244,7 @@
     "DOGEUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 12
+     "rang": 11
     },
     "TRXUSDT": {
      "depuis": 1797246000,
@@ -1289,7 +1289,7 @@
     "WLDUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 11
+     "rang": 12
     },
     "SAPIENUSDT": {
      "depuis": 1797246000,
@@ -1613,7 +1613,7 @@
    ]
   }
  },
- "dernier": 1797550400,
+ "dernier": 1797551291,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
