@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 295,
+ "passages": 296,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -103,7 +103,7 @@
     "CFXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 24
+     "rang": 23
     },
     "ADAUSDT": {
      "depuis": 1797177600,
@@ -128,7 +128,7 @@
     "TAOUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "AVAXUSDT": {
      "depuis": 1797177600,
@@ -403,7 +403,7 @@
     "CFXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 24
+     "rang": 23
     },
     "ADAUSDT": {
      "depuis": 1797177600,
@@ -428,7 +428,7 @@
     "TAOUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "AVAXUSDT": {
      "depuis": 1797177600,
@@ -688,7 +688,7 @@
     "CFXUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 24
+     "rang": 23
     },
     "XPLUSDT": {
      "depuis": 1797203700,
@@ -708,7 +708,7 @@
     "TAOUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "ADAUSDT": {
      "depuis": 1797203700,
@@ -1003,8 +1003,8 @@
      "frais": false
     }
    ],
-   "capital": 9963.28603009283,
-   "wallet_saver": 11.971152408133324,
+   "capital": 9968.689232905665,
+   "wallet_saver": 12.305436358397147,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1273,12 +1273,12 @@
     "CFXUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 24
+     "rang": 23
     },
     "TAOUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "SUIUSDT": {
      "depuis": 1797246000,
@@ -1558,7 +1558,7 @@
    ]
   }
  },
- "dernier": 1797499092,
+ "dernier": 1797499993,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
