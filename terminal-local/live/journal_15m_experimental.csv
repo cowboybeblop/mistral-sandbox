@@ -4,4 +4,5 @@ entree_utc,crypto,sens,prix_entree,stop,sortie_utc,prix_sortie,raison,R,resultat
 2026-12-14 14:15,ZECUSDT,vente,696.5,713.700054,2026-12-15 10:30,628.2,"durée (81 bougies)",3.882,96.76,oui
 2026-12-14 16:30,ADAUSDT,vente,0.1219,0.124202,2026-12-15 12:15,0.1216,"retour à la moyenne des bandes",-0.007,-0.18,oui
 2026-12-16 05:00,TRUMPUSDT,achat,0.82,0.778080,2026-12-16 17:45,0.7780797990133065,"stop",-1.051,-26.36,oui
+2026-12-16 18:00,BCHUSDT,vente,174.6,178.946216,2026-12-17 01:30,178.94621647722312,"stop",-1.104,-27.63,oui
 2026-12-16 18:15,AAVEUSDT,vente,83.16,84.757576,2026-12-16 18:45,84.75757591642974,"stop",-1.135,-28.41,oui
