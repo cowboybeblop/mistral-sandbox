@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 268,
+ "passages": 269,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -133,7 +133,7 @@
     "AVAXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -253,7 +253,7 @@
     "币安人生USDT": {
      "depuis": 1797393600,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "VTHOUSDT": {
      "depuis": 1797408000,
@@ -426,7 +426,7 @@
     "AVAXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -546,7 +546,7 @@
     "币安人生USDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "VTHOUSDT": {
      "depuis": 1797408000,
@@ -721,7 +721,7 @@
     "AVAXUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "XLMUSDT": {
      "depuis": 1797203700,
@@ -831,7 +831,7 @@
     "币安人生USDT": {
      "depuis": 1797402600,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "VTHOUSDT": {
      "depuis": 1797408000,
@@ -971,8 +971,8 @@
      "frais": false
     }
    ],
-   "capital": 9981.331436455861,
-   "wallet_saver": 11.666103534031468,
+   "capital": 9976.91287037121,
+   "wallet_saver": 11.224246925566408,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1266,7 +1266,7 @@
     "AVAXUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "PUMPUSDT": {
      "depuis": 1797246000,
@@ -1361,7 +1361,7 @@
     "币安人生USDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "VTHOUSDT": {
      "depuis": 1797408000,
@@ -1513,7 +1513,7 @@
    ]
   }
  },
- "dernier": 1797474793,
+ "dernier": 1797475693,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
