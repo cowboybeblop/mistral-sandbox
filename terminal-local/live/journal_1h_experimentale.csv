@@ -4,4 +4,5 @@ entree_utc,crypto,sens,prix_entree,stop,sortie_utc,prix_sortie,raison,R,resultat
 2026-12-14 17:00,DOGEUSDT,vente,0.0467,0.047325,2026-12-16 09:00,0.04352,"durée (40 bougies)",4.921,123.02,oui
 2026-12-14 17:00,SUIUSDT,vente,0.5677,0.576372,2026-12-16 09:00,0.5265,"durée (40 bougies)",4.581,114.52,oui
 2026-12-14 20:00,BNBUSDT,vente,439.79,446.415117,2026-12-16 12:00,427.89,"durée (40 bougies)",1.650,41.25,oui
+2026-12-14 22:00,GRAMUSDT,vente,0.74,0.758563,2026-12-16 14:00,0.698,"durée (40 bougies)",2.159,,non (positions max)
 2026-12-15 00:00,WLDUSDT,vente,0.1939,0.198923,2026-12-15 12:00,0.19892293664019822,"stop",-1.100,,non (positions max)
