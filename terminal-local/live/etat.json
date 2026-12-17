@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 321,
+ "passages": 322,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -213,7 +213,7 @@
     "GRAMUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "CFGUSDT": {
      "depuis": 1797307200,
@@ -238,7 +238,7 @@
     "FRAXUSDT": {
      "depuis": 1797364800,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "LUMIAUSDT": {
      "depuis": 1797393600,
@@ -263,7 +263,7 @@
     "PNUTUSDT": {
      "depuis": 1797408000,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -293,18 +293,19 @@
     "EGLDUSDT": {
      "depuis": 1797508800,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     }
    },
    "journal": [],
-   "capital": 9985.886793185195,
+   "capital": 9979.934461256957,
    "wallet_saver": 0,
    "regles": {
     "sig": "[65,2.9,40,0.5,null,true,null,true,25,0,false,null]",
     "depuis": 1797177600
    },
    "ouverts_vus": [
-    "HYPEUSDT:1797465600"
+    "HYPEUSDT:1797465600",
+    "ENAUSDT:1797508800"
    ]
   },
   "1h": {
@@ -518,7 +519,7 @@
     "GRAMUSDT": {
      "depuis": 1797274800,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "CFGUSDT": {
      "depuis": 1797314400,
@@ -543,7 +544,7 @@
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "LUMIAUSDT": {
      "depuis": 1797397200,
@@ -568,7 +569,7 @@
     "PNUTUSDT": {
      "depuis": 1797408000,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -598,11 +599,11 @@
     "EGLDUSDT": {
      "depuis": 1797512400,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     }
    },
    "journal": [],
-   "capital": 9999.493905287982,
+   "capital": 9985.782847992032,
    "wallet_saver": 0,
    "regles": {
     "sig": "[260,2.9,160,2,null,true,null,true,100,2,false,null,\"haussier:{\\\"pas_de_vente\\\":true,\\\"risque_achats_x\\\":1.5}\"]",
@@ -813,7 +814,7 @@
     "GRAMUSDT": {
      "depuis": 1797276600,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "CFGUSDT": {
      "depuis": 1797314400,
@@ -838,7 +839,7 @@
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "LUMIAUSDT": {
      "depuis": 1797398100,
@@ -863,7 +864,7 @@
     "PNUTUSDT": {
      "depuis": 1797408900,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -893,7 +894,7 @@
     "EGLDUSDT": {
      "depuis": 1797514200,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     }
    },
    "journal": [
@@ -1018,8 +1019,8 @@
      "frais": false
     }
    ],
-   "capital": 10059.913484058905,
-   "wallet_saver": 20.329001041615765,
+   "capital": 10080.874112866952,
+   "wallet_saver": 22.617364498038743,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1364,7 +1365,7 @@
     "GRAMUSDT": {
      "depuis": 1797274800,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "CFGUSDT": {
      "depuis": 1797314400,
@@ -1394,7 +1395,7 @@
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "LUMIAUSDT": {
      "depuis": 1797397200,
@@ -1419,7 +1420,7 @@
     "PNUTUSDT": {
      "depuis": 1797408000,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -1454,7 +1455,7 @@
     "EGLDUSDT": {
      "depuis": 1797512400,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     }
    },
    "journal": [
@@ -1565,8 +1566,8 @@
      "frais": true
     }
    ],
-   "capital": 10521.086767394809,
-   "wallet_saver": 55.571301137557086,
+   "capital": 10499.665620427259,
+   "wallet_saver": 54.65792902291827,
    "regles": {
     "sig": "[65,2.9,40,0.5,null,true,0,true,25,0,false,null,\"filtre_btc:moyenne\"]",
     "depuis": 1797320994
@@ -1579,7 +1580,7 @@
    ]
   }
  },
- "dernier": 1797522496,
+ "dernier": 1797523394,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
@@ -1587,6 +1588,10 @@
   },
   "HYPEUSDT:1797480000": {
    "f": 0.000028032862191633337,
+   "src": "OKX"
+  },
+  "ENAUSDT:1797523200": {
+   "f": 0.0000883523141694,
    "src": "OKX"
   }
  },
@@ -1866,6 +1871,7 @@
   "faits": [],
   "vus": [
    "4h:HYPEUSDT:1797465600",
+   "4h:ENAUSDT:1797508800",
    "1h:HYPEUSDT:1797469200",
    "1h expérimentale:HYPEUSDT:1797469200",
    "1h expérimentale:ENAUSDT:1797483600",
