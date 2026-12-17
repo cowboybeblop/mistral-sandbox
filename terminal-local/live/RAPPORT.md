@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-17 14:03 UTC** · démarré le 2026-12-13 16:00 UTC · 314 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-17 14:18 UTC** · démarré le 2026-12-13 16:00 UTC · 315 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -73,15 +73,15 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 005 $** | **15 $** | 9 990 $ | +0.0 % | 0.8 % | 8 | 25 % |
+| **10 001 $** | **15 $** | 9 986 $ | +0.0 % | 0.8 % | 8 | 25 % |
 
 **Positions ouvertes (3)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| HYPE | ACHAT | 2026-12-17 01:45 | 66.2900 | 64.4787 | 65.7700 | 48 b. | -0.37 R · −9 $ |
-| ADA | ACHAT | 2026-12-17 06:00 | 0.1247 | 0.1225 | 0.1279 | 31 b. | +1.29 R · 32 $ |
-| WLD | ACHAT | 2026-12-17 13:00 | 0.2114 | 0.2030 | 0.2133 | 3 b. | +0.16 R · 4 $ |
+| HYPE | ACHAT | 2026-12-17 01:45 | 66.2900 | 64.4787 | 65.2700 | 49 b. | -0.64 R · −16 $ |
+| ADA | ACHAT | 2026-12-17 06:00 | 0.1247 | 0.1225 | 0.1276 | 32 b. | +1.15 R · 29 $ |
+| WLD | ACHAT | 2026-12-17 13:00 | 0.2114 | 0.2030 | 0.2154 | 4 b. | +0.41 R · 10 $ |
 
 **10 derniers trades terminés**
 
@@ -110,7 +110,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 645 $** | -3.6 % | 4.4 % | 10 | 9 |
+| **9 641 $** | -3.6 % | 4.4 % | 10 | 9 |
 
 ## Cryptos suivies (top 30 du moment)
 
