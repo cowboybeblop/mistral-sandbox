@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 309,
+ "passages": 310,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -103,7 +103,7 @@
     "CFXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "ADAUSDT": {
      "depuis": 1797177600,
@@ -238,7 +238,7 @@
     "FRAXUSDT": {
      "depuis": 1797364800,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "LUMIAUSDT": {
      "depuis": 1797393600,
@@ -403,7 +403,7 @@
     "CFXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "ADAUSDT": {
      "depuis": 1797177600,
@@ -538,7 +538,7 @@
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "LUMIAUSDT": {
      "depuis": 1797397200,
@@ -592,7 +592,7 @@
     }
    },
    "journal": [],
-   "capital": 9989.308548439561,
+   "capital": 9978.143830355717,
    "wallet_saver": 0,
    "regles": {
     "sig": "[260,2.9,160,2,null,true,null,true,100,2,false,null,\"haussier:{\\\"pas_de_vente\\\":true,\\\"risque_achats_x\\\":1.5}\"]",
@@ -688,7 +688,7 @@
     "CFXUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "XPLUSDT": {
      "depuis": 1797203700,
@@ -828,7 +828,7 @@
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "LUMIAUSDT": {
      "depuis": 1797398100,
@@ -1003,8 +1003,8 @@
      "frais": false
     }
    ],
-   "capital": 10022.509640599377,
-   "wallet_saver": 17.096839645511597,
+   "capital": 10019.197639900953,
+   "wallet_saver": 16.9854116620903,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1273,7 +1273,7 @@
     "CFXUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "TAOUSDT": {
      "depuis": 1797246000,
@@ -1378,7 +1378,7 @@
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "LUMIAUSDT": {
      "depuis": 1797397200,
@@ -1544,8 +1544,8 @@
      "frais": true
     }
    ],
-   "capital": 10454.705869775054,
-   "wallet_saver": 49.50468030539212,
+   "capital": 10447.866152703062,
+   "wallet_saver": 50.2140150586711,
    "regles": {
     "sig": "[65,2.9,40,0.5,null,true,0,true,25,0,false,null,\"filtre_btc:moyenne\"]",
     "depuis": 1797320994
@@ -1558,7 +1558,7 @@
    ]
   }
  },
- "dernier": 1797511695,
+ "dernier": 1797512594,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
