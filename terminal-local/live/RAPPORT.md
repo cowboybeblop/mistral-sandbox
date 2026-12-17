@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-17 22:48 UTC** · démarré le 2026-12-13 16:00 UTC · 349 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-17 23:03 UTC** · démarré le 2026-12-13 16:00 UTC · 350 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -34,7 +34,7 @@ Bollinger 260 × 2.9 en 1h, sortie à la moyenne (160 bougies max), stop 2 ATR, 
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| HYPE | ACHAT | 2026-12-17 01:00 | 66.2900 | 62.4610 | 64.0300 | 20 b. | -0.63 R · −47 $ |
+| HYPE | ACHAT | 2026-12-17 01:00 | 66.2900 | 62.4610 | 64.0400 | 21 b. | -0.63 R · −47 $ |
 
 **10 derniers trades terminés**
 
@@ -47,15 +47,15 @@ Bollinger 65 × 2.9 en 1h, sortie à la moyenne (40 bougies max), stop 0.5 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 527 $** | **58 $** | 10 468 $ | +5.3 % | 0.3 % | 6 | 67 % |
+| **10 510 $** | **57 $** | 10 453 $ | +5.1 % | 0.3 % | 6 | 67 % |
 
 **Positions ouvertes (3)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| PUMP | ACHAT | 2026-12-17 03:00 | 0.002558 | 0.002469 | 0.002580 | 18 b. | +0.17 R · 4 $ |
-| ENA | ACHAT | 2026-12-17 05:00 | 0.1086 | 0.1055 | 0.1191 | 16 b. | +3.29 R · 85 $ |
-| LINK | ACHAT | 2026-12-17 05:00 | 7.3940 | 7.2189 | 7.6590 | 16 b. | +1.40 R · 36 $ |
+| PUMP | ACHAT | 2026-12-17 03:00 | 0.002558 | 0.002469 | 0.002564 | 19 b. | -0.01 R · −0 $ |
+| ENA | ACHAT | 2026-12-17 05:00 | 0.1086 | 0.1055 | 0.1190 | 17 b. | +3.26 R · 85 $ |
+| LINK | ACHAT | 2026-12-17 05:00 | 7.3940 | 7.2189 | 7.5820 | 17 b. | +0.96 R · 25 $ |
 
 **10 derniers trades terminés**
 
@@ -74,14 +74,14 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 033 $** | **20 $** | 10 013 $ | +0.3 % | 0.9 % | 9 | 22 % |
+| **10 035 $** | **20 $** | 10 015 $ | +0.4 % | 0.9 % | 9 | 22 % |
 
 **Positions ouvertes (2)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| ADA | ACHAT | 2026-12-17 06:00 | 0.1247 | 0.1225 | 0.1292 | 66 b. | +1.87 R · 47 $ |
-| WLD | ACHAT | 2026-12-17 13:00 | 0.2114 | 0.2030 | 0.2238 | 38 b. | +1.41 R · 35 $ |
+| ADA | ACHAT | 2026-12-17 06:00 | 0.1247 | 0.1225 | 0.1289 | 67 b. | +1.74 R · 43 $ |
+| WLD | ACHAT | 2026-12-17 13:00 | 0.2114 | 0.2030 | 0.2257 | 39 b. | +1.64 R · 41 $ |
 
 **10 derniers trades terminés**
 
@@ -103,7 +103,7 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 |---|---|---|---|---|---|---|
 | 4h foule | **9 968 $** | -0.3 % | 0.4 % | 0 | 2 | Stratégie 4h |
 | 1h foule | **9 937 $** | -0.6 % | 0.6 % | 0 | 1 | Stratégie 1h |
-| 4h + 1h fraîcheur | **9 934 $** | -0.7 % | 0.7 % | 0 | 3 | Stratégie 4h |
+| 4h + 1h fraîcheur | **9 935 $** | -0.7 % | 0.7 % | 0 | 3 | Stratégie 4h |
 
 ## Sans garde-fou (BTC)
 
@@ -111,11 +111,11 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 690 $** | -3.1 % | 5.1 % | 12 | 8 |
+| **9 677 $** | -3.2 % | 5.1 % | 12 | 8 |
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. XRP · 5. ZEC · 6. BNB · 7. HYPE · 8. PEPE · 9. ENA · 10. NEAR · 11. WLD · 12. DOGE · 13. TRX · 14. NOT · 15. LTC · 16. ADA · 17. SUI · 18. LINK · 19. UNI · 20. TRUMP · 21. TAO · 22. PUMP · 23. AAVE · 24. FIL · 25. AVAX · 26. EGLD · 27. FRAX · 28. XLM · 29. FET · 30. PNUT
+1. BTC · 2. ETH · 3. SOL · 4. XRP · 5. ZEC · 6. BNB · 7. HYPE · 8. PEPE · 9. ENA · 10. NEAR · 11. WLD · 12. DOGE · 13. TRX · 14. NOT · 15. ADA · 16. LTC · 17. SUI · 18. UNI · 19. LINK · 20. TRUMP · 21. TAO · 22. PUMP · 23. AAVE · 24. FIL · 25. AVAX · 26. EGLD · 27. XLM · 28. FRAX · 29. FET · 30. PNUT
 
 
 Écartées : STRK (corrélation BTC 0.02), INIT (corrélation BTC 0.07), RWUSD (historique court), EDEN (corrélation BTC 0.07), MON (historique court).
