@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 342,
+ "passages": 343,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -1017,16 +1017,30 @@
      "ret": -0.021810869605937207,
      "R": -1.135340047240565,
      "frais": false
+    },
+    {
+     "sym": "HYPEUSDT",
+     "rang": 7,
+     "tIn": 1797471900,
+     "side": 1,
+     "entry": 66.29,
+     "sl": 64.47871320621184,
+     "stopDist": 0.027323680702793333,
+     "tOut": 1797541200,
+     "exit": 64.47871320621184,
+     "why": "stop",
+     "ret": -0.02952368070279334,
+     "R": -1.0805162387867862,
+     "frais": true
     }
    ],
-   "capital": 10068.521030328868,
-   "wallet_saver": 22.178730057507014,
+   "capital": 10058.386385802803,
+   "wallet_saver": 22.05985721445884,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
    },
    "ouverts_vus": [
-    "HYPEUSDT:1797471900",
     "WLDUSDT:1797512400",
     "ADAUSDT:1797487200"
    ]
@@ -1585,7 +1599,7 @@
    ]
   }
  },
- "dernier": 1797541392,
+ "dernier": 1797542305,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
@@ -1871,6 +1885,33 @@
     "prixNow": 84.86,
     "tE": 1797445800,
     "tX": 1797447600
+   },
+   {
+    "key": "15m expérimental:HYPEUSDT:1797471900",
+    "src": "15m expérimental",
+    "tf": "15m",
+    "TF": 900,
+    "periode": 130,
+    "mult0": 2.9,
+    "sym": "HYPEUSDT",
+    "rang": 7,
+    "tIn": 1797471900,
+    "side": 1,
+    "entry": 66.29,
+    "sl": 64.47871320621184,
+    "stopDist": 0.027323680702793333,
+    "tOut": 1797541200,
+    "exit": 64.47871320621184,
+    "why": "stop",
+    "ret": -0.02952368070279334,
+    "R": -1.0805162387867862,
+    "enCours": false,
+    "bougies": 77,
+    "motif": "signal du bot",
+    "mult": 0.3333333333333333,
+    "prixNow": 64.53,
+    "tE": 1797472800,
+    "tX": 1797542100
    }
   ],
   "faits": [],
@@ -1882,7 +1923,6 @@
    "1h expérimentale:ENAUSDT:1797483600",
    "1h expérimentale:LINKUSDT:1797483600",
    "1h expérimentale:PUMPUSDT:1797476400",
-   "15m expérimental:HYPEUSDT:1797471900",
    "15m expérimental:WLDUSDT:1797512400",
    "15m expérimental:ADAUSDT:1797487200"
   ]
