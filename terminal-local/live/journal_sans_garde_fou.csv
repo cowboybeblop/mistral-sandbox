@@ -3,3 +3,4 @@ entree_utc,crypto,strategie,sens,motif,prix_entree,stop,sortie_utc,prix_sortie,r
 2026-12-16 05:15,TRUMPUSDT,"15m expérimental",achat,"signal du bot",0.82,0.778080,2026-12-16 18:00,0.7780797990133065,"stop",-1.051,0.25,-26.27
 2026-12-16 18:30,AAVEUSDT,"15m expérimental",vente,"signal du bot",83.16,84.757576,2026-12-16 19:00,84.75757591642974,"stop",-1.135,0.25,-28.23
 2026-12-16 16:00,AAVEUSDT,"15m expérimental",vente,"BTC proche de sa bande",83.92,85.483287,2026-12-16 21:00,85.48328665146433,"stop",-1.140,0.25,-28.41
+2026-12-16 16:00,ETHUSDT,"1h",vente,"BTC proche de sa bande",1315.1,1375.216693,2026-12-17 01:00,1375.2166929326636,"stop",-1.048,0.75,-78.40

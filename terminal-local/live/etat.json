@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 261,
+ "passages": 262,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -248,7 +248,7 @@
     "HBARUSDT": {
      "depuis": 1797393600,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "币安人生USDT": {
      "depuis": 1797393600,
@@ -258,7 +258,7 @@
     "VTHOUSDT": {
      "depuis": 1797408000,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "PNUTUSDT": {
      "depuis": 1797408000,
@@ -536,7 +536,7 @@
     "HBARUSDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "币安人生USDT": {
      "depuis": 1797400800,
@@ -546,7 +546,7 @@
     "VTHOUSDT": {
      "depuis": 1797408000,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "PNUTUSDT": {
      "depuis": 1797408000,
@@ -814,7 +814,7 @@
     "HBARUSDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "币安人生USDT": {
      "depuis": 1797402600,
@@ -824,7 +824,7 @@
     "VTHOUSDT": {
      "depuis": 1797408000,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "PNUTUSDT": {
      "depuis": 1797408900,
@@ -939,8 +939,8 @@
      "frais": false
     }
    ],
-   "capital": 9976.397820606951,
-   "wallet_saver": 10.22507875388202,
+   "capital": 9976.327594268625,
+   "wallet_saver": 10.045357715853456,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1324,7 +1324,7 @@
     "HBARUSDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "币安人生USDT": {
      "depuis": 1797400800,
@@ -1334,7 +1334,7 @@
     "VTHOUSDT": {
      "depuis": 1797408000,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "PNUTUSDT": {
      "depuis": 1797408000,
@@ -1474,7 +1474,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797468493,
+ "dernier": 1797469394,
  "financement": {},
  "sans_garde_fou": {
   "journal": [
@@ -1560,6 +1560,33 @@
     "tX": 1797454800
    },
    {
+    "key": "1h:ETHUSDT:1797433200",
+    "src": "1h",
+    "tf": "1h",
+    "TF": 3600,
+    "periode": 260,
+    "mult0": 2.9,
+    "sym": "ETHUSDT",
+    "rang": 2,
+    "tIn": 1797433200,
+    "side": -1,
+    "entry": 1315.1,
+    "sl": 1375.2166929326636,
+    "stopDist": 0.04571264005221176,
+    "tOut": 1797465600,
+    "exit": 1375.2166929326636,
+    "why": "stop",
+    "ret": -0.04791264005221165,
+    "R": -1.0481267325074008,
+    "enCours": false,
+    "bougies": 9,
+    "motif": "BTC proche de sa bande",
+    "mult": 1,
+    "prixNow": 1370.29,
+    "tE": 1797436800,
+    "tX": 1797469200
+   },
+   {
     "key": "15m expérimental:AAVEUSDT:1797444900",
     "src": "15m expérimental",
     "tf": "15m",
@@ -1590,7 +1617,6 @@
   "faits": [],
   "vus": [
    "4h:ETHUSDT:1797422400",
-   "1h:ETHUSDT:1797433200",
    "1h:SUIUSDT:1797433200",
    "15m expérimental:SOLUSDT:1797434100",
    "15m expérimental:PEPEUSDT:1797425100",
