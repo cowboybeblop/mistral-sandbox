@@ -11,3 +11,5 @@ entree_utc,crypto,strategie,sens,motif,prix_entree,stop,sortie_utc,prix_sortie,r
 2026-12-16 13:00,PEPEUSDT,"15m expérimental",achat,"signal du bot",0.00000364,0.000004,2026-12-17 09:15,0.00000374,"durée (81 bougies)",0.659,0.25,16.43
 2026-12-17 02:00,HYPEUSDT,"15m expérimental",achat,"signal du bot",66.29,64.478713,2026-12-17 21:15,64.47871320621184,"stop",-1.081,0.25,-26.14
 2026-12-17 02:00,HYPEUSDT,"1h expérimentale",achat,"signal du bot",66.29,64.147743,2026-12-17 22:00,64.14774340652944,"stop",-1.068,0.25,-25.84
+2026-12-17 02:00,HYPEUSDT,"1h",achat,"signal du bot",66.29,62.460974,2026-12-18 00:00,62.46097362611779,"stop",-1.038,0.75,-75.33
+2026-12-17 04:00,HYPEUSDT,"4h",achat,"signal du bot",66.51,62.437634,2026-12-18 00:00,62.43763354536094,"stop",-1.036,0.75,-74.58
