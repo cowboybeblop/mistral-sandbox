@@ -7,3 +7,4 @@ entree_utc,crypto,sens,prix_entree,stop,sortie_utc,prix_sortie,raison,R,resultat
 2026-12-14 22:00,GRAMUSDT,vente,0.74,0.758563,2026-12-16 14:00,0.698,"durée (40 bougies)",2.159,,non (positions max)
 2026-12-15 00:00,WLDUSDT,vente,0.1939,0.198923,2026-12-15 12:00,0.19892293664019822,"stop",-1.100,,non (positions max)
 2026-12-17 01:00,HYPEUSDT,achat,66.29,64.147743,2026-12-17 21:00,64.14774340652944,"stop",-1.068,-27.72,oui
+2026-12-17 03:00,PUMPUSDT,achat,0.002558,0.002469,2026-12-18 19:00,0.002786,"durée (40 bougies)",2.497,64.81,oui
