@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 398,
+ "passages": 399,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -133,7 +133,7 @@
     "AVAXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -293,7 +293,7 @@
     "EGLDUSDT": {
      "depuis": 1797508800,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "FLOKIUSDT": {
      "depuis": 1797580800,
@@ -459,7 +459,7 @@
     "AVAXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -619,7 +619,7 @@
     "EGLDUSDT": {
      "depuis": 1797512400,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "FLOKIUSDT": {
      "depuis": 1797580800,
@@ -783,7 +783,7 @@
     "AVAXUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "XLMUSDT": {
      "depuis": 1797203700,
@@ -933,7 +933,7 @@
     "EGLDUSDT": {
      "depuis": 1797514200,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "FLOKIUSDT": {
      "depuis": 1797582600,
@@ -1400,7 +1400,7 @@
     "AVAXUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "PUMPUSDT": {
      "depuis": 1797246000,
@@ -1540,7 +1540,7 @@
     "EGLDUSDT": {
      "depuis": 1797512400,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "FILUSDT": {
      "depuis": 1797526800,
@@ -1689,7 +1689,7 @@
    ]
   }
  },
- "dernier": 1797591797,
+ "dernier": 1797592699,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
