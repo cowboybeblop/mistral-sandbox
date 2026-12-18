@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 394,
+ "passages": 395,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -118,7 +118,7 @@
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -138,7 +138,7 @@
     "XLMUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 24
+     "rang": 23
     },
     "GIGGLEUSDT": {
      "depuis": 1797177600,
@@ -158,12 +158,12 @@
     "TRUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 18
+     "rang": 20
     },
     "FILUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "XPLUSDT": {
      "depuis": 1797192000,
@@ -238,7 +238,7 @@
     "FRAXUSDT": {
      "depuis": 1797364800,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "LUMIAUSDT": {
      "depuis": 1797393600,
@@ -293,7 +293,7 @@
     "EGLDUSDT": {
      "depuis": 1797508800,
      "jusqua": null,
-     "rang": 23
+     "rang": 25
     },
     "FLOKIUSDT": {
      "depuis": 1797580800,
@@ -444,7 +444,7 @@
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -464,7 +464,7 @@
     "XLMUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 24
+     "rang": 23
     },
     "GIGGLEUSDT": {
      "depuis": 1797177600,
@@ -484,12 +484,12 @@
     "TRUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 18
+     "rang": 20
     },
     "FILUSDT": {
      "depuis": 1797184800,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "XPLUSDT": {
      "depuis": 1797199200,
@@ -564,7 +564,7 @@
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "LUMIAUSDT": {
      "depuis": 1797397200,
@@ -619,7 +619,7 @@
     "EGLDUSDT": {
      "depuis": 1797512400,
      "jusqua": null,
-     "rang": 23
+     "rang": 25
     },
     "FLOKIUSDT": {
      "depuis": 1797580800,
@@ -773,7 +773,7 @@
     "LINKUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "PUMPUSDT": {
      "depuis": 1797203700,
@@ -788,7 +788,7 @@
     "XLMUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 24
+     "rang": 23
     },
     "ARKUSDT": {
      "depuis": 1797203700,
@@ -803,7 +803,7 @@
     "TRUMPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 18
+     "rang": 20
     },
     "KAIAUSDT": {
      "depuis": 1797208200,
@@ -813,7 +813,7 @@
     "FILUSDT": {
      "depuis": 1797214500,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "SAPIENUSDT": {
      "depuis": 1797225300,
@@ -878,7 +878,7 @@
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "LUMIAUSDT": {
      "depuis": 1797398100,
@@ -933,7 +933,7 @@
     "EGLDUSDT": {
      "depuis": 1797514200,
      "jusqua": null,
-     "rang": 23
+     "rang": 25
     },
     "FLOKIUSDT": {
      "depuis": 1797582600,
@@ -1350,7 +1350,7 @@
     "TRUMPUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 18
+     "rang": 20
     },
     "XPLUSDT": {
      "depuis": 1797246000,
@@ -1395,7 +1395,7 @@
     "LINKUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "AVAXUSDT": {
      "depuis": 1797246000,
@@ -1480,7 +1480,7 @@
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "LUMIAUSDT": {
      "depuis": 1797397200,
@@ -1535,17 +1535,17 @@
     "XLMUSDT": {
      "depuis": 1797487200,
      "jusqua": null,
-     "rang": 24
+     "rang": 23
     },
     "EGLDUSDT": {
      "depuis": 1797512400,
      "jusqua": null,
-     "rang": 23
+     "rang": 25
     },
     "FILUSDT": {
      "depuis": 1797526800,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "FLOKIUSDT": {
      "depuis": 1797580800,
@@ -1689,7 +1689,7 @@
    ]
   }
  },
- "dernier": 1797588197,
+ "dernier": 1797589098,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
