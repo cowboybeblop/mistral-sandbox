@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 404,
+ "passages": 405,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -43,7 +43,7 @@
     "NEARUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "UNIUSDT": {
      "depuis": 1797177600,
@@ -53,7 +53,7 @@
     "DOGEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "TRXUSDT": {
      "depuis": 1797177600,
@@ -118,7 +118,7 @@
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 18
+     "rang": 19
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -163,7 +163,7 @@
     "FILUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "XPLUSDT": {
      "depuis": 1797192000,
@@ -208,7 +208,7 @@
     "FETUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     },
     "GRAMUSDT": {
      "depuis": 1797264000,
@@ -248,7 +248,7 @@
     "HBARUSDT": {
      "depuis": 1797393600,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "币安人生USDT": {
      "depuis": 1797393600,
@@ -369,7 +369,7 @@
     "NEARUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "UNIUSDT": {
      "depuis": 1797177600,
@@ -379,7 +379,7 @@
     "DOGEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "TRXUSDT": {
      "depuis": 1797177600,
@@ -444,7 +444,7 @@
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 18
+     "rang": 19
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -489,7 +489,7 @@
     "FILUSDT": {
      "depuis": 1797184800,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "XPLUSDT": {
      "depuis": 1797199200,
@@ -534,7 +534,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     },
     "GRAMUSDT": {
      "depuis": 1797274800,
@@ -574,7 +574,7 @@
     "HBARUSDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "币安人生USDT": {
      "depuis": 1797400800,
@@ -698,7 +698,7 @@
     "DOGEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "TRXUSDT": {
      "depuis": 1797203700,
@@ -708,7 +708,7 @@
     "NEARUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "PEPEUSDT": {
      "depuis": 1797203700,
@@ -773,7 +773,7 @@
     "LINKUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 18
+     "rang": 19
     },
     "PUMPUSDT": {
      "depuis": 1797203700,
@@ -813,7 +813,7 @@
     "FILUSDT": {
      "depuis": 1797214500,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "SAPIENUSDT": {
      "depuis": 1797225300,
@@ -848,7 +848,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     },
     "GRAMUSDT": {
      "depuis": 1797276600,
@@ -888,7 +888,7 @@
     "HBARUSDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "币安人生USDT": {
      "depuis": 1797402600,
@@ -1315,7 +1315,7 @@
     "DOGEUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "TRXUSDT": {
      "depuis": 1797246000,
@@ -1325,7 +1325,7 @@
     "NEARUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "PEPEUSDT": {
      "depuis": 1797246000,
@@ -1395,7 +1395,7 @@
     "LINKUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 18
+     "rang": 19
     },
     "AVAXUSDT": {
      "depuis": 1797246000,
@@ -1445,7 +1445,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     },
     "GRAMUSDT": {
      "depuis": 1797274800,
@@ -1490,7 +1490,7 @@
     "HBARUSDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "币安人生USDT": {
      "depuis": 1797400800,
@@ -1545,7 +1545,7 @@
     "FILUSDT": {
      "depuis": 1797526800,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "FLOKIUSDT": {
      "depuis": 1797580800,
@@ -1689,7 +1689,7 @@
    ]
   }
  },
- "dernier": 1797597200,
+ "dernier": 1797598098,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
