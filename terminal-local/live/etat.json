@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 362,
+ "passages": 363,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -208,7 +208,7 @@
     "FETUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "GRAMUSDT": {
      "depuis": 1797264000,
@@ -238,7 +238,7 @@
     "FRAXUSDT": {
      "depuis": 1797364800,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     },
     "LUMIAUSDT": {
      "depuis": 1797393600,
@@ -529,7 +529,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "GRAMUSDT": {
      "depuis": 1797274800,
@@ -559,7 +559,7 @@
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     },
     "LUMIAUSDT": {
      "depuis": 1797397200,
@@ -838,7 +838,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "GRAMUSDT": {
      "depuis": 1797276600,
@@ -868,7 +868,7 @@
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     },
     "LUMIAUSDT": {
      "depuis": 1797398100,
@@ -1063,8 +1063,8 @@
      "frais": true
     }
    ],
-   "capital": 10056.901087542157,
-   "wallet_saver": 21.91132738839422,
+   "capital": 10051.552421882445,
+   "wallet_saver": 21.37646082242303,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1403,7 +1403,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "GRAMUSDT": {
      "depuis": 1797274800,
@@ -1438,7 +1438,7 @@
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     },
     "LUMIAUSDT": {
      "depuis": 1797397200,
@@ -1642,7 +1642,7 @@
    ]
   }
  },
- "dernier": 1797559402,
+ "dernier": 1797560295,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
