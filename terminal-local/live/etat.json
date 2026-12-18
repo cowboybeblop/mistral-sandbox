@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 399,
+ "passages": 400,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -113,7 +113,7 @@
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "LINKUSDT": {
      "depuis": 1797177600,
@@ -133,7 +133,7 @@
     "AVAXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 24
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -238,7 +238,7 @@
     "FRAXUSDT": {
      "depuis": 1797364800,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "LUMIAUSDT": {
      "depuis": 1797393600,
@@ -439,7 +439,7 @@
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "LINKUSDT": {
      "depuis": 1797177600,
@@ -459,7 +459,7 @@
     "AVAXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 24
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -564,7 +564,7 @@
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "LUMIAUSDT": {
      "depuis": 1797397200,
@@ -778,12 +778,12 @@
     "PUMPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "AVAXUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 26
+     "rang": 24
     },
     "XLMUSDT": {
      "depuis": 1797203700,
@@ -878,7 +878,7 @@
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "LUMIAUSDT": {
      "depuis": 1797398100,
@@ -1400,12 +1400,12 @@
     "AVAXUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 26
+     "rang": 24
     },
     "PUMPUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "MIRAUSDT": {
      "depuis": 1797246000,
@@ -1480,7 +1480,7 @@
     "FRAXUSDT": {
      "depuis": 1797375600,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "LUMIAUSDT": {
      "depuis": 1797397200,
@@ -1689,7 +1689,7 @@
    ]
   }
  },
- "dernier": 1797592699,
+ "dernier": 1797593595,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
