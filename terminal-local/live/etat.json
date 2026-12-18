@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 402,
+ "passages": 403,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -43,7 +43,7 @@
     "NEARUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "UNIUSDT": {
      "depuis": 1797177600,
@@ -53,7 +53,7 @@
     "DOGEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "TRXUSDT": {
      "depuis": 1797177600,
@@ -369,7 +369,7 @@
     "NEARUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "UNIUSDT": {
      "depuis": 1797177600,
@@ -379,7 +379,7 @@
     "DOGEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "TRXUSDT": {
      "depuis": 1797177600,
@@ -698,7 +698,7 @@
     "DOGEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "TRXUSDT": {
      "depuis": 1797203700,
@@ -708,7 +708,7 @@
     "NEARUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "PEPEUSDT": {
      "depuis": 1797203700,
@@ -1315,7 +1315,7 @@
     "DOGEUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "TRXUSDT": {
      "depuis": 1797246000,
@@ -1325,7 +1325,7 @@
     "NEARUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "PEPEUSDT": {
      "depuis": 1797246000,
@@ -1689,7 +1689,7 @@
    ]
   }
  },
- "dernier": 1797595396,
+ "dernier": 1797596299,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
