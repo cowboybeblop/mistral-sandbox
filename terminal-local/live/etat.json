@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 396,
+ "passages": 397,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -92,7 +92,7 @@
     },
     "AAVEUSDT": {
      "depuis": 1797177600,
-     "jusqua": null,
+     "jusqua": 1797580800,
      "rang": 30
     },
     "TNSRUSDT": {
@@ -262,7 +262,7 @@
     },
     "PNUTUSDT": {
      "depuis": 1797408000,
-     "jusqua": 1797580800,
+     "jusqua": null,
      "rang": 30
     },
     "OPGUSDT": {
@@ -418,7 +418,7 @@
     },
     "AAVEUSDT": {
      "depuis": 1797177600,
-     "jusqua": null,
+     "jusqua": 1797588000,
      "rang": 30
     },
     "TNSRUSDT": {
@@ -588,7 +588,7 @@
     },
     "PNUTUSDT": {
      "depuis": 1797408000,
-     "jusqua": 1797580800,
+     "jusqua": null,
      "rang": 30
     },
     "OPGUSDT": {
@@ -752,7 +752,7 @@
     },
     "AAVEUSDT": {
      "depuis": 1797203700,
-     "jusqua": null,
+     "jusqua": 1797590700,
      "rang": 30
     },
     "TAOUSDT": {
@@ -902,7 +902,7 @@
     },
     "PNUTUSDT": {
      "depuis": 1797408900,
-     "jusqua": 1797582600,
+     "jusqua": null,
      "rang": 30
     },
     "OPGUSDT": {
@@ -1414,7 +1414,7 @@
     },
     "AAVEUSDT": {
      "depuis": 1797246000,
-     "jusqua": null,
+     "jusqua": 1797588000,
      "rang": 30
     },
     "ASTERUSDT": {
@@ -1504,7 +1504,7 @@
     },
     "PNUTUSDT": {
      "depuis": 1797408000,
-     "jusqua": 1797580800,
+     "jusqua": null,
      "rang": 30
     },
     "OPGUSDT": {
@@ -1689,7 +1689,7 @@
    ]
   }
  },
- "dernier": 1797590001,
+ "dernier": 1797590899,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,

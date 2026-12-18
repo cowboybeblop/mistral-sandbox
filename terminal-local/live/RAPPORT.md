@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-18 10:33 UTC** · démarré le 2026-12-13 16:00 UTC · 396 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-18 10:48 UTC** · démarré le 2026-12-13 16:00 UTC · 397 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -114,7 +114,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. XRP · 5. ZEC · 6. HYPE · 7. BNB · 8. ENA · 9. PEPE · 10. WLD · 11. NEAR · 12. DOGE · 13. TRX · 14. LTC · 15. ADA · 16. SUI · 17. UNI · 18. LINK · 19. FIL · 20. TRUMP · 21. TAO · 22. FLOKI · 23. XLM · 24. FRAX · 25. EGLD · 26. PUMP · 27. AVAX · 28. FET · 29. HBAR · 30. AAVE
+1. BTC · 2. ETH · 3. SOL · 4. XRP · 5. ZEC · 6. HYPE · 7. BNB · 8. ENA · 9. PEPE · 10. WLD · 11. NEAR · 12. DOGE · 13. TRX · 14. LTC · 15. ADA · 16. SUI · 17. UNI · 18. LINK · 19. FIL · 20. TRUMP · 21. TAO · 22. FLOKI · 23. XLM · 24. FRAX · 25. EGLD · 26. PUMP · 27. AVAX · 28. FET · 29. HBAR · 30. PNUT
 
 
 Écartées : STRK (corrélation BTC 0.03), INIT (corrélation BTC 0.08), RWUSD (historique court), MON (historique court), EDEN (corrélation BTC 0.06), MMT (corrélation BTC 0.07), PROM (corrélation BTC 0.17), ALGO (corrélation BTC 0.05).
