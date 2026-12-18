@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-18 03:03 UTC** · démarré le 2026-12-13 16:00 UTC · 366 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-18 03:18 UTC** · démarré le 2026-12-13 16:00 UTC · 367 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -80,7 +80,7 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| WLD | ACHAT | 2026-12-17 13:00 | 0.2114 | 0.2030 | 0.2273 | 55 b. | +1.83 R · 46 $ |
+| WLD | ACHAT | 2026-12-17 13:00 | 0.2114 | 0.2030 | 0.2276 | 56 b. | +1.87 R · 47 $ |
 
 **10 derniers trades terminés**
 
@@ -111,11 +111,11 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 549 $** | -4.5 % | 5.9 % | 15 | 5 |
+| **9 550 $** | -4.5 % | 5.9 % | 15 | 5 |
 
 ## Cryptos suivies (top 30 du moment)
 
 1. BTC · 2. ETH · 3. SOL · 4. XRP · 5. ZEC · 6. BNB · 7. HYPE · 8. ENA · 9. PEPE · 10. NEAR · 11. WLD · 12. DOGE · 13. TRX · 14. ADA · 15. LTC · 16. NOT · 17. SUI · 18. UNI · 19. LINK · 20. TRUMP · 21. TAO · 22. PUMP · 23. AAVE · 24. FIL · 25. XLM · 26. EGLD · 27. AVAX · 28. FET · 29. FRAX · 30. HBAR
 
 
-Écartées : INIT (corrélation BTC 0.08), STRK (corrélation BTC 0.03), RWUSD (historique court), EDEN (corrélation BTC 0.06), MON (historique court).
+Écartées : INIT (corrélation BTC 0.08), STRK (corrélation BTC 0.03), RWUSD (historique court), MON (historique court), EDEN (corrélation BTC 0.06).
