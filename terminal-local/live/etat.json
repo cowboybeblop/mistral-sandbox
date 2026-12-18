@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 440,
+ "passages": 441,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -92,7 +92,7 @@
     },
     "AAVEUSDT": {
      "depuis": 1797177600,
-     "jusqua": 1797624000,
+     "jusqua": null,
      "rang": 30
     },
     "TNSRUSDT": {
@@ -263,7 +263,7 @@
     "PNUTUSDT": {
      "depuis": 1797408000,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -292,7 +292,7 @@
     },
     "EGLDUSDT": {
      "depuis": 1797508800,
-     "jusqua": null,
+     "jusqua": 1797624000,
      "rang": 29
     },
     "FLOKIUSDT": {
@@ -419,7 +419,7 @@
     },
     "AAVEUSDT": {
      "depuis": 1797177600,
-     "jusqua": 1797627600,
+     "jusqua": null,
      "rang": 30
     },
     "TNSRUSDT": {
@@ -590,7 +590,7 @@
     "PNUTUSDT": {
      "depuis": 1797408000,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -619,7 +619,7 @@
     },
     "EGLDUSDT": {
      "depuis": 1797512400,
-     "jusqua": null,
+     "jusqua": 1797627600,
      "rang": 29
     },
     "FLOKIUSDT": {
@@ -755,7 +755,7 @@
     },
     "AAVEUSDT": {
      "depuis": 1797203700,
-     "jusqua": 1797628500,
+     "jusqua": null,
      "rang": 30
     },
     "TAOUSDT": {
@@ -906,7 +906,7 @@
     "PNUTUSDT": {
      "depuis": 1797408900,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -935,7 +935,7 @@
     },
     "EGLDUSDT": {
      "depuis": 1797514200,
-     "jusqua": null,
+     "jusqua": 1797630300,
      "rang": 29
     },
     "FLOKIUSDT": {
@@ -1111,7 +1111,7 @@
      "frais": true
     }
    ],
-   "capital": 10015.280528157191,
+   "capital": 10021.693625241807,
    "wallet_saver": 19.098582276748992,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
@@ -1420,7 +1420,7 @@
     },
     "AAVEUSDT": {
      "depuis": 1797246000,
-     "jusqua": 1797627600,
+     "jusqua": null,
      "rang": 30
     },
     "ASTERUSDT": {
@@ -1511,7 +1511,7 @@
     "PNUTUSDT": {
      "depuis": 1797408000,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -1545,7 +1545,7 @@
     },
     "EGLDUSDT": {
      "depuis": 1797512400,
-     "jusqua": null,
+     "jusqua": 1797627600,
      "rang": 29
     },
     "FILUSDT": {
@@ -1709,7 +1709,7 @@
    ]
   }
  },
- "dernier": 1797629595,
+ "dernier": 1797630501,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
