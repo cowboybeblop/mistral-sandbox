@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 391,
+ "passages": 392,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -1091,17 +1091,30 @@
      "ret": 0.028675060144346336,
      "R": 1.6014939142198485,
      "frais": true
+    },
+    {
+     "sym": "WLDUSDT",
+     "rang": 10,
+     "tIn": 1797512400,
+     "side": 1,
+     "entry": 0.2114,
+     "sl": 0.20301571617466652,
+     "stopDist": 0.03966075603279796,
+     "tOut": 1797585300,
+     "exit": 0.2246,
+     "why": "durée (81 bougies)",
+     "ret": 0.06024087038789026,
+     "R": 1.5189037329009392,
+     "frais": true
     }
    ],
-   "capital": 10029.665182748566,
-   "wallet_saver": 19.187736909035124,
+   "capital": 10028.773636425705,
+   "wallet_saver": 19.098582276748992,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
    },
-   "ouverts_vus": [
-    "WLDUSDT:1797512400"
-   ]
+   "ouverts_vus": []
   },
   "15m expérimental v2": {
    "debut": 1797221700,
@@ -1676,7 +1689,7 @@
    ]
   }
  },
- "dernier": 1797585500,
+ "dernier": 1797586395,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
@@ -2097,6 +2110,33 @@
     "prixNow": 0.1286,
     "tE": 1797488100,
     "tX": 1797561000
+   },
+   {
+    "key": "15m expérimental:WLDUSDT:1797512400",
+    "src": "15m expérimental",
+    "tf": "15m",
+    "TF": 900,
+    "periode": 130,
+    "mult0": 2.9,
+    "sym": "WLDUSDT",
+    "rang": 10,
+    "tIn": 1797512400,
+    "side": 1,
+    "entry": 0.2114,
+    "sl": 0.20301571617466652,
+    "stopDist": 0.03966075603279796,
+    "tOut": 1797585300,
+    "exit": 0.2246,
+    "why": "durée (81 bougies)",
+    "ret": 0.06024087038789026,
+    "R": 1.5189037329009392,
+    "enCours": false,
+    "bougies": 81,
+    "motif": "signal du bot",
+    "mult": 0.3333333333333333,
+    "prixNow": 0.2246,
+    "tE": 1797513300,
+    "tX": 1797586200
    }
   ],
   "faits": [],
@@ -2104,8 +2144,7 @@
    "4h:ENAUSDT:1797508800",
    "1h expérimentale:ENAUSDT:1797483600",
    "1h expérimentale:LINKUSDT:1797483600",
-   "1h expérimentale:PUMPUSDT:1797476400",
-   "15m expérimental:WLDUSDT:1797512400"
+   "1h expérimentale:PUMPUSDT:1797476400"
   ]
  }
 }
