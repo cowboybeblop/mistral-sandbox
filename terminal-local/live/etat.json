@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 424,
+ "passages": 425,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -138,7 +138,7 @@
     "XLMUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 24
+     "rang": 23
     },
     "GIGGLEUSDT": {
      "depuis": 1797177600,
@@ -163,7 +163,7 @@
     "FILUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "XPLUSDT": {
      "depuis": 1797192000,
@@ -464,7 +464,7 @@
     "XLMUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 24
+     "rang": 23
     },
     "GIGGLEUSDT": {
      "depuis": 1797177600,
@@ -489,7 +489,7 @@
     "FILUSDT": {
      "depuis": 1797184800,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "XPLUSDT": {
      "depuis": 1797199200,
@@ -788,7 +788,7 @@
     "XLMUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 24
+     "rang": 23
     },
     "ARKUSDT": {
      "depuis": 1797203700,
@@ -813,7 +813,7 @@
     "FILUSDT": {
      "depuis": 1797214500,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "SAPIENUSDT": {
      "depuis": 1797225300,
@@ -1108,14 +1108,15 @@
      "frais": true
     }
    ],
-   "capital": 10024.389427661417,
+   "capital": 10026.532298319034,
    "wallet_saver": 19.098582276748992,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
    },
    "ouverts_vus": [
-    "AAVEUSDT:1797611400"
+    "AAVEUSDT:1797611400",
+    "PUMPUSDT:1797615000"
    ]
   },
   "15m expérimental v2": {
@@ -1537,7 +1538,7 @@
     "XLMUSDT": {
      "depuis": 1797487200,
      "jusqua": null,
-     "rang": 24
+     "rang": 23
     },
     "EGLDUSDT": {
      "depuis": 1797512400,
@@ -1547,7 +1548,7 @@
     "FILUSDT": {
      "depuis": 1797526800,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "FLOKIUSDT": {
      "depuis": 1797580800,
@@ -1691,7 +1692,7 @@
    ]
   }
  },
- "dernier": 1797615216,
+ "dernier": 1797616103,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
@@ -2147,7 +2148,8 @@
    "1h expérimentale:ENAUSDT:1797483600",
    "1h expérimentale:LINKUSDT:1797483600",
    "1h expérimentale:PUMPUSDT:1797476400",
-   "15m expérimental:AAVEUSDT:1797611400"
+   "15m expérimental:AAVEUSDT:1797611400",
+   "15m expérimental:PUMPUSDT:1797615000"
   ]
  }
 }
