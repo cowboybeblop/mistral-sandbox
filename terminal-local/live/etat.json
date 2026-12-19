@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 538,
+ "passages": 539,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -93,7 +93,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -138,7 +138,7 @@
     "XLMUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "GIGGLEUSDT": {
      "depuis": 1797177600,
@@ -203,7 +203,7 @@
     "WOOUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "FETUSDT": {
      "depuis": 1797264000,
@@ -278,7 +278,7 @@
     "BCHUSDT": {
      "depuis": 1797422400,
      "jusqua": null,
-     "rang": 23
+     "rang": 22
     },
     "SENTUSDT": {
      "depuis": 1797465600,
@@ -430,7 +430,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -475,7 +475,7 @@
     "XLMUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "GIGGLEUSDT": {
      "depuis": 1797177600,
@@ -540,7 +540,7 @@
     "WOOUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "FETUSDT": {
      "depuis": 1797267600,
@@ -615,7 +615,7 @@
     "BCHUSDT": {
      "depuis": 1797433200,
      "jusqua": null,
-     "rang": 23
+     "rang": 22
     },
     "SENTUSDT": {
      "depuis": 1797472800,
@@ -776,7 +776,7 @@
     "AAVEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "TAOUSDT": {
      "depuis": 1797203700,
@@ -811,7 +811,7 @@
     "XLMUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "ARKUSDT": {
      "depuis": 1797203700,
@@ -866,7 +866,7 @@
     "WOOUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "FETUSDT": {
      "depuis": 1797267600,
@@ -941,7 +941,7 @@
     "BCHUSDT": {
      "depuis": 1797433200,
      "jusqua": null,
-     "rang": 23
+     "rang": 22
     },
     "SENTUSDT": {
      "depuis": 1797472800,
@@ -1201,8 +1201,8 @@
      "frais": true
     }
    ],
-   "capital": 10068.137438296138,
-   "wallet_saver": 24.83909522849421,
+   "capital": 10074.507441862854,
+   "wallet_saver": 25.476095585165766,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1510,7 +1510,7 @@
     "AAVEUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "ASTERUSDT": {
      "depuis": 1797246000,
@@ -1530,7 +1530,7 @@
     "WOOUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "ONDOUSDT": {
      "depuis": 1797264000,
@@ -1615,7 +1615,7 @@
     "BCHUSDT": {
      "depuis": 1797433200,
      "jusqua": null,
-     "rang": 23
+     "rang": 22
     },
     "SENTUSDT": {
      "depuis": 1797472800,
@@ -1630,7 +1630,7 @@
     "XLMUSDT": {
      "depuis": 1797487200,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "EGLDUSDT": {
      "depuis": 1797512400,
@@ -1835,7 +1835,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797718703,
+ "dernier": 1797719594,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
