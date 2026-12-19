@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-19 01:03 UTC** · démarré le 2026-12-13 16:00 UTC · 454 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-19 01:18 UTC** · démarré le 2026-12-13 16:00 UTC · 455 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -76,15 +76,15 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 060 $** | **23 $** | 10 037 $ | +0.6 % | 0.9 % | 11 | 36 % |
+| **10 069 $** | **23 $** | 10 045 $ | +0.7 % | 0.9 % | 11 | 36 % |
 
 **Positions ouvertes (3)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| AAVE | ACHAT | 2026-12-18 16:30 | 95.5500 | 92.9334 | 98.8300 | 33 b. | +1.16 R · 29 $ |
-| PUMP | ACHAT | 2026-12-18 17:30 | 0.002716 | 0.002630 | 0.002751 | 29 b. | +0.33 R · 8 $ |
-| LINK | ACHAT | 2026-12-19 00:30 | 7.9730 | 7.7917 | 7.9510 | 1 b. | -0.24 R · −6 $ |
+| AAVE | ACHAT | 2026-12-18 16:30 | 95.5500 | 92.9334 | 99.1100 | 34 b. | +1.27 R · 32 $ |
+| PUMP | ACHAT | 2026-12-18 17:30 | 0.002716 | 0.002630 | 0.002765 | 30 b. | +0.49 R · 12 $ |
+| LINK | ACHAT | 2026-12-19 00:30 | 7.9730 | 7.7917 | 7.9650 | 2 b. | -0.16 R · −4 $ |
 
 **10 derniers trades terminés**
 
@@ -115,7 +115,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 803 $** | -2.0 % | 5.9 % | 19 | 6 |
+| **9 811 $** | -1.9 % | 5.9 % | 19 | 6 |
 
 ## Cryptos suivies (top 30 du moment)
 
