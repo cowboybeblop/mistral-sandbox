@@ -1,0 +1,48 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {manager,key,advance,change}=require('../live/gestion');
+const {run}=require('../live/recherche');
+const config=require('../live/config.json');
+const fee=()=>.002;
+const bar=(time,low=96,high=104)=>({time,open:100,low,high,close:100,volume:1});
+const trade={tf:'1h',TF:3600,periode:260,sym:'TESTUSDT',side:1,tIn:0,why:'en cours',sl:90,entry:100,stopDist:.1,limite:7200};
+const id=key('1h',trade);
+const commands=['extend','sl','tp'].map((action,i)=>({uid:String(i),action,id,value:[2,95,108][i]}));
+async function test(){
+ let state={},bars=[];
+ const candles=async(sym,tf)=>tf==='15m'?bars:[];
+ const create=now=>manager({state,now,config,commands,candles,fee,quote:async()=>100});
+ const base={tf:'1h',TF:3600,periode:260};
+ let m=create(3800);
+ let [t]=await m('1h',[trade],base);
+ assert.equal(t.limite,14400);assert.equal(t.sl,95);assert.equal(t.tp,108);
+ assert.equal((await m('copie',[trade],base))[0].sl,90);
+ state=JSON.parse(JSON.stringify(state));
+ bars=[bar(3600,92,115),bar(4500)];
+ [t]=await create(5400)('1h',[trade],base);
+ assert.equal(t.why,'en cours');assert.equal(t.limite,14400);
+ bars.push(bar(5400,93,110));
+ [t]=await create(6300)('1h',[trade],base);
+ assert.equal(t.why,'stop');assert.equal(t.exit,95);assert.equal(t.stopDist,.1);
+ assert.equal((await create(7200)('1h',[],base))[0].exit,95);
+ state={};
+ commands.push({id,action:'close',uid:'c'});
+ [t]=await create(3900)('1h',[trade],base);
+ assert.equal(t.why,'sortie manuelle');assert.equal(t.tOut,3900);assert.equal(t.ret,-.002);
+ assert.equal((await create(6300)('1h',[trade],base))[0].why,'sortie manuelle');
+ const short={...trade,side:-1,cursor:3600,start:3600,sl:110,tp:95,cost:.002};
+ assert(!change(short,{action:'tp',value:105},3600,100));
+ assert(!change(short,{action:'extend',value:2.5},3600,100));
+ advance(short,[bar(3600,94)],[]);assert.equal(short.why,'objectif');
+ const exp={...trade,cursor:6300,start:3600,tp:112,cost:.002};
+ advance(exp,[bar(6300)],[]);assert.equal(exp.why,'durée maximale');
+ state={};
+ const research=async now=>run({etat:state,now,config,candles,fee,rangNow:[],manage:create(now),signals:[
+ {src:'1h',side:-1,motif:'BTC a cassé sa bande',tIn:0,entry:100,sl:110,sym:'TESTUSDT',rang:1}]});
+ await research(3500);
+ let result=await research(3700);
+ assert.equal(result.length,3);assert.equal(result[2].ouvertes[0].tp,110);
+ result=await research(4600);assert.equal(result[2].trades[0].why,'objectif');
+ console.log('OK commandes, isolation, redémarrage, stop, TP, durée et rebond BTC');
+}
+test().catch(e=>{console.error(e);process.exitCode=1;});

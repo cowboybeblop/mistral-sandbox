@@ -93,3 +93,18 @@ Demandé par l'utilisateur, **non validé** (docs/SANS_GARDE_FOU.md : sans limit
 - **Portefeuille à part** de 10 000 $, positions illimitées (`positions_max`), levier ×3 au plus (`levier_max`), risque de la stratégie d'origine, mêmes stops et sorties. Non compté dans le total du site. Journal : `journal_sans_garde_fou.csv`.
 - **Bouton « Sortir tous les trades sans garde-fou »** (onglet du site) : il ajoute l'heure du clic dans `live/commandes.json` (API GitHub, avec un jeton de l'utilisateur gardé dans son navigateur). Au passage suivant, le bot ferme toutes les positions sans garde-fou ouvertes à cette heure, au prix d'ouverture de la bougie 1 min qui suit le clic. On peut aussi ajouter l'heure à la main dans ce fichier.
 - Pour arrêter le mode : supprimer le bloc `sans_garde_fou` de `config.json`.
+
+## Gestion des positions depuis le tableau de bord
+
+Sur chaque ligne ouverte, les boutons envoient une demande au fichier `commandes.json` de la branche main. Le bot vérifie au prochain passage que la position existe encore. L’identifiant comprend le portefeuille, la source éventuelle, l’actif, l’unité de temps et la bougie d’entrée. Chaque demande a un identifiant unique. Les réponses et les positions modifiées sont conservées dans `etat.json`. Le résultat affiché se met à jour après la publication du prochain tableau de bord.
+
+- **Clôturer** utilise le prix spot disponible au passage du bot. Une sortie déjà constatée sur les bougies clôturées reste acquise.
+- **+ X bougies** ajoute un entier positif à la durée limite, dans l’unité de la position. Les autres sorties restent actives.
+- **Décaler le SL ou le TP** demande un prix absolu en USDT. Le bot vérifie le côté du marché. Les niveaux prennent effet sur la première bougie de 15 minutes entièrement postérieure au traitement. Le TP fixe remplace la sortie à la moyenne et le SL manuel suspend le suivi automatique. Le risque initial de référence et la taille ne sont pas recalculés. Éloigner le stop augmente la perte possible.
+- Le portefeuille conserve ses modifications indépendamment des autres variantes. Les signaux automatiques continuent à être calculés par le moteur d’origine. Une clôture anticipée ne crée pas de nouveau signal.
+
+L’écriture nécessite un accès GitHub au dépôt avec la permission Contents en lecture et écriture. Les nouvelles connexions sont conservées dans la session de l’onglet. Les commandes et les résultats des simulations sont publics, ne jamais inclure de secret dans ces fichiers.
+
+## Nouvelles stratégies
+
+L’onglet suit trois simulations prospectives séparées à partir de leur premier passage. Chaque compte démarre à 10 000 $ avec cinq places, hors total principal. OB fixe et OB suivi 4 h utilisent le signal de cassure 15 min sur structure 4 h avec objectif Fibonacci 2,618 et une limite de 72 h. Le rebond BTC inverse uniquement les ventes supplémentaires de la stratégie 1 h après franchissement bas de BTC avec des barrières symétriques et une limite de 24 h. Ces expériences ne passent aucun ordre réel. Les positions et résultats sont stockés sous `recherche` dans l’état et le tableau de bord.

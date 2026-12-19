@@ -25,6 +25,11 @@
   .rad .d{text-align:right;font-size:12px;white-space:nowrap}.rad .d b{font-size:14px}.chips{grid-column:1/-1;font-size:11px;color:var(--mut)}.chips span{display:inline-block;background:#10141d;border-radius:5px;padding:1px 6px;margin:1px 4px 1px 0}
   .chips .ko{color:#ef9a9a}.chips .ok{color:#80cbc4}.hot i{animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.45}}.dim{opacity:.5}
   .lead{font-size:13px;margin:2px 0 8px}.lead b{color:var(--gold)}
+.tradeBtn,#editTrade input{font:inherit;background:#202b40;border:1px solid #394962;border-radius:7px;color:var(--txt);padding:7px 10px;cursor:pointer}
+.tradeBtn:hover,.tradeBtn[aria-pressed=true],#editTrade [type=submit]{background:#244899;border-color:#668cff}
+.controls,.lab{display:flex;gap:6px}.controls{display:grid;grid-template-columns:repeat(2,1fr);font-size:12px}.controls .close{color:#ff9797;border-color:#904249}.lab{flex-wrap:wrap}.lab button{flex:1;min-width:145px;text-align:left;line-height:1.75}
+#editTrade{background:#151c29;color:var(--txt);border:1px solid #435574;border-radius:14px;width:min(380px,88vw);padding:22px}
+#editTrade::backdrop{background:#060a13bb}#editTrade input{display:block;width:100%;margin-top:7px}#editTrade aside{margin:16px 0;color:var(--mut);font-size:13px}
 </style>
 </head>
 <body><main>
@@ -35,12 +40,58 @@
 <div id="strat"></div>
 <div class="card"><h2>Cryptos suivies</h2><div id="topl" class="tags"></div><div id="refus" class="mut" style="font-size:12px;margin-top:6px"></div></div>
 </main>
+<dialog id="editTrade"><form><h2></h2><p></p><label><span></span><input name="amount" inputmode="decimal" required></label><aside></aside><button type="button" class="tradeBtn" onclick="this.closest('dialog').close()">Annuler</button> <button type="submit" class="tradeBtn"></button></form></dialog>
 <div id="pop" onclick="if(event.target===this)fermer()"><div class="box"><button class="x" onclick="fermer()">✕</button><div id="popc"></div></div></div>
 <script>
 const usd = v => (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('fr-FR', { maximumFractionDigits: 0 }) + ' $', pc = (v, d = 1) => (v >= 0 ? '+' : '') + (v * 100).toFixed(d).replace('.', ',') + ' %';
 const dt = t => new Date(t * 1000).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }), px = v => v >= 1000 ? v.toFixed(1) : v >= 1 ? v.toFixed(4) : v.toPrecision(4);
 const cls = v => v >= 0 ? 'up' : 'dn'; let D = null, cur = 0, vcur = 0;
-const sel = () => cur === 'v' ? (D.variantes || [])[vcur] : cur === 'm' ? mVue() : cur === 'g' ? D.sans_garde_fou : D.strategies[cur];
+let labIndex=0;
+function lab(){
+  const books=D.recherche||[];
+  return `<div class="card"><h2>Nouvelles stratégies</h2><p class="hint">Simulation prospective · 10 000 $ par portefeuille · hors total principal</p>
+  <div class="lab">${(books.length?books:[{nom:'OB fixe'},{nom:'OB suivi 4 h'},{nom:'Rebond BTC 1 h'}]).map((s,i)=>`<button class="tradeBtn" aria-pressed="${i===labIndex}" onclick="labIndex=${i};render()"><b>${s.nom}</b><br>${s.stats?usd(s.stats.total)+' · '+s.ouvertes.length+' en cours':'En attente du bot'}</button>`).join('')}</div></div>`;
+}
+const actions={extend:'+ X bougies',sl:'Décaler le SL',tp:'Décaler le TP',close:'Clôturer'};
+function buttons(t,i){
+  const pending=localStorage.getItem('ordre:'+(t.id||JSON.stringify([sel().nom,t.src||'',t.sym,t.tf||sel().tf,t.tIn])));
+  const state=pending?(D.reponses?.[pending]||'en attente'):'';
+  return `<td onclick="event.stopPropagation()"><div class="controls">${Object.entries(actions).map(([a,label])=>`<button class="tradeBtn ${a}" onclick="editTrade(${i},'${a}')">${label}</button>`).join('')}</div><small>${state?'Ordre '+state:''}</small></td>`;
+}
+function editTrade(i,action){
+  const s=sel(), t=s.ouvertes[i],tf=t.tf||s.tf;
+  const id=t.id||JSON.stringify([s.nom,t.src||'',t.sym,tf,t.tIn]);
+  const dlg=document.getElementById('editTrade'),form=dlg.querySelector('form');
+  const label=actions[action], close=action==='close',more=action==='extend';
+  form.querySelector('h2').textContent=label+' · '+t.sym.replace('USDT','')+' '+tf;
+  form.querySelector('p').textContent=s.nom+' · '+(t.side>0?'Achat':'Vente')+' à '+px(t.entry)+' · SL '+px(t.sl)+' · TP '+(t.tp?px(t.tp):'automatique');
+  const field=form.elements.amount;
+  field.parentElement.hidden=close;
+  field.disabled=close;
+  field.value=more?1:t[action]||'';
+  field.previousElementSibling.textContent=more?'Bougies supplémentaires ('+tf+')':'Nouveau prix en USDT';
+  form.querySelector('aside').textContent=close?'Clôture au prix disponible au prochain passage du bot.':more?'Le stop et la règle de sortie restent actifs.':(action==='tp'?'Le TP fixe remplace la sortie automatique.':'Le SL manuel remplace le suivi éventuel. Éloigner le stop augmente le risque.')+' Actif dès la première bougie 15 min complète après traitement.';
+  const submit=form.querySelector('[type=submit]');
+  submit.textContent=close?'Confirmer la clôture':'Envoyer au bot';
+  submit.disabled=false;
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const value=Number(field.value.trim().replace(',','.'));
+    if(!close&&(!(value>0)||!Number.isFinite(value)||(more&&!Number.isSafeInteger(value))))return alert('Valeur positive requise, entière pour les bougies.');
+    submit.disabled=true;
+    try{
+      const order={id,action,uid:crypto.randomUUID(),date:new Date().toISOString()};
+      if(!close)order.value=value;
+      if(await sendCommand(order)){
+        localStorage.setItem('ordre:'+id,order.uid);
+        dlg.close();render();
+        alert('Demande enregistrée. Le bot vérifiera la position et le prix au prochain passage.');
+      }
+    }finally{submit.disabled=false;}
+  };
+  dlg.showModal();
+}
+const sel = () => cur==='lab'?D.recherche?.[labIndex]: cur === 'v' ? (D.variantes || [])[vcur] : cur === 'm' ? mVue() : cur === 'g' ? D.sans_garde_fou : D.strategies[cur];
 function chart(c) {
   if (!c || c.length < 2) return '<div class="mut">La courbe apparaîtra après les premiers trades.</div>';
   const W = 1000, H = 260, t0 = c[0].t, t1 = c[c.length - 1].t || t0 + 1, vs = c.map(p => p.v), lo = Math.min(...vs, 10000) * 0.99, hi = Math.max(...vs, 10000) * 1.01, wsMax = Math.max(1, ...c.map(p => p.ws));
@@ -55,15 +106,16 @@ function render() {
   const tot = S.reduce((a, s) => a + s.stats.total, 0), ws = S.reduce((a, s) => a + s.stats.ws, 0), cap0 = 10000 * S.length;
   document.getElementById('resume').innerHTML = `<h2>Ensemble des stratégies</h2><div class="kpis"><div class="kpi"><span>Total</span><b>${usd(tot)}</b></div><div class="kpi"><span>Résultat</span><b class="${cls(tot - cap0)}">${pc(tot / cap0 - 1)}</b></div><div class="kpi ws"><span>Wallet saver</span><b>${usd(ws)}</b></div><div class="kpi"><span>Positions ouvertes</span><b>${S.reduce((a, s) => a + s.ouvertes.length, 0)}</b></div></div>`;
   const VV = D.variantes || []; if (cur === 'v' && !VV.length) cur = 0;
-  document.getElementById('tabs').innerHTML = S.map((s, i) => `<button class="${i === cur ? 'on' : ''}" onclick="cur=${i};render()">Stratégie ${s.nom}</button>`).join('') + (VV.length ? `<button class="${cur === 'v' ? 'on' : ''}" onclick="cur='v';render()">Variantes (test)</button>` : '') + (D.sans_garde_fou ? `<button class="${cur === 'g' ? 'on' : ''}" onclick="cur='g';render()">Sans garde-fou (BTC)</button>` : '') + `<button class="${cur === 'm' ? 'on' : ''}" onclick="cur='m';render()">Trades manuels</button>`;
+  document.getElementById('tabs').innerHTML = S.map((s, i) => `<button class="${i === cur ? 'on' : ''}" onclick="cur=${i};render()">Stratégie ${s.nom}</button>`).join('') + (VV.length ? `<button class="${cur === 'v' ? 'on' : ''}" onclick="cur='v';render()">Variantes (test)</button>` : '') + (D.sans_garde_fou ? `<button class="${cur === 'g' ? 'on' : ''}" onclick="cur='g';render()">Sans garde-fou (BTC)</button>` : '') + `<button class="${cur==='lab'?'on':''}" onclick="cur='lab';render()">Nouvelles stratégies</button><button class="${cur === 'm' ? 'on' : ''}" onclick="cur='m';render()">Trades manuels</button>`;
   if (cur === 'g' && !D.sans_garde_fou) cur = 0;
   if (cur === 'g') { document.getElementById('strat').innerHTML = sgfCard(); document.getElementById('topl').innerHTML = D.top.map((b, i) => `<span>${i + 1}. ${b}</span>`).join(''); return; }
   if (cur === 'm') { document.getElementById('strat').innerHTML = manuelCard(); document.getElementById('topl').innerHTML = D.top.map((b, i) => `<span>${i + 1}. ${b}</span>`).join(''); mApercu(); mDirect(); return; }
+  if(cur==='lab'&&!sel()){document.getElementById('strat').innerHTML=lab();return;}
   const V = cur === 'v', s = sel(), st = s.stats;
-  document.getElementById('strat').innerHTML = (V ? varCard(S, VV) : '') + `<div class="card"><h2>${V ? 'Variante' : 'Stratégie'} ${s.nom}</h2><div class="mut" style="font-size:12px">${s.desc}</div>
+  document.getElementById('strat').innerHTML = (V ? varCard(S, VV) : cur==='lab'?lab():'') + `<div class="card"><h2>${V ? 'Variante' : 'Stratégie'} ${s.nom}</h2><div class="mut" style="font-size:12px">${s.desc}</div>
     <div class="kpis"><div class="kpi"><span>Total</span><b>${usd(st.total)}</b></div><div class="kpi ws"><span>Wallet saver</span><b>${usd(st.ws)}</b></div><div class="kpi"><span>Résultat</span><b class="${cls(st.ret)}">${pc(st.ret)}</b></div><div class="kpi"><span>Pire baisse</span><b class="dn">${pc(-st.maxDD)}</b></div>
     <div class="kpi"><span>Trades terminés</span><b>${st.n}</b></div><div class="kpi"><span>Gagnants</span><b>${st.win === null ? '—' : Math.round(st.win * 100) + ' %'}</b></div><div class="kpi"><span>Moyenne par trade</span><b class="${cls(st.avgR || 0)}">${st.avgR === null ? '—' : (st.avgR >= 0 ? '+' : '') + st.avgR.toFixed(2) + ' R'}</b></div></div>${chart(s.curve)}</div>
-    ${radarCard(s)}<div class="card"><h2>Positions ouvertes (${s.ouvertes.length})</h2>${s.ouvertes.length ? '<div class="hint">Touchez une ligne pour voir le graphique.</div>' : ''}${s.ouvertes.length ? `<div class="scroll"><table><tr><th>Crypto</th><th>Sens</th><th>Entrée</th><th>Prix d’entrée</th><th>Stop</th><th>Dernier prix <span class="mut" style="font-weight:400">(direct)</span></th><th>Depuis</th><th>Sortie si clôture ${'' }au-delà de</th><th>Au plus tard</th><th>Latent</th>${V ? '<th>Risque</th><th>Détail</th>' : ''}</tr>${s.ouvertes.map((o, i) => `<tr class="clic" onclick="voir('o',${i})"><td>${o.sym.replace('USDT', '')}${V ? ' <span class="mut">' + o.tf + '</span>' : ''}${o.manuel ? ' <span class="mut">manuel</span>' : ''}</td><td class="${o.side > 0 ? 'up' : 'dn'}">${o.side > 0 ? 'Achat' : 'Vente'}</td><td>${dt(o.tIn)}</td><td>${px(o.entry)}</td><td>${px(o.sl)}</td><td id="lp${i}">${px(o.prix)}</td><td>${o.bougies} b.</td><td>${o.objectif ? px(o.objectif) : '—'}</td><td>${o.limite ? dt(o.limite) : '—'}</td><td id="ll${i}" class="${cls(o.R)}">${(o.R >= 0 ? '+' : '') + o.R.toFixed(2)} R · ${usd(o.pnl)}</td>${V ? `<td>${o.risque} %</td><td class="mut" style="text-align:left">${o.info}</td>` : ''}</tr>`).join('')}</table></div>` : '<div class="mut">Aucune position ouverte pour l’instant.</div>'}${s.ignores ? `<div class="mut" style="font-size:12px">${s.ignores} signal(aux) non pris : positions max atteintes.</div>` : ''}</div>
+    ${radarCard(s)}<div class="card"><h2>Positions ouvertes (${s.ouvertes.length})</h2>${s.ouvertes.length ? '<div class="hint">Touchez une ligne pour voir le graphique.</div>' : ''}${s.ouvertes.length ? `<div class="scroll"><table><tr><th>Crypto</th><th>Gestion</th><th>Sens</th><th>Entrée</th><th>Prix d’entrée</th><th>Stop</th><th>Dernier prix <span class="mut" style="font-weight:400">(direct)</span></th><th>Depuis</th><th>TP / moyenne</th><th>Au plus tard</th><th>Latent</th>${V ? '<th>Risque</th><th>Détail</th>' : ''}</tr>${s.ouvertes.map((o, i) => `<tr class="clic" onclick="voir('o',${i})"><td>${o.sym.replace('USDT', '')}${V ? ' <span class="mut">' + o.tf + '</span>' : ''}${o.manuel ? ' <span class="mut">manuel</span>' : ''}</td>${buttons(o,i)}<td class="${o.side > 0 ? 'up' : 'dn'}">${o.side > 0 ? 'Achat' : 'Vente'}</td><td>${dt(o.tIn)}</td><td>${px(o.entry)}</td><td>${px(o.sl)}</td><td id="lp${i}">${px(o.prix)}</td><td>${o.bougies} b.</td><td>${o.tp ? px(o.tp)+' fixe' : o.objectif ? px(o.objectif) : '—'}</td><td>${o.limite ? dt(o.limite) : '—'}</td><td id="ll${i}" class="${cls(o.R)}">${(o.R >= 0 ? '+' : '') + o.R.toFixed(2)} R · ${usd(o.pnl)}</td>${V ? `<td>${o.risque} %</td><td class="mut" style="text-align:left">${o.info}</td>` : ''}</tr>`).join('')}</table></div>` : '<div class="mut">Aucune position ouverte pour l’instant.</div>'}${s.ignores ? `<div class="mut" style="font-size:12px">${s.ignores} signal(aux) non pris : positions max atteintes.</div>` : ''}</div>
     <div class="card"><h2>Derniers trades terminés</h2>${s.trades.length ? '<div class="hint">Touchez une ligne pour voir le graphique.</div>' : ''}${s.trades.length ? `<div class="scroll"><table><tr><th>Crypto</th><th>Sens</th><th>Entrée</th><th>Sortie</th><th>Raison</th><th>R</th><th>Résultat</th>${V ? '<th>Risque</th><th>Détail</th>' : ''}</tr>${s.trades.map((t, i) => `<tr class="clic" onclick="voir('t',${i})"><td>${t.sym.replace('USDT', '')}${V ? ' <span class="mut">' + t.tf + '</span>' : ''}${t.manuel ? ' <span class="mut">manuel</span>' : ''}</td><td class="${t.side > 0 ? 'up' : 'dn'}">${t.side > 0 ? 'Achat' : 'Vente'}</td><td>${dt(t.tIn)}</td><td>${dt(t.tOut)}</td><td>${t.why}</td><td class="${cls(t.R)}">${(t.R >= 0 ? '+' : '') + t.R.toFixed(2)}</td><td class="${cls(t.pnl)}">${usd(t.pnl)}</td>${V ? `<td>${t.risque} %</td><td class="mut" style="text-align:left">${t.info}</td>` : ''}</tr>`).join('')}</table></div>` : '<div class="mut">Pas encore de trade terminé.</div>'}</div>`;
   document.getElementById('topl').innerHTML = D.top.map((b, i) => `<span>${i + 1}. ${b}</span>`).join('');
   document.getElementById('refus').textContent = D.refus.length ? 'Écartées : ' + D.refus.join(', ') : '';
@@ -77,13 +129,13 @@ async function prixDirect(syms) {
   return {};
 }
 function latentDirect(t, p) {
-  const sd = Math.abs(t.entry - t.sl) / t.entry; if (!(sd > 0) || !(p > 0)) return null;
+  const sd = t.stopDist || Math.abs(t.entry - t.sl) / t.entry; if (!(sd > 0) || !(p > 0)) return null;
   const brut = q => t.side * (q / t.entry - 1) / sd, feeR = t.prix > 0 ? brut(t.prix) - t.R : 0, R = brut(p) - feeR;
   return { R, pnl: Math.abs(t.R) > 0.02 ? t.pnl / t.R * R : null };
 }
 async function majDirect() {
   if (cur === 'm') return; const s = sel(); if (!s || !s.ouvertes || !s.ouvertes.length) return; const m = await prixDirect(s.ouvertes.map(o => o.sym));
-  s.ouvertes.forEach((o, i) => { const p = m[o.sym], a = document.getElementById('lp' + i), b = document.getElementById('ll' + i); if (!p || !a || !b) return; const L = latentDirect(o, p); if (!L) return;
+  if(sel()!==s)return; s.ouvertes.forEach((o, i) => { const p = m[o.sym], a = document.getElementById('lp' + i), b = document.getElementById('ll' + i); if (!p || !a || !b) return; const L = latentDirect(o, p); if (!L) return;
     a.textContent = px(p); b.className = cls(L.R); b.textContent = (L.R >= 0 ? '+' : '') + L.R.toFixed(2) + ' R' + (L.pnl === null ? '' : ' · ' + usd(L.pnl)); });
 }
 setInterval(majDirect, 30 * 1000);
@@ -111,7 +163,7 @@ async function voir(kind, i) {
   const vis = k.filter(x => x.t >= t.tIn - avant * TF && x.mid !== undefined); if (!vis.length) { box.innerHTML = titre + '<div class="dn">Pas de bougies pour ce trade.</div>'; return; }
   const iIn = vis.findIndex(x => x.t >= t.tIn), tOutB = Math.floor(tOut / TF) * TF, iOut = ouvert ? vis.length - 1 : Math.max(iIn, vis.findIndex(x => x.t >= tOutB) < 0 ? vis.length - 1 : vis.findIndex(x => x.t >= tOutB));
   const mob = innerWidth < 700, W = mob ? 600 : 1000, H = mob ? 640 : 420, L = 8, Rm = mob ? 130 : 110, n = vis.length, bw = (W - L - Rm) / n;
-  let lo = Infinity, hi = -Infinity; for (const x of vis) { lo = Math.min(lo, x.l, x.dn); hi = Math.max(hi, x.h, x.up); } lo = Math.min(lo, t.sl, t.entry); hi = Math.max(hi, t.sl, t.entry); const pad = (hi - lo) * 0.04; lo -= pad; hi += pad;
+  let lo = Infinity, hi = -Infinity; for (const x of vis) { lo = Math.min(lo, x.l, x.dn); hi = Math.max(hi, x.h, x.up); } lo = Math.min(lo, t.sl, t.tp||t.entry, t.entry); hi = Math.max(hi, t.sl, t.tp||t.entry, t.entry); const pad = (hi - lo) * 0.04; lo -= pad; hi += pad;
   const X = j => L + (j + 0.5) * bw, Y = v => 10 + (hi - v) / (hi - lo) * (H - 40), ln = key => vis.map((x, j) => (j ? 'L' : 'M') + X(j).toFixed(1) + ',' + Y(x[key]).toFixed(1)).join('');
   const zone = `<rect x="${X(iIn) - bw / 2}" y="0" width="${X(iOut) - X(iIn) + bw}" height="${H - 30}" fill="${t.side > 0 ? '#26a69a' : '#ef5350'}" opacity=".07"/>`;
   const bougies = vis.map((x, j) => { const up = x.c >= x.o, col = up ? '#26a69a' : '#ef5350', y1 = Y(Math.max(x.o, x.c)), y2 = Y(Math.min(x.o, x.c));
@@ -120,12 +172,12 @@ async function voir(kind, i) {
   const auStop = !ouvert && Math.abs(t.exit - t.sl) < (hi - lo) * 0.03, fin = ouvert ? vis[n - 1].c : t.exit, Ld = ouvert ? latentDirect(t, fin) : null, Rv = Ld ? Ld.R : t.R, Pv = Ld ? Ld.pnl : t.pnl, gain = t.side > 0 ? fin >= t.entry : fin <= t.entry;
   const fl = (j, v, col, up) => { const y = Y(v), d = up ? 1 : -1; return `<path d="M${X(j)},${y + d * 4} l-7,${d * 12} l14,0 z" fill="${col}" stroke="#fff" stroke-width=".8"/>`; };
   const svg = `<svg viewBox="0 0 ${W} ${H}">${zone}<path d="${ln('up')}" fill="none" stroke="#4fc3f7" stroke-width="1.3" opacity=".8"/><path d="${ln('dn')}" fill="none" stroke="#4fc3f7" stroke-width="1.3" opacity=".8"/><path d="${ln('mid')}" fill="none" stroke="#f7c948" stroke-width="1.2" stroke-dasharray="4 3" opacity=".8"/>${bougies}
-    ${hline(t.entry, '#d1d4dc', 'entrée ' + px(t.entry), iIn, iOut, false)}${hline(t.sl, '#ef5350', (auStop ? 'stop=sortie ' : 'stop ') + px(t.sl), iIn, iOut, true)}${ouvert || auStop ? '' : hline(t.exit, gain ? '#26a69a' : '#ef5350', 'sortie ' + px(t.exit), iOut, iOut, false)}
+    ${hline(t.entry, '#d1d4dc', 'entrée ' + px(t.entry), iIn, iOut, false)}${t.tp?hline(t.tp, '#26a69a','TP '+px(t.tp),iIn,iOut,true):''}${hline(t.sl, '#ef5350', (auStop ? 'stop=sortie ' : 'stop ') + px(t.sl), iIn, iOut, true)}${ouvert || auStop ? '' : hline(t.exit, gain ? '#26a69a' : '#ef5350', 'sortie ' + px(t.exit), iOut, iOut, false)}
     ${fl(iIn, t.entry, '#2962ff', t.side > 0)}${ouvert ? '' : fl(iOut, t.exit, gain ? '#26a69a' : '#ef5350', t.side < 0)}
     <text x="${L}" y="${H - 10}" fill="#8a93a8" font-size="12">${dt(vis[0].t)}</text><text x="${W - Rm}" y="${H - 10}" fill="#8a93a8" font-size="12" text-anchor="end">${dt(vis[n - 1].t)}</text></svg>`;
-  const info = `<div class="kpis"><div class="kpi"><span>Entrée</span><b style="font-size:15px">${dt(t.tIn)}<br>${px(t.entry)}</b></div><div class="kpi"><span>Stop de départ</span><b style="font-size:15px" class="dn">${px(t.sl)}</b></div>
+  const info = `<div class="kpis"><div class="kpi"><span>Entrée</span><b style="font-size:15px">${dt(t.tIn)}<br>${px(t.entry)}</b></div><div class="kpi"><span>Stop</span><b style="font-size:15px" class="dn">${px(t.sl)}</b></div>
     <div class="kpi"><span>${ouvert ? 'Prix en direct' : 'Sortie'}</span><b style="font-size:15px">${ouvert ? px(fin) : dt(t.tOut) + '<br>' + px(t.exit)}</b></div><div class="kpi"><span>${ouvert ? 'Latent (direct)' : 'Résultat'}</span><b style="font-size:15px" class="${cls(Rv)}">${(Rv >= 0 ? '+' : '') + Rv.toFixed(2)} R${Pv === null ? '' : ' · ' + usd(Pv)}</b></div></div>
-    <div class="mut" style="font-size:12px">${ouvert && (t.objectif || t.limite) ? `<b>Quand le bot sortira :</b> au premier de ces trois cas, ${t.side > 0 ? 'clôture sous' : 'clôture au-dessus de'} la moyenne des bandes (${t.objectif ? px(t.objectif) + ' à la dernière clôture vue par le bot, elle bouge à chaque bougie' : 'ligne jaune'}) ; prix qui touche le stop (${px(t.sl)}) ; au plus tard à la clôture du ${t.limite ? dt(t.limite) : '—'} (durée maximale). ` : ''}${ouvert ? `En cours. Bougies et prix en direct de Binance (la dernière bougie est encore en cours) ; le bot, lui, ne décide qu'aux clôtures, à son passage toutes les 15 minutes. Entrée à la clôture de la bougie de ${dt(t.tIn)}.` : 'Raison de sortie : ' + t.why + '.'} Bandes de Bollinger ${P} × ${M} (bleu), moyenne (jaune pointillé) = objectif de sortie. Zone colorée = durée du trade. Prix de Binance spot.</div>`;
+    <div class="mut" style="font-size:12px">${ouvert && t.tp ? `TP ${px(t.tp)} · SL ${px(t.sl)} · échéance ${dt(t.limite)}. ` : ouvert && (t.objectif || t.limite) ? `<b>Quand le bot sortira :</b> au premier de ces trois cas, ${t.side > 0 ? 'clôture sous' : 'clôture au-dessus de'} la moyenne des bandes (${t.objectif ? px(t.objectif) + ' à la dernière clôture vue par le bot, elle bouge à chaque bougie' : 'ligne jaune'}) ; prix qui touche le stop (${px(t.sl)}) ; au plus tard à la clôture du ${t.limite ? dt(t.limite) : '—'} (durée maximale). ` : ''}${ouvert ? `En cours. Bougies et prix en direct de Binance (la dernière bougie est encore en cours) ; le bot, lui, ne décide qu'aux clôtures, à son passage toutes les 15 minutes. Entrée à la clôture de la bougie de ${dt(t.tIn)}.` : 'Raison de sortie : ' + t.why + '.'} Bandes de Bollinger ${P} × ${M} (bleu), moyenne (jaune pointillé). Zone colorée = durée du trade. Prix de Binance spot.</div>`;
   box.innerHTML = titre + info + svg;
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') fermer(); });
@@ -340,8 +392,8 @@ setInterval(mVerifier, 60 * 1000); setInterval(mDirect, 30 * 1000); mVerifier();
 /* ---------- mode « sans garde-fou quand BTC casse » : portefeuille à part, bouton « tout fermer » ---------- */
 function sgfCard() {
   const G = D.sans_garde_fou, st = G.stats, btn = 'background:#232a3b;color:var(--txt);border:1px solid #33405a;border-radius:6px;padding:6px 12px;cursor:pointer;font-size:13px';
-  const att = (G.commandes || []).filter(c => !c.faite), row = (t, i, o) => `<tr class="clic" onclick="voir('${o ? 'o' : 't'}',${i})"><td>${t.sym.replace('USDT', '')}</td><td>${t.tf}</td><td class="${t.side > 0 ? 'up' : 'dn'}">${t.side > 0 ? 'Achat' : 'Vente'}</td><td style="text-align:left">${t.motif}</td><td>${dt(t.tIn)}</td><td>${px(t.entry)}</td><td>${px(t.sl)}</td>`
-    + (o ? `<td>${px(t.prix)}</td><td class="${cls(t.R)}">${(t.R >= 0 ? '+' : '') + t.R.toFixed(2)} R · ${usd(t.pnl)}</td>` : `<td>${px(t.exit)}</td><td style="text-align:left">${t.why}</td><td class="${cls(t.R)}">${(t.R >= 0 ? '+' : '') + t.R.toFixed(2)} R · ${usd(t.pnl)}</td>`) + '</tr>';
+  const att = (G.commandes || []).filter(c => !c.faite), row = (t, i, o) => `<tr class="clic" onclick="voir('${o ? 'o' : 't'}',${i})"><td>${t.sym.replace('USDT', '')}</td>${o?buttons(t,i):''}<td>${t.tf}</td><td class="${t.side > 0 ? 'up' : 'dn'}">${t.side > 0 ? 'Achat' : 'Vente'}</td><td style="text-align:left">${t.motif}</td><td>${dt(t.tIn)}</td><td>${px(t.entry)}</td><td>${px(t.sl)}</td>`
+    + (o ? `<td>${t.tp?px(t.tp):"Auto"}</td><td>${t.limite?dt(t.limite):"—"}</td><td>${px(t.prix)}</td><td class="${cls(t.R)}">${(t.R >= 0 ? '+' : '') + t.R.toFixed(2)} R · ${usd(t.pnl)}</td>` : `<td>${px(t.exit)}</td><td style="text-align:left">${t.why}</td><td class="${cls(t.R)}">${(t.R >= 0 ? '+' : '') + t.R.toFixed(2)} R · ${usd(t.pnl)}</td>`) + '</tr>';
   return `<div class="card"><h2>${G.nom}</h2>${G.actif ? '' : `<div style="background:#3a2a10;border:1px solid var(--gold);border-radius:8px;padding:8px 10px;margin:4px 0 8px"><b style="color:var(--gold)">Pas encore actif.</b> Démarre automatiquement le ${new Date(G.actif_depuis * 1000).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} ; aucun trade avant.</div>`}
     <div style="background:#2a1416;border:1px solid var(--dn);border-radius:8px;padding:8px 10px;margin:4px 0 8px;font-size:12px"><b class="dn">Expérimental, non validé.</b> Sans limite de places, les tests donnaient des baisses de 45 à 64 % (docs/SANS_GARDE_FOU.md). Aucune protection automatique : c'est vous le garde-fou. Portefeuille à part, non compté dans le total du haut.</div>
     <div class="mut" style="font-size:12px">${G.desc}</div>
@@ -349,26 +401,31 @@ function sgfCard() {
     <div style="margin:8px 0"><button style="${btn};background:#5a1d1d;border-color:var(--dn);font-size:15px;padding:9px 16px" onclick="sgfFermerTout()">Sortir tous les trades sans garde-fou</button></div>
     <div class="hint">Le bot ferme toutes les positions de cet onglet à son prochain passage (dans 15 minutes au plus), au prix de la minute du clic. ${att.length ? `<b style="color:var(--gold)">Demande en attente : ${att.map(c => dt(c.t)).join(', ')}.</b>` : ''}</div>
     ${chart(G.curve)}</div>
-    <div class="card"><h2>Positions ouvertes (${G.ouvertes.length})</h2>${G.ouvertes.length ? `<div class="hint">Touchez une ligne pour voir le graphique.</div><div class="scroll"><table><tr><th>Crypto</th><th>Unité</th><th>Sens</th><th style="text-align:left">Motif</th><th>Entrée</th><th>Prix d’entrée</th><th>Stop</th><th>Dernier prix</th><th>Latent</th></tr>${G.ouvertes.map((t, i) => row(t, i, true)).join('')}</table></div>` : '<div class="mut">Aucune position ouverte.</div>'}</div>
+    <div class="card"><h2>Positions ouvertes (${G.ouvertes.length})</h2>${G.ouvertes.length ? `<div class="hint">Touchez une ligne pour voir le graphique.</div><div class="scroll"><table><tr><th>Crypto</th><th>Gestion</th><th>Unité</th><th>Sens</th><th style="text-align:left">Motif</th><th>Entrée</th><th>Prix d’entrée</th><th>Stop</th><th>TP</th><th>Au plus tard</th><th>Dernier prix</th><th>Latent</th></tr>${G.ouvertes.map((t, i) => row(t, i, true)).join('')}</table></div>` : '<div class="mut">Aucune position ouverte.</div>'}</div>
     <div class="card"><h2>Derniers trades terminés</h2>${G.trades.length ? `<div class="scroll"><table><tr><th>Crypto</th><th>Unité</th><th>Sens</th><th style="text-align:left">Motif</th><th>Entrée</th><th>Prix d’entrée</th><th>Stop</th><th>Sortie</th><th style="text-align:left">Raison</th><th>Résultat</th></tr>${G.trades.map((t, i) => row(t, i, false)).join('')}</table></div>` : '<div class="mut">Aucun trade terminé.</div>'}</div>`;
 }
 /* « Sortir tous les trades sans garde-fou » : ajoute l'heure du clic à terminal-local/live/commandes.json via l'API GitHub (jeton de l'utilisateur, gardé dans ce navigateur) */
 async function sgfFermerTout() {
   const G = D.sans_garde_fou; if (!G.actif) return alert('Le mode sans garde-fou n\'est pas encore actif : il n\'y a rien à fermer.');
   if (!confirm(`Sortir toutes les positions sans garde-fou${G.ouvertes.length ? ' (' + G.ouvertes.length + ' au dernier passage)' : ''} ?\nLe bot les fermera à son prochain passage, au prix de la minute de ce clic.`)) return;
-  let tok = localStorage.getItem('gh_jeton_bot');
-  if (!tok) { tok = prompt('Ce bouton prévient le bot en écrivant la demande dans le dépôt GitHub. Il faut pour cela un jeton GitHub, à créer une seule fois : GitHub > Settings > Developer settings > Fine-grained tokens, accès au seul dépôt mistral-sandbox, permission « Contents : Read and write ». Collez-le ici (il reste enregistré dans ce navigateur seulement) :'); if (!tok) return; tok = tok.trim(); localStorage.setItem('gh_jeton_bot', tok); }
+  return sendCommand();
+}
+async function sendCommand(order){
+  let tok = sessionStorage.getItem('gh_jeton_bot') || localStorage.getItem('gh_jeton_bot');
+  if (!tok) { tok = prompt('Ce bouton prévient le bot en écrivant la demande dans le dépôt GitHub. Il faut pour cela un jeton GitHub, à créer une seule fois : GitHub > Settings > Developer settings > Fine-grained tokens, accès au seul dépôt mistral-sandbox, permission « Contents : Read and write ». Collez-le ici (conservé pour cet onglet) :'); if (!tok) return; tok = tok.trim(); sessionStorage.setItem('gh_jeton_bot', tok); }
   const api = 'https://api.github.com/repos/cowboybeblop/mistral-sandbox/contents/terminal-local/live/commandes.json', H = { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json' }, quand = new Date().toISOString().slice(0, 19) + 'Z';
   for (let essai = 0; essai < 3; essai++) { try {
     let sha, cmd = { fermer_sans_garde_fou: [] }; const r = await fetch(api + '?ref=main&t=' + Date.now(), { headers: H, cache: 'no-store' });
     if (r.ok) { const j = await r.json(); sha = j.sha; cmd = JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, ''))))); } else if (r.status !== 404) throw new Error('lecture refusée (' + r.status + ')');
-    (cmd.fermer_sans_garde_fou = cmd.fermer_sans_garde_fou || []).push(quand);
-    const body = { message: 'Tableau de bord : sortir tous les trades sans garde-fou (' + quand + ')', content: btoa(unescape(encodeURIComponent(JSON.stringify(cmd, null, 1) + '\n'))), branch: 'main' }; if (sha) body.sha = sha;
+    if(order)(cmd.positions??=[]).push(order);
+    else (cmd.fermer_sans_garde_fou = cmd.fermer_sans_garde_fou || []).push(quand);
+    const body = { message: order?'Gestion de position fictive '+order.action:'Tableau de bord : sortir tous les trades sans garde-fou (' + quand + ')', content: btoa(unescape(encodeURIComponent(JSON.stringify(cmd, null, 1) + '\n'))), branch: 'main' }; if (sha) body.sha = sha;
     const w = await fetch(api, { method: 'PUT', headers: H, body: JSON.stringify(body) });
     if (w.status === 409 || w.status === 422) continue;   // fichier modifié entre-temps : on relit et on recommence
-    if (!w.ok) { if (w.status === 401 || w.status === 403 || w.status === 404) localStorage.removeItem('gh_jeton_bot'); throw new Error('écriture refusée (' + w.status + ')'); }
+    if (!w.ok) { if (w.status === 401 || w.status === 403 || w.status === 404) {localStorage.removeItem('gh_jeton_bot');sessionStorage.removeItem('gh_jeton_bot');} throw new Error('écriture refusée (' + w.status + ')'); }
+    if(order)return true;
     return alert('Demande enregistrée à ' + new Date().toLocaleTimeString('fr-FR') + '. Le bot fermera toutes les positions sans garde-fou au prix de cette minute, à son prochain passage.');
-  } catch (e) { return alert('Échec : ' + e.message + '. Si le jeton est refusé, il est oublié : recommencez avec un jeton valide, ou demandez la fermeture à Claude.'); } }
+  } catch (e) { return alert('Échec : ' + e.message + '. Si le jeton est refusé, il est oublié : recommencez avec un jeton valide.'); } }
   alert('Échec : le fichier de commandes change trop souvent, réessayez.');
 }
 async function load() { try { const r = await fetch('data/tableau.json?' + Date.now()); if (!r.ok) throw new Error(r.status); D = await r.json(); render(); } catch (e) { document.getElementById('maj').textContent = 'Pas encore de données : le premier passage du bot n’a pas eu lieu.'; } }
