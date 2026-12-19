@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 465,
+ "passages": 466,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -188,7 +188,7 @@
     "ONDOUSDT": {
      "depuis": 1797235200,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "ASTERUSDT": {
      "depuis": 1797235200,
@@ -208,7 +208,7 @@
     "FETUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 29
+     "rang": 27
     },
     "GRAMUSDT": {
      "depuis": 1797264000,
@@ -248,7 +248,7 @@
     "HBARUSDT": {
      "depuis": 1797393600,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     },
     "币安人生USDT": {
      "depuis": 1797393600,
@@ -515,7 +515,7 @@
     "ONDOUSDT": {
      "depuis": 1797238800,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "ASTERUSDT": {
      "depuis": 1797242400,
@@ -535,7 +535,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 29
+     "rang": 27
     },
     "GRAMUSDT": {
      "depuis": 1797274800,
@@ -575,7 +575,7 @@
     "HBARUSDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     },
     "币安人生USDT": {
      "depuis": 1797400800,
@@ -831,7 +831,7 @@
     "ONDOUSDT": {
      "depuis": 1797239700,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "ASTERUSDT": {
      "depuis": 1797242400,
@@ -851,7 +851,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 29
+     "rang": 27
     },
     "GRAMUSDT": {
      "depuis": 1797276600,
@@ -891,7 +891,7 @@
     "HBARUSDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     },
     "币安人生USDT": {
      "depuis": 1797402600,
@@ -1111,8 +1111,8 @@
      "frais": true
     }
    ],
-   "capital": 10088.132619266416,
-   "wallet_saver": 25.0344805608202,
+   "capital": 10086.570108747354,
+   "wallet_saver": 25.081507681124787,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1448,12 +1448,12 @@
     "ONDOUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 29
+     "rang": 27
     },
     "GRAMUSDT": {
      "depuis": 1797274800,
@@ -1498,7 +1498,7 @@
     "HBARUSDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     },
     "币安人生USDT": {
      "depuis": 1797400800,
@@ -1738,7 +1738,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797652999,
+ "dernier": 1797653899,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
