@@ -18,3 +18,4 @@ entree_utc,crypto,strategie,sens,motif,prix_entree,stop,sortie_utc,prix_sortie,r
 2026-12-17 04:00,PUMPUSDT,"1h expérimentale",achat,"signal du bot",0.002558,0.002469,2026-12-18 20:00,0.002786,"durée (40 bougies)",2.497,0.25,59.92
 2026-12-17 06:00,ENAUSDT,"1h expérimentale",achat,"signal du bot",0.1086,0.105483,2026-12-18 22:00,0.1231,"durée (40 bougies)",4.575,0.25,109.79
 2026-12-17 06:00,LINKUSDT,"1h expérimentale",achat,"signal du bot",7.394,7.218901,2026-12-18 22:00,7.831,"durée (40 bougies)",2.386,0.25,57.25
+2026-12-18 16:45,AAVEUSDT,"15m expérimental",achat,"signal du bot",95.55,92.933373,2026-12-19 13:00,96.2,"durée (81 bougies)",0.153,0.25,3.64
