@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 536,
+ "passages": 537,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -132,7 +132,7 @@
     },
     "AVAXUSDT": {
      "depuis": 1797177600,
-     "jusqua": null,
+     "jusqua": 1797710400,
      "rang": 30
     },
     "XLMUSDT": {
@@ -247,7 +247,7 @@
     },
     "HBARUSDT": {
      "depuis": 1797393600,
-     "jusqua": 1797710400,
+     "jusqua": null,
      "rang": 30
     },
     "币安人生USDT": {
@@ -469,7 +469,7 @@
     },
     "AVAXUSDT": {
      "depuis": 1797177600,
-     "jusqua": null,
+     "jusqua": 1797717600,
      "rang": 30
     },
     "XLMUSDT": {
@@ -584,7 +584,7 @@
     },
     "HBARUSDT": {
      "depuis": 1797400800,
-     "jusqua": 1797714000,
+     "jusqua": null,
      "rang": 30
     },
     "币安人生USDT": {
@@ -665,8 +665,8 @@
      "frais": true
     }
    ],
-   "capital": 10012.127682518638,
-   "wallet_saver": 8.998424419567591,
+   "capital": 10019.658255234921,
+   "wallet_saver": 9.751481691195838,
    "regles": {
     "sig": "[260,2.9,160,2,null,true,null,true,100,2,false,null,\"haussier:{\\\"pas_de_vente\\\":true,\\\"risque_achats_x\\\":1.5}\"]",
     "depuis": 1797336348
@@ -805,7 +805,7 @@
     },
     "AVAXUSDT": {
      "depuis": 1797203700,
-     "jusqua": null,
+     "jusqua": 1797717600,
      "rang": 30
     },
     "XLMUSDT": {
@@ -910,7 +910,7 @@
     },
     "HBARUSDT": {
      "depuis": 1797400800,
-     "jusqua": 1797714900,
+     "jusqua": null,
      "rang": 30
     },
     "币安人生USDT": {
@@ -1201,8 +1201,8 @@
      "frais": true
     }
    ],
-   "capital": 10064.95243651278,
-   "wallet_saver": 24.639538941757927,
+   "capital": 10074.905567085774,
+   "wallet_saver": 25.51590810745774,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1494,7 +1494,7 @@
     },
     "AVAXUSDT": {
      "depuis": 1797246000,
-     "jusqua": null,
+     "jusqua": 1797717600,
      "rang": 30
     },
     "PUMPUSDT": {
@@ -1584,7 +1584,7 @@
     },
     "HBARUSDT": {
      "depuis": 1797400800,
-     "jusqua": 1797714000,
+     "jusqua": null,
      "rang": 30
     },
     "币安人生USDT": {
@@ -1835,7 +1835,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797716900,
+ "dernier": 1797717802,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
@@ -2509,6 +2509,60 @@
     "tX": 1797701400
    },
    {
+    "key": "15m expérimental:WLDUSDT:1797643800",
+    "src": "15m expérimental",
+    "tf": "15m",
+    "TF": 900,
+    "periode": 130,
+    "mult0": 2.9,
+    "sym": "WLDUSDT",
+    "rang": 12,
+    "tIn": 1797643800,
+    "side": 1,
+    "entry": 0.2436,
+    "sl": 0.2343240135489968,
+    "stopDist": 0.03807876211413473,
+    "tOut": 1797716700,
+    "exit": 0.2595,
+    "why": "durée (81 bougies)",
+    "ret": 0.06267093596059119,
+    "R": 1.6458238787475685,
+    "enCours": false,
+    "bougies": 81,
+    "motif": "BTC proche de sa bande",
+    "mult": 0.3333333333333333,
+    "prixNow": 0.2595,
+    "tE": 1797644700,
+    "tX": 1797717600
+   },
+   {
+    "key": "15m expérimental:ADAUSDT:1797643800",
+    "src": "15m expérimental",
+    "tf": "15m",
+    "TF": 900,
+    "periode": 130,
+    "mult0": 2.9,
+    "sym": "ADAUSDT",
+    "rang": 16,
+    "tIn": 1797643800,
+    "side": 1,
+    "entry": 0.1344,
+    "sl": 0.13168787276511362,
+    "stopDist": 0.020179518116714056,
+    "tOut": 1797716700,
+    "exit": 0.1339,
+    "why": "durée (81 bougies)",
+    "ret": -0.006320238095238137,
+    "R": -0.31320064526235064,
+    "enCours": false,
+    "bougies": 81,
+    "motif": "BTC proche de sa bande",
+    "mult": 0.3333333333333333,
+    "prixNow": 0.1339,
+    "tE": 1797644700,
+    "tX": 1797717600
+   },
+   {
     "key": "15m expérimental:NEARUSDT:1797645600",
     "src": "15m expérimental",
     "tf": "15m",
@@ -2541,9 +2595,7 @@
    "4h:ENAUSDT:1797508800",
    "4h:PUMPUSDT:1797609600",
    "1h:UNIUSDT:1797620400",
-   "15m expérimental:ENAUSDT:1797715800",
-   "15m expérimental:WLDUSDT:1797643800",
-   "15m expérimental:ADAUSDT:1797643800"
+   "15m expérimental:ENAUSDT:1797715800"
   ]
  },
  "gestion": {
