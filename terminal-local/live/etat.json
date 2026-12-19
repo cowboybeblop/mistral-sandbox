@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 473,
+ "passages": 474,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -138,7 +138,7 @@
     "XLMUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "GIGGLEUSDT": {
      "depuis": 1797177600,
@@ -158,12 +158,12 @@
     "TRUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 25
     },
     "FILUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 25
+     "rang": 27
     },
     "XPLUSDT": {
      "depuis": 1797192000,
@@ -465,7 +465,7 @@
     "XLMUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "GIGGLEUSDT": {
      "depuis": 1797177600,
@@ -485,12 +485,12 @@
     "TRUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 25
     },
     "FILUSDT": {
      "depuis": 1797184800,
      "jusqua": null,
-     "rang": 25
+     "rang": 27
     },
     "XPLUSDT": {
      "depuis": 1797199200,
@@ -791,7 +791,7 @@
     "XLMUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "ARKUSDT": {
      "depuis": 1797203700,
@@ -806,7 +806,7 @@
     "TRUMPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 26
+     "rang": 25
     },
     "KAIAUSDT": {
      "depuis": 1797208200,
@@ -816,7 +816,7 @@
     "FILUSDT": {
      "depuis": 1797214500,
      "jusqua": null,
-     "rang": 25
+     "rang": 27
     },
     "SAPIENUSDT": {
      "depuis": 1797225300,
@@ -1111,8 +1111,8 @@
      "frais": true
     }
    ],
-   "capital": 10075.737558465768,
-   "wallet_saver": 23.79497448075529,
+   "capital": 10070.309629455709,
+   "wallet_saver": 23.252181579749298,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1358,7 +1358,7 @@
     "TRUMPUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 26
+     "rang": 25
     },
     "XPLUSDT": {
      "depuis": 1797246000,
@@ -1543,7 +1543,7 @@
     "XLMUSDT": {
      "depuis": 1797487200,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "EGLDUSDT": {
      "depuis": 1797512400,
@@ -1553,7 +1553,7 @@
     "FILUSDT": {
      "depuis": 1797526800,
      "jusqua": null,
-     "rang": 25
+     "rang": 27
     },
     "FLOKIUSDT": {
      "depuis": 1797580800,
@@ -1738,7 +1738,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797660201,
+ "dernier": 1797661111,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
