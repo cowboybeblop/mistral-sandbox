@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 461,
+ "passages": 462,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -88,7 +88,7 @@
     "SUIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 16
+     "rang": 15
     },
     "AAVEUSDT": {
      "depuis": 1797177600,
@@ -118,7 +118,7 @@
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 15
+     "rang": 16
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -415,7 +415,7 @@
     "SUIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 16
+     "rang": 15
     },
     "AAVEUSDT": {
      "depuis": 1797177600,
@@ -445,7 +445,7 @@
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 15
+     "rang": 16
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -751,7 +751,7 @@
     "SUIUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 16
+     "rang": 15
     },
     "AAVEUSDT": {
      "depuis": 1797203700,
@@ -776,7 +776,7 @@
     "LINKUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 15
+     "rang": 16
     },
     "PUMPUSDT": {
      "depuis": 1797203700,
@@ -1111,8 +1111,8 @@
      "frais": true
     }
    ],
-   "capital": 10078.415387908966,
-   "wallet_saver": 24.475196297166335,
+   "capital": 10078.518270289363,
+   "wallet_saver": 24.46161248111892,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1393,7 +1393,7 @@
     "SUIUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 16
+     "rang": 15
     },
     "ADAUSDT": {
      "depuis": 1797246000,
@@ -1403,7 +1403,7 @@
     "LINKUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 15
+     "rang": 16
     },
     "AVAXUSDT": {
      "depuis": 1797246000,
@@ -1738,7 +1738,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797649397,
+ "dernier": 1797650299,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
