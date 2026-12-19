@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 539,
+ "passages": 540,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -133,7 +133,7 @@
     "AVAXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -248,7 +248,7 @@
     "HBARUSDT": {
      "depuis": 1797393600,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "币安人生USDT": {
      "depuis": 1797393600,
@@ -470,7 +470,7 @@
     "AVAXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -585,7 +585,7 @@
     "HBARUSDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "币安人生USDT": {
      "depuis": 1797400800,
@@ -806,7 +806,7 @@
     "AVAXUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     },
     "XLMUSDT": {
      "depuis": 1797203700,
@@ -911,7 +911,7 @@
     "HBARUSDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "币安人生USDT": {
      "depuis": 1797402600,
@@ -1201,8 +1201,8 @@
      "frais": true
     }
    ],
-   "capital": 10074.507441862854,
-   "wallet_saver": 25.476095585165766,
+   "capital": 10068.535563519059,
+   "wallet_saver": 24.87890775078618,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1495,7 +1495,7 @@
     "AVAXUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     },
     "PUMPUSDT": {
      "depuis": 1797246000,
@@ -1585,7 +1585,7 @@
     "HBARUSDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "币安人生USDT": {
      "depuis": 1797400800,
@@ -1835,7 +1835,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797719594,
+ "dernier": 1797720497,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
