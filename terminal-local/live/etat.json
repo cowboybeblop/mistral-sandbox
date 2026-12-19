@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 456,
+ "passages": 457,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -128,7 +128,7 @@
     "TAOUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     },
     "AVAXUSDT": {
      "depuis": 1797177600,
@@ -188,7 +188,7 @@
     "ONDOUSDT": {
      "depuis": 1797235200,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "ASTERUSDT": {
      "depuis": 1797235200,
@@ -248,7 +248,7 @@
     "HBARUSDT": {
      "depuis": 1797393600,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "币安人生USDT": {
      "depuis": 1797393600,
@@ -298,7 +298,7 @@
     "FLOKIUSDT": {
      "depuis": 1797580800,
      "jusqua": null,
-     "rang": 20
+     "rang": 21
     }
    },
    "journal": [
@@ -455,7 +455,7 @@
     "TAOUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     },
     "AVAXUSDT": {
      "depuis": 1797177600,
@@ -515,7 +515,7 @@
     "ONDOUSDT": {
      "depuis": 1797238800,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "ASTERUSDT": {
      "depuis": 1797242400,
@@ -575,7 +575,7 @@
     "HBARUSDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "币安人生USDT": {
      "depuis": 1797400800,
@@ -625,7 +625,7 @@
     "FLOKIUSDT": {
      "depuis": 1797580800,
      "jusqua": null,
-     "rang": 20
+     "rang": 21
     }
    },
    "journal": [
@@ -645,8 +645,8 @@
      "frais": true
     }
    ],
-   "capital": 9972.592175758156,
-   "wallet_saver": 5.044873743519265,
+   "capital": 9982.381920289323,
+   "wallet_saver": 6.0238481966360125,
    "regles": {
     "sig": "[260,2.9,160,2,null,true,null,true,100,2,false,null,\"haussier:{\\\"pas_de_vente\\\":true,\\\"risque_achats_x\\\":1.5}\"]",
     "depuis": 1797336348
@@ -761,7 +761,7 @@
     "TAOUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     },
     "ADAUSDT": {
      "depuis": 1797203700,
@@ -831,7 +831,7 @@
     "ONDOUSDT": {
      "depuis": 1797239700,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "ASTERUSDT": {
      "depuis": 1797242400,
@@ -891,7 +891,7 @@
     "HBARUSDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "币安人生USDT": {
      "depuis": 1797402600,
@@ -941,7 +941,7 @@
     "FLOKIUSDT": {
      "depuis": 1797582600,
      "jusqua": null,
-     "rang": 20
+     "rang": 21
     }
    },
    "journal": [
@@ -1111,8 +1111,8 @@
      "frais": true
     }
    ],
-   "capital": 10079.155240280732,
-   "wallet_saver": 24.416398898264614,
+   "capital": 10094.462554069994,
+   "wallet_saver": 25.66747404117791,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1388,7 +1388,7 @@
     "TAOUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     },
     "SUIUSDT": {
      "depuis": 1797246000,
@@ -1448,7 +1448,7 @@
     "ONDOUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "FETUSDT": {
      "depuis": 1797267600,
@@ -1498,7 +1498,7 @@
     "HBARUSDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "币安人生USDT": {
      "depuis": 1797400800,
@@ -1558,7 +1558,7 @@
     "FLOKIUSDT": {
      "depuis": 1797580800,
      "jusqua": null,
-     "rang": 20
+     "rang": 21
     }
    },
    "journal": [
@@ -1738,7 +1738,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797644000,
+ "dernier": 1797645796,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
@@ -2283,7 +2283,10 @@
    "4h:PUMPUSDT:1797609600",
    "1h:UNIUSDT:1797620400",
    "15m expérimental:DOGEUSDT:1797642900",
+   "15m expérimental:WLDUSDT:1797643800",
+   "15m expérimental:SUIUSDT:1797643800",
    "15m expérimental:AAVEUSDT:1797611400",
+   "15m expérimental:ADAUSDT:1797643800",
    "15m expérimental:LINKUSDT:1797640200",
    "15m expérimental:PUMPUSDT:1797615000"
   ]
