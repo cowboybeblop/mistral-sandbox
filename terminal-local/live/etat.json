@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 521,
+ "passages": 522,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -187,7 +187,7 @@
     },
     "ONDOUSDT": {
      "depuis": 1797235200,
-     "jusqua": null,
+     "jusqua": 1797696000,
      "rang": 30
     },
     "ASTERUSDT": {
@@ -247,7 +247,7 @@
     },
     "HBARUSDT": {
      "depuis": 1797393600,
-     "jusqua": 1797681600,
+     "jusqua": null,
      "rang": 30
     },
     "币安人生USDT": {
@@ -524,7 +524,7 @@
     },
     "ONDOUSDT": {
      "depuis": 1797238800,
-     "jusqua": null,
+     "jusqua": 1797703200,
      "rang": 30
     },
     "ASTERUSDT": {
@@ -584,7 +584,7 @@
     },
     "HBARUSDT": {
      "depuis": 1797400800,
-     "jusqua": 1797692400,
+     "jusqua": null,
      "rang": 30
     },
     "币安人生USDT": {
@@ -850,7 +850,7 @@
     },
     "ONDOUSDT": {
      "depuis": 1797239700,
-     "jusqua": null,
+     "jusqua": 1797704100,
      "rang": 30
     },
     "ASTERUSDT": {
@@ -910,7 +910,7 @@
     },
     "HBARUSDT": {
      "depuis": 1797400800,
-     "jusqua": 1797694200,
+     "jusqua": null,
      "rang": 30
     },
     "币安人生USDT": {
@@ -1171,8 +1171,8 @@
      "frais": false
     }
    ],
-   "capital": 10060.682953570962,
-   "wallet_saver": 23.790036402228424,
+   "capital": 10057.139626698736,
+   "wallet_saver": 23.721178775870463,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1505,7 +1505,7 @@
     },
     "ONDOUSDT": {
      "depuis": 1797264000,
-     "jusqua": null,
+     "jusqua": 1797703200,
      "rang": 30
     },
     "FETUSDT": {
@@ -1555,7 +1555,7 @@
     },
     "HBARUSDT": {
      "depuis": 1797400800,
-     "jusqua": 1797692400,
+     "jusqua": null,
      "rang": 30
     },
     "币安人生USDT": {
@@ -1806,7 +1806,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797703398,
+ "dernier": 1797704297,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
