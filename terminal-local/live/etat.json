@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 503,
+ "passages": 504,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -48,7 +48,7 @@
     "UNIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 11
+     "rang": 12
     },
     "DOGEUSDT": {
      "depuis": 1797177600,
@@ -123,7 +123,7 @@
     "WLDUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 12
+     "rang": 11
     },
     "TAOUSDT": {
      "depuis": 1797177600,
@@ -162,12 +162,12 @@
     },
     "FILUSDT": {
      "depuis": 1797177600,
-     "jusqua": 1797681600,
+     "jusqua": null,
      "rang": 30
     },
     "XPLUSDT": {
      "depuis": 1797192000,
-     "jusqua": null,
+     "jusqua": 1797681600,
      "rang": 30
     },
     "KAIAUSDT": {
@@ -385,7 +385,7 @@
     "UNIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 11
+     "rang": 12
     },
     "DOGEUSDT": {
      "depuis": 1797177600,
@@ -460,7 +460,7 @@
     "WLDUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 12
+     "rang": 11
     },
     "TAOUSDT": {
      "depuis": 1797177600,
@@ -499,12 +499,12 @@
     },
     "FILUSDT": {
      "depuis": 1797184800,
-     "jusqua": 1797685200,
+     "jusqua": null,
      "rang": 30
     },
     "XPLUSDT": {
      "depuis": 1797199200,
-     "jusqua": null,
+     "jusqua": 1797685200,
      "rang": 30
     },
     "KAIAUSDT": {
@@ -716,7 +716,7 @@
     "UNIUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 11
+     "rang": 12
     },
     "DOGEUSDT": {
      "depuis": 1797203700,
@@ -756,7 +756,7 @@
     "WLDUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 12
+     "rang": 11
     },
     "CFXUSDT": {
      "depuis": 1797203700,
@@ -765,7 +765,7 @@
     },
     "XPLUSDT": {
      "depuis": 1797203700,
-     "jusqua": null,
+     "jusqua": 1797687900,
      "rang": 30
     },
     "SUIUSDT": {
@@ -835,7 +835,7 @@
     },
     "FILUSDT": {
      "depuis": 1797214500,
-     "jusqua": 1797687000,
+     "jusqua": null,
      "rang": 30
     },
     "SAPIENUSDT": {
@@ -1156,8 +1156,8 @@
      "frais": false
     }
    ],
-   "capital": 10085.589485490946,
-   "wallet_saver": 24.780167183272894,
+   "capital": 10088.529631166652,
+   "wallet_saver": 25.0741817508436,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1392,7 +1392,7 @@
     "UNIUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 11
+     "rang": 12
     },
     "LTCUSDT": {
      "depuis": 1797246000,
@@ -1406,13 +1406,13 @@
     },
     "XPLUSDT": {
      "depuis": 1797246000,
-     "jusqua": null,
+     "jusqua": 1797685200,
      "rang": 30
     },
     "WLDUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 12
+     "rang": 11
     },
     "SAPIENUSDT": {
      "depuis": 1797246000,
@@ -1596,7 +1596,7 @@
     },
     "FILUSDT": {
      "depuis": 1797526800,
-     "jusqua": 1797685200,
+     "jusqua": null,
      "rang": 30
     },
     "FLOKIUSDT": {
@@ -1792,7 +1792,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797687200,
+ "dernier": 1797688096,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
@@ -2356,6 +2356,33 @@
     "prixNow": 96.2,
     "tE": 1797612300,
     "tX": 1797685200
+   },
+   {
+    "key": "15m expérimental:NEARUSDT:1797645600",
+    "src": "15m expérimental",
+    "tf": "15m",
+    "TF": 900,
+    "periode": 130,
+    "mult0": 2.9,
+    "sym": "NEARUSDT",
+    "rang": 9,
+    "tIn": 1797645600,
+    "side": 1,
+    "entry": 2.443,
+    "sl": 2.38368435580637,
+    "stopDist": 0.024279837983475328,
+    "tOut": 1797687000,
+    "exit": 2.38368435580637,
+    "why": "stop",
+    "ret": -0.026479837983475328,
+    "R": -1.0906101598164413,
+    "enCours": false,
+    "bougies": 46,
+    "motif": "BTC proche de sa bande",
+    "mult": 0.3333333333333333,
+    "prixNow": 2.389,
+    "tE": 1797646500,
+    "tX": 1797687900
    }
   ],
   "faits": [],
@@ -2364,7 +2391,6 @@
    "4h:PUMPUSDT:1797609600",
    "1h:UNIUSDT:1797620400",
    "15m expérimental:DOGEUSDT:1797642900",
-   "15m expérimental:NEARUSDT:1797645600",
    "15m expérimental:WLDUSDT:1797643800",
    "15m expérimental:SUIUSDT:1797643800",
    "15m expérimental:ADAUSDT:1797643800",
