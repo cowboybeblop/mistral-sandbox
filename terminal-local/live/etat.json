@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 460,
+ "passages": 461,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -58,7 +58,7 @@
     "TRXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 13
+     "rang": 14
     },
     "PEPEUSDT": {
      "depuis": 1797177600,
@@ -123,12 +123,12 @@
     "WLDUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 14
+     "rang": 13
     },
     "TAOUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 20
+     "rang": 22
     },
     "AVAXUSDT": {
      "depuis": 1797177600,
@@ -163,7 +163,7 @@
     "FILUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "XPLUSDT": {
      "depuis": 1797192000,
@@ -298,7 +298,7 @@
     "FLOKIUSDT": {
      "depuis": 1797580800,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     }
    },
    "journal": [
@@ -385,7 +385,7 @@
     "TRXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 13
+     "rang": 14
     },
     "PEPEUSDT": {
      "depuis": 1797177600,
@@ -450,12 +450,12 @@
     "WLDUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 14
+     "rang": 13
     },
     "TAOUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 20
+     "rang": 22
     },
     "AVAXUSDT": {
      "depuis": 1797177600,
@@ -490,7 +490,7 @@
     "FILUSDT": {
      "depuis": 1797184800,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "XPLUSDT": {
      "depuis": 1797199200,
@@ -625,7 +625,7 @@
     "FLOKIUSDT": {
      "depuis": 1797580800,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     }
    },
    "journal": [
@@ -645,8 +645,8 @@
      "frais": true
     }
    ],
-   "capital": 9982.381920289323,
-   "wallet_saver": 6.0238481966360125,
+   "capital": 9978.993162566996,
+   "wallet_saver": 5.684972424403295,
    "regles": {
     "sig": "[260,2.9,160,2,null,true,null,true,100,2,false,null,\"haussier:{\\\"pas_de_vente\\\":true,\\\"risque_achats_x\\\":1.5}\"]",
     "depuis": 1797336348
@@ -706,7 +706,7 @@
     "TRXUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 13
+     "rang": 14
     },
     "NEARUSDT": {
      "depuis": 1797203700,
@@ -736,7 +736,7 @@
     "WLDUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 14
+     "rang": 13
     },
     "CFXUSDT": {
      "depuis": 1797203700,
@@ -761,7 +761,7 @@
     "TAOUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 20
+     "rang": 22
     },
     "ADAUSDT": {
      "depuis": 1797203700,
@@ -816,7 +816,7 @@
     "FILUSDT": {
      "depuis": 1797214500,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "SAPIENUSDT": {
      "depuis": 1797225300,
@@ -941,7 +941,7 @@
     "FLOKIUSDT": {
      "depuis": 1797582600,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     }
    },
    "journal": [
@@ -1111,8 +1111,8 @@
      "frais": true
     }
    ],
-   "capital": 10102.9493125991,
-   "wallet_saver": 26.51614989408848,
+   "capital": 10078.415387908966,
+   "wallet_saver": 24.475196297166335,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1328,7 +1328,7 @@
     "TRXUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 13
+     "rang": 14
     },
     "NEARUSDT": {
      "depuis": 1797246000,
@@ -1368,7 +1368,7 @@
     "WLDUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 14
+     "rang": 13
     },
     "SAPIENUSDT": {
      "depuis": 1797246000,
@@ -1388,7 +1388,7 @@
     "TAOUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 20
+     "rang": 22
     },
     "SUIUSDT": {
      "depuis": 1797246000,
@@ -1553,12 +1553,12 @@
     "FILUSDT": {
      "depuis": 1797526800,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "FLOKIUSDT": {
      "depuis": 1797580800,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     }
    },
    "journal": [
@@ -1738,7 +1738,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797648498,
+ "dernier": 1797649397,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
