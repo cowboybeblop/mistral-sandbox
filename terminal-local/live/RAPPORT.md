@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-19 03:48 UTC** · démarré le 2026-12-13 16:00 UTC · 464 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-19 04:03 UTC** · démarré le 2026-12-13 16:00 UTC · 465 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -8,14 +8,14 @@ Bollinger 65 × 2.9 en 4h, sortie à la moyenne (40 bougies max), stop 0.5 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **9 933 $** | **3 $** | 9 930 $ | -0.7 % | 0.8 % | 1 | 0 % |
+| **10 008 $** | **9 $** | 9 999 $ | +0.1 % | 0.8 % | 1 | 0 % |
 
 **Positions ouvertes (2)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| ENA | ACHAT | 2026-12-17 12:00 | 0.1175 | 0.1101 | 0.1205 | 8 b. | +0.37 R · 28 $ |
-| PUMP | ACHAT | 2026-12-18 16:00 | 0.002786 | 0.002582 | 0.002745 | 1 b. | -0.24 R · −18 $ |
+| ENA | ACHAT | 2026-12-17 12:00 | 0.1175 | 0.1101 | 0.1232 | 9 b. | +0.74 R · 56 $ |
+| PUMP | ACHAT | 2026-12-18 16:00 | 0.002786 | 0.002582 | 0.002875 | 2 b. | +0.40 R · 30 $ |
 
 **10 derniers trades terminés**
 
@@ -29,13 +29,13 @@ Bollinger 260 × 2.9 en 1h, sortie à la moyenne (160 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **9 979 $** | **6 $** | 9 973 $ | -0.2 % | 0.8 % | 1 | 0 % |
+| **10 003 $** | **8 $** | 9 995 $ | +0.0 % | 0.8 % | 1 | 0 % |
 
 **Positions ouvertes (1)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| UNI | ACHAT | 2026-12-18 19:00 | 4.2370 | 4.0394 | 4.3990 | 7 b. | +0.76 R · 57 $ |
+| UNI | ACHAT | 2026-12-18 19:00 | 4.2370 | 4.0394 | 4.4620 | 8 b. | +1.08 R · 81 $ |
 
 **10 derniers trades terminés**
 
@@ -76,16 +76,16 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 090 $** | **25 $** | 10 065 $ | +0.9 % | 0.9 % | 11 | 36 % |
+| **10 088 $** | **25 $** | 10 063 $ | +0.9 % | 0.9 % | 11 | 36 % |
 
 **Positions ouvertes (4)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| AAVE | ACHAT | 2026-12-18 16:30 | 95.5500 | 92.9334 | 97.1900 | 44 b. | +0.53 R · 13 $ |
-| PUMP | ACHAT | 2026-12-18 17:30 | 0.002716 | 0.002630 | 0.002878 | 40 b. | +1.81 R · 45 $ |
-| LINK | ACHAT | 2026-12-19 00:30 | 7.9730 | 7.7917 | 8.0230 | 12 b. | +0.16 R · 4 $ |
-| DOGE | ACHAT | 2026-12-19 01:15 | 0.04938 | 0.04823 | 0.04946 | 9 b. | -0.04 R · −1 $ |
+| AAVE | ACHAT | 2026-12-18 16:30 | 95.5500 | 92.9334 | 97.2400 | 45 b. | +0.55 R · 14 $ |
+| PUMP | ACHAT | 2026-12-18 17:30 | 0.002716 | 0.002630 | 0.002875 | 41 b. | +1.78 R · 44 $ |
+| LINK | ACHAT | 2026-12-19 00:30 | 7.9730 | 7.7917 | 7.9970 | 13 b. | +0.02 R · 0 $ |
+| DOGE | ACHAT | 2026-12-19 01:15 | 0.04938 | 0.04823 | 0.04954 | 10 b. | +0.03 R · 1 $ |
 
 **10 derniers trades terminés**
 
@@ -106,9 +106,9 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Variante | Total | Résultat | Pire baisse | Trades terminés | Ouvertes | À comparer avec |
 |---|---|---|---|---|---|---|
-| 4h foule | **9 910 $** | -0.9 % | 1.0 % | 1 | 2 | Stratégie 4h |
-| 1h foule | **9 972 $** | -0.3 % | 1.0 % | 1 | 1 | Stratégie 1h |
-| 4h + 1h fraîcheur | **9 892 $** | -1.1 % | 1.4 % | 2 | 3 | Stratégie 4h |
+| 4h foule | **10 010 $** | +0.1 % | 1.0 % | 1 | 2 | Stratégie 4h |
+| 1h foule | **10 003 $** | +0.0 % | 1.0 % | 1 | 1 | Stratégie 1h |
+| 4h + 1h fraîcheur | **9 935 $** | -0.6 % | 1.4 % | 2 | 3 | Stratégie 4h |
 
 ## Sans garde-fou (BTC)
 
@@ -116,11 +116,11 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 843 $** | -1.6 % | 5.9 % | 19 | 11 |
+| **9 938 $** | -0.6 % | 5.9 % | 19 | 11 |
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. XRP · 5. ZEC · 6. BNB · 7. HYPE · 8. PEPE · 9. NEAR · 10. ENA · 11. DOGE · 12. UNI · 13. WLD · 14. TRX · 15. SUI · 16. LINK · 17. ADA · 18. LTC · 19. AVAX · 20. TAO · 21. FIL · 22. FLOKI · 23. PUMP · 24. AAVE · 25. TRUMP · 26. XLM · 27. ONDO · 28. HBAR · 29. FET · 30. XPL
+1. BTC · 2. ETH · 3. SOL · 4. XRP · 5. ZEC · 6. BNB · 7. HYPE · 8. PEPE · 9. NEAR · 10. ENA · 11. DOGE · 12. UNI · 13. WLD · 14. TRX · 15. SUI · 16. LINK · 17. ADA · 18. LTC · 19. AVAX · 20. FIL · 21. FLOKI · 22. TAO · 23. PUMP · 24. AAVE · 25. TRUMP · 26. XLM · 27. ONDO · 28. HBAR · 29. FET · 30. XPL
 
 
-Écartées : EDEN (corrélation BTC 0.07), MMT (corrélation BTC 0.08), INIT (corrélation BTC 0.08), STRK (corrélation BTC 0.03), LISTA (corrélation BTC 0.24), RWUSD (corrélation BTC -0.00), FF (corrélation BTC -0.06), MON (historique court).
+Écartées : EDEN (corrélation BTC 0.07), MMT (corrélation BTC 0.09), INIT (corrélation BTC 0.09), STRK (corrélation BTC 0.04), LISTA (corrélation BTC 0.18), RWUSD (corrélation BTC 0.02), FF (corrélation BTC -0.08), MON (historique court).
