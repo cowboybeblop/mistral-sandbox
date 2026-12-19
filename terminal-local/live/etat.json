@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 462,
+ "passages": 463,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -93,7 +93,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -158,7 +158,7 @@
     "TRUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "FILUSDT": {
      "depuis": 1797177600,
@@ -420,7 +420,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -485,7 +485,7 @@
     "TRUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "FILUSDT": {
      "depuis": 1797184800,
@@ -756,7 +756,7 @@
     "AAVEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "TAOUSDT": {
      "depuis": 1797203700,
@@ -806,7 +806,7 @@
     "TRUMPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "KAIAUSDT": {
      "depuis": 1797208200,
@@ -1111,8 +1111,8 @@
      "frais": true
     }
    ],
-   "capital": 10078.518270289363,
-   "wallet_saver": 24.46161248111892,
+   "capital": 10084.706825991656,
+   "wallet_saver": 24.840864770968125,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1358,7 +1358,7 @@
     "TRUMPUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "XPLUSDT": {
      "depuis": 1797246000,
@@ -1423,7 +1423,7 @@
     "AAVEUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "ASTERUSDT": {
      "depuis": 1797246000,
@@ -1738,7 +1738,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797650299,
+ "dernier": 1797651201,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
