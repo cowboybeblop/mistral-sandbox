@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 515,
+ "passages": 516,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -58,7 +58,7 @@
     "TRXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 18
+     "rang": 19
     },
     "PEPEUSDT": {
      "depuis": 1797177600,
@@ -208,7 +208,7 @@
     "FETUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "GRAMUSDT": {
      "depuis": 1797264000,
@@ -395,7 +395,7 @@
     "TRXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 18
+     "rang": 19
     },
     "PEPEUSDT": {
      "depuis": 1797177600,
@@ -545,7 +545,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "GRAMUSDT": {
      "depuis": 1797274800,
@@ -726,7 +726,7 @@
     "TRXUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 18
+     "rang": 19
     },
     "NEARUSDT": {
      "depuis": 1797203700,
@@ -871,7 +871,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "GRAMUSDT": {
      "depuis": 1797276600,
@@ -1171,8 +1171,8 @@
      "frais": false
     }
    ],
-   "capital": 10090.753587795061,
-   "wallet_saver": 25.706862645269315,
+   "capital": 10089.541409098985,
+   "wallet_saver": 25.489041481287384,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1386,7 +1386,7 @@
     "TRXUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 18
+     "rang": 19
     },
     "NEARUSDT": {
      "depuis": 1797246000,
@@ -1511,7 +1511,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "GRAMUSDT": {
      "depuis": 1797274800,
@@ -1806,7 +1806,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797697998,
+ "dernier": 1797698898,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
