@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 498,
+ "passages": 499,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -28,7 +28,7 @@
     "HYPEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 7
+     "rang": 8
     },
     "XRPUSDT": {
      "depuis": 1797177600,
@@ -63,7 +63,7 @@
     "PEPEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 8
+     "rang": 7
     },
     "ENAUSDT": {
      "depuis": 1797177600,
@@ -365,7 +365,7 @@
     "HYPEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 7
+     "rang": 8
     },
     "XRPUSDT": {
      "depuis": 1797177600,
@@ -400,7 +400,7 @@
     "PEPEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 8
+     "rang": 7
     },
     "ENAUSDT": {
      "depuis": 1797177600,
@@ -706,7 +706,7 @@
     "HYPEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 7
+     "rang": 8
     },
     "BNBUSDT": {
      "depuis": 1797203700,
@@ -736,7 +736,7 @@
     "PEPEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 8
+     "rang": 7
     },
     "LTCUSDT": {
      "depuis": 1797203700,
@@ -1141,8 +1141,8 @@
      "frais": true
     }
    ],
-   "capital": 10076.839307707525,
-   "wallet_saver": 24.02562475339253,
+   "capital": 10059.813314122715,
+   "wallet_saver": 22.88884469053352,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1348,7 +1348,7 @@
     "HYPEUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 7
+     "rang": 8
     },
     "DOGEUSDT": {
      "depuis": 1797246000,
@@ -1368,7 +1368,7 @@
     "PEPEUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 8
+     "rang": 7
     },
     "ENAUSDT": {
      "depuis": 1797246000,
@@ -1778,7 +1778,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797682716,
+ "dernier": 1797683600,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
