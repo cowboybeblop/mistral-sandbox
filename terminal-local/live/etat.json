@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 506,
+ "passages": 507,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -1171,8 +1171,8 @@
      "frais": false
     }
    ],
-   "capital": 10089.850115657739,
-   "wallet_saver": 25.20623019995224,
+   "capital": 10087.279518108387,
+   "wallet_saver": 24.94917044501721,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1806,7 +1806,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797689905,
+ "dernier": 1797690800,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
