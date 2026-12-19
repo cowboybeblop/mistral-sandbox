@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 486,
+ "passages": 487,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -303,12 +303,12 @@
     "GALAUSDT": {
      "depuis": 1797667200,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "VIRTUALUSDT": {
      "depuis": 1797667200,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     }
    },
    "journal": [
@@ -640,12 +640,12 @@
     "GALAUSDT": {
      "depuis": 1797667200,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "VIRTUALUSDT": {
      "depuis": 1797667200,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     }
    },
    "journal": [
@@ -966,12 +966,12 @@
     "GALAUSDT": {
      "depuis": 1797669000,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "VIRTUALUSDT": {
      "depuis": 1797669900,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     }
    },
    "journal": [
@@ -1141,8 +1141,8 @@
      "frais": true
     }
    ],
-   "capital": 10085.240520727204,
-   "wallet_saver": 24.745270706898847,
+   "capital": 10089.67670074898,
+   "wallet_saver": 25.188888709076636,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1593,12 +1593,12 @@
     "GALAUSDT": {
      "depuis": 1797667200,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "VIRTUALUSDT": {
      "depuis": 1797667200,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     }
    },
    "journal": [
@@ -1778,7 +1778,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797671914,
+ "dernier": 1797672800,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
