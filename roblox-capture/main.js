@@ -2,6 +2,10 @@ const { app, BrowserWindow, ipcMain, desktopCapturer, dialog } = require('electr
 const fs = require('fs');
 const path = require('path');
 
+// Windows Graphics Capture (WGC) échoue sur certains PC/versions de Windows :
+// on revient à l'ancienne méthode de capture (GDI/DXGI)
+app.commandLine.appendSwitch('disable-features', 'AllowWgcScreenCapturer,AllowWgcWindowCapturer,AllowWgcDesktopDuplicator');
+
 function createWindow() {
   const win = new BrowserWindow({
     width: 1100, height: 760, backgroundColor: '#111',
