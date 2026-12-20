@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld('api', {
   claudeNewSession: () => ipcRenderer.invoke('claude-new-session'),
   claudeFrame: (data, note, reason, max) => ipcRenderer.invoke('claude-frame', { data, note, reason, max }),
   claudeServer: on => ipcRenderer.invoke('claude-server', on),
+  claudeFull: data => ipcRenderer.invoke('claude-full', data),
   claudeControl: on => ipcRenderer.invoke('claude-control', on),
   claudeVideo: data => ipcRenderer.invoke('claude-video', data),
   onCommand: cb => ipcRenderer.on('cmd', (_e, m) => cb(m)),

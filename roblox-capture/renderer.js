@@ -175,11 +175,11 @@ $('ctl').onchange = e => api.claudeControl(e.target.checked).then(() => {
   if (e.target.checked && !$('srv').checked) { $('srv').checked = true; $('srv').onchange({ target: $('srv') }); }
   status(e.target.checked ? 'Claude peut lancer des enregistrements (token dans control.json).' : 'Contrôle par Claude désactivé.');
 });
-api.onCommand(async ({ id, action, seconds, every, note }) => {
+api.onCommand(async ({ id, action, seconds, every, note, preset, x, y, w, h }) => {
   let result;
   try {
     const rec = !!recorder && recorder.state === 'recording';
-    if (action === 'status') result = { ok: true, source: !!stream, recording: rec, remote: rec && remoteRec, auto_capture: !!autoTimer };
+    if (action === 'status') result = { ok: true, source: !!stream, recording: rec, remote: rec && remoteRec, auto_capture: !!autoTimer, crop, source_size: stream ? [video.videoWidth, video.videoHeight] : null };
     else if (!stream) result = { ok: false, error: "aucune source choisie dans l'app" };
     else if (action === 'start') {
       if (rec) result = { ok: false, error: 'enregistrement déjà en cours' };
@@ -189,6 +189,23 @@ api.onCommand(async ({ id, action, seconds, every, note }) => {
       if (!rec) result = { ok: false, error: "pas d'enregistrement en cours" };
       else if (!remoteRec) result = { ok: false, error: "enregistrement lancé à la main : seul l'utilisateur peut l'arrêter" };
       else { stopRec(); result = await recDone; }
+    }
+    else if (action === 'fullframe') {          // image entière (sans recadrage) -> full.jpg, pour que Claude choisisse la zone
+      const k = Math.min(1, 1600 / video.videoWidth), c2 = document.createElement('canvas');
+      c2.width = Math.round(video.videoWidth * k); c2.height = Math.round(video.videoHeight * k);
+      c2.getContext('2d').drawImage(video, 0, 0, c2.width, c2.height);
+      const b = await new Promise(r => c2.toBlob(r, 'image/jpeg', 0.85));
+      await api.claudeFull(await b.arrayBuffer());
+      result = { ok: true, file: 'full.jpg', source_size: [video.videoWidth, video.videoHeight] };
+    }
+    else if (action === 'crop') {
+      if (rec) result = { ok: false, error: "impossible de changer la zone pendant un enregistrement" };
+      else {
+        setCrop(preset === 'studio' ? { ...STUDIO } : preset === 'full' ? { ...FULL } : { x, y, w, h });
+        setSelectMode(false); draw();
+        result = { ok: true, crop, output_size: [canvas.width, canvas.height] };
+        status('Zone modifiée par Claude.');
+      }
     }
     else if (action === 'capture') { const r = await grabFrame(note, note ? 'note' : 'manuel'); result = { ok: true, file: r && r.file }; }
     else result = { ok: false, error: 'action inconnue' };

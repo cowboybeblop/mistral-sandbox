@@ -44,6 +44,9 @@ URL = ${urlOf(ch.name)}
 - \`curl -s -X POST "URL/record/start?seconds=30&every=2&agent=NOM&token=TOKEN"\` (max 600 s ; une image toutes les \`every\` s dans frames.json)
 - \`curl -s -X POST "URL/record/stop?agent=NOM&token=TOKEN"\`
 - \`curl -s -X POST "URL/capture?note=ton+message&agent=NOM&token=TOKEN"\`
+- Choisir la zone filmée (recadrage) : 1) \`POST URL/fullframe?...\` écrit \`full.jpg\` = l'image ENTIÈRE de la fenêtre (sans recadrage) ; lis-la.
+  2) \`POST "URL/crop?x=0.1&y=0.2&w=0.8&h=0.7&agent=NOM&token=TOKEN"\` (fractions de l'image : x,y = coin haut-gauche, w,h = taille ; ou \`preset=studio|full\`).
+  3) \`POST URL/capture\` puis relis latest.jpg pour vérifier que la zone est bonne. Impossible pendant un enregistrement.
 Au plus ${maxRec} enregistrements en même temps sur tout le hub : sinon 429, réessaie plus tard.
 Liste publique des canaux (sans token) : ${`http://127.0.0.1:${port}/channels`}
 `;
@@ -179,13 +182,23 @@ Un agent "chef" peut lancer Claude Code ici (à la racine) pour superviser tous 
     const cmds = {
       '/record/start': () => ({ action: 'start', seconds: Math.min(600, Math.max(1, +q.get('seconds') || 60)), every: Math.min(60, Math.max(1, +q.get('every') || 2)) }),
       '/record/stop': () => ({ action: 'stop' }),
-      '/capture': () => ({ action: 'capture', note: (q.get('note') || '').slice(0, 500) })
+      '/capture': () => ({ action: 'capture', note: (q.get('note') || '').slice(0, 500) }),
+      '/fullframe': () => ({ action: 'fullframe' }),
+      '/crop': () => {
+        const preset = q.get('preset');
+        if (preset === 'studio' || preset === 'full') return { action: 'crop', preset };
+        const [x, y, w, hh] = ['x', 'y', 'w', 'h'].map(k => parseFloat(q.get(k)));
+        if (![x, y, w, hh].every(Number.isFinite) || x < 0 || y < 0 || w < 0.05 || hh < 0.05 || x + w > 1.001 || y + hh > 1.001)
+          return { error: "crop invalide : x,y,w,h en fractions de l'image (0 à 1), w et h >= 0.05, x+w <= 1 et y+h <= 1 ; ou preset=studio|full" };
+        return { action: 'crop', x, y, w, h: hh };
+      }
     };
     if (!cmds[rest]) return send(res, 404, { ok: false, error: 'commande inconnue' });
     const r = lease(ch, agent, false);
     if (!r.ok) return send(res, r.status, r);
     if (!handler) return send(res, 503, { ok: false, error: 'app non prête' });
     const cmd = cmds[rest]();
+    if (cmd.error) return send(res, 400, { ok: false, error: cmd.error });
     if (cmd.action === 'start' && recordingCount(ch.name) >= maxRec)
       return send(res, 429, { ok: false, error: `limite atteinte : ${maxRec} enregistrements simultanés sur le hub, réessaie dans un moment` });
     return send(res, 200, await handler(ch.name, cmd));

@@ -49,3 +49,6 @@ Bouton **🧩 Agents** (ou fenêtre « Hub ») : 1 canal = 1 fenêtre de jeu = 1
 
 Conseil : avec beaucoup de canaux, baisse les FPS (15-30) et l'intervalle de capture auto (10 s et plus).
 Tests : `npm test`.
+
+## Claude choisit la zone filmée
+`POST /c/<canal>/fullframe` écrit `full.jpg` (image entière, sans recadrage) ; Claude la lit, puis `POST /c/<canal>/crop?x=..&y=..&w=..&h=..` (fractions 0-1, ou `preset=studio|full`) règle la zone, et `POST /capture` permet de vérifier. Refusé pendant un enregistrement. `GET /status` donne la zone actuelle et la taille de la source.

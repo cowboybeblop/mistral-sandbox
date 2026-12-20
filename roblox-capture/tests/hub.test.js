@@ -41,6 +41,13 @@ const req = (method, p, host = `127.0.0.1:${P}`) => new Promise(r => {
   assert.equal((await req('POST', `/c/agent-1/release?agent=bob&token=${t1}`))[0], 409);
   assert.equal((await req('POST', `/c/agent-1/release?agent=alice&token=${t1}`))[0], 200);
   assert.equal((await req('POST', `/c/agent-1/claim?agent=bob&token=${t1}`))[0], 200, 'libre après release');
+  // zone : validation côté serveur
+  const okc = await req('POST', `/c/agent-3/crop?x=0.1&y=0.2&w=0.8&h=0.7&token=${t3}`); assert.equal(okc[0], 200);
+  assert.deepEqual(calls[calls.length - 1][1], 'crop');
+  for (const bad of ['x=-1&y=0&w=1&h=1', 'x=0.5&y=0&w=0.9&h=1', 'x=0&y=0&w=0.01&h=1', 'x=a&y=0&w=1&h=1', '']) assert.equal((await req('POST', `/c/agent-3/crop?${bad}&token=${t3}`))[0], 400, 'crop refusé: ' + bad);
+  assert.equal((await req('POST', `/c/agent-3/crop?preset=studio&token=${t3}`))[0], 200);
+  assert.equal((await req('POST', `/c/agent-3/fullframe?token=${t3}`))[0], 200);
+  assert.equal((await req('POST', `/c/agent-1/crop?preset=full&agent=intrus&token=${t1}`))[0], 409, 'crop soumis au bail');
   // limite d'enregistrements simultanés
   hub.setMaxRec(2);
   hub.setState('principal', { recording: true }); hub.setState('agent-2', { recording: true });

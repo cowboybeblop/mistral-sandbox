@@ -78,6 +78,7 @@ ipcMain.handle('claude-open', e => shell.openPath(hub.folderOf(chOf(e))));
 ipcMain.handle('claude-new-session', e => hub.store(chOf(e)).newSession());
 ipcMain.handle('claude-frame', (e, { data, note, reason, max }) => hub.store(chOf(e)).addFrame(Buffer.from(data), note, reason, max));
 ipcMain.handle('claude-video', (e, data) => hub.store(chOf(e)).saveVideo(Buffer.from(data)));
+ipcMain.handle('claude-full', (e, data) => hub.store(chOf(e)).writeFile('full.jpg', Buffer.from(data)));
 ipcMain.handle('claude-control', (e, on) => hub.setControl(chOf(e), on));
 ipcMain.handle('claude-server', (_e, on) => on ? hub.startServer(8787) : (hub.stopServer(), { ok: true }));
 ipcMain.handle('ch-state', (e, st) => hub.setState(chOf(e), st));
