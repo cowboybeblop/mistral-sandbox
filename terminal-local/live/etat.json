@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 629,
+ "passages": 630,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -322,12 +322,17 @@
     },
     "VETUSDT": {
      "depuis": 1797739200,
-     "jusqua": null,
+     "jusqua": 1797796800,
      "rang": 30
     },
     "SKYUSDT": {
      "depuis": 1797753600,
      "jusqua": 1797768000,
+     "rang": 30
+    },
+    "LUNAUSDT": {
+     "depuis": 1797796800,
+     "jusqua": null,
      "rang": 30
     }
    },
@@ -679,12 +684,17 @@
     },
     "VETUSDT": {
      "depuis": 1797750000,
-     "jusqua": null,
+     "jusqua": 1797800400,
      "rang": 30
     },
     "SKYUSDT": {
      "depuis": 1797760800,
      "jusqua": 1797771600,
+     "rang": 30
+    },
+    "LUNAUSDT": {
+     "depuis": 1797800400,
+     "jusqua": null,
      "rang": 30
     }
    },
@@ -1025,12 +1035,17 @@
     },
     "VETUSDT": {
      "depuis": 1797750900,
-     "jusqua": null,
+     "jusqua": 1797801300,
      "rang": 30
     },
     "SKYUSDT": {
      "depuis": 1797760800,
      "jusqua": 1797772500,
+     "rang": 30
+    },
+    "LUNAUSDT": {
+     "depuis": 1797801300,
+     "jusqua": null,
      "rang": 30
     }
    },
@@ -1291,8 +1306,8 @@
      "frais": false
     }
    ],
-   "capital": 10014.048271775606,
-   "wallet_saver": 24.86574333841593,
+   "capital": 10015.412208725347,
+   "wallet_saver": 25.002137033390007,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1759,12 +1774,17 @@
     },
     "VETUSDT": {
      "depuis": 1797750000,
-     "jusqua": null,
+     "jusqua": 1797800400,
      "rang": 30
     },
     "SKYUSDT": {
      "depuis": 1797760800,
      "jusqua": 1797771600,
+     "rang": 30
+    },
+    "LUNAUSDT": {
+     "depuis": 1797800400,
+     "jusqua": null,
      "rang": 30
     }
    },
@@ -1945,7 +1965,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797800599,
+ "dernier": 1797801501,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
