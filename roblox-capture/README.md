@@ -32,3 +32,20 @@ Astuce : si la fenêtre Roblox apparaît noire, lance Roblox en mode « fenêtr�
 3. Le serveur n'écoute que sur 127.0.0.1 et refuse tout nom d'hôte inconnu ; sans le token, rien ne s'exécute.
 4. La vidéo est sauvegardée dans `RobloxCapture\videos\`. Pendant l'enregistrement, une image est ajoutée à `frames.json` toutes les 2 s (modifiable) pour que Claude puisse « voir » ce qui se passe.
 Garde-fous : durée max 600 s, Claude ne peut arrêter que les enregistrements qu'il a lancés lui-même, et le bouton ■ de l'app l'arrête à tout moment (le bouton est entouré de bleu quand c'est Claude).
+
+## Plusieurs agents sur plusieurs fenêtres (hub)
+Bouton **🧩 Agents** (ou fenêtre « Hub ») : 1 canal = 1 fenêtre de jeu = 1 agent Claude. Jusqu'à plusieurs dizaines de canaux.
+- **➕ Ajouter un canal** (ex : `agent-1`) : une nouvelle fenêtre s'ouvre, choisis-y la fenêtre Roblox à filmer.
+- Chaque canal a **son dossier** `RobloxCapture\agents\<canal>` (images, vidéos, `CLAUDE.md`, `control.json`), **son token** et **sa zone de recadrage**.
+- **▶ Agent** ouvre un terminal Claude Code déjà placé dans le dossier du canal (`lancer-<canal>.cmd`) ; **▶ Lancer tous les agents** en ouvre un par canal (`lancer-tous.cmd`).
+- **Pas de chevauchement** :
+  - une fenêtre déjà filmée par un canal est marquée 🔒 chez les autres (et jamais choisie automatiquement) ;
+  - un canal ne peut avoir qu'**un seul agent à la fois** (réservation `claim`, libérée après 120 s sans activité, ou `release`) : un 2ᵉ agent reçoit 409 ;
+  - le token d'un canal ne marche pas sur un autre ;
+  - au plus N enregistrements simultanés sur tout le hub (réglable, 4 par défaut) pour ne pas saturer le PC.
+- **Autonomie** : chaque agent lit son `README_CLAUDE.md`, réserve son canal, regarde, enregistre et capture seul, sans toucher aux autres.
+- Un agent « chef » (optionnel) peut tourner à la racine `RobloxCapture` (`ORCHESTRATOR.md`) pour superviser en lecture seule.
+- Liste en direct, sans token : `http://127.0.0.1:8787/channels`.
+
+Conseil : avec beaucoup de canaux, baisse les FPS (15-30) et l'intervalle de capture auto (10 s et plus).
+Tests : `npm test`.

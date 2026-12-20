@@ -12,5 +12,16 @@ contextBridge.exposeInMainWorld('api', {
   claudeVideo: data => ipcRenderer.invoke('claude-video', data),
   onCommand: cb => ipcRenderer.on('cmd', (_e, m) => cb(m)),
   reply: (id, result) => ipcRenderer.send('cmd-reply', { id, result }),
+  chState: st => ipcRenderer.invoke('ch-state', st),
+  hubShow: () => ipcRenderer.invoke('hub-show'),
+  hubList: () => ipcRenderer.invoke('hub-list'),
+  hubAdd: n => ipcRenderer.invoke('hub-add', n),
+  hubRemove: n => ipcRenderer.invoke('hub-remove', n),
+  hubOpen: n => ipcRenderer.invoke('hub-open', n),
+  hubFolder: n => ipcRenderer.invoke('hub-folder', n),
+  hubLaunch: n => ipcRenderer.invoke('hub-launch', n),
+  hubMaxRec: n => ipcRenderer.invoke('hub-maxrec', n),
+  hubRoot: () => ipcRenderer.invoke('hub-root'),
+  hubServer: on => ipcRenderer.invoke('hub-server', on),
   onHotkey: cb => ipcRenderer.on('hotkey', cb)
 });

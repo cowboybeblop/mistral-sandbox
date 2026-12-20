@@ -1,16 +1,19 @@
 const $ = id => document.getElementById(id);
+const CH = new URLSearchParams(location.search).get('ch') || 'principal';   // canal = agent de cette fenêtre
+document.title = 'Roblox Capture — ' + CH;
 const video = $('v'), canvas = $('c'), ctx = canvas.getContext('2d');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const status = t => ($('status').textContent = t);
-let stream = null, recorder = null, chunks = [], selected = null, timer = null;
+let stream = null, recorder = null, chunks = [], selected = null, selectedName = '', timer = null;
 let selectMode = false, drag = null;
 
 // Zone gardée, en fractions (0..1) de l'image source -> marche à toute résolution
 const FULL = { x: 0, y: 0, w: 1, h: 1 };
-let crop = JSON.parse(localStorage.getItem('crop') || 'null') || { ...FULL };
+let crop = JSON.parse(localStorage.getItem('crop:' + CH) || 'null') || { ...FULL };
 // Roblox Studio (1920x1080) : on retire ruban, barre d'appareil et barre de commande
 const STUDIO = { x: 2 / 1920, y: 192 / 1080, w: 1916 / 1920, h: 814 / 1080 };
 const even = n => Math.max(2, Math.round(n / 2) * 2);
-function setCrop(c) { crop = c; localStorage.setItem('crop', JSON.stringify(c)); }
+function setCrop(c) { crop = c; localStorage.setItem('crop:' + CH, JSON.stringify(c)); }
 
 function draw() {
   const vw = video.videoWidth, vh = video.videoHeight;
@@ -77,20 +80,29 @@ async function loadSources() {
   const sources = await api.sources();
   for (const s of sources) {
     const d = document.createElement('div');
-    d.className = 'src' + (s.id === selected ? ' sel' : '');
-    d.innerHTML = `<img src="${s.thumb}"><span title="${s.name}">${s.name}</span>`;
-    d.onclick = () => start(s.id);
+    d.className = 'src' + (s.id === selected ? ' sel' : '') + (s.takenBy ? ' taken' : '');
+    d.innerHTML = `<img src="${esc(s.thumb)}"><span title="${esc(s.name)}">${s.takenBy ? '🔒 ' + esc(s.takenBy) + ' · ' : ''}${esc(s.name)}</span>`;
+    d.onclick = () => {
+      if (s.takenBy && !confirm(`Cette fenêtre est déjà filmée par le canal « ${s.takenBy} ». La filmer aussi ici ?`)) return;
+      start(s.id, s.name);
+    };
     list.appendChild(d);
   }
-  const rb = sources.find(s => /roblox/i.test(s.name));
-  if (rb && !selected) start(rb.id);
+  if (selected) return;
+  // Auto-sélection : la fenêtre mémorisée pour ce canal ; le canal principal prend Roblox à défaut.
+  // On ne reprend jamais une fenêtre déjà filmée par un autre canal.
+  const saved = localStorage.getItem('src:' + CH);
+  const free = sources.filter(s => !s.takenBy);
+  const pick = (saved && free.find(s => s.name === saved)) || (CH === 'principal' && free.find(s => /roblox/i.test(s.name)));
+  if (pick) start(pick.id, pick.name);
 }
 
-async function start(id) {
+async function start(id, name) {
   if (recorder) stopRec();
   setSelectMode(false);
   if (stream) stream.getTracks().forEach(t => t.stop());
-  selected = id;
+  selected = id; selectedName = name || selectedName;
+  localStorage.setItem('src:' + CH, selectedName);
   const fps = +$('fps').value;
   const wantAudio = $('audio').checked && id.startsWith('screen:');
   try {
@@ -105,6 +117,7 @@ async function start(id) {
   $('rec').disabled = $('shot').disabled = $('zone').disabled = $('studio').disabled = $('full').disabled = $('send').disabled = $('auto').disabled = false;
   startLoop();
   status('Capture en direct.');
+  pushState();
   loadSources();
 }
 
@@ -125,6 +138,7 @@ function startRec(remote = false, seconds = 60, every = 2) {
       clearTimeout(recTimeout); clearInterval(frameTimer);
       $('rec').classList.remove('on', 'remote'); $('rec').textContent = '● Enregistrer';
       $('zone').disabled = false;
+      pushState();
       const buf = await new Blob(chunks, { type: 'video/webm' }).arrayBuffer();
       if (remoteRec) {            // demandé par Claude : sauvegarde directe dans le dossier
         const v = await api.claudeVideo(buf);
@@ -138,6 +152,7 @@ function startRec(remote = false, seconds = 60, every = 2) {
     };
   });
   recorder.start(1000);
+  pushState();
   $('zone').disabled = true;
   $('rec').classList.add('on'); $('rec').textContent = '■ Arrêter';
   if (remote) {
@@ -234,6 +249,7 @@ function setAuto(on) {
   clearInterval(autoTimer); autoTimer = null; prevSmall = null;
   $('auto').classList.toggle('on', on);
   $('auto').textContent = on ? '■ Stop auto' : '▶ Capture auto';
+  pushState();
   if (on) { autoTimer = setInterval(tick, +$('int').value * 1000); tick(); status('Capture auto pour Claude : ' + $('int').value + ' s'); }
 }
 $('auto').onclick = () => setAuto(!autoTimer);
@@ -256,7 +272,16 @@ $('srv').onchange = async e => {
 $('open').onclick = () => api.claudeOpen();
 $('chdir').onclick = async () => {
   const d = await api.claudeDir();
-  if (d) { localStorage.setItem('claudeDir', d); status('Dossier Claude : ' + d); }
+  if (d) { status('Dossier racine : ' + d + ' (relance les agents dans leur nouveau dossier)'); api.claudeInit().then(f => ($('open').title = f)); }
 };
 $('newsess').onclick = async () => { await api.claudeNewSession(); $('cnt').textContent = ''; status('Nouvelle session démarrée.'); };
-api.claudeInit(localStorage.getItem('claudeDir')).then(d => ($('open').title = d));
+api.claudeInit().then(d => ($('open').title = 'Dossier de ce canal (' + CH + ') : ' + d));
+
+// ================= Multi-agents : état poussé vers le hub =================
+function pushState() {
+  api.chState({
+    recording: !!recorder && recorder.state === 'recording', remote: remoteRec,
+    sourceId: selected, sourceName: selectedName, auto: !!autoTimer
+  });
+}
+$('hubbtn').onclick = () => api.hubShow();

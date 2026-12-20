@@ -5,7 +5,8 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "build": "electron-builder --win portable"
+    "build": "electron-builder --win portable",
+    "test": "node tests/hub.test.js"
   },
   "devDependencies": {
     "electron": "^33.0.0",
@@ -14,6 +15,6 @@
   "build": {
     "appId": "local.roblox.capture",
     "productName": "Roblox Capture",
-    "files": ["main.js", "preload.js", "store.js", "index.html", "renderer.js"]
+    "files": ["main.js", "preload.js", "store.js", "hub.js", "index.html", "hub.html", "hub-ui.js", "renderer.js"]
   }
 }

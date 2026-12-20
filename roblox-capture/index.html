@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><title>Roblox Capture</title>
+<html lang="fr"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:"><title>Roblox Capture</title>
 <style>
   body{margin:0;font:14px system-ui,sans-serif;background:#111;color:#eee;display:flex;flex-direction:column;height:100vh}
   #bar{display:flex;gap:8px;align-items:center;padding:8px;background:#1b1b1b;flex-wrap:wrap}
@@ -9,7 +10,7 @@
   #main{flex:1;display:flex;min-height:0}
   #list{width:240px;overflow:auto;background:#161616;padding:6px}
   .src{padding:4px;margin-bottom:6px;border:2px solid transparent;border-radius:6px;cursor:pointer;font-size:12px}
-  .src.sel{border-color:#4aa3ff} .src img{width:100%;display:block;border-radius:4px}
+  .src.sel{border-color:#4aa3ff} .src.taken{opacity:.45} .src img{width:100%;display:block;border-radius:4px}
   .src span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
   #view{flex:1;display:flex;align-items:center;justify-content:center;background:#000;min-width:0}
   canvas{max-width:100%;max-height:100%}#c.sel{cursor:crosshair}
@@ -20,6 +21,7 @@
   #auto.on{background:#1b6e3a;border-color:#3c3}
 </style></head><body>
 <div id="bar">
+  <button id="hubbtn" title="Gérer plusieurs fenêtres / plusieurs agents">🧩 Agents</button>
   <button id="refresh">↻ Actualiser</button>
   <label>FPS <select id="fps"><option>30</option><option selected>60</option></select></label>
   <label><input type="checkbox" id="audio"> Audio système (Windows, écran entier)</label>
@@ -39,7 +41,7 @@
   <button id="send" disabled>📨 Envoyer (F9)</button>
   <label title="Expose latest.jpg et frames.json sur http://127.0.0.1:8787 (uniquement cet ordinateur)"><input type="checkbox" id="srv"> serveur local</label>
   <label title="Permet à Claude (via le serveur local + token) de lancer/arrêter un enregistrement et de capturer. Coche aussi « serveur local »."><input type="checkbox" id="ctl"> autoriser Claude à enregistrer</label>
-  <button id="open">📂 Dossier</button><button id="chdir">Changer…</button><button id="newsess">Nouvelle session</button>
+  <button id="open">📂 Dossier</button><button id="chdir">Dossier racine…</button><button id="newsess">Nouvelle session</button>
   <span id="cnt"></span>
 </div>
 <div id="main"><div id="list"></div><div id="view"><video id="v" autoplay muted style="display:none"></video><canvas id="c"></canvas></div></div>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:"><title>Roblox Capture — Hub agents</title>
+<style>
+  body{margin:0;font:14px system-ui,sans-serif;background:#101820;color:#eee;padding:14px}
+  h1{font-size:18px;margin:0 0 10px} .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  button,input,select{background:#1c2a3a;color:#eee;border:1px solid #3a4f68;border-radius:6px;padding:6px 12px}
+  button{cursor:pointer} button:hover{background:#26394f}
+  table{width:100%;border-collapse:collapse;font-size:13px} th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #243447;vertical-align:middle}
+  th{color:#8fb4d9;font-weight:600} .pill{padding:2px 8px;border-radius:10px;font-size:12px;background:#243447}
+  .rec{background:#b00020}.ok{background:#1b6e3a}.warn{background:#8a5a00}.dim{color:#7d8da0}
+  small{color:#7d8da0} td.actions{white-space:nowrap}
+</style></head><body>
+<h1>🧩 Hub multi-agents</h1>
+<div class="row">
+  <input id="name" placeholder="nom du canal (ex : agent-1)" maxlength="24">
+  <button id="add">➕ Ajouter un canal / fenêtre</button>
+  <label>Enregistrements simultanés max <select id="maxrec"></select></label>
+  <label><input type="checkbox" id="srv"> serveur local</label>
+  <button id="root">📂 Dossier racine</button>
+  <button id="launchall" title="Ouvre un terminal Claude Code par agent">▶ Lancer tous les agents</button>
+</div>
+<div id="msg" class="dim"></div>
+<table><thead><tr><th>Canal</th><th>Fenêtre filmée</th><th>État</th><th>Agent</th><th>Contrôle</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+<p><small>Chaque canal a son dossier, son token et sa réservation : deux agents ne peuvent pas piloter le même canal. Les agents se lancent dans <code id="rootpath"></code>\agents\&lt;canal&gt;.</small></p>
+<script src="hub-ui.js"></script>
+</body></html>
