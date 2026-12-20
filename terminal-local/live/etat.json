@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 580,
+ "passages": 581,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -23,7 +23,7 @@
     "ZECUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 6
+     "rang": 5
     },
     "HYPEUSDT": {
      "depuis": 1797177600,
@@ -33,7 +33,7 @@
     "XRPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 5
+     "rang": 6
     },
     "BNBUSDT": {
      "depuis": 1797177600,
@@ -113,7 +113,7 @@
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "LINKUSDT": {
      "depuis": 1797177600,
@@ -293,7 +293,7 @@
     "EGLDUSDT": {
      "depuis": 1797508800,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "FLOKIUSDT": {
      "depuis": 1797580800,
@@ -375,7 +375,7 @@
     "ZECUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 6
+     "rang": 5
     },
     "HYPEUSDT": {
      "depuis": 1797177600,
@@ -385,7 +385,7 @@
     "XRPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 5
+     "rang": 6
     },
     "BNBUSDT": {
      "depuis": 1797177600,
@@ -465,7 +465,7 @@
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "LINKUSDT": {
      "depuis": 1797177600,
@@ -645,7 +645,7 @@
     "EGLDUSDT": {
      "depuis": 1797512400,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "FLOKIUSDT": {
      "depuis": 1797580800,
@@ -695,8 +695,8 @@
      "frais": true
     }
    ],
-   "capital": 9998.949180265145,
-   "wallet_saver": 7.680574194218126,
+   "capital": 10009.868510703755,
+   "wallet_saver": 8.77250723807909,
    "regles": {
     "sig": "[260,2.9,160,2,null,true,null,true,100,2,false,null,\"haussier:{\\\"pas_de_vente\\\":true,\\\"risque_achats_x\\\":1.5}\"]",
     "depuis": 1797336348
@@ -726,12 +726,12 @@
     "ZECUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 6
+     "rang": 5
     },
     "XRPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 5
+     "rang": 6
     },
     "HYPEUSDT": {
      "depuis": 1797203700,
@@ -831,7 +831,7 @@
     "PUMPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "AVAXUSDT": {
      "depuis": 1797203700,
@@ -986,7 +986,7 @@
     "EGLDUSDT": {
      "depuis": 1797514200,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "FLOKIUSDT": {
      "depuis": 1797582600,
@@ -1448,12 +1448,12 @@
     "ZECUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 6
+     "rang": 5
     },
     "XRPUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 5
+     "rang": 6
     },
     "BNBUSDT": {
      "depuis": 1797246000,
@@ -1558,7 +1558,7 @@
     "PUMPUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "MIRAUSDT": {
      "depuis": 1797246000,
@@ -1693,7 +1693,7 @@
     "EGLDUSDT": {
      "depuis": 1797512400,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "FILUSDT": {
      "depuis": 1797526800,
@@ -1908,7 +1908,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797756497,
+ "dernier": 1797757408,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
