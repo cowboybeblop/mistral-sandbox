@@ -14,6 +14,6 @@
   "build": {
     "appId": "local.roblox.capture",
     "productName": "Roblox Capture",
-    "files": ["main.js", "preload.js", "index.html", "renderer.js"]
+    "files": ["main.js", "preload.js", "store.js", "index.html", "renderer.js"]
   }
 }

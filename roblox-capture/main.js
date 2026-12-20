@@ -1,4 +1,6 @@
-const { app, BrowserWindow, ipcMain, desktopCapturer, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, desktopCapturer, dialog, globalShortcut, shell } = require('electron');
+const { createStore } = require('./store');
+const store = createStore();
 const fs = require('fs');
 const path = require('path');
 
@@ -9,9 +11,10 @@ app.commandLine.appendSwitch('disable-features', 'AllowWgcScreenCapturer,AllowWg
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
 app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
 
+let win;
 function createWindow() {
-  const win = new BrowserWindow({
-    width: 1100, height: 760, backgroundColor: '#111',
+  win = new BrowserWindow({
+    width: 1180, height: 820, backgroundColor: '#111',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, backgroundThrottling: false }
   });
   win.setMenuBarVisibility(false);
@@ -41,5 +44,27 @@ ipcMain.handle('save', async (_e, { kind, data }) => {
   return filePath;
 });
 
-app.whenReady().then(createWindow);
+// --- Mode Claude : images + index dans un dossier, serveur local optionnel ---
+ipcMain.handle('claude-init', (_e, dir) => {
+  store.setBase(dir || path.join(app.getPath('pictures'), 'RobloxCapture'));
+  return store.getBase();
+});
+ipcMain.handle('claude-dir', async () => {
+  const r = await dialog.showOpenDialog({ properties: ['openDirectory', 'createDirectory'] });
+  if (r.canceled || !r.filePaths[0]) return null;
+  store.setBase(r.filePaths[0]);
+  return store.getBase();
+});
+ipcMain.handle('claude-open', () => shell.openPath(store.getBase()));
+ipcMain.handle('claude-new-session', () => store.newSession());
+ipcMain.handle('claude-frame', (_e, { data, note, reason, max }) =>
+  store.addFrame(Buffer.from(data), note, reason, max));
+ipcMain.handle('claude-server', (_e, on) => on ? store.startServer(8787) : (store.stopServer(), { ok: true }));
+
+app.whenReady().then(() => {
+  createWindow();
+  // F9 = capture immédiate pour Claude, même quand le jeu a le focus
+  globalShortcut.register('F9', () => win && win.webContents.send('hotkey'));
+});
+app.on('will-quit', () => { globalShortcut.unregisterAll(); store.stopServer(); });
 app.on('window-all-closed', () => app.quit());

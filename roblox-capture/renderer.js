@@ -102,7 +102,7 @@ async function start(id) {
   } catch (e) { return status('Erreur de capture : ' + e.message); }
   video.srcObject = stream;
   await video.play().catch(() => {});
-  $('rec').disabled = $('shot').disabled = $('zone').disabled = $('studio').disabled = $('full').disabled = false;
+  $('rec').disabled = $('shot').disabled = $('zone').disabled = $('studio').disabled = $('full').disabled = $('send').disabled = $('auto').disabled = false;
   startLoop();
   status('Capture en direct.');
   loadSources();
@@ -142,3 +142,70 @@ $('refresh').onclick = loadSources;
 $('fps').onchange = () => selected && start(selected);
 $('audio').onchange = () => selected && start(selected);
 loadSources();
+
+// ================= Mode Claude =================
+let autoTimer = null, prevSmall = null, lastSaved = '';
+const small = document.createElement('canvas'); small.width = 64; small.height = 36;
+const sctx = small.getContext('2d', { willReadFrequently: true });
+const tmp = document.createElement('canvas');
+
+function changed() {
+  sctx.drawImage(canvas, 0, 0, 64, 36);
+  const d = sctx.getImageData(0, 0, 64, 36).data;
+  let diff = 0;
+  if (prevSmall) { for (let i = 0; i < d.length; i += 4) diff += Math.abs(d[i] - prevSmall[i]) + Math.abs(d[i+1] - prevSmall[i+1]) + Math.abs(d[i+2] - prevSmall[i+2]); diff /= (d.length / 4) * 3; }
+  const first = !prevSmall;
+  prevSmall = d;
+  return first || diff > 2.5;   // écart moyen (0-255) à partir duquel on considère que ça a bougé
+}
+
+async function grabFrame(note, reason) {
+  if (!stream) return status("Choisis d'abord une source.");
+  if (selectMode) setSelectMode(false);
+  draw();
+  const k = Math.min(1, 1600 / canvas.width);
+  tmp.width = Math.round(canvas.width * k); tmp.height = Math.round(canvas.height * k);
+  tmp.getContext('2d').drawImage(canvas, 0, 0, tmp.width, tmp.height);
+  const blob = await new Promise(r => tmp.toBlob(r, 'image/jpeg', 0.85));
+  const res = await api.claudeFrame(await blob.arrayBuffer(), note, reason, +$('max').value);
+  $('cnt').textContent = `${res.count} images (${res.kept} gardées)`;
+  lastSaved = res.file;
+  return res;
+}
+
+function tick() {
+  if (selectMode || !stream) return;
+  draw();
+  if ($('chg').checked && !changed()) return;
+  grabFrame('', 'auto');
+}
+function setAuto(on) {
+  clearInterval(autoTimer); autoTimer = null; prevSmall = null;
+  $('auto').classList.toggle('on', on);
+  $('auto').textContent = on ? '■ Stop auto' : '▶ Capture auto';
+  if (on) { autoTimer = setInterval(tick, +$('int').value * 1000); tick(); status('Capture auto pour Claude : ' + $('int').value + ' s'); }
+}
+$('auto').onclick = () => setAuto(!autoTimer);
+$('int').onchange = () => autoTimer && setAuto(true);
+
+async function sendNow() {
+  const note = $('note').value.trim();
+  const res = await grabFrame(note, note ? 'note' : 'manuel');
+  if (res) { $('note').value = ''; status('Envoyé à Claude : ' + res.file + (note ? ' (avec ton message)' : '')); }
+}
+$('send').onclick = sendNow;
+$('note').addEventListener('keydown', e => e.key === 'Enter' && sendNow());
+api.onHotkey(sendNow);
+
+$('srv').onchange = async e => {
+  const r = await api.claudeServer(e.target.checked);
+  if (!r.ok) { e.target.checked = false; return status('Serveur impossible : ' + r.error); }
+  status(e.target.checked ? 'Serveur local : ' + r.url + '/latest.jpg' : 'Serveur arrêté.');
+};
+$('open').onclick = () => api.claudeOpen();
+$('chdir').onclick = async () => {
+  const d = await api.claudeDir();
+  if (d) { localStorage.setItem('claudeDir', d); status('Dossier Claude : ' + d); }
+};
+$('newsess').onclick = async () => { await api.claudeNewSession(); $('cnt').textContent = ''; status('Nouvelle session démarrée.'); };
+api.claudeInit(localStorage.getItem('claudeDir')).then(d => ($('open').title = d));
