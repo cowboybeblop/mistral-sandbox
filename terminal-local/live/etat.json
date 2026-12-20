@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 595,
+ "passages": 596,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -203,7 +203,7 @@
     "WOOUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "FETUSDT": {
      "depuis": 1797264000,
@@ -263,7 +263,7 @@
     "PNUTUSDT": {
      "depuis": 1797408000,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -560,7 +560,7 @@
     "WOOUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "FETUSDT": {
      "depuis": 1797267600,
@@ -620,7 +620,7 @@
     "PNUTUSDT": {
      "depuis": 1797408000,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -906,7 +906,7 @@
     "WOOUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "FETUSDT": {
      "depuis": 1797267600,
@@ -966,7 +966,7 @@
     "PNUTUSDT": {
      "depuis": 1797408900,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -1603,7 +1603,7 @@
     "WOOUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "ONDOUSDT": {
      "depuis": 1797264000,
@@ -1673,7 +1673,7 @@
     "PNUTUSDT": {
      "depuis": 1797408000,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -1928,7 +1928,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797770000,
+ "dernier": 1797770896,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
