@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-20 06:03 UTC** · démarré le 2026-12-13 16:00 UTC · 569 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-20 06:18 UTC** · démarré le 2026-12-13 16:00 UTC · 570 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -116,7 +116,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ENA · 5. XRP · 6. ZEC · 7. HYPE · 8. BNB · 9. PEPE · 10. DOGE · 11. NEAR · 12. WLD · 13. UNI · 14. SUI · 15. LTC · 16. FET · 17. TAO · 18. ADA · 19. TRX · 20. LINK · 21. WOO · 22. PNUT · 23. BCH · 24. AVAX · 25. HBAR · 26. PUMP · 27. VIRTUAL · 28. MORPHO · 29. AAVE · 30. XLM
+1. BTC · 2. ETH · 3. SOL · 4. ENA · 5. XRP · 6. ZEC · 7. HYPE · 8. BNB · 9. PEPE · 10. DOGE · 11. NEAR · 12. WLD · 13. UNI · 14. SUI · 15. LTC · 16. FET · 17. TAO · 18. ADA · 19. TRX · 20. LINK · 21. WOO · 22. HBAR · 23. PNUT · 24. BCH · 25. AVAX · 26. PUMP · 27. VIRTUAL · 28. MORPHO · 29. XLM · 30. AAVE
 
 
 Écartées : MMT (corrélation BTC 0.13), INIT (corrélation BTC 0.08), EDEN (corrélation BTC 0.07), STRK (corrélation BTC 0.03), FF (corrélation BTC -0.07), BARD (corrélation BTC 0.23), RESOLV (corrélation BTC 0.25), LISTA (corrélation BTC 0.18), RWUSD (corrélation BTC 0.04).
