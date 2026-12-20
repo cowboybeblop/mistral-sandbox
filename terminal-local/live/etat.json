@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 623,
+ "passages": 624,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -73,7 +73,7 @@
     "LTCUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 16
+     "rang": 17
     },
     "ETCUSDT": {
      "depuis": 1797177600,
@@ -123,7 +123,7 @@
     "WLDUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 15
+     "rang": 16
     },
     "TAOUSDT": {
      "depuis": 1797177600,
@@ -188,7 +188,7 @@
     "ONDOUSDT": {
      "depuis": 1797235200,
      "jusqua": null,
-     "rang": 17
+     "rang": 14
     },
     "ASTERUSDT": {
      "depuis": 1797235200,
@@ -208,7 +208,7 @@
     "FETUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 14
+     "rang": 15
     },
     "GRAMUSDT": {
      "depuis": 1797264000,
@@ -430,7 +430,7 @@
     "LTCUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 16
+     "rang": 17
     },
     "ETCUSDT": {
      "depuis": 1797177600,
@@ -480,7 +480,7 @@
     "WLDUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 15
+     "rang": 16
     },
     "TAOUSDT": {
      "depuis": 1797177600,
@@ -545,7 +545,7 @@
     "ONDOUSDT": {
      "depuis": 1797238800,
      "jusqua": null,
-     "rang": 17
+     "rang": 14
     },
     "ASTERUSDT": {
      "depuis": 1797242400,
@@ -565,7 +565,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 14
+     "rang": 15
     },
     "GRAMUSDT": {
      "depuis": 1797274800,
@@ -781,7 +781,7 @@
     "LTCUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 16
+     "rang": 17
     },
     "ETCUSDT": {
      "depuis": 1797203700,
@@ -796,7 +796,7 @@
     "WLDUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 15
+     "rang": 16
     },
     "CFXUSDT": {
      "depuis": 1797203700,
@@ -891,7 +891,7 @@
     "ONDOUSDT": {
      "depuis": 1797239700,
      "jusqua": null,
-     "rang": 17
+     "rang": 14
     },
     "ASTERUSDT": {
      "depuis": 1797242400,
@@ -911,7 +911,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 14
+     "rang": 15
     },
     "GRAMUSDT": {
      "depuis": 1797276600,
@@ -1291,7 +1291,7 @@
      "frais": false
     }
    ],
-   "capital": 10010.638429401253,
+   "capital": 10004.273390302464,
    "wallet_saver": 24.639538941757927,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
@@ -1530,7 +1530,7 @@
     "LTCUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 16
+     "rang": 17
     },
     "TRUMPUSDT": {
      "depuis": 1797246000,
@@ -1545,7 +1545,7 @@
     "WLDUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 15
+     "rang": 16
     },
     "SAPIENUSDT": {
      "depuis": 1797246000,
@@ -1625,12 +1625,12 @@
     "ONDOUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 17
+     "rang": 14
     },
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 14
+     "rang": 15
     },
     "GRAMUSDT": {
      "depuis": 1797274800,
@@ -1945,7 +1945,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797795195,
+ "dernier": 1797796098,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
