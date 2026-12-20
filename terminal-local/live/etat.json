@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 606,
+ "passages": 607,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -23,7 +23,7 @@
     "ZECUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 5
+     "rang": 4
     },
     "HYPEUSDT": {
      "depuis": 1797177600,
@@ -68,7 +68,7 @@
     "ENAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 4
+     "rang": 5
     },
     "LTCUSDT": {
      "depuis": 1797177600,
@@ -93,7 +93,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -157,7 +157,7 @@
     },
     "TRUMPUSDT": {
      "depuis": 1797177600,
-     "jusqua": 1797768000,
+     "jusqua": null,
      "rang": 30
     },
     "FILUSDT": {
@@ -202,7 +202,7 @@
     },
     "WOOUSDT": {
      "depuis": 1797264000,
-     "jusqua": null,
+     "jusqua": 1797768000,
      "rang": 28
     },
     "FETUSDT": {
@@ -323,7 +323,7 @@
     "VETUSDT": {
      "depuis": 1797739200,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     },
     "SKYUSDT": {
      "depuis": 1797753600,
@@ -380,7 +380,7 @@
     "ZECUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 5
+     "rang": 4
     },
     "HYPEUSDT": {
      "depuis": 1797177600,
@@ -425,7 +425,7 @@
     "ENAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 4
+     "rang": 5
     },
     "LTCUSDT": {
      "depuis": 1797177600,
@@ -450,7 +450,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -514,7 +514,7 @@
     },
     "TRUMPUSDT": {
      "depuis": 1797177600,
-     "jusqua": 1797778800,
+     "jusqua": null,
      "rang": 30
     },
     "FILUSDT": {
@@ -559,7 +559,7 @@
     },
     "WOOUSDT": {
      "depuis": 1797264000,
-     "jusqua": null,
+     "jusqua": 1797778800,
      "rang": 28
     },
     "FETUSDT": {
@@ -680,7 +680,7 @@
     "VETUSDT": {
      "depuis": 1797750000,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     },
     "SKYUSDT": {
      "depuis": 1797760800,
@@ -736,7 +736,7 @@
     "ZECUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 5
+     "rang": 4
     },
     "XRPUSDT": {
      "depuis": 1797203700,
@@ -791,7 +791,7 @@
     "ENAUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 4
+     "rang": 5
     },
     "WLDUSDT": {
      "depuis": 1797203700,
@@ -816,7 +816,7 @@
     "AAVEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "TAOUSDT": {
      "depuis": 1797203700,
@@ -865,7 +865,7 @@
     },
     "TRUMPUSDT": {
      "depuis": 1797203700,
-     "jusqua": 1797778800,
+     "jusqua": null,
      "rang": 30
     },
     "KAIAUSDT": {
@@ -905,7 +905,7 @@
     },
     "WOOUSDT": {
      "depuis": 1797264000,
-     "jusqua": null,
+     "jusqua": 1797780600,
      "rang": 28
     },
     "FETUSDT": {
@@ -1026,7 +1026,7 @@
     "VETUSDT": {
      "depuis": 1797750900,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     },
     "SKYUSDT": {
      "depuis": 1797760800,
@@ -1478,7 +1478,7 @@
     "ZECUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 5
+     "rang": 4
     },
     "XRPUSDT": {
      "depuis": 1797246000,
@@ -1518,7 +1518,7 @@
     "ENAUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 4
+     "rang": 5
     },
     "UNIUSDT": {
      "depuis": 1797246000,
@@ -1532,7 +1532,7 @@
     },
     "TRUMPUSDT": {
      "depuis": 1797246000,
-     "jusqua": 1797778800,
+     "jusqua": null,
      "rang": 30
     },
     "XPLUSDT": {
@@ -1598,7 +1598,7 @@
     "AAVEUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "ASTERUSDT": {
      "depuis": 1797246000,
@@ -1617,7 +1617,7 @@
     },
     "WOOUSDT": {
      "depuis": 1797264000,
-     "jusqua": null,
+     "jusqua": 1797778800,
      "rang": 28
     },
     "ONDOUSDT": {
@@ -1758,7 +1758,7 @@
     "VETUSDT": {
      "depuis": 1797750000,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     },
     "SKYUSDT": {
      "depuis": 1797760800,
@@ -1943,7 +1943,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797779897,
+ "dernier": 1797780797,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
