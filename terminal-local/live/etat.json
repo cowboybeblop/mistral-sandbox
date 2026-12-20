@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 573,
+ "passages": 574,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -118,7 +118,7 @@
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 20
+     "rang": 21
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -157,7 +157,7 @@
     },
     "TRUMPUSDT": {
      "depuis": 1797177600,
-     "jusqua": null,
+     "jusqua": 1797739200,
      "rang": 30
     },
     "FILUSDT": {
@@ -248,7 +248,7 @@
     "HBARUSDT": {
      "depuis": 1797393600,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     },
     "币安人生USDT": {
      "depuis": 1797393600,
@@ -307,13 +307,23 @@
     },
     "VIRTUALUSDT": {
      "depuis": 1797667200,
-     "jusqua": null,
+     "jusqua": 1797739200,
      "rang": 29
     },
     "MORPHOUSDT": {
      "depuis": 1797724800,
      "jusqua": 1797739200,
      "rang": 27
+    },
+    "EIGENUSDT": {
+     "depuis": 1797739200,
+     "jusqua": null,
+     "rang": 29
+    },
+    "VETUSDT": {
+     "depuis": 1797739200,
+     "jusqua": null,
+     "rang": 30
     }
    },
    "journal": [
@@ -460,7 +470,7 @@
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 20
+     "rang": 21
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -499,7 +509,7 @@
     },
     "TRUMPUSDT": {
      "depuis": 1797177600,
-     "jusqua": null,
+     "jusqua": 1797750000,
      "rang": 30
     },
     "FILUSDT": {
@@ -590,7 +600,7 @@
     "HBARUSDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     },
     "币安人生USDT": {
      "depuis": 1797400800,
@@ -649,13 +659,23 @@
     },
     "VIRTUALUSDT": {
      "depuis": 1797667200,
-     "jusqua": null,
+     "jusqua": 1797750000,
      "rang": 29
     },
     "MORPHOUSDT": {
      "depuis": 1797728400,
      "jusqua": 1797750000,
      "rang": 27
+    },
+    "EIGENUSDT": {
+     "depuis": 1797750000,
+     "jusqua": null,
+     "rang": 29
+    },
+    "VETUSDT": {
+     "depuis": 1797750000,
+     "jusqua": null,
+     "rang": 30
     }
    },
    "journal": [
@@ -806,7 +826,7 @@
     "LINKUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 20
+     "rang": 21
     },
     "PUMPUSDT": {
      "depuis": 1797203700,
@@ -835,7 +855,7 @@
     },
     "TRUMPUSDT": {
      "depuis": 1797203700,
-     "jusqua": null,
+     "jusqua": 1797750900,
      "rang": 30
     },
     "KAIAUSDT": {
@@ -921,7 +941,7 @@
     "HBARUSDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     },
     "币安人生USDT": {
      "depuis": 1797402600,
@@ -980,13 +1000,23 @@
     },
     "VIRTUALUSDT": {
      "depuis": 1797669900,
-     "jusqua": null,
+     "jusqua": 1797750900,
      "rang": 29
     },
     "MORPHOUSDT": {
      "depuis": 1797730200,
      "jusqua": 1797750000,
      "rang": 27
+    },
+    "EIGENUSDT": {
+     "depuis": 1797750900,
+     "jusqua": null,
+     "rang": 29
+    },
+    "VETUSDT": {
+     "depuis": 1797750900,
+     "jusqua": null,
+     "rang": 30
     }
    },
    "journal": [
@@ -1472,7 +1502,7 @@
     },
     "TRUMPUSDT": {
      "depuis": 1797246000,
-     "jusqua": null,
+     "jusqua": 1797750000,
      "rang": 30
     },
     "XPLUSDT": {
@@ -1518,7 +1548,7 @@
     "LINKUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 20
+     "rang": 21
     },
     "AVAXUSDT": {
      "depuis": 1797246000,
@@ -1613,7 +1643,7 @@
     "HBARUSDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     },
     "币安人生USDT": {
      "depuis": 1797400800,
@@ -1682,13 +1712,23 @@
     },
     "VIRTUALUSDT": {
      "depuis": 1797667200,
-     "jusqua": null,
+     "jusqua": 1797750000,
      "rang": 29
     },
     "MORPHOUSDT": {
      "depuis": 1797728400,
      "jusqua": 1797750000,
      "rang": 27
+    },
+    "EIGENUSDT": {
+     "depuis": 1797750000,
+     "jusqua": null,
+     "rang": 29
+    },
+    "VETUSDT": {
+     "depuis": 1797750000,
+     "jusqua": null,
+     "rang": 30
     }
    },
    "journal": [
@@ -1868,7 +1908,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797750209,
+ "dernier": 1797751099,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
