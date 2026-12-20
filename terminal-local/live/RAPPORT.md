@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-20 20:33 UTC** · démarré le 2026-12-13 16:00 UTC · 627 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-20 20:48 UTC** · démarré le 2026-12-13 16:00 UTC · 628 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -76,13 +76,13 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 007 $** | **25 $** | 9 982 $ | +0.1 % | 0.9 % | 17 | 41 % |
+| **10 006 $** | **25 $** | 9 982 $ | +0.1 % | 0.9 % | 17 | 41 % |
 
 **Positions ouvertes (1)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| ONDO | VENTE | 2026-12-20 19:15 | 0.1942 | 0.2052 | 0.1959 | 4 b. | -0.20 R · −5 $ |
+| ONDO | VENTE | 2026-12-20 19:15 | 0.1942 | 0.2052 | 0.1961 | 5 b. | -0.22 R · −5 $ |
 
 **10 derniers trades terminés**
 
@@ -113,11 +113,11 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 848 $** | -1.5 % | 5.9 % | 30 | 4 |
+| **9 847 $** | -1.5 % | 5.9 % | 30 | 4 |
 
 ## Cryptos suivies (top 30 du moment)
 
 1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. ENA · 6. XRP · 7. NEAR · 8. BNB · 9. HYPE · 10. DOGE · 11. TRX · 12. UNI · 13. PEPE · 14. ONDO · 15. FET · 16. WLD · 17. LTC · 18. SUI · 19. ADA · 20. TAO · 21. HBAR · 22. LINK · 23. EIGEN · 24. PNUT · 25. EGLD · 26. AVAX · 27. ASTER · 28. TRUMP · 29. AAVE · 30. VET
 
 
-Écartées : STRK (corrélation BTC 0.03), INIT (corrélation BTC 0.07), MMT (corrélation BTC 0.12), RESOLV (corrélation BTC 0.24), DODO (corrélation BTC 0.12), EDEN (corrélation BTC 0.07), BARD (corrélation BTC 0.22), ALGO (corrélation BTC 0.04).
+Écartées : STRK (corrélation BTC 0.03), INIT (corrélation BTC 0.07), RESOLV (corrélation BTC 0.24), MMT (corrélation BTC 0.12), DODO (corrélation BTC 0.12), EDEN (corrélation BTC 0.07), ALGO (corrélation BTC 0.04), BARD (corrélation BTC 0.22).
