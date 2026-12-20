@@ -61,6 +61,19 @@ ipcMain.handle('claude-frame', (_e, { data, note, reason, max }) =>
   store.addFrame(Buffer.from(data), note, reason, max));
 ipcMain.handle('claude-server', (_e, on) => on ? store.startServer(8787) : (store.stopServer(), { ok: true }));
 
+// Relais serveur local -> fenêtre (commandes de Claude : start / stop / capture / status)
+const pending = new Map(); let seq = 0;
+store.setCommandHandler(cmd => new Promise(resolve => {
+  if (!win) return resolve({ ok: false, error: 'fenêtre fermée' });
+  const id = ++seq;
+  const t = setTimeout(() => { pending.delete(id); resolve({ ok: false, error: 'délai dépassé' }); }, 20000);
+  pending.set(id, r => { clearTimeout(t); resolve(r); });
+  win.webContents.send('cmd', { id, ...cmd });
+}));
+ipcMain.on('cmd-reply', (_e, { id, result }) => { const f = pending.get(id); if (f) { pending.delete(id); f(result); } });
+ipcMain.handle('claude-control', (_e, on) => store.setControl(on));
+ipcMain.handle('claude-video', (_e, data) => store.saveVideo(Buffer.from(data)));
+
 app.whenReady().then(() => {
   createWindow();
   // F9 = capture immédiate pour Claude, même quand le jeu a le focus

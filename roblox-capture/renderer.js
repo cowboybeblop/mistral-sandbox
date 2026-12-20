@@ -110,25 +110,76 @@ async function start(id) {
 
 function stopRec() { if (recorder && recorder.state !== 'inactive') recorder.stop(); }
 
-$('rec').onclick = () => {
-  if (recorder && recorder.state === 'recording') return stopRec();
-  chunks = [];
+let remoteRec = false, recDone = null, recTimeout = null, frameTimer = null;
+
+function startRec(remote = false, seconds = 60, every = 2) {
+  if (selectMode) setSelectMode(false);
+  draw();
+  chunks = []; remoteRec = remote;
   const out = canvas.captureStream(+$('fps').value);
   stream.getAudioTracks().forEach(t => out.addTrack(t));
   recorder = new MediaRecorder(out, { mimeType: 'video/webm;codecs=vp9', videoBitsPerSecond: 12_000_000 });
   recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
-  recorder.onstop = async () => {
-    $('rec').classList.remove('on'); $('rec').textContent = '● Enregistrer';
-    $('zone').disabled = false;
-    const buf = await new Blob(chunks, { type: 'video/webm' }).arrayBuffer();
-    const p = await api.save('video', buf);
-    status(p ? 'Vidéo enregistrée : ' + p : 'Enregistrement annulé.');
-  };
+  recDone = new Promise(resolve => {
+    recorder.onstop = async () => {
+      clearTimeout(recTimeout); clearInterval(frameTimer);
+      $('rec').classList.remove('on', 'remote'); $('rec').textContent = '● Enregistrer';
+      $('zone').disabled = false;
+      const buf = await new Blob(chunks, { type: 'video/webm' }).arrayBuffer();
+      if (remoteRec) {            // demandé par Claude : sauvegarde directe dans le dossier
+        const v = await api.claudeVideo(buf);
+        status('Vidéo (demandée par Claude) : ' + v.path);
+        resolve({ ok: true, file: v.file, path: v.path });
+      } else {
+        const p = await api.save('video', buf);
+        status(p ? 'Vidéo enregistrée : ' + p : 'Enregistrement annulé.');
+        resolve({ ok: !!p, path: p });
+      }
+    };
+  });
   recorder.start(1000);
   $('zone').disabled = true;
   $('rec').classList.add('on'); $('rec').textContent = '■ Arrêter';
-  status('Enregistrement en cours…');
+  if (remote) {
+    $('rec').classList.add('remote');
+    status('Enregistrement lancé par Claude (' + seconds + ' s max)…');
+    recTimeout = setTimeout(stopRec, seconds * 1000);
+    // une image toutes les `every` s dans frames.json : c'est ce que Claude "regarde"
+    frameTimer = setInterval(() => grabFrame('', 'video'), every * 1000);
+    grabFrame('', 'video');
+  } else status('Enregistrement en cours…');
+}
+
+$('rec').onclick = () => {
+  if (recorder && recorder.state === 'recording') return stopRec();
+  startRec(false);
 };
+
+// Commandes envoyées par Claude (serveur local -> app)
+$('ctl').onchange = e => api.claudeControl(e.target.checked).then(() => {
+  if (e.target.checked && !$('srv').checked) { $('srv').checked = true; $('srv').onchange({ target: $('srv') }); }
+  status(e.target.checked ? 'Claude peut lancer des enregistrements (token dans control.json).' : 'Contrôle par Claude désactivé.');
+});
+api.onCommand(async ({ id, action, seconds, every, note }) => {
+  let result;
+  try {
+    const rec = !!recorder && recorder.state === 'recording';
+    if (action === 'status') result = { ok: true, source: !!stream, recording: rec, remote: rec && remoteRec, auto_capture: !!autoTimer };
+    else if (!stream) result = { ok: false, error: "aucune source choisie dans l'app" };
+    else if (action === 'start') {
+      if (rec) result = { ok: false, error: 'enregistrement déjà en cours' };
+      else { startRec(true, seconds, every); result = { ok: true, max_seconds: seconds, frame_every: every }; }
+    }
+    else if (action === 'stop') {
+      if (!rec) result = { ok: false, error: "pas d'enregistrement en cours" };
+      else if (!remoteRec) result = { ok: false, error: "enregistrement lancé à la main : seul l'utilisateur peut l'arrêter" };
+      else { stopRec(); result = await recDone; }
+    }
+    else if (action === 'capture') { const r = await grabFrame(note, note ? 'note' : 'manuel'); result = { ok: true, file: r && r.file }; }
+    else result = { ok: false, error: 'action inconnue' };
+  } catch (e) { result = { ok: false, error: e.message }; }
+  api.reply(id, result);
+});
 
 $('shot').onclick = async () => {
   if (selectMode) setSelectMode(false);

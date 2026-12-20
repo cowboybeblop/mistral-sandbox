@@ -16,6 +16,7 @@
   #status{padding:4px 10px;background:#1b1b1b;font-size:12px;color:#aaa}
   #bar2{display:flex;gap:8px;align-items:center;padding:8px;background:#14202e;border-top:1px solid #2a3b50;flex-wrap:wrap}
   #bar2 b{color:#6cb6ff} #note{flex:1;min-width:220px;background:#0e1620;color:#eee;border:1px solid #3a4f68;border-radius:6px;padding:6px 10px}
+  #rec.remote{outline:2px solid #6cb6ff}
   #auto.on{background:#1b6e3a;border-color:#3c3}
 </style></head><body>
 <div id="bar">
@@ -37,6 +38,7 @@
   <input id="note" placeholder="Message pour Claude (ex : le pont est trop haut) puis Entrée ou F9…">
   <button id="send" disabled>📨 Envoyer (F9)</button>
   <label title="Expose latest.jpg et frames.json sur http://127.0.0.1:8787 (uniquement cet ordinateur)"><input type="checkbox" id="srv"> serveur local</label>
+  <label title="Permet à Claude (via le serveur local + token) de lancer/arrêter un enregistrement et de capturer. Coche aussi « serveur local »."><input type="checkbox" id="ctl"> autoriser Claude à enregistrer</label>
   <button id="open">📂 Dossier</button><button id="chdir">Changer…</button><button id="newsess">Nouvelle session</button>
   <span id="cnt"></span>
 </div>
