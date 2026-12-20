@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 624,
+ "passages": 625,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -93,7 +93,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -323,7 +323,7 @@
     "VETUSDT": {
      "depuis": 1797739200,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "SKYUSDT": {
      "depuis": 1797753600,
@@ -348,8 +348,8 @@
      "frais": true
     }
    ],
-   "capital": 10025.627579800228,
-   "wallet_saver": 10.33223643001573,
+   "capital": 10049.388316762534,
+   "wallet_saver": 12.70831012624633,
    "regles": {
     "sig": "[65,2.9,40,0.5,null,true,null,true,25,0,false,null]",
     "depuis": 1797177600
@@ -450,7 +450,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -680,7 +680,7 @@
     "VETUSDT": {
      "depuis": 1797750000,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "SKYUSDT": {
      "depuis": 1797760800,
@@ -705,8 +705,8 @@
      "frais": true
     }
    ],
-   "capital": 10010.245039339568,
-   "wallet_saver": 8.81016010166053,
+   "capital": 10005.726695709798,
+   "wallet_saver": 8.358325738683561,
    "regles": {
     "sig": "[260,2.9,160,2,null,true,null,true,100,2,false,null,\"haussier:{\\\"pas_de_vente\\\":true,\\\"risque_achats_x\\\":1.5}\"]",
     "depuis": 1797336348
@@ -816,7 +816,7 @@
     "AAVEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     },
     "TAOUSDT": {
      "depuis": 1797203700,
@@ -1026,7 +1026,7 @@
     "VETUSDT": {
      "depuis": 1797750900,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "SKYUSDT": {
      "depuis": 1797760800,
@@ -1291,7 +1291,7 @@
      "frais": false
     }
    ],
-   "capital": 10004.273390302464,
+   "capital": 10007.683232676814,
    "wallet_saver": 24.639538941757927,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
@@ -1600,7 +1600,7 @@
     "AAVEUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     },
     "ASTERUSDT": {
      "depuis": 1797246000,
@@ -1760,7 +1760,7 @@
     "VETUSDT": {
      "depuis": 1797750000,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "SKYUSDT": {
      "depuis": 1797760800,
@@ -1945,7 +1945,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797796098,
+ "dernier": 1797797000,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
