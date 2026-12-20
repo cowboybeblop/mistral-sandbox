@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 592,
+ "passages": 593,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -48,7 +48,7 @@
     "UNIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "DOGEUSDT": {
      "depuis": 1797177600,
@@ -88,7 +88,7 @@
     "SUIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "AAVEUSDT": {
      "depuis": 1797177600,
@@ -278,7 +278,7 @@
     "BCHUSDT": {
      "depuis": 1797422400,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "SENTUSDT": {
      "depuis": 1797465600,
@@ -318,7 +318,7 @@
     "EIGENUSDT": {
      "depuis": 1797739200,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "VETUSDT": {
      "depuis": 1797739200,
@@ -348,8 +348,8 @@
      "frais": true
     }
    ],
-   "capital": 10041.738803330118,
-   "wallet_saver": 11.943358783004859,
+   "capital": 10026.58295845943,
+   "wallet_saver": 10.42777429593609,
    "regles": {
     "sig": "[65,2.9,40,0.5,null,true,null,true,25,0,false,null]",
     "depuis": 1797177600
@@ -405,7 +405,7 @@
     "UNIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "DOGEUSDT": {
      "depuis": 1797177600,
@@ -445,7 +445,7 @@
     "SUIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "AAVEUSDT": {
      "depuis": 1797177600,
@@ -635,7 +635,7 @@
     "BCHUSDT": {
      "depuis": 1797433200,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "SENTUSDT": {
      "depuis": 1797472800,
@@ -675,7 +675,7 @@
     "EIGENUSDT": {
      "depuis": 1797750000,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "VETUSDT": {
      "depuis": 1797750000,
@@ -705,8 +705,8 @@
      "frais": true
     }
    ],
-   "capital": 10016.907638244571,
-   "wallet_saver": 9.476419992160897,
+   "capital": 10019.658255234921,
+   "wallet_saver": 9.751481691195838,
    "regles": {
     "sig": "[260,2.9,160,2,null,true,null,true,100,2,false,null,\"haussier:{\\\"pas_de_vente\\\":true,\\\"risque_achats_x\\\":1.5}\"]",
     "depuis": 1797336348
@@ -756,7 +756,7 @@
     "UNIUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "DOGEUSDT": {
      "depuis": 1797203700,
@@ -811,7 +811,7 @@
     "SUIUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "AAVEUSDT": {
      "depuis": 1797203700,
@@ -981,7 +981,7 @@
     "BCHUSDT": {
      "depuis": 1797433200,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "SENTUSDT": {
      "depuis": 1797472800,
@@ -1021,7 +1021,7 @@
     "EIGENUSDT": {
      "depuis": 1797750900,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "VETUSDT": {
      "depuis": 1797750900,
@@ -1508,7 +1508,7 @@
     "UNIUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "LTCUSDT": {
      "depuis": 1797246000,
@@ -1553,7 +1553,7 @@
     "SUIUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "ADAUSDT": {
      "depuis": 1797246000,
@@ -1688,7 +1688,7 @@
     "BCHUSDT": {
      "depuis": 1797433200,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "SENTUSDT": {
      "depuis": 1797472800,
@@ -1738,7 +1738,7 @@
     "EIGENUSDT": {
      "depuis": 1797750000,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "VETUSDT": {
      "depuis": 1797750000,
@@ -1928,7 +1928,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797767296,
+ "dernier": 1797768198,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
