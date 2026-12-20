@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-20 01:48 UTC** · démarré le 2026-12-13 16:00 UTC · 552 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-20 02:03 UTC** · démarré le 2026-12-13 16:00 UTC · 553 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -29,13 +29,13 @@ Bollinger 260 × 2.9 en 1h, sortie à la moyenne (160 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 029 $** | **11 $** | 10 019 $ | +0.3 % | 0.8 % | 1 | 0 % |
+| **10 016 $** | **9 $** | 10 006 $ | +0.2 % | 0.8 % | 1 | 0 % |
 
 **Positions ouvertes (1)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| UNI | ACHAT | 2026-12-18 19:00 | 4.2370 | 4.0394 | 4.5330 | 29 b. | +1.44 R · 107 $ |
+| UNI | ACHAT | 2026-12-18 19:00 | 4.2370 | 4.0394 | 4.4960 | 30 b. | +1.25 R · 93 $ |
 
 **10 derniers trades terminés**
 
@@ -76,13 +76,13 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 046 $** | **25 $** | 10 021 $ | +0.5 % | 0.9 % | 15 | 47 % |
+| **10 047 $** | **25 $** | 10 023 $ | +0.5 % | 0.9 % | 15 | 47 % |
 
 **Positions ouvertes (1)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| ENA | ACHAT | 2026-12-19 21:30 | 0.1358 | 0.1295 | 0.1310 | 16 b. | -0.81 R · −20 $ |
+| ENA | ACHAT | 2026-12-19 21:30 | 0.1358 | 0.1295 | 0.1314 | 17 b. | -0.75 R · −19 $ |
 
 **10 derniers trades terminés**
 
@@ -104,8 +104,8 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 | Variante | Total | Résultat | Pire baisse | Trades terminés | Ouvertes | À comparer avec |
 |---|---|---|---|---|---|---|
 | 4h foule | **10 161 $** | +1.6 % | 1.0 % | 1 | 2 | Stratégie 4h |
-| 1h foule | **10 039 $** | +0.4 % | 1.0 % | 1 | 1 | Stratégie 1h |
-| 4h + 1h fraîcheur | **9 997 $** | -0.0 % | 1.4 % | 2 | 3 | Stratégie 4h |
+| 1h foule | **10 020 $** | +0.2 % | 1.0 % | 1 | 1 | Stratégie 1h |
+| 4h + 1h fraîcheur | **9 991 $** | -0.1 % | 1.4 % | 2 | 3 | Stratégie 4h |
 
 ## Sans garde-fou (BTC)
 
@@ -113,7 +113,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **10 003 $** | +0.0 % | 5.9 % | 27 | 4 |
+| **9 992 $** | -0.1 % | 5.9 % | 27 | 4 |
 
 ## Cryptos suivies (top 30 du moment)
 
