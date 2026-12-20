@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 559,
+ "passages": 560,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -93,7 +93,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -313,7 +313,7 @@
     "MORPHOUSDT": {
      "depuis": 1797724800,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     }
    },
    "journal": [
@@ -435,7 +435,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -655,7 +655,7 @@
     "MORPHOUSDT": {
      "depuis": 1797728400,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     }
    },
    "journal": [
@@ -786,7 +786,7 @@
     "AAVEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     },
     "TAOUSDT": {
      "depuis": 1797203700,
@@ -986,7 +986,7 @@
     "MORPHOUSDT": {
      "depuis": 1797730200,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     }
    },
    "journal": [
@@ -1538,7 +1538,7 @@
     "AAVEUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     },
     "ASTERUSDT": {
      "depuis": 1797246000,
@@ -1688,7 +1688,7 @@
     "MORPHOUSDT": {
      "depuis": 1797728400,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     }
    },
    "journal": [
@@ -1868,7 +1868,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797737598,
+ "dernier": 1797738497,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
