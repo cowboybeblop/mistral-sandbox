@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Roblox Capture</title>
+<style>
+  body{margin:0;font:14px system-ui,sans-serif;background:#111;color:#eee;display:flex;flex-direction:column;height:100vh}
+  #bar{display:flex;gap:8px;align-items:center;padding:8px;background:#1b1b1b;flex-wrap:wrap}
+  button,select{background:#2a2a2a;color:#eee;border:1px solid #444;border-radius:6px;padding:6px 12px;cursor:pointer}
+  button:hover{background:#383838} button:disabled{opacity:.4;cursor:default}
+  #rec.on{background:#b00020;border-color:#e33}
+  #main{flex:1;display:flex;min-height:0}
+  #list{width:240px;overflow:auto;background:#161616;padding:6px}
+  .src{padding:4px;margin-bottom:6px;border:2px solid transparent;border-radius:6px;cursor:pointer;font-size:12px}
+  .src.sel{border-color:#4aa3ff} .src img{width:100%;display:block;border-radius:4px}
+  .src span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  #view{flex:1;display:flex;align-items:center;justify-content:center;background:#000;min-width:0}
+  video{max-width:100%;max-height:100%}
+  #status{padding:4px 10px;background:#1b1b1b;font-size:12px;color:#aaa}
+</style></head><body>
+<div id="bar">
+  <button id="refresh">↻ Actualiser</button>
+  <label>FPS <select id="fps"><option>30</option><option selected>60</option></select></label>
+  <label><input type="checkbox" id="audio"> Audio système (Windows, écran entier)</label>
+  <button id="rec" disabled>● Enregistrer</button>
+  <button id="shot" disabled>📷 Capture</button>
+</div>
+<div id="main"><div id="list"></div><div id="view"><video id="v" autoplay muted></video></div></div>
+<div id="status">Choisis la fenêtre Roblox à gauche.</div>
+<script src="renderer.js"></script>
+</body></html>

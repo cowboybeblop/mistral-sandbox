@@ -1,0 +1,19 @@
+{
+  "name": "roblox-capture",
+  "version": "1.0.0",
+  "description": "Capture live de la fenêtre Roblox (aperçu, enregistrement, capture d'écran)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "local.roblox.capture",
+    "productName": "Roblox Capture",
+    "files": ["main.js", "preload.js", "index.html", "renderer.js"]
+  }
+}
