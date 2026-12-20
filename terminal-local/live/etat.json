@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 601,
+ "passages": 602,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -133,7 +133,7 @@
     "AVAXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 25
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -203,7 +203,7 @@
     "WOOUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "FETUSDT": {
      "depuis": 1797264000,
@@ -490,7 +490,7 @@
     "AVAXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 25
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -560,7 +560,7 @@
     "WOOUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "FETUSDT": {
      "depuis": 1797267600,
@@ -846,7 +846,7 @@
     "AVAXUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 26
+     "rang": 25
     },
     "XLMUSDT": {
      "depuis": 1797203700,
@@ -906,7 +906,7 @@
     "WOOUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "FETUSDT": {
      "depuis": 1797267600,
@@ -1274,17 +1274,30 @@
      "ret": -0.04863219765891038,
      "R": -1.0473809147730007,
      "frais": false
+    },
+    {
+     "sym": "SOLUSDT",
+     "rang": 3,
+     "tIn": 1797772500,
+     "side": 1,
+     "entry": 61.26,
+     "sl": 60.14427756405014,
+     "stopDist": 0.01821290297012497,
+     "tOut": 1797775200,
+     "exit": 60.14427756405014,
+     "why": "stop",
+     "ret": -0.02041290297012501,
+     "R": -1.1207934838069884,
+     "frais": false
     }
    ],
-   "capital": 10037.497483235742,
+   "capital": 10011.786227809025,
    "wallet_saver": 24.639538941757927,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
    },
-   "ouverts_vus": [
-    "SOLUSDT:1797772500"
-   ]
+   "ouverts_vus": []
   },
   "15m expérimental v2": {
    "debut": 1797221700,
@@ -1570,7 +1583,7 @@
     "AVAXUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 26
+     "rang": 25
     },
     "PUMPUSDT": {
      "depuis": 1797246000,
@@ -1605,7 +1618,7 @@
     "WOOUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "ONDOUSDT": {
      "depuis": 1797264000,
@@ -1930,7 +1943,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797775400,
+ "dernier": 1797776298,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
@@ -2710,14 +2723,40 @@
     "prixNow": 0.1297,
     "tE": 1797716700,
     "tX": 1797737400
+   },
+   {
+    "key": "15m expérimental:SOLUSDT:1797772500",
+    "src": "15m expérimental",
+    "tf": "15m",
+    "TF": 900,
+    "periode": 130,
+    "mult0": 2.9,
+    "sym": "SOLUSDT",
+    "rang": 3,
+    "tIn": 1797772500,
+    "side": 1,
+    "entry": 61.26,
+    "sl": 60.14427756405014,
+    "stopDist": 0.01821290297012497,
+    "tOut": 1797775200,
+    "exit": 60.14427756405014,
+    "why": "stop",
+    "ret": -0.02041290297012501,
+    "R": -1.1207934838069884,
+    "enCours": false,
+    "bougies": 3,
+    "motif": "signal du bot",
+    "mult": 0.3333333333333333,
+    "prixNow": 60.38,
+    "tE": 1797773400,
+    "tX": 1797776100
    }
   ],
   "faits": [],
   "vus": [
    "4h:ENAUSDT:1797508800",
    "4h:PUMPUSDT:1797609600",
-   "1h:UNIUSDT:1797620400",
-   "15m expérimental:SOLUSDT:1797772500"
+   "1h:UNIUSDT:1797620400"
   ]
  },
  "gestion": {
