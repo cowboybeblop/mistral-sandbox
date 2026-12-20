@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 620,
+ "passages": 621,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -93,7 +93,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -158,7 +158,7 @@
     "TRUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 29
+     "rang": 27
     },
     "FILUSDT": {
      "depuis": 1797177600,
@@ -193,7 +193,7 @@
     "ASTERUSDT": {
      "depuis": 1797235200,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "TIAUSDT": {
      "depuis": 1797264000,
@@ -450,7 +450,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -515,7 +515,7 @@
     "TRUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 29
+     "rang": 27
     },
     "FILUSDT": {
      "depuis": 1797184800,
@@ -550,7 +550,7 @@
     "ASTERUSDT": {
      "depuis": 1797242400,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "TIAUSDT": {
      "depuis": 1797264000,
@@ -705,8 +705,8 @@
      "frais": true
     }
    ],
-   "capital": 10013.257268426081,
-   "wallet_saver": 9.111383010311844,
+   "capital": 10010.245039339568,
+   "wallet_saver": 8.81016010166053,
    "regles": {
     "sig": "[260,2.9,160,2,null,true,null,true,100,2,false,null,\"haussier:{\\\"pas_de_vente\\\":true,\\\"risque_achats_x\\\":1.5}\"]",
     "depuis": 1797336348
@@ -816,7 +816,7 @@
     "AAVEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     },
     "TAOUSDT": {
      "depuis": 1797203700,
@@ -866,7 +866,7 @@
     "TRUMPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 29
+     "rang": 27
     },
     "KAIAUSDT": {
      "depuis": 1797208200,
@@ -896,7 +896,7 @@
     "ASTERUSDT": {
      "depuis": 1797242400,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "TIAUSDT": {
      "depuis": 1797264000,
@@ -1533,7 +1533,7 @@
     "TRUMPUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 29
+     "rang": 27
     },
     "XPLUSDT": {
      "depuis": 1797246000,
@@ -1598,12 +1598,12 @@
     "AAVEUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     },
     "ASTERUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "KAIAUSDT": {
      "depuis": 1797246000,
@@ -1943,7 +1943,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797792500,
+ "dernier": 1797793402,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
@@ -2750,14 +2750,40 @@
     "prixNow": 60.38,
     "tE": 1797773400,
     "tX": 1797776100
+   },
+   {
+    "key": "15m expérimental:ETHUSDT:1797777900",
+    "src": "15m expérimental",
+    "tf": "15m",
+    "TF": 900,
+    "periode": 130,
+    "mult0": 2.9,
+    "sym": "ETHUSDT",
+    "rang": 2,
+    "tIn": 1797777900,
+    "side": -1,
+    "entry": 1524.51,
+    "sl": 1553.4344416866286,
+    "stopDist": 0.018972943232008054,
+    "tOut": 1797792300,
+    "exit": 1553.4344416866286,
+    "why": "stop",
+    "ret": -0.021172943232008044,
+    "R": -1.1159545977183187,
+    "enCours": false,
+    "bougies": 16,
+    "motif": "BTC proche de sa bande",
+    "mult": 0.3333333333333333,
+    "prixNow": 1552.84,
+    "tE": 1797778800,
+    "tX": 1797793200
    }
   ],
   "faits": [],
   "vus": [
    "4h:ENAUSDT:1797508800",
    "4h:PUMPUSDT:1797609600",
-   "1h:UNIUSDT:1797620400",
-   "15m expérimental:ETHUSDT:1797777900"
+   "1h:UNIUSDT:1797620400"
   ]
  },
  "gestion": {
