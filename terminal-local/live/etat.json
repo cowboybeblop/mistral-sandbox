@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 598,
+ "passages": 599,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -203,7 +203,7 @@
     "WOOUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 24
+     "rang": 23
     },
     "FETUSDT": {
      "depuis": 1797264000,
@@ -318,7 +318,7 @@
     "EIGENUSDT": {
      "depuis": 1797739200,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "VETUSDT": {
      "depuis": 1797739200,
@@ -560,7 +560,7 @@
     "WOOUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 24
+     "rang": 23
     },
     "FETUSDT": {
      "depuis": 1797267600,
@@ -675,7 +675,7 @@
     "EIGENUSDT": {
      "depuis": 1797750000,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "VETUSDT": {
      "depuis": 1797750000,
@@ -906,7 +906,7 @@
     "WOOUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 24
+     "rang": 23
     },
     "FETUSDT": {
      "depuis": 1797267600,
@@ -1021,7 +1021,7 @@
     "EIGENUSDT": {
      "depuis": 1797750900,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "VETUSDT": {
      "depuis": 1797750900,
@@ -1276,13 +1276,15 @@
      "frais": false
     }
    ],
-   "capital": 10039.848680671563,
+   "capital": 10036.82425066335,
    "wallet_saver": 24.639538941757927,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
    },
-   "ouverts_vus": []
+   "ouverts_vus": [
+    "SOLUSDT:1797772500"
+   ]
   },
   "15m expérimental v2": {
    "debut": 1797221700,
@@ -1603,7 +1605,7 @@
     "WOOUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 24
+     "rang": 23
     },
     "ONDOUSDT": {
      "depuis": 1797264000,
@@ -1738,7 +1740,7 @@
     "EIGENUSDT": {
      "depuis": 1797750000,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "VETUSDT": {
      "depuis": 1797750000,
@@ -1928,7 +1930,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797772701,
+ "dernier": 1797773595,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
@@ -2714,7 +2716,8 @@
   "vus": [
    "4h:ENAUSDT:1797508800",
    "4h:PUMPUSDT:1797609600",
-   "1h:UNIUSDT:1797620400"
+   "1h:UNIUSDT:1797620400",
+   "15m expérimental:SOLUSDT:1797772500"
   ]
  },
  "gestion": {
