@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 617,
+ "passages": 618,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -118,7 +118,7 @@
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -318,7 +318,7 @@
     "EIGENUSDT": {
      "depuis": 1797739200,
      "jusqua": null,
-     "rang": 23
+     "rang": 22
     },
     "VETUSDT": {
      "depuis": 1797739200,
@@ -475,7 +475,7 @@
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -675,7 +675,7 @@
     "EIGENUSDT": {
      "depuis": 1797750000,
      "jusqua": null,
-     "rang": 23
+     "rang": 22
     },
     "VETUSDT": {
      "depuis": 1797750000,
@@ -836,7 +836,7 @@
     "LINKUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "PUMPUSDT": {
      "depuis": 1797203700,
@@ -1021,7 +1021,7 @@
     "EIGENUSDT": {
      "depuis": 1797750900,
      "jusqua": null,
-     "rang": 23
+     "rang": 22
     },
     "VETUSDT": {
      "depuis": 1797750900,
@@ -1578,7 +1578,7 @@
     "LINKUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "AVAXUSDT": {
      "depuis": 1797246000,
@@ -1753,7 +1753,7 @@
     "EIGENUSDT": {
      "depuis": 1797750000,
      "jusqua": null,
-     "rang": 23
+     "rang": 22
     },
     "VETUSDT": {
      "depuis": 1797750000,
@@ -1943,7 +1943,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797789796,
+ "dernier": 1797790696,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
