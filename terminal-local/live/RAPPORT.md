@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-20 00:03 UTC** · démarré le 2026-12-13 16:00 UTC · 545 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-20 00:18 UTC** · démarré le 2026-12-13 16:00 UTC · 546 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -82,7 +82,7 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| ENA | ACHAT | 2026-12-19 21:30 | 0.1358 | 0.1295 | 0.1333 | 9 b. | -0.44 R · −11 $ |
+| ENA | ACHAT | 2026-12-19 21:30 | 0.1358 | 0.1295 | 0.1332 | 10 b. | -0.46 R · −12 $ |
 
 **10 derniers trades terminés**
 
@@ -117,7 +117,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. XRP · 5. ZEC · 6. ENA · 7. BNB · 8. HYPE · 9. PEPE · 10. NEAR · 11. DOGE · 12. WLD · 13. UNI · 14. SUI · 15. LTC · 16. ADA · 17. TAO · 18. FET · 19. TRX · 20. LINK · 21. VIRTUAL · 22. BCH · 23. AAVE · 24. PNUT · 25. PUMP · 26. WOO · 27. XLM · 28. TRUMP · 29. HBAR · 30. AVAX
+1. BTC · 2. ETH · 3. SOL · 4. XRP · 5. ZEC · 6. ENA · 7. BNB · 8. HYPE · 9. PEPE · 10. NEAR · 11. DOGE · 12. WLD · 13. UNI · 14. SUI · 15. LTC · 16. TAO · 17. ADA · 18. FET · 19. TRX · 20. LINK · 21. BCH · 22. VIRTUAL · 23. PNUT · 24. AAVE · 25. PUMP · 26. WOO · 27. XLM · 28. TRUMP · 29. HBAR · 30. AVAX
 
 
 Écartées : MMT (corrélation BTC 0.13), INIT (corrélation BTC 0.09), EDEN (corrélation BTC 0.07), STRK (corrélation BTC 0.03), FF (corrélation BTC -0.07), LISTA (corrélation BTC 0.18), BARD (corrélation BTC 0.23), RWUSD (corrélation BTC 0.03).
