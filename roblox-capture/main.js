@@ -6,10 +6,13 @@ const path = require('path');
 // on revient à l'ancienne méthode de capture (GDI/DXGI)
 app.commandLine.appendSwitch('disable-features', 'AllowWgcScreenCapturer,AllowWgcWindowCapturer,AllowWgcDesktopDuplicator');
 
+app.commandLine.appendSwitch('disable-renderer-backgrounding');
+app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
+
 function createWindow() {
   const win = new BrowserWindow({
     width: 1100, height: 760, backgroundColor: '#111',
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true }
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, backgroundThrottling: false }
   });
   win.setMenuBarVisibility(false);
   win.loadFile('index.html');

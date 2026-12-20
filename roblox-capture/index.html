@@ -12,17 +12,20 @@
   .src.sel{border-color:#4aa3ff} .src img{width:100%;display:block;border-radius:4px}
   .src span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
   #view{flex:1;display:flex;align-items:center;justify-content:center;background:#000;min-width:0}
-  video{max-width:100%;max-height:100%}
+  canvas{max-width:100%;max-height:100%}#c.sel{cursor:crosshair}
   #status{padding:4px 10px;background:#1b1b1b;font-size:12px;color:#aaa}
 </style></head><body>
 <div id="bar">
   <button id="refresh">↻ Actualiser</button>
   <label>FPS <select id="fps"><option>30</option><option selected>60</option></select></label>
   <label><input type="checkbox" id="audio"> Audio système (Windows, écran entier)</label>
+  <button id="zone" disabled>✂ Choisir la zone</button>
+  <button id="studio" disabled title="Coupe le ruban, les menus et la barre de commande de Roblox Studio">Zone Studio</button>
+  <button id="full" disabled>Tout</button>
   <button id="rec" disabled>● Enregistrer</button>
   <button id="shot" disabled>📷 Capture</button>
 </div>
-<div id="main"><div id="list"></div><div id="view"><video id="v" autoplay muted></video></div></div>
+<div id="main"><div id="list"></div><div id="view"><video id="v" autoplay muted style="display:none"></video><canvas id="c"></canvas></div></div>
 <div id="status">Choisis la fenêtre Roblox à gauche.</div>
 <script src="renderer.js"></script>
 </body></html>
