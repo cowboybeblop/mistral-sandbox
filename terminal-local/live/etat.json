@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 577,
+ "passages": 578,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -43,7 +43,7 @@
     "NEARUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 10
+     "rang": 9
     },
     "UNIUSDT": {
      "depuis": 1797177600,
@@ -63,7 +63,7 @@
     "PEPEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 9
+     "rang": 10
     },
     "ENAUSDT": {
      "depuis": 1797177600,
@@ -113,7 +113,7 @@
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "LINKUSDT": {
      "depuis": 1797177600,
@@ -318,7 +318,7 @@
     "EIGENUSDT": {
      "depuis": 1797739200,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "VETUSDT": {
      "depuis": 1797739200,
@@ -395,7 +395,7 @@
     "NEARUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 10
+     "rang": 9
     },
     "UNIUSDT": {
      "depuis": 1797177600,
@@ -415,7 +415,7 @@
     "PEPEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 9
+     "rang": 10
     },
     "ENAUSDT": {
      "depuis": 1797177600,
@@ -465,7 +465,7 @@
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "LINKUSDT": {
      "depuis": 1797177600,
@@ -670,7 +670,7 @@
     "EIGENUSDT": {
      "depuis": 1797750000,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "VETUSDT": {
      "depuis": 1797750000,
@@ -761,12 +761,12 @@
     "NEARUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 10
+     "rang": 9
     },
     "PEPEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 9
+     "rang": 10
     },
     "LTCUSDT": {
      "depuis": 1797203700,
@@ -831,7 +831,7 @@
     "PUMPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "AVAXUSDT": {
      "depuis": 1797203700,
@@ -1011,7 +1011,7 @@
     "EIGENUSDT": {
      "depuis": 1797750900,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "VETUSDT": {
      "depuis": 1797750900,
@@ -1478,12 +1478,12 @@
     "NEARUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 10
+     "rang": 9
     },
     "PEPEUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 9
+     "rang": 10
     },
     "ENAUSDT": {
      "depuis": 1797246000,
@@ -1558,7 +1558,7 @@
     "PUMPUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "MIRAUSDT": {
      "depuis": 1797246000,
@@ -1723,7 +1723,7 @@
     "EIGENUSDT": {
      "depuis": 1797750000,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "VETUSDT": {
      "depuis": 1797750000,
@@ -1908,7 +1908,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797753799,
+ "dernier": 1797754714,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
