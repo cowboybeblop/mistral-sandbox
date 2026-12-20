@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 567,
+ "passages": 568,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -33,7 +33,7 @@
     "XRPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 4
+     "rang": 5
     },
     "BNBUSDT": {
      "depuis": 1797177600,
@@ -68,7 +68,7 @@
     "ENAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 5
+     "rang": 4
     },
     "LTCUSDT": {
      "depuis": 1797177600,
@@ -375,7 +375,7 @@
     "XRPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 4
+     "rang": 5
     },
     "BNBUSDT": {
      "depuis": 1797177600,
@@ -410,7 +410,7 @@
     "ENAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 5
+     "rang": 4
     },
     "LTCUSDT": {
      "depuis": 1797177600,
@@ -711,7 +711,7 @@
     "XRPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 4
+     "rang": 5
     },
     "HYPEUSDT": {
      "depuis": 1797203700,
@@ -761,7 +761,7 @@
     "ENAUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 5
+     "rang": 4
     },
     "WLDUSDT": {
      "depuis": 1797203700,
@@ -1423,7 +1423,7 @@
     "XRPUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 4
+     "rang": 5
     },
     "BNBUSDT": {
      "depuis": 1797246000,
@@ -1458,7 +1458,7 @@
     "ENAUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 5
+     "rang": 4
     },
     "UNIUSDT": {
      "depuis": 1797246000,
@@ -1868,7 +1868,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797744813,
+ "dernier": 1797745720,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
