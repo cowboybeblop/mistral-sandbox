@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 581,
+ "passages": 582,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -1908,7 +1908,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797757408,
+ "dernier": 1797758298,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
