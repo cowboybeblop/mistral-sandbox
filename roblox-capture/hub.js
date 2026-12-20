@@ -222,8 +222,8 @@ Un agent "chef" peut lancer Claude Code ici (à la racine) pour superviser tous 
 
   hub.startServer = (p = 8787) => new Promise(resolve => {
     if (server) return resolve({ ok: true, url: `http://127.0.0.1:${port}` });
-    port = p;
-    const s = http.createServer(async (req, res) => {
+    const first = p;
+    const handle = async (req, res) => {
       try {
         const host = req.headers.host || '';        // anti DNS-rebinding
         if (host !== `127.0.0.1:${port}` && host !== `localhost:${port}`) { res.writeHead(403); return res.end('bad host'); }
@@ -236,14 +236,23 @@ Un agent "chef" peut lancer Claude Code ici (à la racine) pour superviser tous 
         const rest = '/' + seg.slice(2).join('/');
         return req.method === 'POST' ? await post(ch, rest, url, req, res) : await get(ch, rest, res);
       } catch (e) { try { send(res, 500, { ok: false, error: e.message }); } catch {} }
-    });
-    s.on('error', e => resolve({ ok: false, error: e.message }));
-    s.listen(port, '127.0.0.1', () => {
-      server = s;
-      channels.forEach(ch => { ch.token = crypto.randomBytes(16).toString('hex'); writeChannelFiles(ch); });  // nouveaux tokens
-      writeRoot();
-      resolve({ ok: true, url: `http://127.0.0.1:${port}` });
-    });
+    };
+    // Port pris (par une autre instance, ex. celle de Claude) : on essaie le suivant, jamais on ne s'en empare.
+    const attempt = n => {
+      port = first + n;
+      const s = http.createServer(handle);
+      s.on('error', e => {
+        if (e.code === 'EADDRINUSE' && n < 19) return attempt(n + 1);
+        resolve({ ok: false, error: e.message });
+      });
+      s.listen(port, '127.0.0.1', () => {
+        server = s;
+        channels.forEach(ch => { ch.token = crypto.randomBytes(16).toString('hex'); writeChannelFiles(ch); });  // nouveaux tokens + bonne adresse
+        writeRoot();
+        resolve({ ok: true, url: `http://127.0.0.1:${port}` });
+      });
+    };
+    attempt(0);
   });
   hub.stopServer = () => {
     if (!server) return;

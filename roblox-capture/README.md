@@ -52,3 +52,11 @@ Tests : `npm test`.
 
 ## Claude choisit la zone filmée
 `POST /c/<canal>/fullframe` écrit `full.jpg` (image entière, sans recadrage) ; Claude la lit, puis `POST /c/<canal>/crop?x=..&y=..&w=..&h=..` (fractions 0-1, ou `preset=studio|full`) règle la zone, et `POST /capture` permet de vérifier. Refusé pendant un enregistrement. `GET /status` donne la zone actuelle et la taille de la source.
+
+## Ta propre instance, sans déranger Claude
+Ouvre un **nouveau** cmd (sans fermer celui qui fait tourner l'instance de Claude) :
+```
+cd %USERPROFILE%\mistral-sandbox\roblox-capture
+npm start -- --profile=perso
+```
+(ou double-clic sur `lancer-perso.cmd`). Le profil `perso` a ses propres réglages, son dossier `Images\RobloxCapture-perso`, et son port (8788, puis suivants si pris). L'instance de Claude garde ses dossiers, ses tokens et son port 8787. Lancer deux fois le même profil ramène simplement la fenêtre déjà ouverte.

@@ -70,6 +70,11 @@ const req = (method, p, host = `127.0.0.1:${P}`) => new Promise(r => {
   assert.equal(hub.list().length, 13);
   // relecture après redémarrage
   const hub2 = createHub(); hub2.setRoot(root); assert.equal(hub2.list().length, 13);
+  // port déjà pris par une autre instance -> on prend le suivant, sans toucher à la 1re
+  const hubB = createHub(); hubB.setRoot(fs.mkdtempSync(path.join(require('os').tmpdir(), 'hubB-')));
+  const rb = await hubB.startServer(P); assert(rb.ok && rb.url.endsWith(String(P + 1)), 'fallback de port: ' + rb.url);
+  assert.equal((await req('GET', '/channels'))[1].channels.length, 13, 'la 1re instance répond toujours');
+  hubB.stopServer();
   hub.stopServer();
   assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'agents/agent-1/control.json'))).server_running, false);
   console.log('HUB TESTS OK (13 canaux)');

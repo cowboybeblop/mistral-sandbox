@@ -1,6 +1,7 @@
 const $ = id => document.getElementById(id);
 const CH = new URLSearchParams(location.search).get('ch') || 'principal';   // canal = agent de cette fenêtre
-document.title = 'Roblox Capture — ' + CH;
+const PROF = new URLSearchParams(location.search).get('p');
+document.title = 'Roblox Capture' + (PROF ? ' [' + PROF + ']' : '') + ' — ' + CH;
 const video = $('v'), canvas = $('c'), ctx = canvas.getContext('2d');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const status = t => ($('status').textContent = t);

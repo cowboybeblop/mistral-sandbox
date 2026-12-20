@@ -10,6 +10,17 @@ app.commandLine.appendSwitch('disable-features', 'AllowWgcScreenCapturer,AllowWg
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
 app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
 
+// Profils : `npm start -- --profile=perso` lance une 2e instance TOTALEMENT séparée
+// (autres réglages, autre dossier RobloxCapture-perso, autre port) sans toucher à celle de Claude.
+const arg = k => { const a = process.argv.find(x => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : null; };
+const PROFILE = (arg('profile') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 16);
+const BASE_PORT = +arg('port') || (PROFILE ? 8788 : 8787);
+if (PROFILE) app.setPath('userData', app.getPath('userData') + '-' + PROFILE);
+// Une seule instance par profil : relancer le même profil ramène la fenêtre au lieu de réécrire les fichiers de l'agent.
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) app.quit();
+app.on('second-instance', () => { const w = wins.get(lastFocused) || wins.get('principal'); if (w) { if (w.isMinimized()) w.restore(); w.focus(); } });
+
 const cfgFile = () => path.join(app.getPath('userData'), 'config.json');
 const loadCfg = () => { try { return JSON.parse(fs.readFileSync(cfgFile())); } catch { return {}; } };
 const saveCfg = c => { try { fs.writeFileSync(cfgFile(), JSON.stringify(c)); } catch {} };
@@ -31,7 +42,7 @@ function openChannel(name) {
   wins.set(name, w); chByWc.set(wcId, name);
   w.on('focus', () => { lastFocused = name; });
   w.on('closed', () => { wins.delete(name); chByWc.delete(wcId); hub.clearState(name); });
-  w.loadFile('index.html', { query: { ch: name } });
+  w.loadFile('index.html', { query: { ch: name, p: PROFILE } });
 }
 function openHub() {
   if (hubWin) { hubWin.focus(); return; }
@@ -47,7 +58,7 @@ ipcMain.handle('sources', async e => {
   // on retire les fenêtres de CETTE app (sinon elle peut se filmer elle-même : son titre contient "Roblox")
   const own = new Set(BrowserWindow.getAllWindows().map(w => w.getMediaSourceId()));
   const taken = hub.takenSources(chOf(e));
-  const out = list.filter(s => !own.has(s.id)).map(s => ({ id: s.id, name: s.name, thumb: s.thumbnail.toDataURL(), takenBy: taken[s.id] || null }));
+  const out = list.filter(s => !own.has(s.id) && !/^Roblox Capture/.test(s.name)).map(s => ({ id: s.id, name: s.name, thumb: s.thumbnail.toDataURL(), takenBy: taken[s.id] || null }));
   out.sort((a, b) => /roblox/i.test(b.name) - /roblox/i.test(a.name));
   return out;
 });
@@ -80,7 +91,7 @@ ipcMain.handle('claude-frame', (e, { data, note, reason, max }) => hub.store(chO
 ipcMain.handle('claude-video', (e, data) => hub.store(chOf(e)).saveVideo(Buffer.from(data)));
 ipcMain.handle('claude-full', (e, data) => hub.store(chOf(e)).writeFile('full.jpg', Buffer.from(data)));
 ipcMain.handle('claude-control', (e, on) => hub.setControl(chOf(e), on));
-ipcMain.handle('claude-server', (_e, on) => on ? hub.startServer(8787) : (hub.stopServer(), { ok: true }));
+ipcMain.handle('claude-server', (_e, on) => on ? hub.startServer(BASE_PORT) : (hub.stopServer(), { ok: true }));
 ipcMain.handle('ch-state', (e, st) => hub.setState(chOf(e), st));
 
 // serveur local -> fenêtre du bon canal (start / stop / capture / status)
@@ -105,10 +116,10 @@ ipcMain.handle('hub-folder', (_e, name) => shell.openPath(name ? hub.folderOf(na
 ipcMain.handle('hub-launch', (_e, name) => shell.openPath(hub.scriptOf(name)));   // lancer-<nom>.cmd ou lancer-tous.cmd
 ipcMain.handle('hub-maxrec', (_e, n) => hub.setMaxRec(n));
 ipcMain.handle('hub-root', chooseRoot);
-ipcMain.handle('hub-server', (_e, on) => on ? hub.startServer(8787) : (hub.stopServer(), { ok: true }));
+ipcMain.handle('hub-server', (_e, on) => on ? hub.startServer(BASE_PORT) : (hub.stopServer(), { ok: true }));
 
-app.whenReady().then(() => {
-  hub.setRoot(loadCfg().root || path.join(app.getPath('pictures'), 'RobloxCapture'));
+if (gotLock) app.whenReady().then(() => {
+  hub.setRoot(loadCfg().root || path.join(app.getPath('pictures'), 'RobloxCapture' + (PROFILE ? '-' + PROFILE : '')));
   openChannel('principal');
   // F9 = capture immédiate pour Claude dans la dernière fenêtre utilisée, même quand le jeu a le focus
   globalShortcut.register('F9', () => { const w = wins.get(lastFocused) || wins.get('principal'); if (w) w.webContents.send('hotkey'); });
