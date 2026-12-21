@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 672,
+ "passages": 673,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -193,7 +193,7 @@
     "ASTERUSDT": {
      "depuis": 1797235200,
      "jusqua": null,
-     "rang": 23
+     "rang": 22
     },
     "TIAUSDT": {
      "depuis": 1797264000,
@@ -263,7 +263,7 @@
     "PNUTUSDT": {
      "depuis": 1797408000,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -560,7 +560,7 @@
     "ASTERUSDT": {
      "depuis": 1797242400,
      "jusqua": null,
-     "rang": 23
+     "rang": 22
     },
     "TIAUSDT": {
      "depuis": 1797264000,
@@ -630,7 +630,7 @@
     "PNUTUSDT": {
      "depuis": 1797408000,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -916,7 +916,7 @@
     "ASTERUSDT": {
      "depuis": 1797242400,
      "jusqua": null,
-     "rang": 23
+     "rang": 22
     },
     "TIAUSDT": {
      "depuis": 1797264000,
@@ -986,7 +986,7 @@
     "PNUTUSDT": {
      "depuis": 1797408900,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -1321,8 +1321,8 @@
      "frais": false
     }
    ],
-   "capital": 10030.59209954292,
-   "wallet_saver": 26.520126115147463,
+   "capital": 10031.956036492662,
+   "wallet_saver": 26.65651981012153,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1635,7 +1635,7 @@
     "ASTERUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 23
+     "rang": 22
     },
     "KAIAUSDT": {
      "depuis": 1797246000,
@@ -1720,7 +1720,7 @@
     "PNUTUSDT": {
      "depuis": 1797408000,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -2112,7 +2112,7 @@
    }
   }
  },
- "dernier": 1797841999,
+ "dernier": 1797842911,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
