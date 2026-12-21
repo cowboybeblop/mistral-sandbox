@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 718,
+ "passages": 719,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -132,8 +132,8 @@
     },
     "AVAXUSDT": {
      "depuis": 1797177600,
-     "jusqua": 1797811200,
-     "rang": 27
+     "jusqua": null,
+     "rang": 30
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -337,7 +337,7 @@
     },
     "PHAUSDT": {
      "depuis": 1797825600,
-     "jusqua": null,
+     "jusqua": 1797883200,
      "rang": 30
     },
     "ZKUSDT": {
@@ -519,8 +519,8 @@
     },
     "AVAXUSDT": {
      "depuis": 1797177600,
-     "jusqua": 1797814800,
-     "rang": 27
+     "jusqua": null,
+     "rang": 30
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -724,7 +724,7 @@
     },
     "PHAUSDT": {
      "depuis": 1797825600,
-     "jusqua": null,
+     "jusqua": 1797883200,
      "rang": 30
     },
     "ZKUSDT": {
@@ -905,8 +905,8 @@
     },
     "AVAXUSDT": {
      "depuis": 1797203700,
-     "jusqua": 1797814800,
-     "rang": 27
+     "jusqua": null,
+     "rang": 30
     },
     "XLMUSDT": {
      "depuis": 1797203700,
@@ -1100,7 +1100,7 @@
     },
     "PHAUSDT": {
      "depuis": 1797828300,
-     "jusqua": null,
+     "jusqua": 1797884100,
      "rang": 30
     },
     "ZKUSDT": {
@@ -1396,8 +1396,8 @@
      "frais": false
     }
    ],
-   "capital": 10151.269129234439,
-   "wallet_saver": 38.58782908429956,
+   "capital": 10148.895496168596,
+   "wallet_saver": 38.35046577771518,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1691,8 +1691,8 @@
     },
     "AVAXUSDT": {
      "depuis": 1797246000,
-     "jusqua": 1797814800,
-     "rang": 27
+     "jusqua": null,
+     "rang": 30
     },
     "PUMPUSDT": {
      "depuis": 1797246000,
@@ -1881,7 +1881,7 @@
     },
     "PHAUSDT": {
      "depuis": 1797825600,
-     "jusqua": null,
+     "jusqua": 1797883200,
      "rang": 30
     },
     "ZKUSDT": {
@@ -2239,7 +2239,7 @@
    }
   }
  },
- "dernier": 1797883413,
+ "dernier": 1797884301,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
