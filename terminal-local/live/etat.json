@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 714,
+ "passages": 715,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -1396,8 +1396,8 @@
      "frais": false
     }
    ],
-   "capital": 10143.368856732048,
-   "wallet_saver": 37.79780183406026,
+   "capital": 10140.505530412574,
+   "wallet_saver": 37.51146920211314,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -2239,7 +2239,7 @@
    }
   }
  },
- "dernier": 1797879799,
+ "dernier": 1797880698,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
@@ -3100,6 +3100,33 @@
     "prixNow": 0.1555,
     "tE": 1797795000,
     "tX": 1797867900
+   },
+   {
+    "key": "15m expérimental:AAVEUSDT:1797806700",
+    "src": "15m expérimental",
+    "tf": "15m",
+    "TF": 900,
+    "periode": 130,
+    "mult0": 2.9,
+    "sym": "AAVEUSDT",
+    "rang": 24,
+    "tIn": 1797806700,
+    "side": -1,
+    "entry": 93.75,
+    "sl": 95.00813776841795,
+    "stopDist": 0.013420136196458165,
+    "tOut": 1797879600,
+    "exit": 91.77,
+    "why": "durée (81 bougies)",
+    "ret": 0.01852000000000003,
+    "R": 1.3800158007999812,
+    "enCours": false,
+    "bougies": 81,
+    "motif": "BTC proche de sa bande",
+    "mult": 0.3333333333333333,
+    "prixNow": 91.77,
+    "tE": 1797807600,
+    "tX": 1797880500
    }
   ],
   "faits": [],
@@ -3114,7 +3141,6 @@
    "15m expérimental:XRPUSDT:1797814800",
    "15m expérimental:BNBUSDT:1797842700",
    "15m expérimental:BNBUSDT:1797821100",
-   "15m expérimental:AAVEUSDT:1797806700",
    "15m expérimental:ADAUSDT:1797842700"
   ]
  },

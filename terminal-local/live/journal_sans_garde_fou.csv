@@ -30,3 +30,4 @@ entree_utc,crypto,strategie,sens,motif,prix_entree,stop,sortie_utc,prix_sortie,r
 2026-12-20 13:30,SOLUSDT,"15m expérimental",achat,"signal du bot",61.26,60.144278,2026-12-20 14:15,60.14427756405014,"stop",-1.121,0.25,-27.08
 2026-12-20 15:00,ETHUSDT,"15m expérimental",vente,"BTC proche de sa bande",1524.51,1553.434442,2026-12-20 19:00,1553.4344416866286,"stop",-1.116,0.25,-26.88
 2026-12-20 19:30,ONDOUSDT,"15m expérimental",vente,"signal du bot",0.1942,0.205183,2026-12-21 15:45,0.1555,"durée (81 bougies)",3.485,0.25,83.71
+2026-12-20 23:00,AAVEUSDT,"15m expérimental",vente,"BTC proche de sa bande",93.75,95.008138,2026-12-21 19:15,91.77,"durée (81 bougies)",1.380,0.25,33.15
