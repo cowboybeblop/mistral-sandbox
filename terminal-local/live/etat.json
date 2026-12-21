@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 663,
+ "passages": 664,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -193,7 +193,7 @@
     "ASTERUSDT": {
      "depuis": 1797235200,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "TIAUSDT": {
      "depuis": 1797264000,
@@ -318,7 +318,7 @@
     "EIGENUSDT": {
      "depuis": 1797739200,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "VETUSDT": {
      "depuis": 1797739200,
@@ -560,7 +560,7 @@
     "ASTERUSDT": {
      "depuis": 1797242400,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "TIAUSDT": {
      "depuis": 1797264000,
@@ -685,7 +685,7 @@
     "EIGENUSDT": {
      "depuis": 1797750000,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "VETUSDT": {
      "depuis": 1797750000,
@@ -916,7 +916,7 @@
     "ASTERUSDT": {
      "depuis": 1797242400,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "TIAUSDT": {
      "depuis": 1797264000,
@@ -1041,7 +1041,7 @@
     "EIGENUSDT": {
      "depuis": 1797750900,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "VETUSDT": {
      "depuis": 1797750900,
@@ -1321,8 +1321,8 @@
      "frais": false
     }
    ],
-   "capital": 10029.000839768223,
-   "wallet_saver": 26.361000137677706,
+   "capital": 10028.54619411831,
+   "wallet_saver": 26.315535572686347,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1635,7 +1635,7 @@
     "ASTERUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "KAIAUSDT": {
      "depuis": 1797246000,
@@ -1785,7 +1785,7 @@
     "EIGENUSDT": {
      "depuis": 1797750000,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "VETUSDT": {
      "depuis": 1797750000,
@@ -1985,7 +1985,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797833898,
+ "dernier": 1797834799,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
