@@ -11,7 +11,8 @@ const fmt = s => (Math.round(s * 100) / 100).toFixed(2);
 const fileUrl = p => 'file:///' + encodeURI(p.replace(/\\/g, '/').replace(/^\//, '')).replace(/#/g, '%23').replace(/\?/g, '%3F');
 const total = () => (S ? S.timeline.total : 0);
 const clips = () => (S ? S.timeline.clips : []);
-const clipAt = t => clips().find(c => t >= c.start && t < c.end) || clips()[clips().length - 1];
+// pendant une transition deux clips se chevauchent : c'est celui qui ENTRE qui prend la main (l'aperçu fait une coupe, l'export un vrai fondu)
+const clipAt = t => [...clips()].reverse().find(c => t >= c.start && t < c.end) || clips()[clips().length - 1];
 
 // ---------- affichage ----------
 function render() {
@@ -20,7 +21,7 @@ function render() {
   $('empty').style.display = clips().length ? 'none' : 'flex';
   const tl = $('tl'), width = Math.max(total() * zoom + 80, $('tlwrap').clientWidth);
   tl.style.width = width + 'px';
-  tl.querySelectorAll('.clip,.txt,.tick').forEach(e => e.remove());
+  tl.querySelectorAll('.clip,.txt,.tick,.xf').forEach(e => e.remove());
   const step = zoom >= 100 ? 1 : zoom >= 40 ? 2 : zoom >= 20 ? 5 : 10;
   for (let t = 0; t <= width / zoom; t += step) { const k = document.createElement('div'); k.className = 'tick'; k.style.left = t * zoom + 'px'; k.textContent = t + 's'; $('ruler').appendChild(k); }
   for (const c of clips()) {
@@ -31,6 +32,10 @@ function render() {
     d.querySelector('small').textContent = `${fmt(c.duration)} s${c.speed !== 1 ? ' · ×' + c.speed : ''}${c.volume !== 1 ? ' · vol ' + c.volume : ''}`;
     d.onclick = e => { sel = c.id; T = c.start + (e.offsetX / zoom); seek(T); render(); fillClip(); };
     tl.appendChild(d);
+  }
+  for (const c of clips()) if (c.transition_in && c.transition_in.duration > 0) {
+    const x = document.createElement('div'); x.className = 'xf'; x.style.left = c.start * zoom + 'px'; x.style.width = Math.max(8, c.transition_in.duration * zoom) + 'px'; x.textContent = '🔀 ' + c.transition_in.type; x.title = `Transition ${c.transition_in.type} (${c.transition_in.duration} s)`;
+    tl.appendChild(x);
   }
   for (const t of S.project.texts) {
     const d = document.createElement('div'); d.className = 'txt'; d.style.left = t.start * zoom + 'px'; d.style.width = Math.max(10, (t.end - t.start) * zoom) + 'px'; d.textContent = '💬 ' + t.text;
@@ -44,12 +49,18 @@ function render() {
   }
   $('osize').value = `${S.project.output.width}x${S.project.output.height}`; if (![...$('osize').options].some(o => o.value === $('osize').value)) $('osize').add(new Option($('osize').value, $('osize').value, true, true));
   $('ofps').value = String(S.project.output.fps);
+  if (S.transitions && $('ttype').options.length === 0) { $('ttype').add(new Option('Aucune (coupe franche)', '')); for (const t of S.transitions) $('ttype').add(new Option(t, t)); }
   updateTime();
 }
 function fillClip() {
   const c = clips().find(x => x.id === sel);
   $('clipinfo').textContent = c ? `${c.id} — ${c.src.split(/[\\/]/).pop()}` : 'aucun';
-  for (const [k, v] of [['cin', c && c.in], ['cout', c && c.out], ['cspeed', c && c.speed], ['cvol', c && c.volume]]) $(k).value = c ? v : '';
+  for (const [k, v] of [['cin', c && c.in], ['cout', c && c.out], ['cspeed', c && c.speed], ['cvol', c && c.volume], ['cfin', c && c.fade_in], ['cfout', c && c.fade_out]]) $(k).value = c ? v : '';
+  const tr = c && c.transition_in, first = c && c.index === 1;
+  $('ttype').value = tr ? tr.type : ''; $('ttype').disabled = $('tdur').disabled = $('btrans').disabled = !c || first;
+  $('tdur').value = tr ? tr.requested : 0.5;
+  const ti = $('tinfo'); ti.style.display = c && (first || (tr && tr.duration < tr.requested)) ? 'inline-block' : 'none';
+  ti.textContent = first ? 'Le 1er clip n\'a pas de transition d\'entrée.' : tr && tr.duration < tr.requested ? `Réduite à ${tr.duration} s (clips trop courts).` : '';
 }
 function updateTime() {
   $('time').textContent = `${fmt(T)} / ${fmt(total())} s`;
@@ -75,7 +86,10 @@ function tick() {
     if (i >= clips().length - 1) { stop(); T = total(); return updateTime(); }
     T = clips()[i + 1].start; seek(T); video.play().catch(() => {}); return;
   }
-  T = c.start + (srcT - c.in) / c.speed; updateTime();
+  T = c.start + (srcT - c.in) / c.speed;
+  const nx = clipAt(T);
+  if (nx && nx !== c) { seek(T); video.play().catch(() => {}); return; }   // entrée dans le clip suivant (début de transition)
+  updateTime();
   const box = $('tlwrap'); if (T * zoom > box.scrollLeft + box.clientWidth - 40) box.scrollLeft = T * zoom - 40;
 }
 function play() { if (!clips().length) return; if (T >= total() - 0.05) seek(0); playing = true; $('bplay').textContent = '⏸'; video.play().catch(() => {}); loop = setInterval(tick, 40); }
@@ -86,6 +100,8 @@ $('zoom').oninput = e => { zoom = +e.target.value; render(); };
 window.addEventListener('keydown', e => {
   if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
   if (e.code === 'Space') { e.preventDefault(); $('bplay').click(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return hist(e.shiftKey ? 'redo' : 'undo'); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); return hist('redo'); }
   if (e.key === 's') $('bsplit').click();
   if (e.key === 'Delete') $('bdel').click();
   if (e.key === 'ArrowLeft') { stop(); seek(T - (e.shiftKey ? 1 : 0.1)); }
@@ -106,11 +122,15 @@ $('bright').onclick = () => { const i = clips().findIndex(c => c.id === sel); if
 $('bapply').onclick = async () => {
   if (!sel) return say('Sélectionne un clip dans la frise.', 'err');
   // on lit TOUS les champs avant la 1re opération : chaque opération recharge le panneau et écraserait les autres saisies
-  const id = sel, c = clips().find(x => x.id === id), v = { in: +$('cin').value, out: +$('cout').value, speed: +$('cspeed').value, vol: +$('cvol').value };
+  const id = sel, c = clips().find(x => x.id === id), v = { in: +$('cin').value, out: +$('cout').value, speed: +$('cspeed').value, vol: +$('cvol').value, fin: +$('cfin').value, fout: +$('cfout').value };
   if (v.in !== c.in || v.out !== c.out) { if ((await op('trim', { id, in: v.in, out: v.out })) === undefined) return; }
   if (v.speed !== c.speed) { if ((await op('speed', { id, value: v.speed })) === undefined) return; }
-  if (v.vol !== c.volume) await op('volume', { id, value: v.vol });
+  if (v.vol !== c.volume) { if ((await op('volume', { id, value: v.vol })) === undefined) return; }
+  if (v.fin !== c.fade_in || v.fout !== c.fade_out) await op('fade', { id, in: v.fin, out: v.fout });
 };
+$('btrans').onclick = () => sel ? op('transition', { id: sel, type: $('ttype').value || 'none', duration: +$('tdur').value }) : say('Sélectionne un clip dans la frise.', 'err');
+const hist = async k => { stop(); const r = await api[k](); if (!r.ok) return say(r.error, 'err'); apply(r.state); seek(T); say(k === 'undo' ? 'Annulé.' : 'Rétabli.'); };
+$('bundo').onclick = () => hist('undo'); $('bredo').onclick = () => hist('redo');
 $('btext').onclick = async () => {
   const text = $('ttext').value.trim(); if (!text) return say('Écris le texte à afficher.', 'err');
   const start = $('tstart').value === '' ? T : +$('tstart').value, end = $('tend').value === '' ? Math.min(total(), start + 3) : +$('tend').value;
@@ -131,10 +151,10 @@ $('badd').onclick = async () => {
 };
 $('bexp').onclick = async () => {
   stop(); $('bexp').disabled = true; $('prog').style.display = 'inline-block'; $('prog').value = 0; say('Export en cours…');
-  const r = await api.exportVideo();
+  const r = await api.exportVideo($('bqual').value);
   $('bexp').disabled = false; $('prog').style.display = 'none';
   if (r.canceled) return say('Prêt.');
-  say(r.ok ? `Exporté : ${r.file} (${fmt(r.duration)} s, ${(r.size_bytes / 1048576).toFixed(1)} Mo)` : r.error, r.ok ? '' : 'err');
+  say(r.ok ? `Exporté (${r.quality}) : ${r.file} (${fmt(r.duration)} s, ${(r.size_bytes / 1048576).toFixed(1)} Mo)` : r.error, r.ok ? '' : 'err');
 };
 api.onProgress(f => { $('prog').value = f; });
 

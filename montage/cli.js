@@ -25,10 +25,14 @@ const HELP = `montage <commande> [--project montage.json]
   trim <id> [--in s] [--out s]                     garde [in,out] (secondes du fichier source)
   remove <id>      move <id> --to <position>
   speed <id> <0.25-8>      volume <id> <0-4>
+  transition <id> <type|none> [--duration 0.5]     fondu enchaîné etc. entre le clip PRÉCÉDENT et <id> (les 2 se chevauchent)
+  transitions                                      liste des types de transition
+  fade <id> [--in s] [--out s]                     fondu depuis / vers le noir (image + son) au début / à la fin du clip
+  undo      redo                                   annuler / rétablir (partagé avec la fenêtre)
   text "Texte" [--start s] [--end s] [--x expr] [--y expr] [--size 64] [--color white]
   untext <id>
   output [--size WxH] [--fps N]
-  render <sortie.mp4>                              exporte (mp4 H.264/AAC)
+  render <sortie.mp4> [--quality draft|standard|high]   exporte (mp4 H.264/AAC)
   snapshot --at 1.5[,3,...] [--out dossier]        image(s) de la timeline à ces instants
   sheet [--count 12] [--cols 4] [--out planche.jpg]  planche-contact de toute la timeline`;
 
@@ -38,14 +42,19 @@ const HELP = `montage <commande> [--project montage.json]
   const file = path.resolve(opt.project || 'montage.json');
   if (!cmd || cmd === 'help' || opt.help) { process.stdout.write(HELP + '\n'); process.exit(0); }
   try {
+    if (cmd === 'transitions') return reply({ ok: true, transitions: E.TRANSITIONS });
     if (cmd === 'probe') return reply({ ok: true, ...(await E.probe(pos[0])) });
     if (cmd === 'new') {
       const [w, h] = String(opt.size || '1920x1080').split('x').map(Number);
       if (!(w > 0 && h > 0)) throw new Error('--size attendu au format 1920x1080');
       const p = E.newProject(opt.name || 'Montage', [w, h], Number(opt.fps) || 30);
-      E.save(file, p); return reply({ ok: true, project: file, output: p.output });
+      E.save(file, p, { record: false }); E.resetHistory(file); return reply({ ok: true, project: file, output: p.output });
     }
     const p = E.load(file);
+    if (cmd === 'undo' || cmd === 'redo') {
+      const r = E[cmd](file), t = E.timeline(r.project);
+      return reply({ ok: true, [cmd]: 'fait', total_duration: t.total, clips: t.clips.length, can_undo: r.left_undo, can_redo: r.left_redo });
+    }
     const done = extra => { E.save(file, p); const t = E.timeline(p); reply({ ok: true, ...extra, total_duration: t.total, clips: t.clips.length }); };
     switch (cmd) {
       case 'info': return reply({ ok: true, project: file, name: p.name, output: p.output, ...E.timeline(p), texts: p.texts });
@@ -61,6 +70,11 @@ const HELP = `montage <commande> [--project montage.json]
       case 'move': E.moveClip(p, pos[0], opt.to); return done({ moved: pos[0] });
       case 'speed': E.setSpeed(p, pos[0], pos[1]); return done({ id: pos[0], speed: Number(pos[1]) });
       case 'volume': E.setVolume(p, pos[0], pos[1]); return done({ id: pos[0], volume: Number(pos[1]) });
+      case 'transition': E.setTransition(p, pos[0], { type: pos[1], duration: opt.duration }); {
+        const eff = E.timeline(p).clips.find(x => x.id === pos[0]).transition_in;
+        return done({ id: pos[0], transition: eff, ...(eff && eff.duration < eff.requested ? { warning: `durée réduite à ${eff.duration} s (clips trop courts)` } : {}) });
+      }
+      case 'fade': E.setFade(p, pos[0], { in: opt.in, out: opt.out }); return done({ id: pos[0] });
       case 'text': { const t = E.addText(p, { text: pos[0], start: opt.start, end: opt.end, x: opt.x, y: opt.y, size: opt.size, color: opt.color }); return done({ text: t }); }
       case 'untext': E.removeText(p, pos[0]); return done({ removed: pos[0] });
       case 'output': {
@@ -69,7 +83,7 @@ const HELP = `montage <commande> [--project montage.json]
       }
       case 'render': {
         if (!pos[0]) throw new Error('render <sortie.mp4>');
-        const r = await E.render(p, path.resolve(pos[0]), { onProgress: f => process.stderr.write(`\rrendu ${Math.round(f * 100)}%`) });
+        const r = await E.render(p, path.resolve(pos[0]), { quality: opt.quality || 'standard', onProgress: f => process.stderr.write(`\rrendu ${Math.round(f * 100)}%`) });
         process.stderr.write('\n'); return reply({ ok: true, ...r });
       }
       case 'snapshot': {

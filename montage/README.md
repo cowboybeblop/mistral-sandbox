@@ -15,7 +15,10 @@ npm start
 - **➕ Ajouter des vidéos** : tes enregistrements sont dans `Images\RobloxCapture` (le .webm est converti en mp4 propre).
 - Clique un clip dans la frise pour le sélectionner ; clique la règle pour placer la tête de lecture ; **Espace** = lecture.
 - **✂ Couper ici** (touche S), **🗑** (Suppr), **◀ ▶** pour réordonner, panneau de droite : début/fin, vitesse, volume, texte.
-- **⬇ Exporter MP4**.
+- **Transition d'entrée** (panneau de droite) : choisis le type et la durée ; elle relie le clip précédent au clip sélectionné. Les deux clips se chevauchent
+  dans la frise (zone hachurée). Dans l'aperçu c'est une coupe, **l'export fait le vrai fondu**. Fondus noir entrée/sortie par clip dans « Clip sélectionné ».
+- **↶ ↷** (Ctrl+Z / Ctrl+Y) : annuler / rétablir, y compris ce que Claude a fait.
+- **⬇ Exporter MP4** : Brouillon (rapide), Standard ou Haute qualité.
 - Flèches ←/→ : image par image (Maj = 1 s). L'aperçu du texte est approximatif ; l'export est fidèle.
 
 ## Pour Claude

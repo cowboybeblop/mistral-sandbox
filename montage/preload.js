@@ -5,7 +5,9 @@ contextBridge.exposeInMainWorld('api', {
   openProject: () => ipcRenderer.invoke('open'),
   add: () => ipcRenderer.invoke('add'),
   op: (name, args) => ipcRenderer.invoke('op', { name, args }),
-  exportVideo: () => ipcRenderer.invoke('export'),
+  exportVideo: q => ipcRenderer.invoke('export', q),
+  undo: () => ipcRenderer.invoke('undo'),
+  redo: () => ipcRenderer.invoke('redo'),
   openFolder: () => ipcRenderer.invoke('folder'),
   onChanged: cb => ipcRenderer.on('changed', (_e, s) => cb(s)),
   onProgress: cb => ipcRenderer.on('progress', (_e, f) => cb(f))

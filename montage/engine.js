@@ -53,25 +53,66 @@ function load(file) {
   const p = JSON.parse(fs.readFileSync(file, 'utf8'));
   if (!p || !Array.isArray(p.clips)) throw new Error('projet invalide : ' + file);
   p.texts = p.texts || []; p.nextId = p.nextId || 1;
+  for (const c of p.clips) { c.speed = c.speed || 1; c.volume = c.volume ?? 1; c.fadeIn = c.fadeIn || 0; c.fadeOut = c.fadeOut || 0; c.transition = c.transition || null; }   // anciens projets
   return p;
 }
-function save(file, p) {
-  fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true });
-  const tmp = file + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify(p, null, 2));
-  fs.renameSync(tmp, file);
+// Historique (annuler / rétablir) dans un fichier voisin : la fenêtre ET la CLI partagent donc le même Ctrl+Z.
+const HIST_MAX = 100;
+const histFile = f => path.resolve(f) + '.history.json';
+function readHist(f) { try { const h = JSON.parse(fs.readFileSync(histFile(f), 'utf8')); return { undo: h.undo || [], redo: h.redo || [] }; } catch { return { undo: [], redo: [] }; } }
+function writeHist(f, h) { fs.writeFileSync(histFile(f), JSON.stringify(h)); }
+function atomicWrite(file, text) { const tmp = file + '.tmp'; fs.writeFileSync(tmp, text); fs.renameSync(tmp, file); }
+function save(file, p, { record = true } = {}) {
+  const abs = path.resolve(file), text = JSON.stringify(p, null, 2);
+  fs.mkdirSync(path.dirname(abs), { recursive: true });
+  if (record && fs.existsSync(abs)) {
+    try {
+      const prev = fs.readFileSync(abs, 'utf8');
+      if (prev !== text) { const h = readHist(abs); h.undo.push(prev); while (h.undo.length > HIST_MAX) h.undo.shift(); h.redo = []; writeHist(abs, h); }
+    } catch {}
+  }
+  atomicWrite(abs, text);
+}
+function resetHistory(file) { try { fs.unlinkSync(histFile(file)); } catch {} }
+function undo(file) {
+  const abs = path.resolve(file), h = readHist(abs);
+  if (!h.undo.length) throw new Error('rien à annuler');
+  h.redo.push(fs.readFileSync(abs, 'utf8')); const prev = h.undo.pop();
+  atomicWrite(abs, prev); writeHist(abs, h); return { project: JSON.parse(prev), left_undo: h.undo.length, left_redo: h.redo.length };
+}
+function redo(file) {
+  const abs = path.resolve(file), h = readHist(abs);
+  if (!h.redo.length) throw new Error('rien à rétablir');
+  h.undo.push(fs.readFileSync(abs, 'utf8')); const nxt = h.redo.pop();
+  atomicWrite(abs, nxt); writeHist(abs, h); return { project: JSON.parse(nxt), left_undo: h.undo.length, left_redo: h.redo.length };
 }
 const newId = (p, prefix) => `${prefix}${p.nextId++}`;
 const clipDur = c => (c.out - c.in) / c.speed;
 const round3 = n => Math.round(n * 1000) / 1000;
 
+// Transitions : le clip i « fond » avec le précédent sur t_i secondes, les deux se chevauchent.
+// Les durées demandées sont réduites automatiquement si les clips sont trop courts (jamais d'erreur après un trim/split).
+const TRANSITIONS = ['fade', 'fadeblack', 'fadewhite', 'dissolve', 'wipeleft', 'wiperight', 'wipeup', 'wipedown', 'slideleft', 'slideright', 'slideup', 'slidedown',
+  'smoothleft', 'smoothright', 'circleopen', 'circleclose', 'radial', 'pixelize', 'zoomin', 'diagtl', 'hlslice', 'vertopen', 'horzopen', 'squeezeh', 'revealleft', 'coverleft'];
+function effTrans(p) {
+  const t = p.clips.map(() => 0);
+  for (let i = 1; i < p.clips.length; i++) {
+    const want = p.clips[i].transition ? p.clips[i].transition.duration : 0;
+    const v = Math.min(want, clipDur(p.clips[i - 1]) - t[i - 1] - 0.05, clipDur(p.clips[i]) - 0.05);
+    t[i] = v >= 0.05 ? round3(v) : 0;
+  }
+  return t;
+}
 function timeline(p) {
-  let t = 0;
+  const eff = effTrans(p); let end = 0;
   const clips = p.clips.map((c, i) => {
-    const d = clipDur(c), r = { index: i + 1, id: c.id, src: c.src, in: c.in, out: c.out, speed: c.speed, volume: c.volume, start: round3(t), end: round3(t + d), duration: round3(d) };
-    t += d; return r;
+    const d = clipDur(c), start = i === 0 ? 0 : end - eff[i];
+    end = start + d;
+    return { index: i + 1, id: c.id, src: c.src, in: c.in, out: c.out, speed: c.speed, volume: c.volume, fade_in: c.fadeIn, fade_out: c.fadeOut,
+      start: round3(start), end: round3(end), duration: round3(d),
+      transition_in: c.transition && i > 0 ? { type: c.transition.type, duration: eff[i], requested: c.transition.duration } : null };
   });
-  return { clips, total: round3(t) };
+  return { clips, total: round3(end) };
 }
 const findClip = (p, id) => { const c = p.clips.find(x => x.id === id); if (!c) throw new Error(`clip inconnu : ${id} (ids : ${p.clips.map(x => x.id).join(', ') || 'aucun'})`); return c; };
 const num = (v, name) => { const n = Number(v); if (!Number.isFinite(n)) throw new Error(`${name} doit être un nombre`); return n; };
@@ -95,7 +136,7 @@ async function addClip(p, projectFile, src, opts = {}) {
   const cin = opts.in != null ? num(opts.in, 'in') : 0;
   const cout = opts.out != null ? num(opts.out, 'out') : info.duration;
   if (cin < 0 || cout > info.duration + 0.01 || cout - cin < MIN_DUR) throw new Error(`in/out invalides (durée du fichier : ${info.duration} s)`);
-  const clip = { id: newId(p, 'c'), src: use, ...(origin ? { origin } : {}), srcDuration: info.duration, hasAudio: info.hasAudio, in: cin, out: Math.min(cout, info.duration), speed: 1, volume: 1 };
+  const clip = { id: newId(p, 'c'), src: use, ...(origin ? { origin } : {}), srcDuration: info.duration, hasAudio: info.hasAudio, in: cin, out: Math.min(cout, info.duration), speed: 1, volume: 1, fadeIn: 0, fadeOut: 0, transition: null };
   const at = opts.at != null ? Math.min(Math.max(1, Math.round(num(opts.at, 'at'))), p.clips.length + 1) - 1 : p.clips.length;
   p.clips.splice(at, 0, clip);
   return clip;
@@ -109,8 +150,8 @@ function split(p, at) {
   if (!c) throw new Error(`rien à couper à ${at} s (durée totale ${tl.total} s ; une coupe ne peut pas tomber au bord d'un clip)`);
   const clip = findClip(p, c.id);
   const srcT = round3(clip.in + (at - c.start) * clip.speed);
-  const second = { ...clip, id: newId(p, 'c'), in: srcT };
-  clip.out = srcT;
+  const second = { ...clip, id: newId(p, 'c'), in: srcT, transition: null, fadeIn: 0 };
+  clip.out = srcT; clip.fadeOut = 0;
   p.clips.splice(p.clips.indexOf(clip) + 1, 0, second);
   return { first: clip.id, second: second.id, at_source: srcT };
 }
@@ -127,6 +168,21 @@ function moveClip(p, id, to) {
 }
 function setSpeed(p, id, v) { v = num(v, 'speed'); if (v < 0.25 || v > 8) throw new Error('vitesse entre 0.25 et 8'); const c = findClip(p, id); c.speed = v; return c; }
 function setVolume(p, id, v) { v = num(v, 'volume'); if (v < 0 || v > 4) throw new Error('volume entre 0 (muet) et 4'); const c = findClip(p, id); c.volume = v; return c; }
+function setTransition(p, id, { type, duration }) {
+  const c = findClip(p, id);
+  if (!type || type === 'none') { c.transition = null; return c; }
+  if (p.clips.indexOf(c) === 0) throw new Error("le premier clip n'a pas de transition d'entrée : mets-la sur le clip suivant (elle relie le clip précédent à celui-ci)");
+  if (!TRANSITIONS.includes(type)) throw new Error(`transition inconnue : ${type} (disponibles : ${TRANSITIONS.join(', ')}, none)`);
+  const d = duration == null ? 0.5 : num(duration, 'duration');
+  if (d < 0.1 || d > 5) throw new Error('durée de transition entre 0.1 et 5 secondes');
+  c.transition = { type, duration: d }; return c;
+}
+function setFade(p, id, { in: fi, out: fo }) {
+  const c = findClip(p, id), a = fi != null ? num(fi, 'in') : c.fadeIn, b = fo != null ? num(fo, 'out') : c.fadeOut;
+  if (a < 0 || b < 0) throw new Error('un fondu ne peut pas être négatif');
+  if (a + b > clipDur(c) - 0.05) throw new Error(`fondus trop longs pour ce clip (${round3(clipDur(c))} s au total)`);
+  c.fadeIn = a; c.fadeOut = b; return c;
+}
 function setOutput(p, { width, height, fps }) {
   if (width != null) p.output.width = Math.max(16, Math.round(num(width, 'width') / 2) * 2);
   if (height != null) p.output.height = Math.max(16, Math.round(num(height, 'height') / 2) * 2);
@@ -246,49 +302,98 @@ async function textFilters(p, tmpFiles, { at = null } = {}) {
   });
 }
 
+// Filtres vidéo/audio d'UN clip (rognage, vitesse, cadrage, fondus). timeBase commun (AVTB) : indispensable pour xfade après un concat.
+function clipFilters(p, c, i, src = { v: `[${i}:v]`, a: `[${i}:a]` }, range = null) {
+  const { width: W, height: H, fps } = p.output, d = clipDur(c), r = range || { in: c.in, out: c.out };
+  const fv = [], fa = [];
+  if (c.fadeIn > 0) { fv.push(`fade=t=in:st=0:d=${c.fadeIn}`); fa.push(`afade=t=in:st=0:d=${c.fadeIn}`); }
+  if (c.fadeOut > 0) { fv.push(`fade=t=out:st=${round3(d - c.fadeOut)}:d=${c.fadeOut}`); fa.push(`afade=t=out:st=${round3(d - c.fadeOut)}:d=${c.fadeOut}`); }
+  const video = `${src.v}trim=start=${r.in}:end=${r.out},setpts=(PTS-STARTPTS)/${c.speed},fps=${fps},${fitFilter(W, H)},format=yuv420p,settb=AVTB${fv.length ? ',' + fv.join(',') : ''}[v${i}]`;
+  const audio = c.hasAudio
+    ? `${src.a}atrim=start=${r.in}:end=${r.out},asetpts=PTS-STARTPTS,${atempoChain(c.speed)},volume=${c.volume},aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo${fa.length ? ',' + fa.join(',') : ''}[a${i}]`
+    : `anullsrc=channel_layout=stereo:sample_rate=48000,atrim=duration=${round3(d)},asetpts=PTS-STARTPTS${fa.length ? ',' + fa.join(',') : ''}[a${i}]`;
+  return [video, audio];
+}
+
 async function buildGraph(p, tmpFiles) {
-  const { width: W, height: H, fps } = p.output, parts = [], labels = [];
-  p.clips.forEach((c, i) => {
-    const d = clipDur(c);
-    parts.push(`[${i}:v]trim=start=${c.in}:end=${c.out},setpts=(PTS-STARTPTS)/${c.speed},fps=${fps},${fitFilter(W, H)},format=yuv420p[v${i}]`);
-    if (c.hasAudio) parts.push(`[${i}:a]atrim=start=${c.in}:end=${c.out},asetpts=PTS-STARTPTS,${atempoChain(c.speed)},volume=${c.volume},aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo[a${i}]`);
-    else parts.push(`anullsrc=channel_layout=stereo:sample_rate=48000,atrim=duration=${round3(d)},asetpts=PTS-STARTPTS[a${i}]`);
-    labels.push(`[v${i}][a${i}]`);
-  });
+  const parts = [], eff = effTrans(p), n = p.clips.length;
+  p.clips.forEach((c, i) => parts.push(...clipFilters(p, c, i)));
+  const anyTrans = eff.some(t => t > 0);
+  if (anyTrans) {
+    const info = await ffInfo();
+    if (!info.filters.has('xfade') || !info.filters.has('acrossfade')) throw new Error("ce ffmpeg ne sait pas faire de transitions (xfade) : installe un ffmpeg complet et indique-le dans FFMPEG_PATH");
+  }
+  let accV = 'v0', accA = 'a0', len = clipDur(p.clips[0]);
+  if (!anyTrans) {       // aucune transition : un seul concat, comme avant
+    parts.push(`${p.clips.map((_, i) => `[v${i}][a${i}]`).join('')}concat=n=${n}:v=1:a=1[vc][ac]`); accV = 'vc'; accA = 'ac';
+  } else {
+    for (let i = 1; i < n; i++) {
+      const t = eff[i], d = clipDur(p.clips[i]);
+      if (t > 0) {
+        parts.push(`[${accV}][v${i}]xfade=transition=${p.clips[i].transition.type}:duration=${t}:offset=${round3(len - t)}[xv${i}]`);
+        parts.push(`[${accA}][a${i}]acrossfade=d=${t}[xa${i}]`);
+        len = len + d - t;
+      } else {
+        parts.push(`[${accV}][${accA}][v${i}][a${i}]concat=n=2:v=1:a=1[xv${i}][xa${i}]`); len += d;
+      }
+      accV = `xv${i}`; accA = `xa${i}`;
+    }
+  }
   const tf = await textFilters(p, tmpFiles);
-  parts.push(`${labels.join('')}concat=n=${p.clips.length}:v=1:a=1[vc][aout]`);
-  parts.push(tf.length ? `[vc]${tf.join(',')}[vout]` : `[vc]null[vout]`);
+  parts.push(`[${accA}]anull[aout]`);
+  parts.push(tf.length ? `[${accV}]${tf.join(',')}[vout]` : `[${accV}]null[vout]`);
   return parts.join(';\n');
 }
 
-async function render(p, out, { onProgress } = {}) {
+const QUALITY = {
+  draft:    { x264: ['-preset', 'ultrafast', '-crf', '28'], audio: '128k' },
+  standard: { x264: ['-preset', 'veryfast', '-crf', '20'], audio: '192k' },
+  high:     { x264: ['-preset', 'medium', '-crf', '16'], audio: '256k' }
+};
+
+async function render(p, out, { onProgress, quality = 'standard' } = {}) {
   if (!p.clips.length) throw new Error('timeline vide : ajoute au moins un clip');
+  if (!QUALITY[quality]) throw new Error(`qualité inconnue : ${quality} (draft, standard, high)`);
   for (const c of p.clips) if (!fs.existsSync(c.src)) throw new Error('fichier source introuvable : ' + c.src);
-  const total = timeline(p).total, tmp = [];
+  const total = timeline(p).total, tmp = [], q = QUALITY[quality];
   try {
     const gf = path.join(os.tmpdir(), `montage-${process.pid}-${Date.now()}.filter`); tmp.push(gf);
     fs.writeFileSync(gf, await buildGraph(p, tmp));
     fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
     const info = await ffInfo();    // ffmpeg >= 7 : -filter_complex_script est abandonné au profit de -/filter_complex
     const args = ['-y', '-hide_banner', ...p.clips.flatMap(c => ['-i', c.src]), info.major >= 7 ? '-/filter_complex' : '-filter_complex_script', gf, '-map', '[vout]', '-map', '[aout]',
-      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out];
+      '-c:v', 'libx264', ...q.x264, '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', q.audio, '-movflags', '+faststart', out];
     await run(args, { onStderr: s => { const m = [...s.matchAll(/time=([\d:.]+)/g)].pop(); if (m && onProgress && total) onProgress(Math.min(1, hms(m[1]) / total)); } });
     onProgress && onProgress(1);
-    return { file: path.resolve(out), duration: total, size_bytes: fs.statSync(out).size };
+    return { file: path.resolve(out), duration: total, size_bytes: fs.statSync(out).size, quality };
   } finally { tmp.forEach(f => { try { fs.unlinkSync(f); } catch {} }); }
 }
 
 // Image de la timeline à l'instant t (sans rendre toute la vidéo) : c'est ce que Claude « regarde ».
 // Le texte est posé à la taille réelle de la sortie PUIS réduit : l'aperçu est fidèle à la vidéo finale.
+// Pendant une transition, l'image est le VRAI mélange (même xfade que l'export), pas une approximation.
 async function snapshot(p, t, out, { width = 960 } = {}) {
   const tl = timeline(p);
   if (!tl.clips.length) throw new Error('timeline vide');
   t = Math.min(Math.max(0, num(t, 'at')), Math.max(0, tl.total - 0.04));
-  const c = tl.clips.find(x => t >= x.start && t < x.end) || tl.clips[tl.clips.length - 1];
-  const clip = findClip(p, c.id), srcT = clip.in + (t - c.start) * clip.speed, tmp = [];
+  const inside = tl.clips.filter(x => t >= x.start && t < x.end);
+  const tmp = [];
   try {
-    const vf = [fitFilter(p.output.width, p.output.height), ...(await textFilters(p, tmp, { at: t })), `scale=${width}:-2`].join(',');
     fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
+    const tail = [...(await textFilters(p, tmp, { at: t })), `scale=${width}:-2`].join(',');
+    if (inside.length >= 2) {                       // zone de transition : A (qui sort) + B (qui entre)
+      const B = inside[inside.length - 1], A = inside[inside.length - 2], cb = findClip(p, B.id), ca = findClip(p, A.id), tt = B.transition_in;
+      const d = tt.duration, offset = t - B.start;
+      const segA = { in: round3(ca.out - d * ca.speed), out: ca.out }, segB = { in: cb.in, out: round3(cb.in + d * cb.speed) };
+      const fa = clipFilters(p, { ...ca, fadeIn: 0, fadeOut: 0 }, 0, { v: '[0:v]', a: '[0:a]' }, { in: 0, out: round3(d * ca.speed) })[0];
+      const fb = clipFilters(p, { ...cb, fadeIn: 0, fadeOut: 0 }, 1, { v: '[1:v]', a: '[1:a]' }, { in: 0, out: round3(d * cb.speed) })[0];
+      const fg = `${fa};${fb};[v0][v1]xfade=transition=${tt.type}:duration=${d}:offset=0[x];[x]${tail}[o]`;
+      await run(['-y', '-hide_banner', '-ss', String(segA.in), '-t', String(round3(d * ca.speed)), '-i', ca.src, '-ss', String(segB.in), '-t', String(round3(d * cb.speed)), '-i', cb.src,
+        '-filter_complex', fg, '-map', '[o]', '-ss', String(round3(offset)), '-frames:v', '1', '-q:v', '3', out]);
+      return { file: path.resolve(out), at: round3(t), clip: `${A.id}+${B.id}`, transition: tt.type };
+    }
+    const c = inside[0] || tl.clips[tl.clips.length - 1], clip = findClip(p, c.id), srcT = clip.in + (t - c.start) * clip.speed;
+    const vf = [fitFilter(p.output.width, p.output.height), tail].join(',');
     await run(['-y', '-hide_banner', '-ss', String(srcT), '-i', clip.src, '-frames:v', '1', '-vf', vf, '-q:v', '3', out]);
     return { file: path.resolve(out), at: round3(t), clip: c.id };
   } finally { tmp.forEach(f => { try { fs.unlinkSync(f); } catch {} }); }
@@ -313,4 +418,4 @@ async function sheet(p, out, { count = 12, cols = 4, width = 480 } = {}) {
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 }
 
-module.exports = { ffInfo, probe, newProject, load, save, timeline, addClip, split, trim, removeClip, moveClip, setSpeed, setVolume, setOutput, addText, removeText, render, snapshot, sheet, ffmpegPath, findFont, clipDur };
+module.exports = { ffInfo, probe, newProject, load, save, undo, redo, resetHistory, TRANSITIONS, QUALITY, effTrans, setTransition, setFade, timeline, addClip, split, trim, removeClip, moveClip, setSpeed, setVolume, setOutput, addText, removeText, render, snapshot, sheet, ffmpegPath, findFont, clipDur };
