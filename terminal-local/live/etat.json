@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 657,
+ "passages": 658,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -158,7 +158,7 @@
     "TRUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "FILUSDT": {
      "depuis": 1797177600,
@@ -193,7 +193,7 @@
     "ASTERUSDT": {
      "depuis": 1797235200,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "TIAUSDT": {
      "depuis": 1797264000,
@@ -293,7 +293,7 @@
     "EGLDUSDT": {
      "depuis": 1797508800,
      "jusqua": null,
-     "rang": 27
+     "rang": 29
     },
     "FLOKIUSDT": {
      "depuis": 1797580800,
@@ -525,7 +525,7 @@
     "TRUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "FILUSDT": {
      "depuis": 1797184800,
@@ -560,7 +560,7 @@
     "ASTERUSDT": {
      "depuis": 1797242400,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "TIAUSDT": {
      "depuis": 1797264000,
@@ -660,7 +660,7 @@
     "EGLDUSDT": {
      "depuis": 1797512400,
      "jusqua": null,
-     "rang": 27
+     "rang": 29
     },
     "FLOKIUSDT": {
      "depuis": 1797580800,
@@ -725,8 +725,8 @@
      "frais": true
     }
    ],
-   "capital": 9973.345233029782,
-   "wallet_saver": 5.12017947068211,
+   "capital": 9985.394149375836,
+   "wallet_saver": 6.325071105287289,
    "regles": {
     "sig": "[260,2.9,160,2,null,true,null,true,100,2,false,null,\"haussier:{\\\"pas_de_vente\\\":true,\\\"risque_achats_x\\\":1.5}\"]",
     "depuis": 1797336348
@@ -886,7 +886,7 @@
     "TRUMPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "KAIAUSDT": {
      "depuis": 1797208200,
@@ -916,7 +916,7 @@
     "ASTERUSDT": {
      "depuis": 1797242400,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "TIAUSDT": {
      "depuis": 1797264000,
@@ -1016,7 +1016,7 @@
     "EGLDUSDT": {
      "depuis": 1797514200,
      "jusqua": null,
-     "rang": 27
+     "rang": 29
     },
     "FLOKIUSDT": {
      "depuis": 1797582600,
@@ -1321,8 +1321,8 @@
      "frais": false
     }
    ],
-   "capital": 10023.595830423792,
-   "wallet_saver": 25.82049920323445,
+   "capital": 10022.91386194892,
+   "wallet_saver": 25.75230235574741,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1565,7 +1565,7 @@
     "TRUMPUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "XPLUSDT": {
      "depuis": 1797246000,
@@ -1635,7 +1635,7 @@
     "ASTERUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "KAIAUSDT": {
      "depuis": 1797246000,
@@ -1755,7 +1755,7 @@
     "EGLDUSDT": {
      "depuis": 1797512400,
      "jusqua": null,
-     "rang": 27
+     "rang": 29
     },
     "FILUSDT": {
      "depuis": 1797526800,
@@ -1985,7 +1985,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797828495,
+ "dernier": 1797829398,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
