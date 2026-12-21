@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 646,
+ "passages": 647,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -118,7 +118,7 @@
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -248,7 +248,7 @@
     "HBARUSDT": {
      "depuis": 1797393600,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "币安人生USDT": {
      "depuis": 1797393600,
@@ -480,7 +480,7 @@
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -610,7 +610,7 @@
     "HBARUSDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "币安人生USDT": {
      "depuis": 1797400800,
@@ -715,8 +715,8 @@
      "frais": true
     }
    ],
-   "capital": 9974.098290301412,
-   "wallet_saver": 5.195485197844921,
+   "capital": 9977.110519387925,
+   "wallet_saver": 5.496708106496233,
    "regles": {
     "sig": "[260,2.9,160,2,null,true,null,true,100,2,false,null,\"haussier:{\\\"pas_de_vente\\\":true,\\\"risque_achats_x\\\":1.5}\"]",
     "depuis": 1797336348
@@ -846,7 +846,7 @@
     "LINKUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "PUMPUSDT": {
      "depuis": 1797203700,
@@ -961,7 +961,7 @@
     "HBARUSDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "币安人生USDT": {
      "depuis": 1797402600,
@@ -1595,7 +1595,7 @@
     "LINKUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "AVAXUSDT": {
      "depuis": 1797246000,
@@ -1690,7 +1690,7 @@
     "HBARUSDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "币安人生USDT": {
      "depuis": 1797400800,
@@ -1965,7 +1965,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797817700,
+ "dernier": 1797818599,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
