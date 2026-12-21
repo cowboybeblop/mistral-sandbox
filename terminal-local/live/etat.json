@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 676,
+ "passages": 677,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -93,7 +93,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 27
+     "rang": 24
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -113,7 +113,7 @@
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "LINKUSDT": {
      "depuis": 1797177600,
@@ -333,7 +333,7 @@
     "LUNAUSDT": {
      "depuis": 1797796800,
      "jusqua": null,
-     "rang": 24
+     "rang": 26
     },
     "PHAUSDT": {
      "depuis": 1797825600,
@@ -465,7 +465,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 27
+     "rang": 24
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -485,7 +485,7 @@
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "LINKUSDT": {
      "depuis": 1797177600,
@@ -705,7 +705,7 @@
     "LUNAUSDT": {
      "depuis": 1797800400,
      "jusqua": null,
-     "rang": 24
+     "rang": 26
     },
     "PHAUSDT": {
      "depuis": 1797825600,
@@ -846,7 +846,7 @@
     "AAVEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 27
+     "rang": 24
     },
     "TAOUSDT": {
      "depuis": 1797203700,
@@ -871,7 +871,7 @@
     "PUMPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "AVAXUSDT": {
      "depuis": 1797203700,
@@ -1066,7 +1066,7 @@
     "LUNAUSDT": {
      "depuis": 1797801300,
      "jusqua": null,
-     "rang": 24
+     "rang": 26
     },
     "PHAUSDT": {
      "depuis": 1797828300,
@@ -1336,8 +1336,8 @@
      "frais": false
     }
    ],
-   "capital": 10022.551743685486,
-   "wallet_saver": 27.270291437504863,
+   "capital": 10018.860561719493,
+   "wallet_saver": 27.406685132478938,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1638,7 +1638,7 @@
     "PUMPUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "MIRAUSDT": {
      "depuis": 1797246000,
@@ -1648,7 +1648,7 @@
     "AAVEUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 27
+     "rang": 24
     },
     "ASTERUSDT": {
      "depuis": 1797246000,
@@ -1818,7 +1818,7 @@
     "LUNAUSDT": {
      "depuis": 1797800400,
      "jusqua": null,
-     "rang": 24
+     "rang": 26
     },
     "PHAUSDT": {
      "depuis": 1797825600,
@@ -2136,7 +2136,7 @@
    }
   }
  },
- "dernier": 1797845608,
+ "dernier": 1797846500,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
