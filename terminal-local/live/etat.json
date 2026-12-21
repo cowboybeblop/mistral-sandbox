@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 645,
+ "passages": 646,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -28,7 +28,7 @@
     "HYPEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "XRPUSDT": {
      "depuis": 1797177600,
@@ -188,7 +188,7 @@
     "ONDOUSDT": {
      "depuis": 1797235200,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "ASTERUSDT": {
      "depuis": 1797235200,
@@ -390,7 +390,7 @@
     "HYPEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "XRPUSDT": {
      "depuis": 1797177600,
@@ -550,7 +550,7 @@
     "ONDOUSDT": {
      "depuis": 1797238800,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "ASTERUSDT": {
      "depuis": 1797242400,
@@ -756,7 +756,7 @@
     "HYPEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "BNBUSDT": {
      "depuis": 1797203700,
@@ -901,7 +901,7 @@
     "ONDOUSDT": {
      "depuis": 1797239700,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "ASTERUSDT": {
      "depuis": 1797242400,
@@ -1306,8 +1306,8 @@
      "frais": false
     }
    ],
-   "capital": 10034.28000319676,
-   "wallet_saver": 26.88891648053136,
+   "capital": 10036.27517016684,
+   "wallet_saver": 27.088433177539436,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1510,7 +1510,7 @@
     "HYPEUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "DOGEUSDT": {
      "depuis": 1797246000,
@@ -1640,7 +1640,7 @@
     "ONDOUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "FETUSDT": {
      "depuis": 1797267600,
@@ -1965,7 +1965,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797816802,
+ "dernier": 1797817700,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
