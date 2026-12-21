@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 717,
+ "passages": 718,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -158,7 +158,7 @@
     "TRUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     },
     "FILUSDT": {
      "depuis": 1797177600,
@@ -263,7 +263,7 @@
     "PNUTUSDT": {
      "depuis": 1797408000,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -278,7 +278,7 @@
     "BCHUSDT": {
      "depuis": 1797422400,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "SENTUSDT": {
      "depuis": 1797465600,
@@ -338,7 +338,7 @@
     "PHAUSDT": {
      "depuis": 1797825600,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "ZKUSDT": {
      "depuis": 1797840000,
@@ -358,7 +358,7 @@
     "KATUSDT": {
      "depuis": 1797868800,
      "jusqua": null,
-     "rang": 24
+     "rang": 22
     }
    },
    "journal": [
@@ -378,8 +378,8 @@
      "frais": true
     }
    ],
-   "capital": 9896.572158933064,
-   "wallet_saver": 3.3070900218864767,
+   "capital": 9885.197417558187,
+   "wallet_saver": 2.8989962354436014,
    "regles": {
     "sig": "[65,2.9,40,0.5,null,true,null,true,25,0,false,null]",
     "depuis": 1797177600
@@ -545,7 +545,7 @@
     "TRUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     },
     "FILUSDT": {
      "depuis": 1797184800,
@@ -650,7 +650,7 @@
     "PNUTUSDT": {
      "depuis": 1797408000,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -665,7 +665,7 @@
     "BCHUSDT": {
      "depuis": 1797433200,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "SENTUSDT": {
      "depuis": 1797472800,
@@ -725,7 +725,7 @@
     "PHAUSDT": {
      "depuis": 1797825600,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "ZKUSDT": {
      "depuis": 1797843600,
@@ -745,7 +745,7 @@
     "KATUSDT": {
      "depuis": 1797868800,
      "jusqua": null,
-     "rang": 24
+     "rang": 22
     }
    },
    "journal": [
@@ -765,8 +765,8 @@
      "frais": true
     }
    ],
-   "capital": 9931.92708309023,
-   "wallet_saver": 0.9783644767267197,
+   "capital": 9928.161796732089,
+   "wallet_saver": 0.6018358409125966,
    "regles": {
     "sig": "[260,2.9,160,2,null,true,null,true,100,2,false,null,\"haussier:{\\\"pas_de_vente\\\":true,\\\"risque_achats_x\\\":1.5}\"]",
     "depuis": 1797336348
@@ -926,7 +926,7 @@
     "TRUMPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     },
     "KAIAUSDT": {
      "depuis": 1797208200,
@@ -1026,7 +1026,7 @@
     "PNUTUSDT": {
      "depuis": 1797408900,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -1041,7 +1041,7 @@
     "BCHUSDT": {
      "depuis": 1797433200,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "SENTUSDT": {
      "depuis": 1797472800,
@@ -1101,7 +1101,7 @@
     "PHAUSDT": {
      "depuis": 1797828300,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "ZKUSDT": {
      "depuis": 1797843600,
@@ -1121,7 +1121,7 @@
     "KATUSDT": {
      "depuis": 1797868800,
      "jusqua": null,
-     "rang": 24
+     "rang": 22
     }
    },
    "journal": [
@@ -1396,8 +1396,8 @@
      "frais": false
     }
    ],
-   "capital": 10148.596729750954,
-   "wallet_saver": 38.32058913595101,
+   "capital": 10151.269129234439,
+   "wallet_saver": 38.58782908429956,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1642,7 +1642,7 @@
     "TRUMPUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     },
     "XPLUSDT": {
      "depuis": 1797246000,
@@ -1797,7 +1797,7 @@
     "PNUTUSDT": {
      "depuis": 1797408000,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -1812,7 +1812,7 @@
     "BCHUSDT": {
      "depuis": 1797433200,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "SENTUSDT": {
      "depuis": 1797472800,
@@ -1882,7 +1882,7 @@
     "PHAUSDT": {
      "depuis": 1797825600,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "ZKUSDT": {
      "depuis": 1797843600,
@@ -1902,7 +1902,7 @@
     "KATUSDT": {
      "depuis": 1797868800,
      "jusqua": null,
-     "rang": 24
+     "rang": 22
     }
    },
    "journal": [
@@ -2073,8 +2073,8 @@
      "frais": true
     }
    ],
-   "capital": 10644.678942160801,
-   "wallet_saver": 71.11850845914415,
+   "capital": 10639.670124670534,
+   "wallet_saver": 70.9570621800304,
    "regles": {
     "sig": "[65,2.9,40,0.5,null,true,0,true,25,0,false,null,\"filtre_btc:moyenne\"]",
     "depuis": 1797320994
@@ -2239,7 +2239,7 @@
    }
   }
  },
- "dernier": 1797882509,
+ "dernier": 1797883413,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
