@@ -1,0 +1,13 @@
+{
+  "name": "montage-claude",
+  "version": "1.0.0",
+  "description": "Logiciel de montage vidéo simple, pilotable par Claude (CLI JSON) et par l'utilisateur (fenêtre)",
+  "main": "main.js",
+  "bin": { "montage": "cli.js" },
+  "scripts": {
+    "start": "electron .",
+    "test": "node tests/montage.test.js"
+  },
+  "dependencies": { "ffmpeg-static": "^5.2.0" },
+  "devDependencies": { "electron": "^33.0.0" }
+}
