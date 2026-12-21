@@ -48,7 +48,12 @@ exporté sous le nom `ArmureAnimations`). Seules les pièces à moins de `Armure
 
 ## Vérifier
 
+- `node scripts/verifier.js armure.js` : signale les pièces animées dont le pivot n'est pas déclaré sur leur os (elles
+  resteraient immobiles dans le jeu), `~f` sur des objets de plusieurs pièces, et un budget d'effets dépassé.
 - `node scripts/controler.js armure.js <durée>` : prendre comme durée la période la plus longue (2π/f).
-- L'aperçu et le module calculent les mêmes positions. Pour le prouver, poser l'armure dans Lune, simuler une image
-  à un instant fixé (`os.clock` remplacé), composer les C0 des soudures jusqu'à l'os, puis comparer avec
-  `scene(A, t)` (voir `scripts/tester.luau` pour l'environnement simulé).
+- L'aperçu et le module calculent les mêmes positions. Pour le prouver :
+  `lune run scripts/tester.luau Armures.rbxmx Armures.attendus.json positions.json`, puis
+  `node scripts/equivalence.js armures.json positions.json`. Le premier pose chaque armure avec le vrai module, sur un
+  mannequin aux proportions exactes, et l'anime à l'instant T. Le second compare pièce par pièce avec `scene(A, T)`. Un
+  écart de plus de 0.01 stud signale un mouvement mal traduit : un préréglage ajouté d'un seul côté, un module modifié
+  ou un pivot mal déclaré.

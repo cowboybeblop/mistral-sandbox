@@ -107,6 +107,15 @@ de groupes distincts (`AD`, `AG`).
   segment, chacune enfant de la précédente, et renvoie un jeton `~j` par segment. Poser ensuite chaque segment avec
   `A.effets(jetons[k])`. Les axes alternent par défaut : la vague passe dans les trois dimensions. Pour une queue au
   sol, forcer `axe: () => [0, 1, 0]`.
+- `parAngles(base, az, el, longueurs, s = 1)` : ossature par angles. Chaque segment a un azimut (0 = vers l'arrière
+  +Z, 90 = vers le côté, multiplié par `s`) et une élévation (0 = horizontal, 90 = vers le haut). `az` est un nombre ou
+  une liste. C'est la manière fiable d'obtenir une queue en S ou un arc de cobra (valeurs dans `recettes.md`).
+- `plume(A, nom, base, dir, L, w, style, { dos, ep, courbe, pointe, rachis, bord, trainee, lumiere })` : plume (vexille,
+  pointe, rachis dessus et dessous). Avec `courbe` (en degrés), elle est en deux tronçons. `trainee` pose un `~w` sur
+  une seule petite boule au bout.
+- `meches(A, nom, points, jetons, rayons, { n, style(k, j), noyau, sautPremier, epais })` : revêtement en tuiles d'une
+  chaîne (queue, crinière). Un noyau caché, puis des couronnes de mèches décalées d'un demi-pas, couchées vers le bout.
+  Exemple complet : `assets/exemples/armure_organique.js`.
 
 Exemple d'aile (os en trois segments, déjà dans `assets/exemples/armure_complexe.js`) :
 ```js

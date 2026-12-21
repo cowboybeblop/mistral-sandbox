@@ -21,21 +21,27 @@ n'en a parlé.
 | `scripts/kit.js` | la bibliothèque : classe `Armure`, os R15, repères, formes paramétriques (coques, tubes, arcs, polylignes), symétrie, effets, pivots, articulations |
 | `scripts/communs.js` | pièces toutes faites : torse (plastron, dossière), membres, gantelets, solerets, dômes, pointes, lames, engrenages, styles de couleur |
 | `scripts/formes.js` | formes organiques : repères orientés, rameaux (branches), spectres, cercles |
-| `scripts/chaines.js` | chaînes articulées (ailes, queues, cous, bras) |
+| `scripts/chaines.js` | ossatures et revêtements : chaînes articulées, courbes par angles, plumes, mèches en tuiles (ailes, queues, cous) |
+| `scripts/verifier.js` | relecture avant export : pivots manquants, formes que Roblox déforme, Neon éblouissant, sol réfléchissant, budget |
 | `scripts/apercu.js`, `render.js` | scène d'aperçu à l'instant t (mouvements, particules simulées, lumières) et rendu Three.js dans Chromium |
-| `scripts/apercu_planche.js`, `animer.js` | planche 4 vues (PNG) et animation (MP4/GIF) |
+| `scripts/apercu_planche.js`, `animer.js`, `planche_progression.js` | planche 4 vues (PNG), animation (MP4/GIF), tous les niveaux côte à côte |
+| `scripts/mesure_image.py` | mesures d'une planche : part brûlée, part noire, contraste |
 | `scripts/controler.js` | contrôle sur un cycle d'animation : pièces qui entrent dans le corps, passage sous le sol, budget |
 | `scripts/exporter.js` | export `.rbxmx` (gabarits + module + LocalScript d'animation) et fichier d'attendus pour les tests |
 | `scripts/ArmurePose.luau` | le module du jeu : `poser`, `retirer`, `demarrerAnimations` |
-| `scripts/tester.luau`, `binaire.luau` | test du vrai module avec Lune, conversion en `.rbxm` binaire |
+| `scripts/tester.luau`, `equivalence.js`, `binaire.luau` | test du vrai module avec Lune, preuve que le jeu et l'aperçu calculent les mêmes positions, conversion en `.rbxm` |
+| `scripts/place_test.luau`, `scripts/place/` | place de test `.rbxl` prête à jouer : vitrine, menu d'essayage par niveau, ambiances |
 | `scripts/progression.js` | découpage facultatif en niveaux 1 à 5 |
-| `assets/exemples/` | une armure simple, une armure ailée animée, un `armures.json` d'export |
+| `assets/exemples/` | une armure simple, une armure ailée animée, une armure à queues (formes organiques), un `armures.json` |
 
 Les références, à lire au moment où l'on en a besoin :
+- `references/recettes.md` : **à lire avant tout grand élément** (ailes, queues, cous, colosses, trombes, auréoles,
+  branches, spectres, capes, cercles au sol), avec les valeurs qui ont marché et ce qui a échoué ;
+- `references/boucle-qualite.md` : comment regarder une planche, les repères chiffrés, symptôme → cause → correction ;
 - `references/kit-api.md` : toutes les fonctions de construction, avec leurs repères et leurs pièges ;
 - `references/effets.md` : les effets écrits dans le nom des pièces et les règles pour que l'animation reste juste ;
 - `references/style.md` : ce qui rend une armure convaincante, et les différences entre l'aperçu et Studio ;
-- `references/pipeline.md` : installation, commandes, insertion dans Studio, tests ;
+- `references/pipeline.md` : installation, commandes, insertion dans Studio, place de test ;
 - `references/niveaux.md` : les façons (facultatives) de donner des niveaux à une armure.
 
 ## Démarche
@@ -50,28 +56,45 @@ Les références, à lire au moment où l'on en a besoin :
 2. **Préparer l'outillage** (une fois par session) : voir `references/pipeline.md`. Il faut Node avec `three@0.160`,
    Playwright avec Chromium, et pour les tests Lune (compilable avec `cargo install lune`).
 
-3. **Écrire l'armure** dans un fichier `armure_<nom>.js` qui exporte `construire()` et renvoie `{ A }`. Partir d'un
-   exemple de `assets/exemples/`, garder les `require` vers les scripts du skill. Structure conseillée :
+3. **Écrire l'armure** dans un fichier `armure_<nom>.js` qui exporte `construire()` et renvoie `{ A }`. Partir de
+   l'exemple le plus proche dans `assets/exemples/`, et garder les `require` vers les scripts du skill. Structure
+   conseillée :
    - une palette `P` et des styles (`C.styles(P)` plus des styles propres) ;
    - `C.sousCouche` pour qu'on ne voie jamais le corps par les jours entre les plaques ;
    - le torse (`C.torse`), puis un côté des membres et des épaulières, puis `A.miroir(debut, true)` ;
-   - les grands éléments (ailes, cape, queues…) et les effets, en dernier.
+   - les grands éléments, d'après `references/recettes.md` : **une ossature d'abord** (chaîne articulée, courbe par
+     angles), **puis le revêtement** (plumes, mèches, écailles en tuiles) ;
+   - les effets, en dernier, sur des pièces dédiées.
 
-4. **Regarder** : `node scripts/apercu_planche.js armure.js apercu.png [t] [zoom]`, puis lire l'image. Corriger ce qui
-   se lit mal et recommencer : c'est cette boucle qui fait la qualité. En général il faut deux à cinq tours ; noter à
-   chaque tour ce qui ne va pas (silhouette, contraste, éblouissement, proportions).
+4. **Regarder et corriger** en suivant `references/boucle-qualite.md` :
+   - `node scripts/verifier.js armure.js` : aucune `[ERREUR]` ;
+   - `node scripts/apercu_planche.js armure.js apercu.png [t] [zoom]`, puis lire l'image et nommer ce qui ne va pas :
+     silhouette, lisibilité, proportions, puis matière et lumière, puis détails ;
+   - `python3 scripts/mesure_image.py apercu.png` pour comparer deux versions (éblouissement, zones noires,
+     contraste).
+   Il faut en général deux à cinq tours. Corriger le plus gros d'abord.
 
 5. **Contrôler** les armures animées : `node scripts/controler.js armure.js [durée du cycle]`. On vise 0 % de pièces
-   animées dans le corps, et un point le plus bas supérieur ou égal à 0.
+   animées dans le corps, et un point le plus bas supérieur ou égal à -0.05. Si des niveaux sont demandés :
+   `node scripts/planche_progression.js armure.js progression.png [cinquiemes]`.
 
-6. **Exporter et tester** : écrire un `armures.json`, lancer `node scripts/exporter.js armures.json`, puis
-   `lune run scripts/tester.luau Armures.rbxmx Armures.attendus.json`. Le test exécute le vrai module sur un mannequin
-   aux proportions modifiées : nombre de pièces par niveau, soudures, effets, une image d'animation, retrait. Finir par
-   `lune run scripts/binaire.luau Armures.rbxmx Armures.rbxm` pour un fichier léger.
+6. **Exporter et tester** :
+   - écrire un `armures.json`, puis lancer `node scripts/exporter.js armures.json`. L'exporteur relit chaque armure ;
+   - `lune run scripts/tester.luau Armures.rbxmx Armures.attendus.json positions.json`. Ce test exécute le vrai module
+     sur un mannequin aux proportions modifiées : nombre de pièces par niveau, soudures, effets, une image
+     d'animation, retrait ;
+   - `node scripts/equivalence.js armures.json positions.json`. Il prouve que le jeu place chaque pièce comme
+     l'aperçu, mouvements compris ;
+   - `lune run scripts/binaire.luau Armures.rbxmx Armures.rbxm` pour un fichier léger ;
+   - si l'utilisateur veut essayer sans rien installer à la main, construire une place de test avec
+     `lune run place_test.luau ../Armures.rbxm ../VitrineArmures.rbxl` depuis `scripts/`.
 
-7. **Livrer** : le `.rbxm`, l'aperçu (et l'animation s'il y a du mouvement), et trois lignes pour l'installer
-   (`references/pipeline.md`). Dire clairement ce qui a été vérifié (tests Lune, contrôle) et ce qui ne peut l'être
-   sans Studio (rendu exact du Glass, du ForceField et du Neon, fluidité sur la machine du joueur).
+7. **Livrer** :
+   - le `.rbxm`, et la place de test s'il y en a une ;
+   - l'aperçu, et l'animation s'il y a du mouvement ;
+   - trois lignes pour l'installer (`references/pipeline.md`).
+   Dire, avec les chiffres, ce qui a été vérifié : tests Lune, écart d'équivalence, contrôle du cycle. Dire aussi ce
+   qui ne peut l'être sans Studio : rendu exact du Glass, du ForceField et du Neon, fluidité sur la machine du joueur.
 
 ## Échelle : de l'armure simple au colosse
 
@@ -98,4 +121,8 @@ vingt joueurs ainsi équipés, si.
 - Matériaux qui trompent dans Studio : Fabric (sombre et granuleux, exporté en SmoothPlastic), grandes surfaces Neon
   (éblouissent), Glass ou plastique lisse en grandes plaques au sol (reflet blanc). Détails dans `references/style.md`.
 - Pour une forme organique (plume, fourrure, écaille), poser des **lames qui se chevauchent comme des tuiles** le long
-  d'une ossature, plutôt que d'empiler des boules ou des cylindres.
+  d'une ossature (`plume`, `meches`), plutôt que d'empiler des boules (chenille) ou des cylindres (foret).
+- Les grands éléments ont besoin d'une **courbe** : élévation qui monte puis retombe, azimut qui tourne. Des éléments
+  droits et rayonnants font « araignée ». `parAngles` donne ces courbes sans calcul.
+- Un effet (`~p`, `~l`, `~w`) se pose sur **une seule petite pièce**, et `~f` sur un objet d'une seule pièce (sinon
+  `~h`). `verifier.js` le rappelle.

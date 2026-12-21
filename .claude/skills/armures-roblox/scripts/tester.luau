@@ -1,6 +1,8 @@
 -- tester.luau (Lune) : exécute le VRAI module ArmurePose sur un mannequin, pour chaque gabarit et chaque niveau, et compare
 -- aux nombres calculés par exporter.js. Aucun Studio nécessaire.
---   lune run tester.luau <Armures.rbxmx ou .rbxm> <Armures.attendus.json>
+--   lune run tester.luau <Armures.rbxmx ou .rbxm> <Armures.attendus.json> [positions.json]
+-- Avec un troisième argument, écrit aussi la position de chaque pièce, posée par le module sur un mannequin aux
+-- proportions exactes et animée à l'instant T, pour la comparer à l'aperçu : node equivalence.js armures.json positions.json
 local fs = require("@lune/fs")
 local roblox = require("@lune/roblox")
 local serde = require("@lune/serde")
@@ -109,6 +111,51 @@ for _, g in dossier:GetChildren() do
 		if p:IsA("BasePart") and p.Transparency ~= 0 then echec(g.Name, "retrait : os encore caché", p.Name) break end
 	end
 	m:Destroy()
+end
+-- positions monde à l'instant T (repère : centre de UpperTorso), pour equivalence.js
+if process.args[3] then
+	local sortie = { t = T }
+	for _, g in dossier:GetChildren() do
+		if not (g:IsA("Model") and attendus[g.Name]) then continue end
+		local m = Instance.new("Model")
+		for _, os in g:GetChildren() do
+			if os:IsA("BasePart") then
+				local p = Instance.new("Part")
+				p.Name, p.Size, p.CFrame = os.Name, os.Size, os.CFrame
+				p.Parent = m
+			end
+		end
+		m.Parent = monde
+		tags = {}
+		AP.poser(m, g)
+		_G.__image()
+		local function cadre(p)
+			-- remonte la chaîne des soudures jusqu'à un os : monde = os * C0 * C1⁻¹ * ...
+			local cf, cur = CFrame.identity, p
+			for _ = 1, 16 do
+				local w = cur:FindFirstChild("ArmureWeld")
+				if not w then return nil end
+				cf = w.C0 * w.C1:Inverse() * cf
+				cur = w.Part0
+				if cur.Parent == m then return cur.CFrame * cf end
+			end
+		end
+		local ref = m.UpperTorso.CFrame.Position
+		local liste = {}
+		for _, p in m.ArmurePose:GetChildren() do
+			if p:IsA("BasePart") and p:GetAttribute("AnimFlotte") == nil then
+				local c = cadre(p)
+				if c then
+					local q = c.Position - ref
+					table.insert(liste, { p.Name, q.X, q.Y, q.Z })
+				end
+			end
+		end
+		sortie[g.Name] = liste
+		m:Destroy()
+	end
+	fs.writeFile(process.args[3], serde.encode("json", sortie))
+	print("positions écrites :", process.args[3])
 end
 print(string.format("%d vérifications, %d erreur(s)", essais, erreurs))
 if erreurs > 0 then process.exit(1) end

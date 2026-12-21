@@ -29,6 +29,13 @@ end })
 Combinée aux niveaux posés à la main, cette fonction donne une progression du type cuir, fer, couleurs, or, lumières.
 Sans `teinte`, les couleurs du gabarit sont gardées.
 
+## Regarder
+`node scripts/planche_progression.js armure.js progression.png [cinquiemes]` montre tous les niveaux côte à côte, du
+plus bas (à gauche) au plus haut. Chaque niveau doit se lire comme une armure finie et différer du précédent à distance.
+Si deux niveaux se ressemblent, ou si un niveau bas paraît « à moitié chargé » (une aile sans plumes, un cou sans tête),
+déplacer des pièces : avec les cinquièmes, un élément animé apparaît en entier, mais un élément statique lointain peut
+être coupé ; passer alors aux niveaux posés à la main pour cet élément.
+
 ## Tester
 `exporter.js` écrit, pour chaque gabarit, le nombre de pièces attendu à chacun des niveaux présents.
 `tester.luau` pose l'armure à chacun d'eux et compare.

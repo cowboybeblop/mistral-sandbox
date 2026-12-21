@@ -11,6 +11,7 @@
 const fs = require('fs'), path = require('path');
 const { OS, HRP_SOL } = require('./kit.js');
 const { niveauxParCinquiemes } = require('./progression.js');
+const { verifier } = require('./verifier.js');
 
 const cfgPath = path.resolve(process.argv[2] || 'armures.json');
 const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
@@ -64,6 +65,8 @@ function attendus(A) {
 function modele(def, ox) {
   const { A } = require(path.resolve(base, def.fichier)).construire();
   if (def.progression === 'cinquiemes') niveauxParCinquiemes(A);
+  // relecture (verifier.js) : les erreurs sont affichées mais n'arrêtent pas l'export
+  for (const l of verifier(A)) if (!l.startsWith('[info]')) console.log(`  ${def.nom} ${l}`);
   const parOs = {};
   for (const p of A.pieces) (parOs[p.os] = parOs[p.os] || []).push(p);
   let os = '';
