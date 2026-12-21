@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 715,
+ "passages": 716,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -338,12 +338,12 @@
     "PHAUSDT": {
      "depuis": 1797825600,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "ZKUSDT": {
      "depuis": 1797840000,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "HOMEUSDT": {
      "depuis": 1797840000,
@@ -725,12 +725,12 @@
     "PHAUSDT": {
      "depuis": 1797825600,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "ZKUSDT": {
      "depuis": 1797843600,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "HOMEUSDT": {
      "depuis": 1797847200,
@@ -1101,12 +1101,12 @@
     "PHAUSDT": {
      "depuis": 1797828300,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "ZKUSDT": {
      "depuis": 1797843600,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "HOMEUSDT": {
      "depuis": 1797848100,
@@ -1396,8 +1396,8 @@
      "frais": false
     }
    ],
-   "capital": 10140.505530412574,
-   "wallet_saver": 37.51146920211314,
+   "capital": 10156.375427262356,
+   "wallet_saver": 39.09845888709125,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1882,12 +1882,12 @@
     "PHAUSDT": {
      "depuis": 1797825600,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "ZKUSDT": {
      "depuis": 1797843600,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "HOMEUSDT": {
      "depuis": 1797847200,
@@ -2239,7 +2239,7 @@
    }
   }
  },
- "dernier": 1797880698,
+ "dernier": 1797881609,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
