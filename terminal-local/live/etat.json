@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 723,
+ "passages": 724,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -1396,8 +1396,8 @@
      "frais": false
     }
    ],
-   "capital": 10149.942825986169,
-   "wallet_saver": 38.45519875947231,
+   "capital": 10149.58024328423,
+   "wallet_saver": 38.41894048927842,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -2239,7 +2239,7 @@
    }
   }
  },
- "dernier": 1797887900,
+ "dernier": 1797888801,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
@@ -3127,6 +3127,60 @@
     "prixNow": 91.77,
     "tE": 1797807600,
     "tX": 1797880500
+   },
+   {
+    "key": "15m expérimental:ETHUSDT:1797814800",
+    "src": "15m expérimental",
+    "tf": "15m",
+    "TF": 900,
+    "periode": 130,
+    "mult0": 2.9,
+    "sym": "ETHUSDT",
+    "rang": 2,
+    "tIn": 1797814800,
+    "side": -1,
+    "entry": 1515.9,
+    "sl": 1541.0825023232703,
+    "stopDist": 0.01661224508428671,
+    "tOut": 1797887700,
+    "exit": 1473.65,
+    "why": "durée (81 bougies)",
+    "ret": 0.02567123161158389,
+    "R": 1.5453198216938147,
+    "enCours": false,
+    "bougies": 81,
+    "motif": "BTC proche de sa bande",
+    "mult": 0.3333333333333333,
+    "prixNow": 1473.65,
+    "tE": 1797815700,
+    "tX": 1797888600
+   },
+   {
+    "key": "15m expérimental:XRPUSDT:1797814800",
+    "src": "15m expérimental",
+    "tf": "15m",
+    "TF": 900,
+    "periode": 130,
+    "mult0": 2.9,
+    "sym": "XRPUSDT",
+    "rang": 4,
+    "tIn": 1797814800,
+    "side": -1,
+    "entry": 0.768,
+    "sl": 0.7786463172993424,
+    "stopDist": 0.013862392316852084,
+    "tOut": 1797887700,
+    "exit": 0.7485,
+    "why": "durée (81 bougies)",
+    "ret": 0.023190625,
+    "R": 1.672916511806398,
+    "enCours": false,
+    "bougies": 81,
+    "motif": "BTC proche de sa bande",
+    "mult": 0.3333333333333333,
+    "prixNow": 0.7485,
+    "tE": 1797815700,
+    "tX": 1797888600
    }
   ],
   "faits": [],
@@ -3136,9 +3190,7 @@
    "1h:UNIUSDT:1797620400",
    "1h expérimentale:PUMPUSDT:1797865200",
    "1h expérimentale:BCHUSDT:1797854400",
-   "15m expérimental:ETHUSDT:1797814800",
    "15m expérimental:SOLUSDT:1797842700",
-   "15m expérimental:XRPUSDT:1797814800",
    "15m expérimental:BNBUSDT:1797842700",
    "15m expérimental:BNBUSDT:1797821100",
    "15m expérimental:ADAUSDT:1797842700"
