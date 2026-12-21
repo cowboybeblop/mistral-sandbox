@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 721,
+ "passages": 722,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -123,7 +123,7 @@
     "WLDUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 18
+     "rang": 19
     },
     "TAOUSDT": {
      "depuis": 1797177600,
@@ -208,7 +208,7 @@
     "FETUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "GRAMUSDT": {
      "depuis": 1797264000,
@@ -510,7 +510,7 @@
     "WLDUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 18
+     "rang": 19
     },
     "TAOUSDT": {
      "depuis": 1797177600,
@@ -595,7 +595,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "GRAMUSDT": {
      "depuis": 1797274800,
@@ -765,8 +765,8 @@
      "frais": true
     }
    ],
-   "capital": 9928.161796732089,
-   "wallet_saver": 0.6018358409125966,
+   "capital": 9926.655682188832,
+   "wallet_saver": 0.4512243865869048,
    "regles": {
     "sig": "[260,2.9,160,2,null,true,null,true,100,2,false,null,\"haussier:{\\\"pas_de_vente\\\":true,\\\"risque_achats_x\\\":1.5}\"]",
     "depuis": 1797336348
@@ -856,7 +856,7 @@
     "WLDUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 18
+     "rang": 19
     },
     "CFXUSDT": {
      "depuis": 1797203700,
@@ -971,7 +971,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "GRAMUSDT": {
      "depuis": 1797276600,
@@ -1396,8 +1396,8 @@
      "frais": false
     }
    ],
-   "capital": 10176.047042430308,
-   "wallet_saver": 41.06562040388613,
+   "capital": 10167.269165424712,
+   "wallet_saver": 40.18783270332663,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1652,7 +1652,7 @@
     "WLDUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 18
+     "rang": 19
     },
     "SAPIENUSDT": {
      "depuis": 1797246000,
@@ -1737,7 +1737,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "GRAMUSDT": {
      "depuis": 1797274800,
@@ -2073,8 +2073,8 @@
      "frais": true
     }
    ],
-   "capital": 10639.670124670534,
-   "wallet_saver": 70.9570621800304,
+   "capital": 10659.167240367884,
+   "wallet_saver": 71.60347731948819,
    "regles": {
     "sig": "[65,2.9,40,0.5,null,true,0,true,25,0,false,null,\"filtre_btc:moyenne\"]",
     "depuis": 1797320994
@@ -2239,7 +2239,7 @@
    }
   }
  },
- "dernier": 1797886098,
+ "dernier": 1797886998,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
