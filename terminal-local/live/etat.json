@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 679,
+ "passages": 680,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -193,7 +193,7 @@
     "ASTERUSDT": {
      "depuis": 1797235200,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "TIAUSDT": {
      "depuis": 1797264000,
@@ -263,7 +263,7 @@
     "PNUTUSDT": {
      "depuis": 1797408000,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -348,7 +348,7 @@
     "HOMEUSDT": {
      "depuis": 1797840000,
      "jusqua": null,
-     "rang": 24
+     "rang": 22
     }
    },
    "journal": [
@@ -570,7 +570,7 @@
     "ASTERUSDT": {
      "depuis": 1797242400,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "TIAUSDT": {
      "depuis": 1797264000,
@@ -640,7 +640,7 @@
     "PNUTUSDT": {
      "depuis": 1797408000,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -725,7 +725,7 @@
     "HOMEUSDT": {
      "depuis": 1797847200,
      "jusqua": null,
-     "rang": 24
+     "rang": 22
     }
    },
    "journal": [
@@ -936,7 +936,7 @@
     "ASTERUSDT": {
      "depuis": 1797242400,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "TIAUSDT": {
      "depuis": 1797264000,
@@ -1006,7 +1006,7 @@
     "PNUTUSDT": {
      "depuis": 1797408900,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -1091,7 +1091,7 @@
     "HOMEUSDT": {
      "depuis": 1797848100,
      "jusqua": null,
-     "rang": 24
+     "rang": 22
     }
    },
    "journal": [
@@ -1351,8 +1351,8 @@
      "frais": false
     }
    ],
-   "capital": 10037.251657801606,
-   "wallet_saver": 28.502227296246478,
+   "capital": 10041.304347088824,
+   "wallet_saver": 28.59315642622919,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1668,7 +1668,7 @@
     "ASTERUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 22
+     "rang": 23
     },
     "KAIAUSDT": {
      "depuis": 1797246000,
@@ -1753,7 +1753,7 @@
     "PNUTUSDT": {
      "depuis": 1797408000,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -1848,7 +1848,7 @@
     "HOMEUSDT": {
      "depuis": 1797847200,
      "jusqua": null,
-     "rang": 24
+     "rang": 22
     }
    },
    "journal": [
@@ -2157,7 +2157,7 @@
    }
   }
  },
- "dernier": 1797848303,
+ "dernier": 1797849198,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
