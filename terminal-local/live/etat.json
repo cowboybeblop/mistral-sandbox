@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 730,
+ "passages": 731,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -108,12 +108,12 @@
     "ADAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 18
+     "rang": 17
     },
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "LINKUSDT": {
      "depuis": 1797177600,
@@ -123,12 +123,12 @@
     "WLDUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 17
+     "rang": 18
     },
     "TAOUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "AVAXUSDT": {
      "depuis": 1797177600,
@@ -495,12 +495,12 @@
     "ADAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 18
+     "rang": 17
     },
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "LINKUSDT": {
      "depuis": 1797177600,
@@ -510,12 +510,12 @@
     "WLDUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 17
+     "rang": 18
     },
     "TAOUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "AVAXUSDT": {
      "depuis": 1797177600,
@@ -856,7 +856,7 @@
     "WLDUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 17
+     "rang": 18
     },
     "CFXUSDT": {
      "depuis": 1797203700,
@@ -881,12 +881,12 @@
     "TAOUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "ADAUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 18
+     "rang": 17
     },
     "TNSRUSDT": {
      "depuis": 1797203700,
@@ -901,7 +901,7 @@
     "PUMPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "AVAXUSDT": {
      "depuis": 1797203700,
@@ -1396,8 +1396,8 @@
      "frais": false
     }
    ],
-   "capital": 10109.817715573517,
-   "wallet_saver": 35.37673414461761,
+   "capital": 10116.880856064354,
+   "wallet_saver": 35.595004767603456,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1652,7 +1652,7 @@
     "WLDUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 17
+     "rang": 18
     },
     "SAPIENUSDT": {
      "depuis": 1797246000,
@@ -1672,7 +1672,7 @@
     "TAOUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "SUIUSDT": {
      "depuis": 1797246000,
@@ -1682,7 +1682,7 @@
     "ADAUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 18
+     "rang": 17
     },
     "LINKUSDT": {
      "depuis": 1797246000,
@@ -1697,7 +1697,7 @@
     "PUMPUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "MIRAUSDT": {
      "depuis": 1797246000,
@@ -2251,7 +2251,7 @@
    }
   }
  },
- "dernier": 1797894201,
+ "dernier": 1797895101,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
@@ -3193,6 +3193,33 @@
     "prixNow": 0.7485,
     "tE": 1797815700,
     "tX": 1797888600
+   },
+   {
+    "key": "15m expérimental:BNBUSDT:1797821100",
+    "src": "15m expérimental",
+    "tf": "15m",
+    "TF": 900,
+    "periode": 130,
+    "mult0": 2.9,
+    "sym": "BNBUSDT",
+    "rang": 6,
+    "tIn": 1797821100,
+    "side": -1,
+    "entry": 444.5,
+    "sl": 450.14841021332944,
+    "stopDist": 0.012707334563170847,
+    "tOut": 1797894000,
+    "exit": 440.8,
+    "why": "durée (81 bougies)",
+    "ret": 0.006123959505061817,
+    "R": 0.4819232132921597,
+    "enCours": false,
+    "bougies": 81,
+    "motif": "BTC proche de sa bande",
+    "mult": 0.3333333333333333,
+    "prixNow": 440.8,
+    "tE": 1797822000,
+    "tX": 1797894900
    }
   ],
   "faits": [],
@@ -3204,7 +3231,6 @@
    "1h expérimentale:BCHUSDT:1797854400",
    "15m expérimental:SOLUSDT:1797842700",
    "15m expérimental:BNBUSDT:1797842700",
-   "15m expérimental:BNBUSDT:1797821100",
    "15m expérimental:ADAUSDT:1797842700"
   ]
  },

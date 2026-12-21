@@ -33,3 +33,4 @@ entree_utc,crypto,strategie,sens,motif,prix_entree,stop,sortie_utc,prix_sortie,r
 2026-12-20 23:00,AAVEUSDT,"15m expérimental",vente,"BTC proche de sa bande",93.75,95.008138,2026-12-21 19:15,91.77,"durée (81 bougies)",1.380,0.25,33.15
 2026-12-21 01:15,ETHUSDT,"15m expérimental",vente,"BTC proche de sa bande",1515.9,1541.082502,2026-12-21 21:30,1473.65,"durée (81 bougies)",1.545,0.25,37.12
 2026-12-21 01:15,XRPUSDT,"15m expérimental",vente,"BTC proche de sa bande",0.768,0.778646,2026-12-21 21:30,0.7485,"durée (81 bougies)",1.673,0.25,40.19
+2026-12-21 03:00,BNBUSDT,"15m expérimental",vente,"BTC proche de sa bande",444.5,450.148410,2026-12-21 23:15,440.8,"durée (81 bougies)",0.482,0.25,11.58
