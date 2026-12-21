@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 643,
+ "passages": 644,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -113,7 +113,7 @@
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "LINKUSDT": {
      "depuis": 1797177600,
@@ -193,7 +193,7 @@
     "ASTERUSDT": {
      "depuis": 1797235200,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "TIAUSDT": {
      "depuis": 1797264000,
@@ -475,7 +475,7 @@
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "LINKUSDT": {
      "depuis": 1797177600,
@@ -555,7 +555,7 @@
     "ASTERUSDT": {
      "depuis": 1797242400,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "TIAUSDT": {
      "depuis": 1797264000,
@@ -851,7 +851,7 @@
     "PUMPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "AVAXUSDT": {
      "depuis": 1797203700,
@@ -906,7 +906,7 @@
     "ASTERUSDT": {
      "depuis": 1797242400,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "TIAUSDT": {
      "depuis": 1797264000,
@@ -1306,8 +1306,8 @@
      "frais": false
     }
    ],
-   "capital": 10032.688743422063,
-   "wallet_saver": 26.729790503061608,
+   "capital": 10035.189294496588,
+   "wallet_saver": 26.979845610514072,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1605,7 +1605,7 @@
     "PUMPUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "MIRAUSDT": {
      "depuis": 1797246000,
@@ -1620,7 +1620,7 @@
     "ASTERUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "KAIAUSDT": {
      "depuis": 1797246000,
@@ -1965,7 +1965,7 @@
    "ouverts_vus": []
   }
  },
- "dernier": 1797814995,
+ "dernier": 1797815914,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
@@ -2806,6 +2806,8 @@
    "4h:ENAUSDT:1797508800",
    "4h:PUMPUSDT:1797609600",
    "1h:UNIUSDT:1797620400",
+   "15m expérimental:ETHUSDT:1797814800",
+   "15m expérimental:XRPUSDT:1797814800",
    "15m expérimental:AAVEUSDT:1797806700",
    "15m expérimental:ONDOUSDT:1797794100"
   ]
