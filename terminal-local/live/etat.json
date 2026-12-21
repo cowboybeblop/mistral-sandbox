@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 694,
+ "passages": 695,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -28,7 +28,7 @@
     "HYPEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 6
+     "rang": 8
     },
     "XRPUSDT": {
      "depuis": 1797177600,
@@ -38,7 +38,7 @@
     "BNBUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 7
+     "rang": 6
     },
     "NEARUSDT": {
      "depuis": 1797177600,
@@ -188,7 +188,7 @@
     "ONDOUSDT": {
      "depuis": 1797235200,
      "jusqua": null,
-     "rang": 8
+     "rang": 7
     },
     "ASTERUSDT": {
      "depuis": 1797235200,
@@ -405,7 +405,7 @@
     "HYPEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 6
+     "rang": 8
     },
     "XRPUSDT": {
      "depuis": 1797177600,
@@ -415,7 +415,7 @@
     "BNBUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 7
+     "rang": 6
     },
     "NEARUSDT": {
      "depuis": 1797177600,
@@ -565,7 +565,7 @@
     "ONDOUSDT": {
      "depuis": 1797238800,
      "jusqua": null,
-     "rang": 8
+     "rang": 7
     },
     "ASTERUSDT": {
      "depuis": 1797242400,
@@ -786,12 +786,12 @@
     "HYPEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 6
+     "rang": 8
     },
     "BNBUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 7
+     "rang": 6
     },
     "UNIUSDT": {
      "depuis": 1797203700,
@@ -931,7 +931,7 @@
     "ONDOUSDT": {
      "depuis": 1797239700,
      "jusqua": null,
-     "rang": 8
+     "rang": 7
     },
     "ASTERUSDT": {
      "depuis": 1797242400,
@@ -1351,8 +1351,8 @@
      "frais": false
     }
    ],
-   "capital": 10089.081592190156,
-   "wallet_saver": 32.408380192593256,
+   "capital": 10115.807730158678,
+   "wallet_saver": 35.041689176723295,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1553,12 +1553,12 @@
     "BNBUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 7
+     "rang": 6
     },
     "HYPEUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 6
+     "rang": 8
     },
     "DOGEUSDT": {
      "depuis": 1797246000,
@@ -1688,7 +1688,7 @@
     "ONDOUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 8
+     "rang": 7
     },
     "FETUSDT": {
      "depuis": 1797267600,
@@ -2171,7 +2171,7 @@
    }
   }
  },
- "dernier": 1797861802,
+ "dernier": 1797862702,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
