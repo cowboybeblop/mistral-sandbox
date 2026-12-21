@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 710,
+ "passages": 711,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -43,7 +43,7 @@
     "NEARUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "UNIUSDT": {
      "depuis": 1797177600,
@@ -58,7 +58,7 @@
     "TRXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "PEPEUSDT": {
      "depuis": 1797177600,
@@ -343,7 +343,7 @@
     "ZKUSDT": {
      "depuis": 1797840000,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "HOMEUSDT": {
      "depuis": 1797840000,
@@ -358,7 +358,7 @@
     "KATUSDT": {
      "depuis": 1797868800,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     }
    },
    "journal": [
@@ -430,7 +430,7 @@
     "NEARUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "UNIUSDT": {
      "depuis": 1797177600,
@@ -445,7 +445,7 @@
     "TRXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "PEPEUSDT": {
      "depuis": 1797177600,
@@ -730,7 +730,7 @@
     "ZKUSDT": {
      "depuis": 1797843600,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "HOMEUSDT": {
      "depuis": 1797847200,
@@ -745,7 +745,7 @@
     "KATUSDT": {
      "depuis": 1797868800,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     }
    },
    "journal": [
@@ -826,12 +826,12 @@
     "TRXUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "NEARUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "PEPEUSDT": {
      "depuis": 1797203700,
@@ -1106,7 +1106,7 @@
     "ZKUSDT": {
      "depuis": 1797843600,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "HOMEUSDT": {
      "depuis": 1797848100,
@@ -1121,7 +1121,7 @@
     "KATUSDT": {
      "depuis": 1797868800,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     }
    },
    "journal": [
@@ -1396,8 +1396,8 @@
      "frais": false
     }
    ],
-   "capital": 10145.583471104053,
-   "wallet_saver": 38.019263271261,
+   "capital": 10136.646575404624,
+   "wallet_saver": 37.12557370131784,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1612,12 +1612,12 @@
     "TRXUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "NEARUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "PEPEUSDT": {
      "depuis": 1797246000,
@@ -1887,7 +1887,7 @@
     "ZKUSDT": {
      "depuis": 1797843600,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "HOMEUSDT": {
      "depuis": 1797847200,
@@ -1902,7 +1902,7 @@
     "KATUSDT": {
      "depuis": 1797868800,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     }
    },
    "journal": [
@@ -2239,7 +2239,7 @@
    }
   }
  },
- "dernier": 1797876199,
+ "dernier": 1797877098,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
