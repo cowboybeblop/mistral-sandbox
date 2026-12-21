@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 722,
+ "passages": 723,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -113,7 +113,7 @@
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "LINKUSDT": {
      "depuis": 1797177600,
@@ -358,7 +358,7 @@
     "KATUSDT": {
      "depuis": 1797868800,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     }
    },
    "journal": [
@@ -500,7 +500,7 @@
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "LINKUSDT": {
      "depuis": 1797177600,
@@ -745,7 +745,7 @@
     "KATUSDT": {
      "depuis": 1797868800,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     }
    },
    "journal": [
@@ -901,7 +901,7 @@
     "PUMPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "AVAXUSDT": {
      "depuis": 1797203700,
@@ -1121,7 +1121,7 @@
     "KATUSDT": {
      "depuis": 1797868800,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     }
    },
    "journal": [
@@ -1396,8 +1396,8 @@
      "frais": false
     }
    ],
-   "capital": 10167.269165424712,
-   "wallet_saver": 40.18783270332663,
+   "capital": 10149.942825986169,
+   "wallet_saver": 38.45519875947231,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1697,7 +1697,7 @@
     "PUMPUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "MIRAUSDT": {
      "depuis": 1797246000,
@@ -1902,7 +1902,7 @@
     "KATUSDT": {
      "depuis": 1797868800,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     }
    },
    "journal": [
@@ -2239,7 +2239,7 @@
    }
   }
  },
- "dernier": 1797886998,
+ "dernier": 1797887900,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
