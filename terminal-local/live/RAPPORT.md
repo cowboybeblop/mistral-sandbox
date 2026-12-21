@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-21 13:33 UTC** · démarré le 2026-12-13 16:00 UTC · 692 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-21 13:48 UTC** · démarré le 2026-12-13 16:00 UTC · 693 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -77,16 +77,16 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 085 $** | **32 $** | 10 053 $ | +0.9 % | 0.9 % | 17 | 41 % |
+| **10 096 $** | **33 $** | 10 063 $ | +1.0 % | 0.9 % | 17 | 41 % |
 
 **Positions ouvertes (4)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| ONDO | VENTE | 2026-12-20 19:15 | 0.1942 | 0.2052 | 0.1733 | 72 b. | +1.86 R · 47 $ |
-| SOL | VENTE | 2026-12-21 08:45 | 57.9100 | 59.0154 | 57.6800 | 18 b. | +0.09 R · 2 $ |
-| BNB | VENTE | 2026-12-21 08:45 | 441.5000 | 447.4905 | 438.5000 | 18 b. | +0.34 R · 8 $ |
-| ADA | VENTE | 2026-12-21 08:45 | 0.1283 | 0.1306 | 0.1265 | 18 b. | +0.64 R · 16 $ |
+| ONDO | VENTE | 2026-12-20 19:15 | 0.1942 | 0.2052 | 0.1700 | 73 b. | +2.16 R · 54 $ |
+| SOL | VENTE | 2026-12-21 08:45 | 57.9100 | 59.0154 | 57.6000 | 19 b. | +0.17 R · 4 $ |
+| BNB | VENTE | 2026-12-21 08:45 | 441.5000 | 447.4905 | 438.2000 | 19 b. | +0.39 R · 10 $ |
+| ADA | VENTE | 2026-12-21 08:45 | 0.1283 | 0.1306 | 0.1265 | 19 b. | +0.64 R · 16 $ |
 
 **10 derniers trades terminés**
 
@@ -117,7 +117,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 876 $** | -1.2 % | 5.9 % | 30 | 12 |
+| **9 888 $** | -1.1 % | 5.9 % | 30 | 12 |
 
 ## Cryptos suivies (top 30 du moment)
 
