@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 731,
+ "passages": 732,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -58,7 +58,7 @@
     "TRXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 10
+     "rang": 9
     },
     "PEPEUSDT": {
      "depuis": 1797177600,
@@ -68,7 +68,7 @@
     "ENAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 9
+     "rang": 10
     },
     "LTCUSDT": {
      "depuis": 1797177600,
@@ -445,7 +445,7 @@
     "TRXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 10
+     "rang": 9
     },
     "PEPEUSDT": {
      "depuis": 1797177600,
@@ -455,7 +455,7 @@
     "ENAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 9
+     "rang": 10
     },
     "LTCUSDT": {
      "depuis": 1797177600,
@@ -826,7 +826,7 @@
     "TRXUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 10
+     "rang": 9
     },
     "NEARUSDT": {
      "depuis": 1797203700,
@@ -851,7 +851,7 @@
     "ENAUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 9
+     "rang": 10
     },
     "WLDUSDT": {
      "depuis": 1797203700,
@@ -1396,7 +1396,7 @@
      "frais": false
     }
    ],
-   "capital": 10116.880856064354,
+   "capital": 10118.010174899036,
    "wallet_saver": 35.595004767603456,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
@@ -1612,7 +1612,7 @@
     "TRXUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 10
+     "rang": 9
     },
     "NEARUSDT": {
      "depuis": 1797246000,
@@ -1627,7 +1627,7 @@
     "ENAUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 9
+     "rang": 10
     },
     "UNIUSDT": {
      "depuis": 1797246000,
@@ -2251,7 +2251,7 @@
    }
   }
  },
- "dernier": 1797895101,
+ "dernier": 1797895997,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
