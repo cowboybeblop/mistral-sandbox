@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 713,
+ "passages": 714,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -338,7 +338,7 @@
     "PHAUSDT": {
      "depuis": 1797825600,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "ZKUSDT": {
      "depuis": 1797840000,
@@ -358,7 +358,7 @@
     "KATUSDT": {
      "depuis": 1797868800,
      "jusqua": null,
-     "rang": 26
+     "rang": 25
     }
    },
    "journal": [
@@ -725,7 +725,7 @@
     "PHAUSDT": {
      "depuis": 1797825600,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "ZKUSDT": {
      "depuis": 1797843600,
@@ -745,7 +745,7 @@
     "KATUSDT": {
      "depuis": 1797868800,
      "jusqua": null,
-     "rang": 26
+     "rang": 25
     }
    },
    "journal": [
@@ -765,8 +765,8 @@
      "frais": true
     }
    ],
-   "capital": 9929.29138263953,
-   "wallet_saver": 0.7147944316568122,
+   "capital": 9931.92708309023,
+   "wallet_saver": 0.9783644767267197,
    "regles": {
     "sig": "[260,2.9,160,2,null,true,null,true,100,2,false,null,\"haussier:{\\\"pas_de_vente\\\":true,\\\"risque_achats_x\\\":1.5}\"]",
     "depuis": 1797336348
@@ -1101,7 +1101,7 @@
     "PHAUSDT": {
      "depuis": 1797828300,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "ZKUSDT": {
      "depuis": 1797843600,
@@ -1121,7 +1121,7 @@
     "KATUSDT": {
      "depuis": 1797868800,
      "jusqua": null,
-     "rang": 26
+     "rang": 25
     }
    },
    "journal": [
@@ -1396,8 +1396,8 @@
      "frais": false
     }
    ],
-   "capital": 10137.86503907124,
-   "wallet_saver": 37.247420067979526,
+   "capital": 10143.368856732048,
+   "wallet_saver": 37.79780183406026,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1882,7 +1882,7 @@
     "PHAUSDT": {
      "depuis": 1797825600,
      "jusqua": null,
-     "rang": 25
+     "rang": 26
     },
     "ZKUSDT": {
      "depuis": 1797843600,
@@ -1902,7 +1902,7 @@
     "KATUSDT": {
      "depuis": 1797868800,
      "jusqua": null,
-     "rang": 26
+     "rang": 25
     }
    },
    "journal": [
@@ -2073,8 +2073,8 @@
      "frais": true
     }
    ],
-   "capital": 10644.471646130793,
-   "wallet_saver": 70.41890791631786,
+   "capital": 10644.678942160801,
+   "wallet_saver": 71.11850845914415,
    "regles": {
     "sig": "[65,2.9,40,0.5,null,true,0,true,25,0,false,null,\"filtre_btc:moyenne\"]",
     "depuis": 1797320994
@@ -2239,7 +2239,7 @@
    }
   }
  },
- "dernier": 1797878900,
+ "dernier": 1797879799,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
