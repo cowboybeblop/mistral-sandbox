@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 702,
+ "passages": 703,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -128,7 +128,7 @@
     "TAOUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 25
+     "rang": 27
     },
     "AVAXUSDT": {
      "depuis": 1797177600,
@@ -278,7 +278,7 @@
     "BCHUSDT": {
      "depuis": 1797422400,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "SENTUSDT": {
      "depuis": 1797465600,
@@ -338,7 +338,7 @@
     "PHAUSDT": {
      "depuis": 1797825600,
      "jusqua": null,
-     "rang": 26
+     "rang": 25
     },
     "ZKUSDT": {
      "depuis": 1797840000,
@@ -515,7 +515,7 @@
     "TAOUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 25
+     "rang": 27
     },
     "AVAXUSDT": {
      "depuis": 1797177600,
@@ -665,7 +665,7 @@
     "BCHUSDT": {
      "depuis": 1797433200,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "SENTUSDT": {
      "depuis": 1797472800,
@@ -725,7 +725,7 @@
     "PHAUSDT": {
      "depuis": 1797825600,
      "jusqua": null,
-     "rang": 26
+     "rang": 25
     },
     "ZKUSDT": {
      "depuis": 1797843600,
@@ -881,7 +881,7 @@
     "TAOUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 25
+     "rang": 27
     },
     "ADAUSDT": {
      "depuis": 1797203700,
@@ -1041,7 +1041,7 @@
     "BCHUSDT": {
      "depuis": 1797433200,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "SENTUSDT": {
      "depuis": 1797472800,
@@ -1101,7 +1101,7 @@
     "PHAUSDT": {
      "depuis": 1797828300,
      "jusqua": null,
-     "rang": 26
+     "rang": 25
     },
     "ZKUSDT": {
      "depuis": 1797843600,
@@ -1396,8 +1396,8 @@
      "frais": false
     }
    ],
-   "capital": 10116.062418802521,
-   "wallet_saver": 35.067158041107646,
+   "capital": 10114.395256390833,
+   "wallet_saver": 35.05519615080378,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1672,7 +1672,7 @@
     "TAOUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 25
+     "rang": 27
     },
     "SUIUSDT": {
      "depuis": 1797246000,
@@ -1812,7 +1812,7 @@
     "BCHUSDT": {
      "depuis": 1797433200,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "SENTUSDT": {
      "depuis": 1797472800,
@@ -1882,7 +1882,7 @@
     "PHAUSDT": {
      "depuis": 1797825600,
      "jusqua": null,
-     "rang": 26
+     "rang": 25
     },
     "ZKUSDT": {
      "depuis": 1797843600,
@@ -2239,7 +2239,7 @@
    }
   }
  },
- "dernier": 1797869000,
+ "dernier": 1797869897,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
