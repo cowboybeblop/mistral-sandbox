@@ -1,0 +1,9 @@
+{
+  "sortie": "Armures.rbxmx",
+  "dossier": "Armures",
+  "armures": [
+    { "nom": "Armure_GardeDeFer", "fichier": "./armure_simple.js" },
+    { "nom": "Armure_Ailes", "fichier": "./armure_complexe.js" },
+    { "nom": "Armure_AilesCinquiemes", "fichier": "./armure_complexe.js", "progression": "cinquiemes" }
+  ]
+}
