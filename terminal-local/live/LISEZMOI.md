@@ -108,3 +108,18 @@ L’écriture nécessite un accès GitHub au dépôt avec la permission Contents
 ## Nouvelles stratégies
 
 L’onglet suit trois simulations prospectives séparées à partir de leur premier passage. Chaque compte démarre à 10 000 $ avec cinq places, hors total principal. OB fixe et OB suivi 4 h utilisent le signal de cassure 15 min sur structure 4 h avec objectif Fibonacci 2,618 et une limite de 72 h. Le rebond BTC inverse uniquement les ventes supplémentaires de la stratégie 1 h après franchissement bas de BTC avec des barrières symétriques et une limite de 24 h. Ces expériences ne passent aucun ordre réel. Les positions et résultats sont stockés sous `recherche` dans l’état et le tableau de bord.
+
+### 1 h expérimentale · V7 normale
+
+Le nom interne reste inchangé pour conserver le portefeuille et les commandes. Seuls les nouveaux signaux dont la clôture suit `v7_depuis` reçoivent les nouvelles règles. Les anciennes positions et les entrées manuelles restent inchangées. Le tableau indique le score et le risque cible avant plafond de levier.
+
+Le risque de base de 0,25 % est multiplié par 0,25, 0,5, 1, 1,25 ou 1,5 selon le quintile du score de contexte. Chaque condition suivante divise le risque par deux.
+
+- Bilan négatif des cinq derniers signaux terminés en 365 jours, y compris les signaux sans place. L'historique initial provient des simulations disponibles jusqu'à novembre 2026. Le suivi local le complète et utilise la sortie de référence.
+- BTC du mauvais côté de sa moyenne simple 130 heures, égalité comprise.
+- Variation BTC sur 24 heures contraire au trade.
+- Projection journalière 1,618 sur 20 journées UTC clôturées à moins de 3 R devant l'entrée, dépassée ou non positive. Sans historique suffisant, aucune réduction Fibonacci.
+
+La quatrième clôture après entrée déclenche une sortie si la perte brute dépasse 0,5 R, avec priorité au stop et à la moyenne. Le bot prend l'ouverture suivante, ou la clôture disponible si la cotation manque. Le mode normal ne commute jamais en mode haussier. Limite de 40 bougies et cinq positions, sauf prolongation manuelle.
+
+Le modèle de contexte Ridge utilise les années antérieures complètes disponibles pour 2026 et les archives jusqu'à novembre 2026 pour 2027. Le dernier modèle reste utilisé jusqu'au prochain export. Pour le renouveler, actualiser les fichiers de signaux historiques du top 30, adapter les années dans `study/export_v7.py`, puis exécuter `python study/export_v7.py` depuis terminal-local. Vérifier avec `node tests/v7.js` et `node tests/gestion.js`.

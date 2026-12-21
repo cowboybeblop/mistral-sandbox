@@ -1,0 +1,35 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {size,cut,espace,health,score}=require('../live/v7');
+const {advance}=require('../live/gestion');
+const config=require('../live/config.json');
+const s=config.strategies.find(x=>x.v7_depuis);
+assert.equal(s.nom,'1h expérimentale');
+assert(!s.haussier&&s.duree_max===40&&s.risque_pct===.25);
+const tIn=Date.UTC(2026,11,23,23)/1000;
+const t={i:499,tIn,side:1,entry:100,stopDist:.1,v7:{cost:.0022}};
+const k=Array.from({length:505},(_,i)=>({time:tIn+(i-t.i)*3600,open:100,close:100,high:101,low:99,volume:10}));
+assert.equal(espace(k,t),false);
+k[100].low=30;
+assert.equal(espace(k,t),true);
+assert.equal(espace(k,{...t,side:-1}),false);
+const history=[1,2,3,4,5].map(i=>[tIn-i*7200,tIn-i*7200+3600,-1]);
+assert(health('TEST',tIn,history));
+assert(!health('TEST',tIn,history.slice(1).concat([[tIn-1,tIn,-10]])));
+const options={sym:'TEST',k,t,btc:k,bull:false,cost:.0022,history:[]};
+const initial=size(options);
+assert.equal(size({...options,history}).mult,initial.mult/2);
+k[503].close=94;k[504].open=93;
+assert.deepEqual(size(options),initial);
+assert.equal(score({},0),null);
+async function test(){
+ const rec={...t,tOut:k[504].time};
+ assert(await cut(rec,k,499,false,async()=>null));
+ assert.equal(rec.exit,93);
+ assert.equal(await cut({...t,tOut:k[503].time},k,499,false,async()=>null),false);
+ const a={...t,tp:110,start:tIn+3600,TF:3600,periode:65,sl:90,limite:tIn+41*3600,cursor:tIn+5*3600-900,cost:.0022};
+ advance(a,[{time:a.cursor,low:93,high:101,close:94}],k);
+ assert.match(a.why,/V7/);
+ console.log('OK V7 normale, historique, Fibonacci, risque et sortie 4 h');
+}
+test().catch(e=>{console.error(e);process.exitCode=1});

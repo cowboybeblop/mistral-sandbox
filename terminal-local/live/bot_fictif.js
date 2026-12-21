@@ -16,6 +16,7 @@
    Hors ligne (tests) : BOT_DONNEES=<dossier CSV 4h> BOT_DONNEES_1H=<dossier CSV 1h> BOT_MAINTENANT=<date ISO> BOT_SORTIE=<dossier> [BOT_FINANCEMENT=<dossier CSV financement>]. */
 'use strict';
 const fs = require('fs'), path = require('path'), ST = require('../app/strat_engine.js');
+const V7 = require('./v7');
 const DIR = __dirname, OUTD = process.env.BOT_SORTIE || DIR, PAGE = process.env.BOT_SORTIE ? path.join(OUTD, 'page') : path.join(DIR, '..', '..', 'docs');
 const CFG = JSON.parse(fs.readFileSync(path.join(DIR, 'config.json'), 'utf8')), F_ETAT = path.join(OUTD, 'etat.json'), F_RAP = path.join(OUTD, 'RAPPORT.md');
 const NOW = process.env.BOT_MAINTENANT ? Date.parse(process.env.BOT_MAINTENANT) / 1000 : Date.now() / 1000, OFF = { '4h': process.env.BOT_DONNEES, '1h': process.env.BOT_DONNEES_1H, '15m': process.env.BOT_DONNEES_15M }, TFS = { '15m': 900, '1h': 3600, '4h': 14400 };
@@ -144,6 +145,12 @@ function tradeManuel(k, S, M, TF) {
     const sig = JSON.stringify(sigA), tReg = S.regles_depuis ? Math.floor(Date.parse(S.regles_depuis) / 1000) : null;
     if (!E.regles) E.regles = { sig, depuis: tReg ?? E.debut };
     else if (E.regles.sig !== sig) E.regles = { sig, depuis: tReg && tReg > E.regles.depuis && tReg <= NOW ? tReg : Math.floor(NOW) };   // date d'effet = regles_depuis (heure du changement) si indiquée
+    // Date indépendante pour ne pas déplacer la date historique du filtre BTC 65.
+    const v7Start = S.v7_depuis ? Date.parse(S.v7_depuis)/1000 : Infinity;
+    if(S.v7_depuis){
+      E.v7 ??= {tailles:{},historique:{}};
+      for(const id of Object.keys(E.v7.tailles))if(!E.ouverts_vus?.includes(id))delete E.v7.tailles[id];
+    }
     const vusOuverts = new Set(E.ouverts_vus || []);
     const btc = await candles('BTCUSDT', tf);
     /* filtre_btc = 'moyenne' : une cassure n'est prise que si BTC, à la même clôture, est du même côté de sa moyenne des bandes (mêmes réglages
@@ -167,6 +174,16 @@ function tradeManuel(k, S, M, TF) {
       if (S.protection_btc && sym !== 'BTCUSDT') { opt.exitFn = ST.btcGuard(k, btc); opt.exitWhy = 'protection BTC'; }
       let midK = null; const n7 = 7 * 86400 / TF, manuels = (CFG.trades_manuels || []).filter(M => M.strategie === S.nom && M.crypto === sym).map(M => tradeManuel(k, S, M, TF)).filter(Boolean);
       const tradesS = ST.trades(k, opt);
+      // Suivre également les signaux refusés faute de place. La santé utilise
+      // la sortie initiale à 40 h, indépendamment de la coupe à quatre heures.
+      if(S.v7_depuis){
+        const history=new Map((E.v7.historique[sym]||[]).map(v=>[v[0],v]));
+        for(const t of tradesS){
+          if(t.tIn<s.depuis||t.tIn<(NOW-365*86400)||t.j===n-1&&/^durée/.test(t.why)&&t.j-t.i<maxB)continue;
+          if(!history.has(t.tIn))history.set(t.tIn,[t.tIn,t.tOut,(t.ret-fee(rk))/t.stopDist]);
+        }
+        E.v7.historique[sym]=[...history.values()].filter(v=>v[0]>=NOW-365*86400);
+      }
       for (const t of tradesS.concat(manuels)) {
         if (t.tIn < Math.max(E.debut, s.depuis) || (s.jusqua && t.tIn >= s.jusqua)) continue;
         if (!t.manuel && t.tIn + TF <= E.regles.depuis && !known.has(sym + ':' + t.tIn) && !vusOuverts.has(sym + ':' + t.tIn)) continue;   // signal antérieur aux règles actuelles, jamais vu : ignoré
@@ -174,6 +191,19 @@ function tradeManuel(k, S, M, TF) {
         const frais = t.i > n7 ? t.side * (k[t.i - 1].close / k[t.i - 1 - n7].close - 1) * 100 <= 5 : null;
         const rec = { sym, rang: rk, tIn: t.tIn, side: t.side, entry: t.entry, sl: t.sl, stopDist: t.stopDist, tOut: t.tOut, exit: t.exit, why: t.manuel ? t.why + ' (trade manuel)' : t.why, ret: net, R: net / t.stopDist, frais };
         if (t.manuel) rec.manuel = true;
+        if(!t.manuel&&t.tIn+TF>v7Start){
+          const id=sym+':'+t.tIn;
+          if(known.has(id))continue;
+          const sizing=E.v7.tailles[id]??=V7.size({k,t,btc,cost:fee(rk),bull:btcHaussier(t.tIn+TF),sym,history:E.v7.historique[sym]});
+          Object.assign(rec,sizing);
+          rec.ret=t.ret-rec.v7.cost;
+          rec.R=rec.ret/rec.stopDist;
+          if(await V7.cut(rec,k,t.i,enCours,prixA)){
+            E.journal.push(rec);
+            known.add(id);
+            continue;
+          }
+        }
         if (S.haussier && S.haussier.risque_achats_x && t.side > 0 && t.tIn + TF > E.regles.depuis && btcHaussier(t.tIn + TF)) { rec.mult = S.haussier.risque_achats_x; rec.haussier = true; }
         if (enCours) ouverts.push(Object.assign(rec, { bougies: t.j - t.i, why: 'en cours', limite: k[t.i].time + (maxB + 1) * TF,   // sortie au plus tard : clôture de la bougie i + duree_max
           objectif: (S.sortie || 'mid') === 'mid' ? (midK || (midK = ST.bands(k.map(x => x.close), S.periode, S.multiplicateur).mid))[n - 1] : null }));   // moyenne des bandes à la dernière clôture
@@ -203,7 +233,7 @@ function tradeManuel(k, S, M, TF) {
     fs.writeFileSync(path.join(OUTD, `journal_${S.nom.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').toLowerCase()}.csv`), ['entree_utc,crypto,sens,prix_entree,stop,sortie_utc,prix_sortie,raison,R,resultat_usd,pris_en_portefeuille'].concat(positions.filter(t=>!open(t)).map(t => { const p = P.trades.find(x => x.sym === t.sym && x.tIn === t.tIn);
       return [fmtD(t.tIn), t.sym, t.side > 0 ? 'achat' : 'vente', t.entry, t.sl.toFixed(6), fmtD(t.tOut), t.exit, `"${t.why}"`, t.R.toFixed(3), p ? p.pnl.toFixed(2) : '', pris.has(t.sym + ':' + t.tIn) ? 'oui' : 'non (positions max)'].join(','); })).join('\n') + '\n');
     const desc = `Bollinger ${S.periode} × ${S.multiplicateur} en ${tf}, ${S.sortie === 'bandClose' ? 'stop sur la bande opposée et sortie à la clôture au-delà de la bande opposée' : 'sortie à la moyenne'} (${maxB} bougies max)${S.sortie === 'bandClose' ? '' : `, stop ${S.stop_atr ?? 0.5} ATR`}, filtres cassure franche${S.anti_epuisement ? (S.volume_max_epuisement === 0 ? ', anti-épuisement sans limite de volume' : ', anti-épuisement') : ''}${S.vraie_cassure ? ', vraie cassure' : ''}${S.premiere_cassure ? `, première cassure (${S.premiere_cassure} b.)` : ''}${S.volume_min ? `, volume ≥ ${S.volume_min} ×` : ''}${S.protection_btc ? ', protection BTC' : ''}${S.filtre_btc ? ', BTC du même côté de sa moyenne' : ''}${S.haussier ? `, quand BTC est haussier : ${[S.haussier.pas_de_vente ? 'pas de vente' : '', S.haussier.risque_achats_x ? `achats à risque × ${String(S.haussier.risque_achats_x).replace('.', ',')}` : ''].filter(Boolean).join(' et ')}` : ''}`;
-    const descX = desc + (S.risque_pct != null && S.risque_pct !== CFG.risque_pct ? `, risque ${S.risque_pct} % par trade` : '') + (S.note ? `. ${S.note}` : '');
+    const descX = S.v7_depuis ? S.note : desc + (S.risque_pct != null && S.risque_pct !== CFG.risque_pct ? `, risque ${S.risque_pct} % par trade` : '') + (S.note ? `. ${S.note}` : '');
     RAP.push(`## Stratégie ${S.nom}\n`, `${descX}.\n`, '| Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |', '|---|---|---|---|---|---|---|',
       `| **${usd(st.capital)}** | **${usd(st.ws)}** | ${usd(st.trading)} | ${(st.ret >= 0 ? '+' : '') + (st.ret * 100).toFixed(1)} % | ${(st.maxDD * 100).toFixed(1)} % | ${fermes.length} | ${fermes.length ? (fermes.filter(t => t.pnl > 0).length / fermes.length * 100).toFixed(0) + ' %' : '—'} |\n`,
       `**Positions ouvertes (${opens.length})**\n`, '| Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |', '|---|---|---|---|---|---|---|---|',
@@ -212,9 +242,9 @@ function tradeManuel(k, S, M, TF) {
       ...fermes.slice(-10).reverse().map(t => `| ${t.sym.replace('USDT', '')} | ${t.side > 0 ? 'achat' : 'vente'} | ${fmtD(t.tIn)} | ${fmtD(t.tOut)} | ${t.why} | ${(t.R >= 0 ? '+' : '') + t.R.toFixed(2)} | ${usd(t.pnl)} |`), '');
     /* données du tableau de bord */
     const curve = [{ t: E.debut, v: CFG.capital, ws: 0 }].concat(P.curve.filter(p => p.time).map(p => ({ t: p.time, v: +p.value.toFixed(2), ws: +(p.ws || 0).toFixed(2) })));
-    PAGE_DATA.strategies.push({ nom: S.nom, tf, desc: descX, periode: S.periode, mult: S.multiplicateur, debut: E.debut, stats: { total: st.capital, ws: st.ws, trading: st.trading, ret: st.ret, maxDD: st.maxDD, n: fermes.length, win: fermes.length ? fermes.filter(t => t.pnl > 0).length / fermes.length : null, avgR: fermes.length ? fermes.reduce((a, t) => a + t.R, 0) / fermes.length : null },
-      curve, ouvertes: opens.map(t => ({ ...fields(t), sym: t.sym, side: t.side, tIn: t.tIn, entry: t.entry, sl: t.sl, prix: t.prixNow??prix[t.sym], R: t.R, pnl: t.pnl, bougies: t.bougies, manuel: t.manuel || undefined, objectif: t.objectif, limite: t.limite })),
-      trades: fermes.slice(-60).reverse().map(t => ({ sym: t.sym, side: t.side, tIn: t.tIn, tOut: t.tOut, entry: t.entry, sl: t.sl, exit: t.exit, why: t.why, R: t.R, pnl: t.pnl, manuel: t.manuel || undefined })), ignores: ouverts.length - opens.length,
+    PAGE_DATA.strategies.push({ nom: S.nom, version:S.v7_depuis?V7.version:undefined, versionDepuis:S.v7_depuis?v7Start:undefined, tf, desc: descX, periode: S.periode, mult: S.multiplicateur, debut: E.debut, stats: { total: st.capital, ws: st.ws, trading: st.trading, ret: st.ret, maxDD: st.maxDD, n: fermes.length, win: fermes.length ? fermes.filter(t => t.pnl > 0).length / fermes.length : null, avgR: fermes.length ? fermes.reduce((a, t) => a + t.R, 0) / fermes.length : null },
+      curve, ouvertes: opens.map(t => ({ ...V7.fields(t,S.risque_pct), ...fields(t), sym: t.sym, side: t.side, tIn: t.tIn, entry: t.entry, sl: t.sl, prix: t.prixNow??prix[t.sym], R: t.R, pnl: t.pnl, bougies: t.bougies, manuel: t.manuel || undefined, objectif: t.objectif, limite: t.limite })),
+      trades: fermes.slice(-60).reverse().map(t => ({ ...V7.fields(t,S.risque_pct), sym: t.sym, side: t.side, tIn: t.tIn, tOut: t.tOut, entry: t.entry, sl: t.sl, exit: t.exit, why: t.why, R: t.R, pnl: t.pnl, manuel: t.manuel || undefined })), ignores: ouverts.length - opens.length,
       radar: radarL.map(r => Object.assign(r, { pos: opens.some(o => o.sym === r.sym) })).sort((a, b) => (a.bloque !== 0 || a.dehors > 0) - (b.bloque !== 0 || b.dehors > 0) || a.dist - b.dist) });
     console.log(`[${S.nom}] passage ${fmtD(NOW)} : total ${usd(st.capital)} (WS ${usd(st.ws)}), ${opens.length} position(s) ouverte(s), ${fermes.length} trade(s) terminé(s)`);
   }

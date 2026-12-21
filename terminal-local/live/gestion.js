@@ -34,8 +34,9 @@ function advance(t,bars,frame){
     const j=times.get(end);
     if(!t.tp&&mid&&j!==undefined)t.objectif=mid[j];
     const mean=!t.tp&&mid&&j!==undefined&&s*(b.close-mid[j])<0;
-    const why=hit?'stop':goal?'objectif':mean?'retour à la moyenne':end>=t.limite?'durée maximale':'en cours';
-    const px=hit?(s>0?Math.min(b.open,t.sl):Math.max(b.open,t.sl)):goal?t.tp:b.close;
+    const cut=t.v7&&end===t.start+4*t.TF&&s*(b.close/t.entry-1)<-.5*t.stopDist;
+    const why=hit?'stop':goal?'objectif':mean?'retour à la moyenne':cut?'V7 · perte supérieure à 0,5 R après 4 h':end>=t.limite?'durée maximale':'en cours';
+    const px=hit?(s>0?Math.min(b.open,t.sl):Math.max(b.open,t.sl)):goal?t.tp:cut&&bars[i+1]?.time===end?bars[i+1].open:b.close;
     mark(t,px,end,why);
     t.bougies=Math.floor((end-t.start)/t.TF);
     if(!open(t))break;
@@ -75,7 +76,7 @@ function manager({state,commands,now,candles,quote,fee,config}){
         const rule=config.strategies.find(s=>s.tf===t.tf&&s.periode===t.periode);
         t.start??=(t.tInC??t.tIn)+t.TF;
         t.limite??=t.start+(rule?.duree_max??40)*t.TF;
-        t.cost??=fee(t.rang);
+        t.cost??=t.v7?.cost??fee(t.rang);
         t.cursor??=Math.floor(now/900)*900;
       }
       all.set(t.id,t);
