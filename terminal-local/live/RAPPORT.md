@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-22 09:48 UTC** · démarré le 2026-12-13 16:00 UTC · 773 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-22 10:03 UTC** · démarré le 2026-12-13 16:00 UTC · 774 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -36,7 +36,7 @@ Bollinger 260 × 2.9 en 1h, sortie à la moyenne (160 bougies max), stop 2 ATR, 
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| UNI | ACHAT | 2026-12-18 19:00 | 4.2370 | 4.0394 | 4.2650 | 85 b. | +0.09 R · 6 $ |
+| UNI | ACHAT | 2026-12-18 19:00 | 4.2370 | 4.0394 | 4.2650 | 86 b. | +0.09 R · 6 $ |
 
 **10 derniers trades terminés**
 
@@ -50,14 +50,14 @@ V7 normale · Risque de base de 0,25 % ajusté selon le score de continuation, l
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 631 $** | **73 $** | 10 558 $ | +6.3 % | 0.4 % | 10 | 70 % |
+| **10 629 $** | **73 $** | 10 556 $ | +6.3 % | 0.4 % | 10 | 70 % |
 
 **Positions ouvertes (2)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| GRAM | VENTE | 2026-12-21 13:00 | 0.7310 | 0.7454 | 0.7130 | 19 b. | +1.12 R · 30 $ |
-| PUMP | VENTE | 2026-12-21 15:00 | 0.002632 | 0.002706 | 0.002624 | 17 b. | +0.02 R · 1 $ |
+| GRAM | VENTE | 2026-12-21 13:00 | 0.7310 | 0.7454 | 0.7150 | 20 b. | +0.98 R · 26 $ |
+| PUMP | VENTE | 2026-12-21 15:00 | 0.002632 | 0.002706 | 0.002621 | 18 b. | +0.06 R · 2 $ |
 
 **10 derniers trades terminés**
 
@@ -122,7 +122,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. ONDO · 8. HYPE · 9. NEAR · 10. TRX · 11. ENA · 12. DOGE · 13. UNI · 14. PEPE · 15. WLD · 16. SUI · 17. ADA · 18. LTC · 19. KAT · 20. BMT · 21. BCH · 22. LINK · 23. TAO · 24. HUMA · 25. PNUT · 26. FET · 27. 币安人生 · 28. AAVE · 29. PUMP · 30. ENSO
+1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. ONDO · 8. HYPE · 9. NEAR · 10. TRX · 11. ENA · 12. DOGE · 13. UNI · 14. PEPE · 15. WLD · 16. SUI · 17. ADA · 18. LTC · 19. BMT · 20. KAT · 21. BCH · 22. LINK · 23. TAO · 24. HUMA · 25. PNUT · 26. FET · 27. 币安人生 · 28. PUMP · 29. AAVE · 30. ENSO
 
 
 Écartées : HOME (corrélation BTC 0.21), INIT (corrélation BTC 0.09), STRK (corrélation BTC -0.00), MMT (corrélation BTC 0.15), FRAX (corrélation BTC 0.24), EDEN (corrélation BTC 0.07), ALGO (corrélation BTC 0.01).
