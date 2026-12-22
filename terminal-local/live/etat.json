@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 810,
+ "passages": 811,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -233,7 +233,7 @@
     "BANKUSDT": {
      "depuis": 1797321600,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "FRAXUSDT": {
      "depuis": 1797364800,
@@ -373,7 +373,7 @@
     "GTCUSDT": {
      "depuis": 1797926400,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     }
    },
    "journal": [
@@ -664,7 +664,7 @@
     "BANKUSDT": {
      "depuis": 1797328800,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "FRAXUSDT": {
      "depuis": 1797375600,
@@ -804,7 +804,7 @@
     "GTCUSDT": {
      "depuis": 1797933600,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     }
    },
    "journal": [
@@ -1055,7 +1055,7 @@
     "BANKUSDT": {
      "depuis": 1797330600,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "FRAXUSDT": {
      "depuis": 1797375600,
@@ -1195,7 +1195,7 @@
     "GTCUSDT": {
      "depuis": 1797935400,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     }
    },
    "journal": [
@@ -1912,7 +1912,7 @@
     "BANKUSDT": {
      "depuis": 1797328800,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "FRAXUSDT": {
      "depuis": 1797375600,
@@ -2062,7 +2062,7 @@
     "GTCUSDT": {
      "depuis": 1797933600,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     }
    },
    "journal": [
@@ -2438,7 +2438,7 @@
    }
   }
  },
- "dernier": 1797966198,
+ "dernier": 1797967097,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
