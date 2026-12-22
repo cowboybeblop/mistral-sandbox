@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 745,
+ "passages": 746,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -43,7 +43,7 @@
     "NEARUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 12
+     "rang": 11
     },
     "UNIUSDT": {
      "depuis": 1797177600,
@@ -53,7 +53,7 @@
     "DOGEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 11
+     "rang": 12
     },
     "TRXUSDT": {
      "depuis": 1797177600,
@@ -118,7 +118,7 @@
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 20
+     "rang": 21
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -278,7 +278,7 @@
     "BCHUSDT": {
      "depuis": 1797422400,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     },
     "SENTUSDT": {
      "depuis": 1797465600,
@@ -430,7 +430,7 @@
     "NEARUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 12
+     "rang": 11
     },
     "UNIUSDT": {
      "depuis": 1797177600,
@@ -440,7 +440,7 @@
     "DOGEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 11
+     "rang": 12
     },
     "TRXUSDT": {
      "depuis": 1797177600,
@@ -505,7 +505,7 @@
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 20
+     "rang": 21
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -665,7 +665,7 @@
     "BCHUSDT": {
      "depuis": 1797433200,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     },
     "SENTUSDT": {
      "depuis": 1797472800,
@@ -765,8 +765,8 @@
      "frais": true
     }
    ],
-   "capital": 9936.44542672,
-   "wallet_saver": 1.4301988397036531,
+   "capital": 9954.518801239077,
+   "wallet_saver": 3.237536291611459,
    "regles": {
     "sig": "[260,2.9,160,2,null,true,null,true,100,2,false,null,\"haussier:{\\\"pas_de_vente\\\":true,\\\"risque_achats_x\\\":1.5}\"]",
     "depuis": 1797336348
@@ -821,7 +821,7 @@
     "DOGEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 11
+     "rang": 12
     },
     "TRXUSDT": {
      "depuis": 1797203700,
@@ -831,7 +831,7 @@
     "NEARUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 12
+     "rang": 11
     },
     "PEPEUSDT": {
      "depuis": 1797203700,
@@ -896,7 +896,7 @@
     "LINKUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 20
+     "rang": 21
     },
     "PUMPUSDT": {
      "depuis": 1797203700,
@@ -1041,7 +1041,7 @@
     "BCHUSDT": {
      "depuis": 1797433200,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     },
     "SENTUSDT": {
      "depuis": 1797472800,
@@ -1411,8 +1411,8 @@
      "frais": true
     }
    ],
-   "capital": 10083.276861336113,
-   "wallet_saver": 34.831057587152934,
+   "capital": 10092.79917471562,
+   "wallet_saver": 35.37673414461761,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1621,7 +1621,7 @@
     "DOGEUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 11
+     "rang": 12
     },
     "TRXUSDT": {
      "depuis": 1797246000,
@@ -1631,7 +1631,7 @@
     "NEARUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 12
+     "rang": 11
     },
     "PEPEUSDT": {
      "depuis": 1797246000,
@@ -1701,7 +1701,7 @@
     "LINKUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 20
+     "rang": 21
     },
     "AVAXUSDT": {
      "depuis": 1797246000,
@@ -1826,7 +1826,7 @@
     "BCHUSDT": {
      "depuis": 1797433200,
      "jusqua": null,
-     "rang": 21
+     "rang": 20
     },
     "SENTUSDT": {
      "depuis": 1797472800,
@@ -2111,8 +2111,8 @@
      }
     }
    ],
-   "capital": 10640.985519759362,
-   "wallet_saver": 74.26235072154174,
+   "capital": 10620.957518411593,
+   "wallet_saver": 72.46637403339493,
    "regles": {
     "sig": "[65,2.9,40,0.5,null,true,0,true,25,0,false,null,\"filtre_btc:moyenne\"]",
     "depuis": 1797320994
@@ -2283,7 +2283,7 @@
    }
   }
  },
- "dernier": 1797907697,
+ "dernier": 1797908597,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
