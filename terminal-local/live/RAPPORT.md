@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-22 05:33 UTC** · démarré le 2026-12-13 16:00 UTC · 756 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-22 05:48 UTC** · démarré le 2026-12-13 16:00 UTC · 757 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -80,13 +80,13 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 133 $** | **39 $** | 10 094 $ | +1.3 % | 0.9 % | 21 | 43 % |
+| **10 127 $** | **39 $** | 10 088 $ | +1.3 % | 0.9 % | 21 | 43 % |
 
 **Positions ouvertes (1)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| 币安人生 | ACHAT | 2026-12-21 14:30 | 0.5054 | 0.4941 | 0.5219 | 59 b. | +1.34 R · 34 $ |
+| 币安人生 | ACHAT | 2026-12-21 14:30 | 0.5054 | 0.4941 | 0.5191 | 60 b. | +1.10 R · 27 $ |
 
 **10 derniers trades terminés**
 
@@ -123,7 +123,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. ONDO · 8. HYPE · 9. TRX · 10. NEAR · 11. ENA · 12. DOGE · 13. UNI · 14. PEPE · 15. SUI · 16. LTC · 17. ADA · 18. WLD · 19. KAT · 20. BCH · 21. LINK · 22. HUMA · 23. PNUT · 24. FET · 25. AAVE · 26. ZK · 27. 币安人生 · 28. TAO · 29. PUMP · 30. AVAX
+1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. ONDO · 8. HYPE · 9. TRX · 10. NEAR · 11. ENA · 12. DOGE · 13. UNI · 14. PEPE · 15. SUI · 16. LTC · 17. ADA · 18. WLD · 19. KAT · 20. BCH · 21. LINK · 22. HUMA · 23. PNUT · 24. FET · 25. AAVE · 26. 币安人生 · 27. ZK · 28. TAO · 29. PUMP · 30. AVAX
 
 
 Écartées : HOME (corrélation BTC 0.21), INIT (corrélation BTC 0.09), STRK (corrélation BTC -0.00), FRAX (corrélation BTC 0.23), MMT (corrélation BTC 0.15), EDEN (corrélation BTC 0.07).
