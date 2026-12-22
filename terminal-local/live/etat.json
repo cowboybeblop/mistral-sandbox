@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 789,
+ "passages": 790,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -113,7 +113,7 @@
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "LINKUSDT": {
      "depuis": 1797177600,
@@ -208,7 +208,7 @@
     "FETUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "GRAMUSDT": {
      "depuis": 1797264000,
@@ -530,7 +530,7 @@
     "PUMPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "LINKUSDT": {
      "depuis": 1797177600,
@@ -625,7 +625,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "GRAMUSDT": {
      "depuis": 1797274800,
@@ -810,7 +810,7 @@
      "frais": true
     }
    ],
-   "capital": 9919.501638108362,
+   "capital": 9908.582307669754,
    "wallet_saver": 0,
    "regles": {
     "sig": "[260,2.9,160,2,null,true,null,true,100,2,false,null,\"haussier:{\\\"pas_de_vente\\\":true,\\\"risque_achats_x\\\":1.5}\"]",
@@ -946,7 +946,7 @@
     "PUMPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "AVAXUSDT": {
      "depuis": 1797203700,
@@ -1016,7 +1016,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "GRAMUSDT": {
      "depuis": 1797276600,
@@ -1813,7 +1813,7 @@
     "PUMPUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "MIRAUSDT": {
      "depuis": 1797246000,
@@ -1853,7 +1853,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "GRAMUSDT": {
      "depuis": 1797274800,
@@ -2228,8 +2228,8 @@
      }
     }
    ],
-   "capital": 10654.003077782763,
-   "wallet_saver": 75.56410652388197,
+   "capital": 10670.904009242558,
+   "wallet_saver": 77.25419966986139,
    "regles": {
     "sig": "[65,2.9,40,0.5,null,true,0,true,25,0,false,null,\"filtre_btc:moyenne\"]",
     "depuis": 1797320994
@@ -2403,7 +2403,7 @@
    }
   }
  },
- "dernier": 1797947316,
+ "dernier": 1797948200,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
