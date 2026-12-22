@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 799,
+ "passages": 800,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -232,7 +232,7 @@
     },
     "BANKUSDT": {
      "depuis": 1797321600,
-     "jusqua": 1797408000,
+     "jusqua": null,
      "rang": 30
     },
     "FRAXUSDT": {
@@ -247,7 +247,7 @@
     },
     "HBARUSDT": {
      "depuis": 1797393600,
-     "jusqua": null,
+     "jusqua": 1797955200,
      "rang": 30
     },
     "币安人生USDT": {
@@ -663,7 +663,7 @@
     },
     "BANKUSDT": {
      "depuis": 1797328800,
-     "jusqua": 1797415200,
+     "jusqua": null,
      "rang": 30
     },
     "FRAXUSDT": {
@@ -678,7 +678,7 @@
     },
     "HBARUSDT": {
      "depuis": 1797400800,
-     "jusqua": null,
+     "jusqua": 1797955200,
      "rang": 30
     },
     "币安人生USDT": {
@@ -1054,7 +1054,7 @@
     },
     "BANKUSDT": {
      "depuis": 1797330600,
-     "jusqua": 1797417000,
+     "jusqua": null,
      "rang": 30
     },
     "FRAXUSDT": {
@@ -1069,7 +1069,7 @@
     },
     "HBARUSDT": {
      "depuis": 1797400800,
-     "jusqua": null,
+     "jusqua": 1797957000,
      "rang": 30
     },
     "币安人生USDT": {
@@ -1440,6 +1440,21 @@
      "frais": false
     },
     {
+     "sym": "BANKUSDT",
+     "rang": 30,
+     "tIn": 1797763500,
+     "side": -1,
+     "entry": 0.0113,
+     "sl": 0.011919926317136809,
+     "stopDist": 0.05486073602980617,
+     "tOut": 1797771600,
+     "exit": 0.011919926317136809,
+     "why": "stop",
+     "ret": -0.05746073602980612,
+     "R": -1.047392729083827,
+     "frais": true
+    },
+    {
      "sym": "SOLUSDT",
      "rang": 3,
      "tIn": 1797772500,
@@ -1530,8 +1545,8 @@
      "frais": false
     }
    ],
-   "capital": 10094.530221367138,
-   "wallet_saver": 35.81327539058933,
+   "capital": 10068.162395658537,
+   "wallet_saver": 35.78401716480632,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1896,7 +1911,7 @@
     },
     "BANKUSDT": {
      "depuis": 1797328800,
-     "jusqua": 1797415200,
+     "jusqua": null,
      "rang": 30
     },
     "FRAXUSDT": {
@@ -1911,7 +1926,7 @@
     },
     "HBARUSDT": {
      "depuis": 1797400800,
-     "jusqua": null,
+     "jusqua": 1797955200,
      "rang": 30
     },
     "币安人生USDT": {
@@ -2417,7 +2432,7 @@
    }
   }
  },
- "dernier": 1797956296,
+ "dernier": 1797957199,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
