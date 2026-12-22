@@ -10,3 +10,4 @@ entree_utc,crypto,sens,prix_entree,stop,sortie_utc,prix_sortie,raison,R,resultat
 2026-12-17 03:00,PUMPUSDT,achat,0.002558,0.002469,2026-12-18 19:00,0.002786,"durée (40 bougies)",2.497,64.81,oui
 2026-12-17 05:00,ENAUSDT,achat,0.1086,0.105483,2026-12-18 21:00,0.1231,"durée (40 bougies)",4.575,118.75,oui
 2026-12-17 05:00,LINKUSDT,achat,7.394,7.218901,2026-12-18 21:00,7.831,"durée (40 bougies)",2.386,61.93,oui
+2026-12-21 12:00,BCHUSDT,vente,173.8,177.305024,2026-12-22 00:00,177.30502420690846,"stop",-1.129,-44.77,oui
