@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 814,
+ "passages": 815,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -63,7 +63,7 @@
     "PEPEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 18
+     "rang": 16
     },
     "ENAUSDT": {
      "depuis": 1797177600,
@@ -73,7 +73,7 @@
     "LTCUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 16
+     "rang": 18
     },
     "ETCUSDT": {
      "depuis": 1797177600,
@@ -494,7 +494,7 @@
     "PEPEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 18
+     "rang": 16
     },
     "ENAUSDT": {
      "depuis": 1797177600,
@@ -504,7 +504,7 @@
     "LTCUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 16
+     "rang": 18
     },
     "ETCUSDT": {
      "depuis": 1797177600,
@@ -895,12 +895,12 @@
     "PEPEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 18
+     "rang": 16
     },
     "LTCUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 16
+     "rang": 18
     },
     "ETCUSDT": {
      "depuis": 1797203700,
@@ -1767,7 +1767,7 @@
     "PEPEUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 18
+     "rang": 16
     },
     "ENAUSDT": {
      "depuis": 1797246000,
@@ -1782,7 +1782,7 @@
     "LTCUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 16
+     "rang": 18
     },
     "TRUMPUSDT": {
      "depuis": 1797246000,
@@ -2438,7 +2438,7 @@
    }
   }
  },
- "dernier": 1797969797,
+ "dernier": 1797970698,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
