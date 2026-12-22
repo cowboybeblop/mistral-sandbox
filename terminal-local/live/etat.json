@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 774,
+ "passages": 775,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -208,7 +208,7 @@
     "FETUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "GRAMUSDT": {
      "depuis": 1797264000,
@@ -253,7 +253,7 @@
     "币安人生USDT": {
      "depuis": 1797393600,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "VTHOUSDT": {
      "depuis": 1797408000,
@@ -620,7 +620,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "GRAMUSDT": {
      "depuis": 1797274800,
@@ -665,7 +665,7 @@
     "币安人生USDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "VTHOUSDT": {
      "depuis": 1797408000,
@@ -1006,7 +1006,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "GRAMUSDT": {
      "depuis": 1797276600,
@@ -1051,7 +1051,7 @@
     "币安人生USDT": {
      "depuis": 1797402600,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "VTHOUSDT": {
      "depuis": 1797408000,
@@ -1838,7 +1838,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 26
+     "rang": 27
     },
     "GRAMUSDT": {
      "depuis": 1797274800,
@@ -1888,7 +1888,7 @@
     "币安人生USDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 27
+     "rang": 26
     },
     "VTHOUSDT": {
      "depuis": 1797408000,
@@ -2382,7 +2382,7 @@
    }
   }
  },
- "dernier": 1797933799,
+ "dernier": 1797934697,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
@@ -3526,26 +3526,26 @@
      "stopDist": 0.025015030604148447,
      "cost": 0.0022,
      "rank": 10,
-     "cursor": 1797933600,
+     "cursor": 1797934500,
      "tIn": 1797917400,
      "tInC": 1797916500,
      "trailing": false,
      "limite": 1798176600,
-     "tOut": 1797933799,
+     "tOut": 1797934697,
      "why": "en cours",
-     "bougies": 18,
-     "ret": -0.015038801711840154,
-     "R": -0.6011906181456419,
-     "prixNow": 2.13,
-     "exit": 2.13,
+     "bougies": 19,
+     "ret": -0.014087779362814933,
+     "R": -0.5631725815469776,
+     "prixNow": 2.128,
+     "exit": 2.128,
      "id": "[\"OB fixe\",\"\",\"NEARUSDT\",\"15m\",1797916500]",
      "objectif": null,
      "notional": 999.3991370873656,
      "riskUsd": 25,
      "eqBefore": 10000,
-     "pnl": -15.029765453641046,
+     "pnl": -14.07931453867444,
      "saved": 0,
-     "eqAfter": 9984.97023454636,
+     "eqAfter": 9985.920685461326,
      "wsAfter": 0
     }
    ],
@@ -3563,26 +3563,26 @@
      "stopDist": 0.025015030604148447,
      "cost": 0.0022,
      "rank": 10,
-     "cursor": 1797933600,
+     "cursor": 1797934500,
      "tIn": 1797917400,
      "tInC": 1797916500,
      "trailing": true,
      "limite": 1798176600,
-     "tOut": 1797933799,
+     "tOut": 1797934697,
      "why": "en cours",
-     "bougies": 18,
-     "ret": -0.015038801711840154,
-     "R": -0.6011906181456419,
-     "prixNow": 2.13,
-     "exit": 2.13,
+     "bougies": 19,
+     "ret": -0.014087779362814933,
+     "R": -0.5631725815469776,
+     "prixNow": 2.128,
+     "exit": 2.128,
      "id": "[\"OB suivi 4 h\",\"\",\"NEARUSDT\",\"15m\",1797916500]",
      "objectif": null,
      "notional": 999.3991370873656,
      "riskUsd": 25,
      "eqBefore": 10000,
-     "pnl": -15.029765453641046,
+     "pnl": -14.07931453867444,
      "saved": 0,
-     "eqAfter": 9984.97023454636,
+     "eqAfter": 9985.920685461326,
      "wsAfter": 0
     }
    ],
