@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 738,
+ "passages": 739,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -1396,8 +1396,8 @@
      "frais": false
     }
    ],
-   "capital": 10121.545034941711,
-   "wallet_saver": 35.922410702082296,
+   "capital": 10130.300090171568,
+   "wallet_saver": 36.490925178012084,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -2109,17 +2109,6 @@
    ],
    "v7": {
     "tailles": {
-     "BCHUSDT:1797854400": {
-      "mult": 1.5,
-      "v7": {
-       "score": 97,
-       "bad": false,
-       "slow": false,
-       "adverse": false,
-       "blocked": false,
-       "cost": 0.0026
-      }
-     },
      "PUMPUSDT:1797865200": {
       "mult": 1.5,
       "v7": {
@@ -2280,7 +2269,7 @@
    }
   }
  },
- "dernier": 1797901402,
+ "dernier": 1797902300,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
