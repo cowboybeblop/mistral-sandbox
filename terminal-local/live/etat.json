@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 827,
+ "passages": 828,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -222,7 +222,7 @@
     },
     "INJUSDT": {
      "depuis": 1797307200,
-     "jusqua": 1797969600,
+     "jusqua": null,
      "rang": 30
     },
     "ERAUSDT": {
@@ -377,7 +377,7 @@
     },
     "TOWNSUSDT": {
      "depuis": 1797969600,
-     "jusqua": null,
+     "jusqua": 1797969600,
      "rang": 30
     }
    },
@@ -658,7 +658,7 @@
     },
     "INJUSDT": {
      "depuis": 1797314400,
-     "jusqua": 1797980400,
+     "jusqua": null,
      "rang": 30
     },
     "ERAUSDT": {
@@ -813,7 +813,7 @@
     },
     "TOWNSUSDT": {
      "depuis": 1797976800,
-     "jusqua": null,
+     "jusqua": 1797980400,
      "rang": 30
     }
    },
@@ -1054,7 +1054,7 @@
     },
     "INJUSDT": {
      "depuis": 1797314400,
-     "jusqua": 1797981300,
+     "jusqua": null,
      "rang": 30
     },
     "ERAUSDT": {
@@ -1209,7 +1209,7 @@
     },
     "TOWNSUSDT": {
      "depuis": 1797977700,
-     "jusqua": null,
+     "jusqua": 1797982200,
      "rang": 30
     }
    },
@@ -1560,8 +1560,8 @@
      "frais": false
     }
    ],
-   "capital": 10107.044012387567,
-   "wallet_saver": 40.223225695200085,
+   "capital": 10083.792841564411,
+   "wallet_saver": 38.608263107643246,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1921,7 +1921,7 @@
     },
     "INJUSDT": {
      "depuis": 1797314400,
-     "jusqua": 1797980400,
+     "jusqua": null,
      "rang": 30
     },
     "ERAUSDT": {
@@ -2086,7 +2086,7 @@
     },
     "TOWNSUSDT": {
      "depuis": 1797976800,
-     "jusqua": null,
+     "jusqua": 1797980400,
      "rang": 30
     }
    },
@@ -2534,7 +2534,7 @@
    }
   }
  },
- "dernier": 1797981507,
+ "dernier": 1797982411,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
