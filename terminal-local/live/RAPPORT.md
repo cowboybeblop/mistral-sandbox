@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-22 04:33 UTC** · démarré le 2026-12-13 16:00 UTC · 752 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-22 04:48 UTC** · démarré le 2026-12-13 16:00 UTC · 753 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -80,15 +80,15 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 172 $** | **43 $** | 10 128 $ | +1.7 % | 0.9 % | 19 | 42 % |
+| **10 137 $** | **40 $** | 10 097 $ | +1.4 % | 0.9 % | 19 | 42 % |
 
 **Positions ouvertes (3)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| SOL | VENTE | 2026-12-21 08:45 | 57.9100 | 59.0154 | 57.9500 | 78 b. | -0.15 R · −4 $ |
-| ADA | VENTE | 2026-12-21 08:45 | 0.1283 | 0.1306 | 0.1261 | 78 b. | +0.82 R · 20 $ |
-| 币安人生 | ACHAT | 2026-12-21 14:30 | 0.5054 | 0.4941 | 0.5425 | 55 b. | +3.17 R · 79 $ |
+| SOL | VENTE | 2026-12-21 08:45 | 57.9100 | 59.0154 | 57.9800 | 79 b. | -0.18 R · −4 $ |
+| ADA | VENTE | 2026-12-21 08:45 | 0.1283 | 0.1306 | 0.1262 | 79 b. | +0.77 R · 19 $ |
+| 币安人生 | ACHAT | 2026-12-21 14:30 | 0.5054 | 0.4941 | 0.5275 | 56 b. | +1.84 R · 46 $ |
 
 **10 derniers trades terminés**
 
@@ -121,7 +121,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 831 $** | -1.7 % | 5.9 % | 37 | 6 |
+| **9 829 $** | -1.7 % | 5.9 % | 37 | 6 |
 
 ## Cryptos suivies (top 30 du moment)
 
