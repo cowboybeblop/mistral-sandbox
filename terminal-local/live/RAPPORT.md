@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-22 10:48 UTC** · démarré le 2026-12-13 16:00 UTC · 777 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-22 11:03 UTC** · démarré le 2026-12-13 16:00 UTC · 778 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -30,13 +30,13 @@ Bollinger 260 × 2.9 en 1h, sortie à la moyenne (160 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **9 929 $** | **1 $** | 9 928 $ | -0.7 % | 0.8 % | 1 | 0 % |
+| **9 934 $** | **1 $** | 9 933 $ | -0.7 % | 0.8 % | 1 | 0 % |
 
 **Positions ouvertes (1)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| UNI | ACHAT | 2026-12-18 19:00 | 4.2370 | 4.0394 | 4.2650 | 86 b. | +0.09 R · 6 $ |
+| UNI | ACHAT | 2026-12-18 19:00 | 4.2370 | 4.0394 | 4.2790 | 87 b. | +0.16 R · 12 $ |
 
 **10 derniers trades terminés**
 
@@ -50,14 +50,14 @@ V7 normale · Risque de base de 0,25 % ajusté selon le score de continuation, l
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 629 $** | **73 $** | 10 556 $ | +6.3 % | 0.4 % | 10 | 70 % |
+| **10 622 $** | **72 $** | 10 549 $ | +6.2 % | 0.4 % | 10 | 70 % |
 
 **Positions ouvertes (2)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| GRAM | VENTE | 2026-12-21 13:00 | 0.7310 | 0.7454 | 0.7150 | 20 b. | +0.98 R · 26 $ |
-| PUMP | VENTE | 2026-12-21 15:00 | 0.002632 | 0.002706 | 0.002621 | 18 b. | +0.06 R · 2 $ |
+| GRAM | VENTE | 2026-12-21 13:00 | 0.7310 | 0.7454 | 0.7190 | 21 b. | +0.70 R · 19 $ |
+| PUMP | VENTE | 2026-12-21 15:00 | 0.002632 | 0.002706 | 0.002621 | 19 b. | +0.06 R · 2 $ |
 
 **10 derniers trades terminés**
 
@@ -107,8 +107,8 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 | Variante | Total | Résultat | Pire baisse | Trades terminés | Ouvertes | À comparer avec |
 |---|---|---|---|---|---|---|
 | 4h foule | **9 800 $** | -2.0 % | 2.1 % | 2 | 2 | Stratégie 4h |
-| 1h foule | **9 905 $** | -1.0 % | 1.0 % | 1 | 1 | Stratégie 1h |
-| 4h + 1h fraîcheur | **9 832 $** | -1.7 % | 1.7 % | 3 | 3 | Stratégie 4h |
+| 1h foule | **9 912 $** | -0.9 % | 1.0 % | 1 | 1 | Stratégie 1h |
+| 4h + 1h fraîcheur | **9 834 $** | -1.7 % | 1.7 % | 3 | 3 | Stratégie 4h |
 
 Financement indisponible pour 1 trade(s) : taille normale en attendant.
 
@@ -118,11 +118,11 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 771 $** | -2.3 % | 5.9 % | 40 | 3 |
+| **9 777 $** | -2.2 % | 5.9 % | 40 | 3 |
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. ONDO · 8. HYPE · 9. NEAR · 10. TRX · 11. ENA · 12. DOGE · 13. UNI · 14. PEPE · 15. WLD · 16. SUI · 17. ADA · 18. LTC · 19. BMT · 20. KAT · 21. BCH · 22. LINK · 23. TAO · 24. HUMA · 25. PNUT · 26. 币安人生 · 27. FET · 28. PUMP · 29. GTC · 30. AAVE
+1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. ONDO · 8. HYPE · 9. NEAR · 10. TRX · 11. ENA · 12. DOGE · 13. UNI · 14. PEPE · 15. WLD · 16. ADA · 17. SUI · 18. LTC · 19. BMT · 20. KAT · 21. BCH · 22. LINK · 23. TAO · 24. HUMA · 25. PNUT · 26. 币安人生 · 27. FET · 28. PUMP · 29. GTC · 30. TRUMP
 
 
 Écartées : HOME (corrélation BTC 0.21), INIT (corrélation BTC 0.09), STRK (corrélation BTC -0.00), MMT (corrélation BTC 0.15), FRAX (corrélation BTC 0.24), EDEN (corrélation BTC 0.07), ALGO (corrélation BTC 0.01).
