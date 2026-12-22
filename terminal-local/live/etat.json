@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 780,
+ "passages": 781,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -208,7 +208,7 @@
     "FETUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 27
+     "rang": 25
     },
     "GRAMUSDT": {
      "depuis": 1797264000,
@@ -353,7 +353,7 @@
     "HUMAUSDT": {
      "depuis": 1797854400,
      "jusqua": null,
-     "rang": 25
+     "rang": 27
     },
     "KATUSDT": {
      "depuis": 1797868800,
@@ -625,7 +625,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 27
+     "rang": 25
     },
     "GRAMUSDT": {
      "depuis": 1797274800,
@@ -770,7 +770,7 @@
     "HUMAUSDT": {
      "depuis": 1797861600,
      "jusqua": null,
-     "rang": 25
+     "rang": 27
     },
     "KATUSDT": {
      "depuis": 1797868800,
@@ -1016,7 +1016,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 27
+     "rang": 25
     },
     "GRAMUSDT": {
      "depuis": 1797276600,
@@ -1161,7 +1161,7 @@
     "HUMAUSDT": {
      "depuis": 1797863400,
      "jusqua": null,
-     "rang": 25
+     "rang": 27
     },
     "KATUSDT": {
      "depuis": 1797868800,
@@ -1853,7 +1853,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 27
+     "rang": 25
     },
     "GRAMUSDT": {
      "depuis": 1797274800,
@@ -2013,7 +2013,7 @@
     "HUMAUSDT": {
      "depuis": 1797861600,
      "jusqua": null,
-     "rang": 25
+     "rang": 27
     },
     "KATUSDT": {
      "depuis": 1797868800,
@@ -2403,7 +2403,7 @@
    }
   }
  },
- "dernier": 1797939198,
+ "dernier": 1797940097,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
