@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 775,
+ "passages": 776,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -366,6 +366,11 @@
      "rang": 19
     },
     "ENSOUSDT": {
+     "depuis": 1797926400,
+     "jusqua": 1797926400,
+     "rang": 30
+    },
+    "GTCUSDT": {
      "depuis": 1797926400,
      "jusqua": null,
      "rang": 30
@@ -779,6 +784,11 @@
     },
     "ENSOUSDT": {
      "depuis": 1797926400,
+     "jusqua": 1797933600,
+     "rang": 30
+    },
+    "GTCUSDT": {
+     "depuis": 1797933600,
      "jusqua": null,
      "rang": 30
     }
@@ -1165,6 +1175,11 @@
     },
     "ENSOUSDT": {
      "depuis": 1797928200,
+     "jusqua": 1797935400,
+     "rang": 30
+    },
+    "GTCUSDT": {
+     "depuis": 1797935400,
      "jusqua": null,
      "rang": 30
     }
@@ -2012,6 +2027,11 @@
     },
     "ENSOUSDT": {
      "depuis": 1797926400,
+     "jusqua": 1797933600,
+     "rang": 30
+    },
+    "GTCUSDT": {
+     "depuis": 1797933600,
      "jusqua": null,
      "rang": 30
     }
@@ -2377,12 +2397,13 @@
      "HUMAUSDT": [],
      "KATUSDT": [],
      "BMTUSDT": [],
-     "ENSOUSDT": []
+     "ENSOUSDT": [],
+     "GTCUSDT": []
     }
    }
   }
  },
- "dernier": 1797934697,
+ "dernier": 1797935598,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
@@ -3526,26 +3547,26 @@
      "stopDist": 0.025015030604148447,
      "cost": 0.0022,
      "rank": 10,
-     "cursor": 1797934500,
+     "cursor": 1797935400,
      "tIn": 1797917400,
      "tInC": 1797916500,
      "trailing": false,
      "limite": 1798176600,
-     "tOut": 1797934697,
+     "tOut": 1797935598,
      "why": "en cours",
-     "bougies": 19,
-     "ret": -0.014087779362814933,
-     "R": -0.5631725815469776,
-     "prixNow": 2.128,
-     "exit": 2.128,
+     "bougies": 20,
+     "ret": -0.019318402282453538,
+     "R": -0.7722717828396264,
+     "prixNow": 2.139,
+     "exit": 2.139,
      "id": "[\"OB fixe\",\"\",\"NEARUSDT\",\"15m\",1797916500]",
      "objectif": null,
      "notional": 999.3991370873656,
      "riskUsd": 25,
      "eqBefore": 10000,
-     "pnl": -14.07931453867444,
+     "pnl": -19.30679457099066,
      "saved": 0,
-     "eqAfter": 9985.920685461326,
+     "eqAfter": 9980.69320542901,
      "wsAfter": 0
     }
    ],
@@ -3563,26 +3584,26 @@
      "stopDist": 0.025015030604148447,
      "cost": 0.0022,
      "rank": 10,
-     "cursor": 1797934500,
+     "cursor": 1797935400,
      "tIn": 1797917400,
      "tInC": 1797916500,
      "trailing": true,
      "limite": 1798176600,
-     "tOut": 1797934697,
+     "tOut": 1797935598,
      "why": "en cours",
-     "bougies": 19,
-     "ret": -0.014087779362814933,
-     "R": -0.5631725815469776,
-     "prixNow": 2.128,
-     "exit": 2.128,
+     "bougies": 20,
+     "ret": -0.019318402282453538,
+     "R": -0.7722717828396264,
+     "prixNow": 2.139,
+     "exit": 2.139,
      "id": "[\"OB suivi 4 h\",\"\",\"NEARUSDT\",\"15m\",1797916500]",
      "objectif": null,
      "notional": 999.3991370873656,
      "riskUsd": 25,
      "eqBefore": 10000,
-     "pnl": -14.07931453867444,
+     "pnl": -19.30679457099066,
      "saved": 0,
-     "eqAfter": 9985.920685461326,
+     "eqAfter": 9980.69320542901,
      "wsAfter": 0
     }
    ],
