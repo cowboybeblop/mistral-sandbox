@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 826,
+ "passages": 827,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -58,7 +58,7 @@
     "TRXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "PEPEUSDT": {
      "depuis": 1797177600,
@@ -68,7 +68,7 @@
     "ENAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "LTCUSDT": {
      "depuis": 1797177600,
@@ -92,8 +92,8 @@
     },
     "AAVEUSDT": {
      "depuis": 1797177600,
-     "jusqua": 1797926400,
-     "rang": 30
+     "jusqua": null,
+     "rang": 29
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -222,7 +222,7 @@
     },
     "INJUSDT": {
      "depuis": 1797307200,
-     "jusqua": null,
+     "jusqua": 1797969600,
      "rang": 30
     },
     "ERAUSDT": {
@@ -378,7 +378,7 @@
     "TOWNSUSDT": {
      "depuis": 1797969600,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     }
    },
    "journal": [
@@ -428,7 +428,7 @@
      "frais": false
     }
    ],
-   "capital": 9744.000001651983,
+   "capital": 9744.479511851052,
    "wallet_saver": 0,
    "regles": {
     "sig": "[65,2.9,40,0.5,null,true,null,true,25,0,false,null]",
@@ -494,7 +494,7 @@
     "TRXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "PEPEUSDT": {
      "depuis": 1797177600,
@@ -504,7 +504,7 @@
     "ENAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "LTCUSDT": {
      "depuis": 1797177600,
@@ -528,8 +528,8 @@
     },
     "AAVEUSDT": {
      "depuis": 1797177600,
-     "jusqua": 1797937200,
-     "rang": 30
+     "jusqua": null,
+     "rang": 29
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -658,7 +658,7 @@
     },
     "INJUSDT": {
      "depuis": 1797314400,
-     "jusqua": null,
+     "jusqua": 1797980400,
      "rang": 30
     },
     "ERAUSDT": {
@@ -814,7 +814,7 @@
     "TOWNSUSDT": {
      "depuis": 1797976800,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     }
    },
    "journal": [
@@ -895,7 +895,7 @@
     "TRXUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "NEARUSDT": {
      "depuis": 1797203700,
@@ -920,7 +920,7 @@
     "ENAUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "WLDUSDT": {
      "depuis": 1797203700,
@@ -944,8 +944,8 @@
     },
     "AAVEUSDT": {
      "depuis": 1797203700,
-     "jusqua": 1797937200,
-     "rang": 30
+     "jusqua": null,
+     "rang": 29
     },
     "TAOUSDT": {
      "depuis": 1797203700,
@@ -1054,7 +1054,7 @@
     },
     "INJUSDT": {
      "depuis": 1797314400,
-     "jusqua": null,
+     "jusqua": 1797981300,
      "rang": 30
     },
     "ERAUSDT": {
@@ -1210,7 +1210,7 @@
     "TOWNSUSDT": {
      "depuis": 1797977700,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     }
    },
    "journal": [
@@ -1560,8 +1560,8 @@
      "frais": false
     }
    ],
-   "capital": 10128.733001937015,
-   "wallet_saver": 42.17742677963659,
+   "capital": 10107.044012387567,
+   "wallet_saver": 40.223225695200085,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1777,7 +1777,7 @@
     "TRXUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 10
+     "rang": 11
     },
     "NEARUSDT": {
      "depuis": 1797246000,
@@ -1792,7 +1792,7 @@
     "ENAUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 11
+     "rang": 10
     },
     "UNIUSDT": {
      "depuis": 1797246000,
@@ -1871,8 +1871,8 @@
     },
     "AAVEUSDT": {
      "depuis": 1797246000,
-     "jusqua": 1797937200,
-     "rang": 30
+     "jusqua": null,
+     "rang": 29
     },
     "ASTERUSDT": {
      "depuis": 1797246000,
@@ -1921,7 +1921,7 @@
     },
     "INJUSDT": {
      "depuis": 1797314400,
-     "jusqua": null,
+     "jusqua": 1797980400,
      "rang": 30
     },
     "ERAUSDT": {
@@ -2087,7 +2087,7 @@
     "TOWNSUSDT": {
      "depuis": 1797976800,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     }
    },
    "journal": [
@@ -2343,17 +2343,6 @@
    ],
    "v7": {
     "tailles": {
-     "PUMPUSDT:1797865200": {
-      "mult": 1.5,
-      "v7": {
-       "score": 99.9,
-       "bad": false,
-       "slow": false,
-       "adverse": false,
-       "blocked": false,
-       "cost": 0.0026
-      }
-     },
      "BNBUSDT:1797973200": {
       "mult": 1.5,
       "v7": {
@@ -2545,7 +2534,7 @@
    }
   }
  },
- "dernier": 1797980596,
+ "dernier": 1797981507,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
