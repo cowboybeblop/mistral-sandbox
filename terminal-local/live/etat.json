@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 744,
+ "passages": 745,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -23,7 +23,7 @@
     "ZECUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 5
+     "rang": 4
     },
     "HYPEUSDT": {
      "depuis": 1797177600,
@@ -33,7 +33,7 @@
     "XRPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 4
+     "rang": 5
     },
     "BNBUSDT": {
      "depuis": 1797177600,
@@ -63,7 +63,7 @@
     "PEPEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 15
+     "rang": 14
     },
     "ENAUSDT": {
      "depuis": 1797177600,
@@ -88,7 +88,7 @@
     "SUIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 14
+     "rang": 15
     },
     "AAVEUSDT": {
      "depuis": 1797177600,
@@ -208,7 +208,7 @@
     "FETUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "GRAMUSDT": {
      "depuis": 1797264000,
@@ -263,7 +263,7 @@
     "PNUTUSDT": {
      "depuis": 1797408000,
      "jusqua": null,
-     "rang": 24
+     "rang": 23
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -410,7 +410,7 @@
     "ZECUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 5
+     "rang": 4
     },
     "HYPEUSDT": {
      "depuis": 1797177600,
@@ -420,7 +420,7 @@
     "XRPUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 4
+     "rang": 5
     },
     "BNBUSDT": {
      "depuis": 1797177600,
@@ -450,7 +450,7 @@
     "PEPEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 15
+     "rang": 14
     },
     "ENAUSDT": {
      "depuis": 1797177600,
@@ -475,7 +475,7 @@
     "SUIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 14
+     "rang": 15
     },
     "AAVEUSDT": {
      "depuis": 1797177600,
@@ -595,7 +595,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "GRAMUSDT": {
      "depuis": 1797274800,
@@ -650,7 +650,7 @@
     "PNUTUSDT": {
      "depuis": 1797408000,
      "jusqua": null,
-     "rang": 24
+     "rang": 23
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -796,12 +796,12 @@
     "ZECUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 5
+     "rang": 4
     },
     "XRPUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 4
+     "rang": 5
     },
     "HYPEUSDT": {
      "depuis": 1797203700,
@@ -836,7 +836,7 @@
     "PEPEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 15
+     "rang": 14
     },
     "LTCUSDT": {
      "depuis": 1797203700,
@@ -871,7 +871,7 @@
     "SUIUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 14
+     "rang": 15
     },
     "AAVEUSDT": {
      "depuis": 1797203700,
@@ -971,7 +971,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "GRAMUSDT": {
      "depuis": 1797276600,
@@ -1026,7 +1026,7 @@
     "PNUTUSDT": {
      "depuis": 1797408900,
      "jusqua": null,
-     "rang": 24
+     "rang": 23
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -1394,17 +1394,31 @@
      "ret": 0.1970790937178167,
      "R": 3.4845876177192694,
      "frais": false
+    },
+    {
+     "sym": "BNBUSDT",
+     "rang": 6,
+     "tIn": 1797842700,
+     "side": -1,
+     "entry": 441.5,
+     "sl": 447.49050615516023,
+     "stopDist": 0.013568530362763835,
+     "tOut": 1797906600,
+     "exit": 446,
+     "why": "retour à la moyenne des bandes",
+     "ret": -0.012392525481313775,
+     "R": -0.9133284998442149,
+     "frais": true
     }
    ],
-   "capital": 10106.22201383194,
-   "wallet_saver": 35.485869456110535,
+   "capital": 10083.276861336113,
+   "wallet_saver": 34.831057587152934,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
    },
    "ouverts_vus": [
     "SOLUSDT:1797842700",
-    "BNBUSDT:1797842700",
     "ADAUSDT:1797842700"
    ]
   },
@@ -1587,12 +1601,12 @@
     "ZECUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 5
+     "rang": 4
     },
     "XRPUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 4
+     "rang": 5
     },
     "BNBUSDT": {
      "depuis": 1797246000,
@@ -1622,7 +1636,7 @@
     "PEPEUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 15
+     "rang": 14
     },
     "ENAUSDT": {
      "depuis": 1797246000,
@@ -1677,7 +1691,7 @@
     "SUIUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 14
+     "rang": 15
     },
     "ADAUSDT": {
      "depuis": 1797246000,
@@ -1737,7 +1751,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "GRAMUSDT": {
      "depuis": 1797274800,
@@ -1797,7 +1811,7 @@
     "PNUTUSDT": {
      "depuis": 1797408000,
      "jusqua": null,
-     "rang": 24
+     "rang": 23
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -2269,7 +2283,7 @@
    }
   }
  },
- "dernier": 1797906798,
+ "dernier": 1797907697,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
@@ -3240,6 +3254,33 @@
     "tX": 1797894900
    },
    {
+    "key": "15m expérimental:BNBUSDT:1797842700",
+    "src": "15m expérimental",
+    "tf": "15m",
+    "TF": 900,
+    "periode": 130,
+    "mult0": 2.9,
+    "sym": "BNBUSDT",
+    "rang": 6,
+    "tIn": 1797842700,
+    "side": -1,
+    "entry": 441.5,
+    "sl": 447.49050615516023,
+    "stopDist": 0.013568530362763835,
+    "tOut": 1797906600,
+    "exit": 446,
+    "why": "retour à la moyenne des bandes",
+    "ret": -0.012392525481313775,
+    "R": -0.9133284998442149,
+    "enCours": false,
+    "bougies": 71,
+    "motif": "signal du bot",
+    "mult": 0.3333333333333333,
+    "prixNow": 446,
+    "tE": 1797843600,
+    "tX": 1797907500
+   },
+   {
     "key": "1h expérimentale:BCHUSDT:1797854400",
     "src": "1h expérimentale",
     "tf": "1h",
@@ -3274,7 +3315,6 @@
    "1h:UNIUSDT:1797620400",
    "1h expérimentale:PUMPUSDT:1797865200",
    "15m expérimental:SOLUSDT:1797842700",
-   "15m expérimental:BNBUSDT:1797842700",
    "15m expérimental:ADAUSDT:1797842700"
   ]
  },
