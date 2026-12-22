@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-22 06:03 UTC** · démarré le 2026-12-13 16:00 UTC · 758 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-22 06:18 UTC** · démarré le 2026-12-13 16:00 UTC · 759 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -80,13 +80,13 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 102 $** | **36 $** | 10 066 $ | +1.0 % | 0.9 % | 21 | 43 % |
+| **10 099 $** | **36 $** | 10 063 $ | +1.0 % | 0.9 % | 21 | 43 % |
 
 **Positions ouvertes (1)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| 币安人生 | ACHAT | 2026-12-21 14:30 | 0.5054 | 0.4941 | 0.5077 | 61 b. | +0.09 R · 2 $ |
+| 币安人生 | ACHAT | 2026-12-21 14:30 | 0.5054 | 0.4941 | 0.5063 | 62 b. | -0.04 R · −1 $ |
 
 **10 derniers trades terminés**
 
