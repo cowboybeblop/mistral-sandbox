@@ -1,6 +1,7 @@
 // auras.js — douze auras. Une identité = une forme + un mouvement + un rythme ; la couleur vient après.
 // pal = [encre sombre, corps, clair, cœur]. Chaque couche porte le niveau (niv) où elle apparaît.
 import * as X from './textures.js';
+import { KI } from './ki.js';
 const helice = (r0, r1, h, tours, dep, sens = 1, y0 = .2) => (u, ph) => { const a = 6.2831853 * (u * tours + dep + sens * ph); const r = r0 + (r1 - r0) * u; return [r * Math.cos(a), y0 + h * (u + .8 * Math.sin(2 * a) / (12.566 * tours)), r * Math.sin(a)]; }; // la montée se fait surtout dans les virages : le ruban y tourne rond
 const OR = [[150, 76, 16], [236, 160, 48], [255, 232, 150]], NOIR = [22, 12, 26];
 export const AURAS = [
@@ -130,4 +131,5 @@ export const AURAS = [
       { t: 'orbite', tex: K, n: 4, r: 4.7, y: 4.8, inc: -2.5, incd: 0, tours: 1, s: 1.75, vs: .25, niv: 3 }, { t: 'orbite', tex: K, n: 3, r: 5.7, y: 8.2, inc: 1, tours: -1, s: 1.1, niv: 5, seed: 3 },
       com(3.4, 1.6, .1, .7, [[60, 20, 110], [200, 100, 230], [255, 190, 230], [255, 255, 240]]), com(3.9, -1.7, .55, .6, [[20, 40, 120], [70, 150, 240], [180, 230, 255], [255, 255, 255]]),
       { t: 'montee', tex: X.etincelle([[160, 100, 240], [230, 190, 255], [255, 255, 240]]), n: 46, r0: 1.8, r1: 6.2, h: 12, s: .7, vs: .5, tours: 1, add: 1, etinc: 1, vrille: .25 } ]; } },
+  ...KI,
 ];

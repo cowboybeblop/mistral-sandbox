@@ -1,11 +1,12 @@
 # Auras en textures 2D
 
-Douze auras animées autour d'un personnage, rendues hors de Roblox (Three.js dans Chromium). Chacune a cinq niveaux et boucle sans saut.
+Dix-huit auras animées autour d'un personnage, rendues hors de Roblox (Three.js dans Chromium). Chacune a cinq niveaux et boucle sans saut.
 
 - `textures.js` : textures dessinées au canvas (sceaux, plumes, pétales, cartes, yeux…).
 - `glsl.js` : textures animées par shader, à aplats et contours (flammes, éclairs, fumée, rubans…).
 - `moteur.js` : place les textures : plans face caméra, sol, orbites, montées, rubans, échos.
-- `auras.js` : les douze auras, une fiche chacune. `niv` indique à partir de quel niveau une couche apparaît.
+- `ki.js` : six auras de combat simples, en flammes pointues autour du corps.
+- `auras.js` : les douze grandes auras, une fiche chacune. `niv` indique à partir de quel niveau une couche apparaît.
 - `rendu.js` : sorties en image ou en suite d'images.
 
 ```

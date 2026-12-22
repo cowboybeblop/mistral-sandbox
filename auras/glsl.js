@@ -20,6 +20,23 @@ export const FIN = `void main(){ vec4 r = effet(vUv); float a = clamp(r.a * alph
 export const EFFETS = {
   // image dessinée : A.x = part de c1 dans la teinte (0 = couleurs d'origine)
   image: `vec4 effet(vec2 u){ vec4 t = texture2D(tex, u); if (t.a > 0.) t.rgb /= max(t.a, .001); return vec4(mix(t.rgb, t.rgb * c1, A.x), t.a); }`,
+  // aura de combat : un œuf de lumière hérissé de langues pointues qui filent vers le haut. Unités : l'image fait 15 × 15.
+  // A = (hauteur, demi-largeur, longueur des langues, tours) B = (ondulation, zigzag, symétrie 0/1, 1 = calque de devant)
+  ki: `float ov(float y){ float t = clamp(y / A.x, 0., 1.); return A.y * (t < .3 ? mix(.66, 1., sin(t / .3 * PI * .5)) : pow(max(0., 1. - pow((t - .3) / .7, 1.7)), .85)); }
+  float lame(vec2 q, vec2 b, float ang, float L, float w, float s, float on){ vec2 d = rot(ang) * (q - b); float t = d.y / L; if (t < -.15 || t > 1.) return -1.; float tt = max(t, 0.);
+    d.x += sin(tt * 4.2 - TAU * on) * B.x * tt * L * .16 + (abs(fract(tt * 3. + on) - .5) - .25) * B.y * tt * L * .4; d.x -= s * tt * tt * L * .16; return w * pow(1. - tt, .8) * smoothstep(-.15, .12, t) - abs(d.x); }
+  vec4 effet(vec2 u){ vec2 p = vec2((u.x - .5) * 15., u.y * 15. - .5); float n = pn(vec2(p.x * 1.3, p.y * .8 - ph * 8.), vec2(64., 8.)); vec2 q = p; if (B.z > .5) q.x = abs(q.x);
+    q.x += (n - .5) * .3 * B.x; float d = min(ov(q.y) - abs(q.x), q.y + .12 + .25 * cos(q.x * 1.1));
+    if (B.w > .5) { d = -1.; for (float i = 0.; i < 13.; i++) { float r = h1(i + 7.), r2 = h1(i + 51.), x = B.z > .5 ? i / 12. : (i + r * .6) / 6.3 - 1., v = fract(ph * A.w * 2. + r2); // devant : petites flammes au ras des pieds
+      d = max(d, lame(q, vec2(x * A.y * .95, -.3 + .6 * x * x), x * .3, (1.1 + 1.6 * r) * (.7 + .5 * abs(x)) * (.35 + .65 * smoothstep(0., .4, v) * smoothstep(1., .5, v)), .42 + .2 * r2, sign(x), r + ph * 2.)); } }
+    else for (float i = 0.; i < 38.; i++) { float r = h1(i + 2.), r2 = h1(i + 41.), s = B.z > .5 ? 1. : (mod(i, 2.) < .5 ? 1. : -1.), v = fract((i + .5 * r) / 38. + ph * A.w), y = v * v * A.x * .4 + v * A.x * .46 - .1;
+      float vie = smoothstep(0., .1, v) * smoothstep(1., .84, v), L = A.z * (.55 + .75 * r) * vie; if (L < .05) continue;
+      d = max(d, lame(q, vec2(s * (ov(y) - .3 * smoothstep(0., .4, v)), y), s * mix(1.02, -.12, smoothstep(0., .95, v)), L, .3 + .34 * r2 * vie, s, r + ph * 2.)); }
+    if (B.w < .5) for (float i = 0.; i < 7.; i++) { float s = (i - 3.) / 3., r = h1(i + 77.); if (B.z > .5) { if (i > 3.) break; s = i / 3.; } float a = 1. - abs(s);
+      float L = A.z * (1. + 1.05 * a) * (.86 + .22 * sin(TAU * (ph * (A.w + floor(r * 2.)) + r))); d = max(d, lame(q, vec2(s * A.y * .62, A.x * (.5 + .16 * a)), s * .2, L, .42 + .36 * a, 0., r + ph * 2.)); }
+    if (d < 0.) return vec4(0.); float e = fwidth(d) * 1.1 + .01, fil = pn(vec2(q.x * 3.4 + (n - .5) * 1.5, p.y * .55 - ph * 8.), vec2(64., 8.));
+    float dd = d + (fil - .5) * .5 * smoothstep(.1, .5, d); vec3 c = mix(c0, c1, smoothstep(.07 - e, .07 + e, d)); c = mix(c, c2, smoothstep(.24 - e, .24 + e, dd)); c = mix(c, c3, smoothstep(.6 - e, .6 + e, dd));
+    float creux = smoothstep(.7, 1.7, d), a = mix(1., .3, creux); c = mix(c, c2, creux * .85); float trait = smoothstep(.66, .72, fil) * creux; c = mix(c, c3, trait); a = mix(a, .8, trait); if (B.w > .5) a *= smoothstep(-.42, .35, p.y - .6 * q.x * q.x / (A.y * A.y)); return vec4(c, a * smoothstep(0., e * 1.5, d)); }`,
   // flammes en langues : A = (nb de langues, largeur, bruit, tours de montée) B = (écart, ondulation, creux au centre, pointe)
   flammes: `vec4 effet(vec2 u){ float x = u.x * 2. - 1., x0 = x, y = (u.y - .085 * x * x / max(B.x * B.x, .1)) / (1. - .085), f = -1.; if (y < 0.) return vec4(0.);
     float k = A.w, n = fbm(vec2(x * 5., y * 4. - ph * 8. * k), vec2(64., 8.)), n2 = pn(vec2(x * 30. + n * 6., y * 5. - ph * 8. * k), vec2(256., 8.));
