@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 825,
+ "passages": 826,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -168,7 +168,7 @@
     "XPLUSDT": {
      "depuis": 1797192000,
      "jusqua": null,
-     "rang": 30
+     "rang": 27
     },
     "KAIAUSDT": {
      "depuis": 1797206400,
@@ -208,7 +208,7 @@
     "FETUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "GRAMUSDT": {
      "depuis": 1797264000,
@@ -223,7 +223,7 @@
     "INJUSDT": {
      "depuis": 1797307200,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "ERAUSDT": {
      "depuis": 1797321600,
@@ -378,7 +378,7 @@
     "TOWNSUSDT": {
      "depuis": 1797969600,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     }
    },
    "journal": [
@@ -604,7 +604,7 @@
     "XPLUSDT": {
      "depuis": 1797199200,
      "jusqua": null,
-     "rang": 30
+     "rang": 27
     },
     "KAIAUSDT": {
      "depuis": 1797206400,
@@ -644,7 +644,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "GRAMUSDT": {
      "depuis": 1797274800,
@@ -659,7 +659,7 @@
     "INJUSDT": {
      "depuis": 1797314400,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "ERAUSDT": {
      "depuis": 1797325200,
@@ -814,7 +814,7 @@
     "TOWNSUSDT": {
      "depuis": 1797976800,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     }
    },
    "journal": [
@@ -834,8 +834,8 @@
      "frais": true
     }
    ],
-   "capital": 10010.245039339568,
-   "wallet_saver": 8.81016010166053,
+   "capital": 10006.479752981428,
+   "wallet_saver": 8.433631465846409,
    "regles": {
     "sig": "[260,2.9,160,2,null,true,null,true,100,2,false,null,\"haussier:{\\\"pas_de_vente\\\":true,\\\"risque_achats_x\\\":1.5}\"]",
     "depuis": 1797336348
@@ -935,7 +935,7 @@
     "XPLUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 30
+     "rang": 27
     },
     "SUIUSDT": {
      "depuis": 1797203700,
@@ -1040,7 +1040,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "GRAMUSDT": {
      "depuis": 1797276600,
@@ -1055,7 +1055,7 @@
     "INJUSDT": {
      "depuis": 1797314400,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "ERAUSDT": {
      "depuis": 1797325200,
@@ -1210,7 +1210,7 @@
     "TOWNSUSDT": {
      "depuis": 1797977700,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     }
    },
    "journal": [
@@ -1560,8 +1560,8 @@
      "frais": false
     }
    ],
-   "capital": 10099.918249365206,
-   "wallet_saver": 39.62625593862235,
+   "capital": 10128.733001937015,
+   "wallet_saver": 42.17742677963659,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1812,7 +1812,7 @@
     "XPLUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 30
+     "rang": 27
     },
     "WLDUSDT": {
      "depuis": 1797246000,
@@ -1902,7 +1902,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "GRAMUSDT": {
      "depuis": 1797274800,
@@ -1922,7 +1922,7 @@
     "INJUSDT": {
      "depuis": 1797314400,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "ERAUSDT": {
      "depuis": 1797325200,
@@ -2087,7 +2087,7 @@
     "TOWNSUSDT": {
      "depuis": 1797976800,
      "jusqua": null,
-     "rang": 28
+     "rang": 29
     }
    },
    "journal": [
@@ -2304,10 +2304,34 @@
       "blocked": false,
       "cost": 0.0026
      }
+    },
+    {
+     "sym": "PUMPUSDT",
+     "rang": 22,
+     "tIn": 1797865200,
+     "side": -1,
+     "entry": 0.002632,
+     "sl": 0.002705691976381147,
+     "stopDist": 0.02799847126943284,
+     "tOut": 1797976800,
+     "exit": 0.002705691976381147,
+     "why": "stop",
+     "ret": -0.030598471269432777,
+     "R": -1.0928622129036905,
+     "frais": true,
+     "mult": 1.5,
+     "v7": {
+      "score": 99.9,
+      "bad": false,
+      "slow": false,
+      "adverse": false,
+      "blocked": false,
+      "cost": 0.0026
+     }
     }
    ],
-   "capital": 10539.777972983402,
-   "wallet_saver": 70.24902337834911,
+   "capital": 10552.591710520908,
+   "wallet_saver": 72.74915432306152,
    "regles": {
     "sig": "[65,2.9,40,0.5,null,true,0,true,25,0,false,null,\"filtre_btc:moyenne\"]",
     "depuis": 1797320994
@@ -2315,8 +2339,7 @@
    "ouverts_vus": [
     "BNBUSDT:1797973200",
     "HYPEUSDT:1797973200",
-    "DOGEUSDT:1797973200",
-    "PUMPUSDT:1797865200"
+    "DOGEUSDT:1797973200"
    ],
    "v7": {
     "tailles": {
@@ -2443,6 +2466,11 @@
        1797476400,
        1797620400,
        2.496945151017866
+      ],
+      [
+       1797865200,
+       1797976800,
+       -1.0928622129036905
       ]
      ],
      "MIRAUSDT": [],
@@ -2517,7 +2545,7 @@
    }
   }
  },
- "dernier": 1797979700,
+ "dernier": 1797980596,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
@@ -3621,6 +3649,33 @@
     "prixNow": 178.4,
     "tE": 1797858000,
     "tX": 1797901200
+   },
+   {
+    "key": "1h expérimentale:PUMPUSDT:1797865200",
+    "src": "1h expérimentale",
+    "tf": "1h",
+    "TF": 3600,
+    "periode": 65,
+    "mult0": 2.9,
+    "sym": "PUMPUSDT",
+    "rang": 22,
+    "tIn": 1797865200,
+    "side": -1,
+    "entry": 0.002632,
+    "sl": 0.002705691976381147,
+    "stopDist": 0.02799847126943284,
+    "tOut": 1797976800,
+    "exit": 0.002705691976381147,
+    "why": "stop",
+    "ret": -0.030598471269432777,
+    "R": -1.0928622129036905,
+    "enCours": false,
+    "bougies": 31,
+    "motif": "signal du bot",
+    "mult": 0.3333333333333333,
+    "prixNow": 0.002683,
+    "tE": 1797868800,
+    "tX": 1797980400
    }
   ],
   "faits": [],
@@ -3631,7 +3686,6 @@
    "1h expérimentale:BNBUSDT:1797973200",
    "1h expérimentale:HYPEUSDT:1797973200",
    "1h expérimentale:DOGEUSDT:1797973200",
-   "1h expérimentale:PUMPUSDT:1797865200",
    "15m expérimental:BTCUSDT:1797970500",
    "15m expérimental:ETHUSDT:1797971400",
    "15m expérimental:SOLUSDT:1797970500",
