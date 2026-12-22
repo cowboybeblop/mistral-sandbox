@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 754,
+ "passages": 755,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -43,7 +43,7 @@
     "NEARUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 12
+     "rang": 10
     },
     "UNIUSDT": {
      "depuis": 1797177600,
@@ -68,7 +68,7 @@
     "ENAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 10
+     "rang": 12
     },
     "LTCUSDT": {
      "depuis": 1797177600,
@@ -378,8 +378,8 @@
      "frais": true
     }
    ],
-   "capital": 10053.228297701498,
-   "wallet_saver": 18.86329684607315,
+   "capital": 10052.748787502429,
+   "wallet_saver": 18.815345826166112,
    "regles": {
     "sig": "[65,2.9,40,0.5,null,true,null,true,25,0,false,null]",
     "depuis": 1797177600
@@ -431,7 +431,7 @@
     "NEARUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 12
+     "rang": 10
     },
     "UNIUSDT": {
      "depuis": 1797177600,
@@ -456,7 +456,7 @@
     "ENAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 10
+     "rang": 12
     },
     "LTCUSDT": {
      "depuis": 1797177600,
@@ -832,7 +832,7 @@
     "NEARUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 12
+     "rang": 10
     },
     "PEPEUSDT": {
      "depuis": 1797203700,
@@ -852,7 +852,7 @@
     "ENAUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 10
+     "rang": 12
     },
     "WLDUSDT": {
      "depuis": 1797203700,
@@ -1410,17 +1410,45 @@
      "ret": -0.012392525481313775,
      "R": -0.9133284998442149,
      "frais": true
+    },
+    {
+     "sym": "SOLUSDT",
+     "rang": 3,
+     "tIn": 1797842700,
+     "side": -1,
+     "entry": 57.91,
+     "sl": 59.01543922386545,
+     "stopDist": 0.019088917697555743,
+     "tOut": 1797915600,
+     "exit": 57.84,
+     "why": "durée (81 bougies)",
+     "ret": -0.000991227767225176,
+     "R": -0.05192687102171847,
+     "frais": true
+    },
+    {
+     "sym": "ADAUSDT",
+     "rang": 17,
+     "tIn": 1797842700,
+     "side": -1,
+     "entry": 0.1283,
+     "sl": 0.1305877899353212,
+     "stopDist": 0.017831566136564257,
+     "tOut": 1797915600,
+     "exit": 0.1257,
+     "why": "durée (81 bougies)",
+     "ret": 0.017665003897116054,
+     "R": 0.9906591357050427,
+     "frais": true
     }
    ],
-   "capital": 10147.1415947182,
-   "wallet_saver": 40.58511237793914,
+   "capital": 10144.696965843597,
+   "wallet_saver": 40.34064949047903,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
    },
    "ouverts_vus": [
-    "SOLUSDT:1797842700",
-    "ADAUSDT:1797842700",
     "币安人生USDT:1797863400"
    ]
   },
@@ -1633,7 +1661,7 @@
     "NEARUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 12
+     "rang": 10
     },
     "PEPEUSDT": {
      "depuis": 1797246000,
@@ -1643,7 +1671,7 @@
     "ENAUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 10
+     "rang": 12
     },
     "UNIUSDT": {
      "depuis": 1797246000,
@@ -2285,7 +2313,7 @@
    }
   }
  },
- "dernier": 1797915801,
+ "dernier": 1797916701,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
@@ -3283,6 +3311,60 @@
     "tX": 1797907500
    },
    {
+    "key": "15m expérimental:SOLUSDT:1797842700",
+    "src": "15m expérimental",
+    "tf": "15m",
+    "TF": 900,
+    "periode": 130,
+    "mult0": 2.9,
+    "sym": "SOLUSDT",
+    "rang": 3,
+    "tIn": 1797842700,
+    "side": -1,
+    "entry": 57.91,
+    "sl": 59.01543922386545,
+    "stopDist": 0.019088917697555743,
+    "tOut": 1797915600,
+    "exit": 57.84,
+    "why": "durée (81 bougies)",
+    "ret": -0.000991227767225176,
+    "R": -0.05192687102171847,
+    "enCours": false,
+    "bougies": 81,
+    "motif": "signal du bot",
+    "mult": 0.3333333333333333,
+    "prixNow": 57.84,
+    "tE": 1797843600,
+    "tX": 1797916500
+   },
+   {
+    "key": "15m expérimental:ADAUSDT:1797842700",
+    "src": "15m expérimental",
+    "tf": "15m",
+    "TF": 900,
+    "periode": 130,
+    "mult0": 2.9,
+    "sym": "ADAUSDT",
+    "rang": 17,
+    "tIn": 1797842700,
+    "side": -1,
+    "entry": 0.1283,
+    "sl": 0.1305877899353212,
+    "stopDist": 0.017831566136564257,
+    "tOut": 1797915600,
+    "exit": 0.1257,
+    "why": "durée (81 bougies)",
+    "ret": 0.017665003897116054,
+    "R": 0.9906591357050427,
+    "enCours": false,
+    "bougies": 81,
+    "motif": "signal du bot",
+    "mult": 0.3333333333333333,
+    "prixNow": 0.1257,
+    "tE": 1797843600,
+    "tX": 1797916500
+   },
+   {
     "key": "1h expérimentale:BCHUSDT:1797854400",
     "src": "1h expérimentale",
     "tf": "1h",
@@ -3315,9 +3397,7 @@
    "4h:ENAUSDT:1797508800",
    "4h:PUMPUSDT:1797609600",
    "1h:UNIUSDT:1797620400",
-   "1h expérimentale:PUMPUSDT:1797865200",
-   "15m expérimental:SOLUSDT:1797842700",
-   "15m expérimental:ADAUSDT:1797842700"
+   "1h expérimentale:PUMPUSDT:1797865200"
   ]
  },
  "gestion": {
