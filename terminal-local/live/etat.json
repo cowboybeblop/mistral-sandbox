@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 753,
+ "passages": 754,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -766,8 +766,8 @@
      "frais": true
     }
    ],
-   "capital": 9960.919788047917,
-   "wallet_saver": 3.877634972495489,
+   "capital": 9941.716827621398,
+   "wallet_saver": 1.9573389298434325,
    "regles": {
     "sig": "[260,2.9,160,2,null,true,null,true,100,2,false,null,\"haussier:{\\\"pas_de_vente\\\":true,\\\"risque_achats_x\\\":1.5}\"]",
     "depuis": 1797336348
@@ -1412,8 +1412,8 @@
      "frais": true
     }
    ],
-   "capital": 10136.741104154877,
-   "wallet_saver": 39.86127259531805,
+   "capital": 10147.1415947182,
+   "wallet_saver": 40.58511237793914,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -2113,8 +2113,8 @@
      }
     }
    ],
-   "capital": 10608.5655324501,
-   "wallet_saver": 71.55006799547328,
+   "capital": 10624.826453951882,
+   "wallet_saver": 72.64644414079379,
    "regles": {
     "sig": "[65,2.9,40,0.5,null,true,0,true,25,0,false,null,\"filtre_btc:moyenne\"]",
     "depuis": 1797320994
@@ -2285,7 +2285,7 @@
    }
   }
  },
- "dernier": 1797914914,
+ "dernier": 1797915801,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,

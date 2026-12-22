@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-22 04:48 UTC** · démarré le 2026-12-13 16:00 UTC · 753 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-22 05:03 UTC** · démarré le 2026-12-13 16:00 UTC · 754 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -30,13 +30,13 @@ Bollinger 260 × 2.9 en 1h, sortie à la moyenne (160 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **9 961 $** | **4 $** | 9 957 $ | -0.4 % | 0.8 % | 1 | 0 % |
+| **9 942 $** | **2 $** | 9 940 $ | -0.6 % | 0.8 % | 1 | 0 % |
 
 **Positions ouvertes (1)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| UNI | ACHAT | 2026-12-18 19:00 | 4.2370 | 4.0394 | 4.3510 | 80 b. | +0.52 R · 39 $ |
+| UNI | ACHAT | 2026-12-18 19:00 | 4.2370 | 4.0394 | 4.3000 | 81 b. | +0.26 R · 20 $ |
 
 **10 derniers trades terminés**
 
@@ -50,14 +50,14 @@ V7 normale · Risque de base de 0,25 % ajusté selon le score de continuation, l
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 609 $** | **72 $** | 10 537 $ | +6.1 % | 0.4 % | 10 | 70 % |
+| **10 625 $** | **73 $** | 10 552 $ | +6.2 % | 0.4 % | 10 | 70 % |
 
 **Positions ouvertes (2)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| GRAM | VENTE | 2026-12-21 13:00 | 0.7310 | 0.7454 | 0.7220 | 14 b. | +0.49 R · 13 $ |
-| PUMP | VENTE | 2026-12-21 15:00 | 0.002632 | 0.002706 | 0.002635 | 12 b. | -0.13 R · −5 $ |
+| GRAM | VENTE | 2026-12-21 13:00 | 0.7310 | 0.7454 | 0.7190 | 15 b. | +0.70 R · 19 $ |
+| PUMP | VENTE | 2026-12-21 15:00 | 0.002632 | 0.002706 | 0.002615 | 13 b. | +0.14 R · 5 $ |
 
 **10 derniers trades terminés**
 
@@ -80,15 +80,15 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 137 $** | **40 $** | 10 097 $ | +1.4 % | 0.9 % | 19 | 42 % |
+| **10 147 $** | **41 $** | 10 107 $ | +1.5 % | 0.9 % | 19 | 42 % |
 
 **Positions ouvertes (3)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| SOL | VENTE | 2026-12-21 08:45 | 57.9100 | 59.0154 | 57.9800 | 79 b. | -0.18 R · −4 $ |
-| ADA | VENTE | 2026-12-21 08:45 | 0.1283 | 0.1306 | 0.1262 | 79 b. | +0.77 R · 19 $ |
-| 币安人生 | ACHAT | 2026-12-21 14:30 | 0.5054 | 0.4941 | 0.5275 | 56 b. | +1.84 R · 46 $ |
+| SOL | VENTE | 2026-12-21 08:45 | 57.9100 | 59.0154 | 57.8400 | 80 b. | -0.05 R · −1 $ |
+| ADA | VENTE | 2026-12-21 08:45 | 0.1283 | 0.1306 | 0.1258 | 80 b. | +0.95 R · 24 $ |
+| 币安人生 | ACHAT | 2026-12-21 14:30 | 0.5054 | 0.4941 | 0.5288 | 57 b. | +1.95 R · 49 $ |
 
 **10 derniers trades terminés**
 
@@ -110,8 +110,8 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 | Variante | Total | Résultat | Pire baisse | Trades terminés | Ouvertes | À comparer avec |
 |---|---|---|---|---|---|---|
 | 4h foule | **10 018 $** | +0.2 % | 1.4 % | 1 | 3 | Stratégie 4h |
-| 1h foule | **9 948 $** | -0.5 % | 1.0 % | 1 | 1 | Stratégie 1h |
-| 4h + 1h fraîcheur | **9 937 $** | -0.6 % | 1.4 % | 2 | 4 | Stratégie 4h |
+| 1h foule | **9 922 $** | -0.8 % | 1.0 % | 1 | 1 | Stratégie 1h |
+| 4h + 1h fraîcheur | **9 928 $** | -0.7 % | 1.4 % | 2 | 4 | Stratégie 4h |
 
 Financement indisponible pour 1 trade(s) : taille normale en attendant.
 
@@ -121,7 +121,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 829 $** | -1.7 % | 5.9 % | 37 | 6 |
+| **9 825 $** | -1.8 % | 5.9 % | 37 | 6 |
 
 ## Cryptos suivies (top 30 du moment)
 
