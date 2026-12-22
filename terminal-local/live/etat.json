@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 778,
+ "passages": 779,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -73,7 +73,7 @@
     "LTCUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 18
+     "rang": 17
     },
     "ETCUSDT": {
      "depuis": 1797177600,
@@ -88,7 +88,7 @@
     "SUIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 17
+     "rang": 19
     },
     "AAVEUSDT": {
      "depuis": 1797177600,
@@ -363,7 +363,7 @@
     "BMTUSDT": {
      "depuis": 1797912000,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "ENSOUSDT": {
      "depuis": 1797926400,
@@ -490,7 +490,7 @@
     "LTCUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 18
+     "rang": 17
     },
     "ETCUSDT": {
      "depuis": 1797177600,
@@ -505,7 +505,7 @@
     "SUIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 17
+     "rang": 19
     },
     "AAVEUSDT": {
      "depuis": 1797177600,
@@ -780,7 +780,7 @@
     "BMTUSDT": {
      "depuis": 1797922800,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "ENSOUSDT": {
      "depuis": 1797926400,
@@ -886,7 +886,7 @@
     "LTCUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 18
+     "rang": 17
     },
     "ETCUSDT": {
      "depuis": 1797203700,
@@ -916,7 +916,7 @@
     "SUIUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 17
+     "rang": 19
     },
     "AAVEUSDT": {
      "depuis": 1797203700,
@@ -1171,7 +1171,7 @@
     "BMTUSDT": {
      "depuis": 1797922800,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "ENSOUSDT": {
      "depuis": 1797928200,
@@ -1753,7 +1753,7 @@
     "LTCUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 18
+     "rang": 17
     },
     "TRUMPUSDT": {
      "depuis": 1797246000,
@@ -1793,7 +1793,7 @@
     "SUIUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 17
+     "rang": 19
     },
     "ADAUSDT": {
      "depuis": 1797246000,
@@ -2023,7 +2023,7 @@
     "BMTUSDT": {
      "depuis": 1797922800,
      "jusqua": null,
-     "rang": 19
+     "rang": 18
     },
     "ENSOUSDT": {
      "depuis": 1797926400,
@@ -2403,7 +2403,7 @@
    }
   }
  },
- "dernier": 1797937401,
+ "dernier": 1797938301,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
@@ -3547,26 +3547,26 @@
      "stopDist": 0.025015030604148447,
      "cost": 0.0022,
      "rank": 10,
-     "cursor": 1797937200,
+     "cursor": 1797938100,
      "tIn": 1797917400,
      "tInC": 1797916500,
      "trailing": false,
      "limite": 1798176600,
-     "tOut": 1797937401,
-     "why": "en cours",
-     "bougies": 22,
-     "ret": -0.025975558725629865,
-     "R": -1.0383980390302672,
-     "prixNow": 2.153,
-     "exit": 2.153,
+     "tOut": 1797938100,
+     "why": "stop",
+     "bougies": 23,
+     "ret": -0.02721503060414856,
+     "R": -1.0879471240636926,
+     "prixNow": 2.1556066093605244,
+     "exit": 2.1556066093605244,
      "id": "[\"OB fixe\",\"\",\"NEARUSDT\",\"15m\",1797916500]",
      "objectif": null,
      "notional": 999.3991370873656,
      "riskUsd": 25,
      "eqBefore": 10000,
-     "pnl": -25.959950975756676,
+     "pnl": -27.198678101592314,
      "saved": 0,
-     "eqAfter": 9974.040049024243,
+     "eqAfter": 9972.801321898407,
      "wsAfter": 0
     }
    ],
@@ -3584,26 +3584,26 @@
      "stopDist": 0.025015030604148447,
      "cost": 0.0022,
      "rank": 10,
-     "cursor": 1797937200,
+     "cursor": 1797938100,
      "tIn": 1797917400,
      "tInC": 1797916500,
      "trailing": true,
      "limite": 1798176600,
-     "tOut": 1797937401,
-     "why": "en cours",
-     "bougies": 22,
-     "ret": -0.025975558725629865,
-     "R": -1.0383980390302672,
-     "prixNow": 2.153,
-     "exit": 2.153,
+     "tOut": 1797938100,
+     "why": "stop",
+     "bougies": 23,
+     "ret": -0.02721503060414856,
+     "R": -1.0879471240636926,
+     "prixNow": 2.1556066093605244,
+     "exit": 2.1556066093605244,
      "id": "[\"OB suivi 4 h\",\"\",\"NEARUSDT\",\"15m\",1797916500]",
      "objectif": null,
      "notional": 999.3991370873656,
      "riskUsd": 25,
      "eqBefore": 10000,
-     "pnl": -25.959950975756676,
+     "pnl": -27.198678101592314,
      "saved": 0,
-     "eqAfter": 9974.040049024243,
+     "eqAfter": 9972.801321898407,
      "wsAfter": 0
     }
    ],
