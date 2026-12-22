@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-22 08:48 UTC** · démarré le 2026-12-13 16:00 UTC · 769 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-22 09:03 UTC** · démarré le 2026-12-13 16:00 UTC · 770 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -30,13 +30,13 @@ Bollinger 260 × 2.9 en 1h, sortie à la moyenne (160 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **9 903 $** | **0 $** | 9 903 $ | -1.0 % | 1.0 % | 1 | 0 % |
+| **9 929 $** | **1 $** | 9 928 $ | -0.7 % | 0.8 % | 1 | 0 % |
 
 **Positions ouvertes (1)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| UNI | ACHAT | 2026-12-18 19:00 | 4.2370 | 4.0394 | 4.1980 | 84 b. | -0.25 R · −19 $ |
+| UNI | ACHAT | 2026-12-18 19:00 | 4.2370 | 4.0394 | 4.2650 | 85 b. | +0.09 R · 6 $ |
 
 **10 derniers trades terminés**
 
@@ -50,14 +50,14 @@ V7 normale · Risque de base de 0,25 % ajusté selon le score de continuation, l
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 649 $** | **75 $** | 10 574 $ | +6.5 % | 0.4 % | 10 | 70 % |
+| **10 631 $** | **73 $** | 10 558 $ | +6.3 % | 0.4 % | 10 | 70 % |
 
 **Positions ouvertes (2)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| GRAM | VENTE | 2026-12-21 13:00 | 0.7310 | 0.7454 | 0.7140 | 18 b. | +1.05 R · 28 $ |
-| PUMP | VENTE | 2026-12-21 15:00 | 0.002632 | 0.002706 | 0.002588 | 16 b. | +0.50 R · 20 $ |
+| GRAM | VENTE | 2026-12-21 13:00 | 0.7310 | 0.7454 | 0.7130 | 19 b. | +1.12 R · 30 $ |
+| PUMP | VENTE | 2026-12-21 15:00 | 0.002632 | 0.002706 | 0.002624 | 17 b. | +0.02 R · 1 $ |
 
 **10 derniers trades terminés**
 
@@ -107,8 +107,8 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 | Variante | Total | Résultat | Pire baisse | Trades terminés | Ouvertes | À comparer avec |
 |---|---|---|---|---|---|---|
 | 4h foule | **9 800 $** | -2.0 % | 2.1 % | 2 | 2 | Stratégie 4h |
-| 1h foule | **9 871 $** | -1.3 % | 1.3 % | 1 | 1 | Stratégie 1h |
-| 4h + 1h fraîcheur | **9 821 $** | -1.8 % | 1.8 % | 3 | 3 | Stratégie 4h |
+| 1h foule | **9 905 $** | -1.0 % | 1.0 % | 1 | 1 | Stratégie 1h |
+| 4h + 1h fraîcheur | **9 832 $** | -1.7 % | 1.7 % | 3 | 3 | Stratégie 4h |
 
 Financement indisponible pour 1 trade(s) : taille normale en attendant.
 
@@ -118,11 +118,11 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 758 $** | -2.4 % | 5.9 % | 40 | 3 |
+| **9 771 $** | -2.3 % | 5.9 % | 40 | 3 |
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. ONDO · 8. HYPE · 9. TRX · 10. NEAR · 11. ENA · 12. DOGE · 13. UNI · 14. PEPE · 15. SUI · 16. ADA · 17. WLD · 18. LTC · 19. BCH · 20. KAT · 21. LINK · 22. BMT · 23. HUMA · 24. PNUT · 25. TAO · 26. FET · 27. AAVE · 28. 币安人生 · 29. PUMP · 30. ENSO
+1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. ONDO · 8. HYPE · 9. TRX · 10. NEAR · 11. ENA · 12. DOGE · 13. UNI · 14. PEPE · 15. SUI · 16. ADA · 17. WLD · 18. LTC · 19. KAT · 20. BCH · 21. BMT · 22. LINK · 23. HUMA · 24. TAO · 25. PNUT · 26. FET · 27. 币安人生 · 28. AAVE · 29. PUMP · 30. ENSO
 
 
 Écartées : HOME (corrélation BTC 0.21), INIT (corrélation BTC 0.09), STRK (corrélation BTC -0.00), MMT (corrélation BTC 0.15), FRAX (corrélation BTC 0.24), EDEN (corrélation BTC 0.07).

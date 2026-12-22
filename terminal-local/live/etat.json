@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 769,
+ "passages": 770,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -93,7 +93,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -118,7 +118,7 @@
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -128,7 +128,7 @@
     "TAOUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "AVAXUSDT": {
      "depuis": 1797177600,
@@ -253,7 +253,7 @@
     "币安人生USDT": {
      "depuis": 1797393600,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "VTHOUSDT": {
      "depuis": 1797408000,
@@ -263,7 +263,7 @@
     "PNUTUSDT": {
      "depuis": 1797408000,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -278,7 +278,7 @@
     "BCHUSDT": {
      "depuis": 1797422400,
      "jusqua": null,
-     "rang": 19
+     "rang": 20
     },
     "SENTUSDT": {
      "depuis": 1797465600,
@@ -358,12 +358,12 @@
     "KATUSDT": {
      "depuis": 1797868800,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "BMTUSDT": {
      "depuis": 1797912000,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "ENSOUSDT": {
      "depuis": 1797926400,
@@ -505,7 +505,7 @@
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -530,7 +530,7 @@
     "LINKUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "WLDUSDT": {
      "depuis": 1797177600,
@@ -540,7 +540,7 @@
     "TAOUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "AVAXUSDT": {
      "depuis": 1797177600,
@@ -665,7 +665,7 @@
     "币安人生USDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "VTHOUSDT": {
      "depuis": 1797408000,
@@ -675,7 +675,7 @@
     "PNUTUSDT": {
      "depuis": 1797408000,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -690,7 +690,7 @@
     "BCHUSDT": {
      "depuis": 1797433200,
      "jusqua": null,
-     "rang": 19
+     "rang": 20
     },
     "SENTUSDT": {
      "depuis": 1797472800,
@@ -770,12 +770,12 @@
     "KATUSDT": {
      "depuis": 1797868800,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "BMTUSDT": {
      "depuis": 1797922800,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "ENSOUSDT": {
      "depuis": 1797926400,
@@ -800,8 +800,8 @@
      "frais": true
     }
    ],
-   "capital": 9903.310906768356,
-   "wallet_saver": 0,
+   "capital": 9928.538325367901,
+   "wallet_saver": 0.6394887044939663,
    "regles": {
     "sig": "[260,2.9,160,2,null,true,null,true,100,2,false,null,\"haussier:{\\\"pas_de_vente\\\":true,\\\"risque_achats_x\\\":1.5}\"]",
     "depuis": 1797336348
@@ -911,12 +911,12 @@
     "AAVEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "TAOUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "ADAUSDT": {
      "depuis": 1797203700,
@@ -931,7 +931,7 @@
     "LINKUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "PUMPUSDT": {
      "depuis": 1797203700,
@@ -1051,7 +1051,7 @@
     "币安人生USDT": {
      "depuis": 1797402600,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "VTHOUSDT": {
      "depuis": 1797408000,
@@ -1061,7 +1061,7 @@
     "PNUTUSDT": {
      "depuis": 1797408900,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -1076,7 +1076,7 @@
     "BCHUSDT": {
      "depuis": 1797433200,
      "jusqua": null,
-     "rang": 19
+     "rang": 20
     },
     "SENTUSDT": {
      "depuis": 1797472800,
@@ -1156,12 +1156,12 @@
     "KATUSDT": {
      "depuis": 1797868800,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "BMTUSDT": {
      "depuis": 1797922800,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "ENSOUSDT": {
      "depuis": 1797928200,
@@ -1773,7 +1773,7 @@
     "TAOUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     },
     "SUIUSDT": {
      "depuis": 1797246000,
@@ -1788,7 +1788,7 @@
     "LINKUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 21
+     "rang": 22
     },
     "AVAXUSDT": {
      "depuis": 1797246000,
@@ -1808,7 +1808,7 @@
     "AAVEUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 27
+     "rang": 28
     },
     "ASTERUSDT": {
      "depuis": 1797246000,
@@ -1888,7 +1888,7 @@
     "币安人生USDT": {
      "depuis": 1797400800,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "VTHOUSDT": {
      "depuis": 1797408000,
@@ -1898,7 +1898,7 @@
     "PNUTUSDT": {
      "depuis": 1797408000,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "OPGUSDT": {
      "depuis": 1797422400,
@@ -1913,7 +1913,7 @@
     "BCHUSDT": {
      "depuis": 1797433200,
      "jusqua": null,
-     "rang": 19
+     "rang": 20
     },
     "SENTUSDT": {
      "depuis": 1797472800,
@@ -2003,12 +2003,12 @@
     "KATUSDT": {
      "depuis": 1797868800,
      "jusqua": null,
-     "rang": 20
+     "rang": 19
     },
     "BMTUSDT": {
      "depuis": 1797922800,
      "jusqua": null,
-     "rang": 22
+     "rang": 21
     },
     "ENSOUSDT": {
      "depuis": 1797926400,
@@ -2208,8 +2208,8 @@
      }
     }
    ],
-   "capital": 10648.519679451338,
-   "wallet_saver": 75.0157666907393,
+   "capital": 10630.978738033531,
+   "wallet_saver": 73.26167254895849,
    "regles": {
     "sig": "[65,2.9,40,0.5,null,true,0,true,25,0,false,null,\"filtre_btc:moyenne\"]",
     "depuis": 1797320994
@@ -2382,7 +2382,7 @@
    }
   }
  },
- "dernier": 1797929301,
+ "dernier": 1797930201,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
@@ -3526,26 +3526,26 @@
      "stopDist": 0.025015030604148447,
      "cost": 0.0022,
      "rank": 10,
-     "cursor": 1797929100,
+     "cursor": 1797930000,
      "tIn": 1797917400,
      "tInC": 1797916500,
      "trailing": false,
      "limite": 1798176600,
-     "tOut": 1797929301,
+     "tOut": 1797930201,
      "why": "en cours",
-     "bougies": 13,
-     "ret": -0.0022,
-     "R": -0.08794712406368818,
-     "prixNow": 2.103,
-     "exit": 2.103,
+     "bougies": 14,
+     "ret": -0.008857156443176327,
+     "R": -0.3540733802543289,
+     "prixNow": 2.117,
+     "exit": 2.117,
      "id": "[\"OB fixe\",\"\",\"NEARUSDT\",\"15m\",1797916500]",
      "objectif": null,
      "notional": 999.3991370873656,
      "riskUsd": 25,
      "eqBefore": 10000,
-     "pnl": -2.1986781015922046,
+     "pnl": -8.851834506358221,
      "saved": 0,
-     "eqAfter": 9997.801321898407,
+     "eqAfter": 9991.148165493641,
      "wsAfter": 0
     }
    ],
@@ -3563,26 +3563,26 @@
      "stopDist": 0.025015030604148447,
      "cost": 0.0022,
      "rank": 10,
-     "cursor": 1797929100,
+     "cursor": 1797930000,
      "tIn": 1797917400,
      "tInC": 1797916500,
      "trailing": true,
      "limite": 1798176600,
-     "tOut": 1797929301,
+     "tOut": 1797930201,
      "why": "en cours",
-     "bougies": 13,
-     "ret": -0.0022,
-     "R": -0.08794712406368818,
-     "prixNow": 2.103,
-     "exit": 2.103,
+     "bougies": 14,
+     "ret": -0.008857156443176327,
+     "R": -0.3540733802543289,
+     "prixNow": 2.117,
+     "exit": 2.117,
      "id": "[\"OB suivi 4 h\",\"\",\"NEARUSDT\",\"15m\",1797916500]",
      "objectif": null,
      "notional": 999.3991370873656,
      "riskUsd": 25,
      "eqBefore": 10000,
-     "pnl": -2.1986781015922046,
+     "pnl": -8.851834506358221,
      "saved": 0,
-     "eqAfter": 9997.801321898407,
+     "eqAfter": 9991.148165493641,
      "wsAfter": 0
     }
    ],
