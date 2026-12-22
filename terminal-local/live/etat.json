@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 764,
+ "passages": 765,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -133,7 +133,7 @@
     "AVAXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -363,7 +363,7 @@
     "BMTUSDT": {
      "depuis": 1797912000,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     }
    },
    "journal": [
@@ -526,7 +526,7 @@
     "AVAXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -756,7 +756,7 @@
     "BMTUSDT": {
      "depuis": 1797922800,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     }
    },
    "journal": [
@@ -917,7 +917,7 @@
     "AVAXUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "XLMUSDT": {
      "depuis": 1797203700,
@@ -1137,7 +1137,7 @@
     "BMTUSDT": {
      "depuis": 1797922800,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     }
    },
    "journal": [
@@ -1457,8 +1457,8 @@
      "frais": true
     }
    ],
-   "capital": 10103.370176340963,
-   "wallet_saver": 36.207970540215655,
+   "capital": 10108.011152702222,
+   "wallet_saver": 36.672068176341526,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
     "depuis": 1797253932
@@ -1751,7 +1751,7 @@
     "AVAXUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 29
+     "rang": 30
     },
     "PUMPUSDT": {
      "depuis": 1797246000,
@@ -1966,7 +1966,7 @@
     "BMTUSDT": {
      "depuis": 1797922800,
      "jusqua": null,
-     "rang": 30
+     "rang": 29
     }
    },
    "journal": [
@@ -2334,7 +2334,7 @@
    }
   }
  },
- "dernier": 1797924813,
+ "dernier": 1797925703,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
@@ -3452,27 +3452,27 @@
      "stopDist": 0.025015030604148447,
      "cost": 0.0022,
      "rank": 10,
-     "cursor": 1797924600,
+     "cursor": 1797925500,
      "tIn": 1797917400,
      "tInC": 1797916500,
      "trailing": false,
      "limite": 1798176600,
-     "tOut": 1797924813,
+     "tOut": 1797925703,
      "why": "en cours",
-     "bougies": 8,
-     "ret": 0.002555111745126106,
-     "R": 0.10214305892963292,
-     "prixNow": 2.093,
-     "exit": 2.093,
+     "bougies": 9,
+     "ret": 0.0049326676176890474,
+     "R": 0.197188150426289,
+     "prixNow": 2.088,
+     "exit": 2.088,
      "id": "[\"OB fixe\",\"\",\"NEARUSDT\",\"15m\",1797916500]",
      "objectif": null,
      "notional": 999.3991370873656,
      "riskUsd": 25,
      "eqBefore": 10000,
-     "pnl": 2.553576473240823,
-     "saved": 0.25535764732408234,
-     "eqAfter": 10002.298218825918,
-     "wsAfter": 0.25535764732408234
+     "pnl": 4.929703760657225,
+     "saved": 0.4929703760657225,
+     "eqAfter": 10004.436733384591,
+     "wsAfter": 0.4929703760657225
     }
    ],
    "OB suivi 4 h": [
@@ -3489,27 +3489,27 @@
      "stopDist": 0.025015030604148447,
      "cost": 0.0022,
      "rank": 10,
-     "cursor": 1797924600,
+     "cursor": 1797925500,
      "tIn": 1797917400,
      "tInC": 1797916500,
      "trailing": true,
      "limite": 1798176600,
-     "tOut": 1797924813,
+     "tOut": 1797925703,
      "why": "en cours",
-     "bougies": 8,
-     "ret": 0.002555111745126106,
-     "R": 0.10214305892963292,
-     "prixNow": 2.093,
-     "exit": 2.093,
+     "bougies": 9,
+     "ret": 0.0049326676176890474,
+     "R": 0.197188150426289,
+     "prixNow": 2.088,
+     "exit": 2.088,
      "id": "[\"OB suivi 4 h\",\"\",\"NEARUSDT\",\"15m\",1797916500]",
      "objectif": null,
      "notional": 999.3991370873656,
      "riskUsd": 25,
      "eqBefore": 10000,
-     "pnl": 2.553576473240823,
-     "saved": 0.25535764732408234,
-     "eqAfter": 10002.298218825918,
-     "wsAfter": 0.25535764732408234
+     "pnl": 4.929703760657225,
+     "saved": 0.4929703760657225,
+     "eqAfter": 10004.436733384591,
+     "wsAfter": 0.4929703760657225
     }
    ],
    "Rebond BTC 1 h": []
