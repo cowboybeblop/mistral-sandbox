@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 798,
+ "passages": 799,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -53,7 +53,7 @@
     "DOGEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 12
+     "rang": 13
     },
     "TRXUSDT": {
      "depuis": 1797177600,
@@ -63,17 +63,17 @@
     "PEPEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 16
+     "rang": 17
     },
     "ENAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 13
+     "rang": 12
     },
     "LTCUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 17
+     "rang": 16
     },
     "ETCUSDT": {
      "depuis": 1797177600,
@@ -247,7 +247,7 @@
     },
     "HBARUSDT": {
      "depuis": 1797393600,
-     "jusqua": 1797825600,
+     "jusqua": null,
      "rang": 30
     },
     "币安人生USDT": {
@@ -357,7 +357,7 @@
     },
     "KATUSDT": {
      "depuis": 1797868800,
-     "jusqua": null,
+     "jusqua": 1797955200,
      "rang": 30
     },
     "BMTUSDT": {
@@ -484,7 +484,7 @@
     "DOGEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 12
+     "rang": 13
     },
     "TRXUSDT": {
      "depuis": 1797177600,
@@ -494,17 +494,17 @@
     "PEPEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 16
+     "rang": 17
     },
     "ENAUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 13
+     "rang": 12
     },
     "LTCUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 17
+     "rang": 16
     },
     "ETCUSDT": {
      "depuis": 1797177600,
@@ -678,7 +678,7 @@
     },
     "HBARUSDT": {
      "depuis": 1797400800,
-     "jusqua": 1797832800,
+     "jusqua": null,
      "rang": 30
     },
     "币安人生USDT": {
@@ -788,7 +788,7 @@
     },
     "KATUSDT": {
      "depuis": 1797868800,
-     "jusqua": null,
+     "jusqua": 1797955200,
      "rang": 30
     },
     "BMTUSDT": {
@@ -880,7 +880,7 @@
     "DOGEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 12
+     "rang": 13
     },
     "TRXUSDT": {
      "depuis": 1797203700,
@@ -895,12 +895,12 @@
     "PEPEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 16
+     "rang": 17
     },
     "LTCUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 17
+     "rang": 16
     },
     "ETCUSDT": {
      "depuis": 1797203700,
@@ -910,7 +910,7 @@
     "ENAUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 13
+     "rang": 12
     },
     "WLDUSDT": {
      "depuis": 1797203700,
@@ -1069,7 +1069,7 @@
     },
     "HBARUSDT": {
      "depuis": 1797400800,
-     "jusqua": 1797835500,
+     "jusqua": null,
      "rang": 30
     },
     "币安人生USDT": {
@@ -1179,7 +1179,7 @@
     },
     "KATUSDT": {
      "depuis": 1797868800,
-     "jusqua": null,
+     "jusqua": 1797956100,
      "rang": 30
     },
     "BMTUSDT": {
@@ -1737,7 +1737,7 @@
     "DOGEUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 12
+     "rang": 13
     },
     "TRXUSDT": {
      "depuis": 1797246000,
@@ -1752,12 +1752,12 @@
     "PEPEUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 16
+     "rang": 17
     },
     "ENAUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 13
+     "rang": 12
     },
     "UNIUSDT": {
      "depuis": 1797246000,
@@ -1767,7 +1767,7 @@
     "LTCUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 17
+     "rang": 16
     },
     "TRUMPUSDT": {
      "depuis": 1797246000,
@@ -1911,7 +1911,7 @@
     },
     "HBARUSDT": {
      "depuis": 1797400800,
-     "jusqua": 1797832800,
+     "jusqua": null,
      "rang": 30
     },
     "币安人生USDT": {
@@ -2031,7 +2031,7 @@
     },
     "KATUSDT": {
      "depuis": 1797868800,
-     "jusqua": null,
+     "jusqua": 1797955200,
      "rang": 30
     },
     "BMTUSDT": {
@@ -2417,7 +2417,7 @@
    }
   }
  },
- "dernier": 1797955398,
+ "dernier": 1797956296,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
