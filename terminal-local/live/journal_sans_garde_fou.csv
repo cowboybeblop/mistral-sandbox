@@ -45,3 +45,4 @@ entree_utc,crypto,strategie,sens,motif,prix_entree,stop,sortie_utc,prix_sortie,r
 2026-12-22 21:45,UNIUSDT,"15m expérimental",achat,"BTC a cassé sa bande",4.422,4.312449,2026-12-23 00:45,4.312448890428004,"stop",-1.105,0.25,-26.77
 2026-12-22 22:15,AVAXUSDT,"15m expérimental",achat,"signal du bot",5.91,5.758134,2026-12-23 00:45,5.7581343589812874,"stop",-1.101,0.25,-26.68
 2026-12-22 22:15,INJUSDT,"15m expérimental",achat,"BTC a cassé sa bande",5.147,5.004227,2026-12-23 00:45,5.004227241017297,"stop",-1.094,0.25,-26.50
+2026-12-22 22:15,BCHUSDT,"15m expérimental",achat,"BTC a cassé sa bande",187.6,182.732897,2026-12-23 01:00,182.73289706497127,"stop",-1.100,0.25,-26.66
