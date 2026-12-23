@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-23 17:03 UTC** · démarré le 2026-12-13 16:00 UTC · 898 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-23 17:18 UTC** · démarré le 2026-12-13 16:00 UTC · 899 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -84,7 +84,7 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| TRX | ACHAT | 2026-12-22 21:00 | 0.2815 | 0.2795 | 0.2828 | 79 b. | +0.28 R · 7 $ |
+| TRX | ACHAT | 2026-12-22 21:00 | 0.2815 | 0.2795 | 0.2828 | 80 b. | +0.28 R · 7 $ |
 
 **10 derniers trades terminés**
 
@@ -117,11 +117,11 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 284 $** | -7.2 % | 7.8 % | 64 | 5 |
+| **9 291 $** | -7.1 % | 7.8 % | 64 | 5 |
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. ZEC · 4. SOL · 5. XRP · 6. BNB · 7. NEAR · 8. DOGE · 9. HYPE · 10. ENA · 11. PEPE · 12. TRX · 13. ADA · 14. SUI · 15. UNI · 16. WLD · 17. TAO · 18. LTC · 19. PUMP · 20. TOWNS · 21. LINK · 22. ONDO · 23. AVAX · 24. AAVE · 25. QNT · 26. INJ · 27. TRUMP · 28. XPL · 29. PNUT · 30. ASTER
+1. BTC · 2. ETH · 3. ZEC · 4. SOL · 5. XRP · 6. BNB · 7. NEAR · 8. DOGE · 9. HYPE · 10. ENA · 11. PEPE · 12. TRX · 13. ADA · 14. SUI · 15. UNI · 16. WLD · 17. TAO · 18. LTC · 19. PUMP · 20. TOWNS · 21. LINK · 22. ONDO · 23. AVAX · 24. AAVE · 25. QNT · 26. INJ · 27. XPL · 28. TRUMP · 29. PNUT · 30. ASTER
 
 
-Écartées : STRK (corrélation BTC 0.05), HOME (corrélation BTC 0.19), DIA (corrélation BTC 0.22), RWUSD (corrélation BTC -0.02), ALGO (corrélation BTC 0.03), MIRA (corrélation BTC 0.28).
+Écartées : STRK (corrélation BTC 0.05), HOME (corrélation BTC 0.19), DIA (corrélation BTC 0.22), RWUSD (corrélation BTC -0.02), ALGO (corrélation BTC 0.03), MIRA (corrélation BTC 0.28), WLFI (corrélation BTC 0.29).
