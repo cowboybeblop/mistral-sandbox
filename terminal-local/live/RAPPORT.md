@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-23 00:03 UTC** · démarré le 2026-12-13 16:00 UTC · 830 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-23 00:18 UTC** · démarré le 2026-12-13 16:00 UTC · 831 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -81,16 +81,16 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 077 $** | **39 $** | 10 039 $ | +0.8 % | 0.9 % | 23 | 39 % |
+| **10 080 $** | **39 $** | 10 041 $ | +0.8 % | 0.9 % | 23 | 39 % |
 
 **Positions ouvertes (4)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| XRP | ACHAT | 2026-12-22 20:45 | 0.7689 | 0.7533 | 0.7795 | 12 b. | +0.57 R · 14 $ |
-| TRX | ACHAT | 2026-12-22 21:00 | 0.2815 | 0.2795 | 0.2833 | 11 b. | +0.52 R · 13 $ |
-| LINK | ACHAT | 2026-12-22 21:00 | 7.8630 | 7.6869 | 7.8780 | 11 b. | -0.03 R · −1 $ |
-| AVAX | ACHAT | 2026-12-22 22:00 | 5.9100 | 5.7581 | 5.8200 | 7 b. | -0.69 R · −17 $ |
+| XRP | ACHAT | 2026-12-22 20:45 | 0.7689 | 0.7533 | 0.7798 | 13 b. | +0.59 R · 15 $ |
+| TRX | ACHAT | 2026-12-22 21:00 | 0.2815 | 0.2795 | 0.2836 | 12 b. | +0.67 R · 17 $ |
+| LINK | ACHAT | 2026-12-22 21:00 | 7.8630 | 7.6869 | 7.8620 | 12 b. | -0.12 R · −3 $ |
+| AVAX | ACHAT | 2026-12-22 22:00 | 5.9100 | 5.7581 | 5.8220 | 8 b. | -0.68 R · −17 $ |
 
 **10 derniers trades terminés**
 
@@ -123,7 +123,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 815 $** | -1.8 % | 5.9 % | 42 | 26 |
+| **9 800 $** | -2.0 % | 5.9 % | 42 | 26 |
 
 ## Cryptos suivies (top 30 du moment)
 
