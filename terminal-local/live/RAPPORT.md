@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-23 13:33 UTC** · démarré le 2026-12-13 16:00 UTC · 884 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-23 13:48 UTC** · démarré le 2026-12-13 16:00 UTC · 885 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -78,14 +78,14 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 015 $** | **37 $** | 9 978 $ | +0.2 % | 0.9 % | 25 | 36 % |
+| **10 006 $** | **37 $** | 9 969 $ | +0.1 % | 0.9 % | 25 | 36 % |
 
 **Positions ouvertes (2)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| XRP | ACHAT | 2026-12-22 20:45 | 0.7689 | 0.7533 | 0.7655 | 66 b. | -0.33 R · −8 $ |
-| TRX | ACHAT | 2026-12-22 21:00 | 0.2815 | 0.2795 | 0.2831 | 65 b. | +0.43 R · 11 $ |
+| XRP | ACHAT | 2026-12-22 20:45 | 0.7689 | 0.7533 | 0.7600 | 67 b. | -0.68 R · −17 $ |
+| TRX | ACHAT | 2026-12-22 21:00 | 0.2815 | 0.2795 | 0.2831 | 66 b. | +0.43 R · 11 $ |
 
 **10 derniers trades terminés**
 
@@ -118,11 +118,11 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 343 $** | -6.6 % | 6.8 % | 57 | 12 |
+| **9 300 $** | -7.0 % | 7.1 % | 57 | 12 |
 
 ## Cryptos suivies (top 30 du moment)
 
 1. BTC · 2. ETH · 3. ZEC · 4. SOL · 5. XRP · 6. BNB · 7. NEAR · 8. DOGE · 9. HYPE · 10. ENA · 11. TRX · 12. PEPE · 13. ADA · 14. SUI · 15. UNI · 16. WLD · 17. LTC · 18. TAO · 19. PUMP · 20. ONDO · 21. TOWNS · 22. LINK · 23. AVAX · 24. AAVE · 25. INJ · 26. QNT · 27. PNUT · 28. TRUMP · 29. XPL · 30. HBAR
 
 
-Écartées : STRK (corrélation BTC 0.06), HOME (corrélation BTC 0.21), DIA (corrélation BTC 0.22), MIRA (corrélation BTC 0.28), INIT (corrélation BTC 0.11), ALGO (corrélation BTC 0.03), RWUSD (corrélation BTC -0.02), MEME (corrélation BTC 0.17), WLFI (corrélation BTC 0.29), MMT (corrélation BTC 0.18).
+Écartées : STRK (corrélation BTC 0.06), HOME (corrélation BTC 0.21), DIA (corrélation BTC 0.22), MIRA (corrélation BTC 0.28), ALGO (corrélation BTC 0.03), RWUSD (corrélation BTC -0.02), INIT (corrélation BTC 0.11), MEME (corrélation BTC 0.17).
