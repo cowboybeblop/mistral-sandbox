@@ -59,3 +59,5 @@ entree_utc,crypto,strategie,sens,motif,prix_entree,stop,sortie_utc,prix_sortie,r
 2026-12-22 20:30,BNBUSDT,"15m expérimental",achat,"BTC a cassé sa bande",452.2,441.059705,2026-12-23 14:45,447.7,"retour à la moyenne des bandes",-0.493,0.25,-11.95
 2026-12-22 20:30,DOGEUSDT,"15m expérimental",achat,"BTC a cassé sa bande",0.04967,0.047597,2026-12-23 14:45,0.04868,"retour à la moyenne des bandes",-0.530,0.25,-12.85
 2026-12-22 20:45,ETHUSDT,"15m expérimental",achat,"BTC a cassé sa bande",1518.26,1478.274188,2026-12-23 14:45,1494.94,"retour à la moyenne des bandes",-0.667,0.25,-16.15
+2026-12-22 21:00,XRPUSDT,"15m expérimental",achat,"signal du bot",0.7689,0.753289,2026-12-23 15:00,0.7577,"retour à la moyenne des bandes",-0.826,0.25,-20.01
+2026-12-22 22:00,BTCUSDT,"1h expérimentale",achat,"BTC a cassé sa bande",48042.62,46587.435984,2026-12-23 15:00,46587.43598409607,"stop",-1.073,0.25,-25.99
