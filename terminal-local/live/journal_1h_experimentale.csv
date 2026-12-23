@@ -16,3 +16,4 @@ entree_utc,crypto,sens,prix_entree,stop,sortie_utc,prix_sortie,raison,R,resultat
 2026-12-22 21:00,BNBUSDT,achat,462.6,451.921508,2026-12-23 02:00,453.9,"V7 · perte supérieure à 0,5 R après 4 h",-0.910,-35.83,oui
 2026-12-22 21:00,HYPEUSDT,achat,69.03,67.100339,2026-12-23 01:00,67.10033931001425,"stop",-1.079,-42.48,oui
 2026-12-22 21:00,DOGEUSDT,achat,0.05141,0.049852,2026-12-23 01:00,0.049852245589232486,"stop",-1.073,-42.24,oui
+2026-12-23 17:00,WLDUSDT,achat,0.265,0.252189,2026-12-23 22:00,0.2564,"V7 · perte supérieure à 0,5 R après 4 h",-0.725,-18.74,oui
