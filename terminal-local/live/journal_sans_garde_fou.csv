@@ -54,3 +54,4 @@ entree_utc,crypto,strategie,sens,motif,prix_entree,stop,sortie_utc,prix_sortie,r
 2026-12-22 20:30,PEPEUSDT,"15m expérimental",achat,"BTC a cassé sa bande",0.00000402,0.000004,2026-12-23 02:15,0.0000039,"retour à la moyenne des bandes",-0.747,0.25,-18.10
 2026-12-22 21:45,ADAUSDT,"15m expérimental",achat,"BTC a cassé sa bande",0.1291,0.126043,2026-12-23 02:15,0.12604262388219278,"stop",-1.110,0.25,-26.89
 2026-12-22 22:00,BNBUSDT,"1h expérimentale",achat,"signal du bot",462.6,451.921508,2026-12-23 03:00,451.921508098477,"stop",-1.095,0.25,-26.54
+2026-12-22 21:00,HYPEUSDT,"15m expérimental",achat,"BTC a cassé sa bande",67.71,65.808517,2026-12-23 05:15,65.80851663281183,"stop",-1.078,0.25,-26.13
