@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 847,
+ "passages": 848,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -88,12 +88,12 @@
     "SUIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 17
+     "rang": 16
     },
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -168,7 +168,7 @@
     "XPLUSDT": {
      "depuis": 1797192000,
      "jusqua": null,
-     "rang": 28
+     "rang": 26
     },
     "KAIAUSDT": {
      "depuis": 1797206400,
@@ -208,7 +208,7 @@
     "FETUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 26
+     "rang": 28
     },
     "GRAMUSDT": {
      "depuis": 1797264000,
@@ -363,7 +363,7 @@
     "BMTUSDT": {
      "depuis": 1797912000,
      "jusqua": null,
-     "rang": 16
+     "rang": 17
     },
     "ENSOUSDT": {
      "depuis": 1797926400,
@@ -378,7 +378,7 @@
     "TOWNSUSDT": {
      "depuis": 1797969600,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     }
    },
    "journal": [
@@ -524,12 +524,12 @@
     "SUIUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 17
+     "rang": 16
     },
     "AAVEUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "TNSRUSDT": {
      "depuis": 1797177600,
@@ -604,7 +604,7 @@
     "XPLUSDT": {
      "depuis": 1797199200,
      "jusqua": null,
-     "rang": 28
+     "rang": 26
     },
     "KAIAUSDT": {
      "depuis": 1797206400,
@@ -644,7 +644,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 26
+     "rang": 28
     },
     "GRAMUSDT": {
      "depuis": 1797274800,
@@ -799,7 +799,7 @@
     "BMTUSDT": {
      "depuis": 1797922800,
      "jusqua": null,
-     "rang": 16
+     "rang": 17
     },
     "ENSOUSDT": {
      "depuis": 1797926400,
@@ -814,7 +814,7 @@
     "TOWNSUSDT": {
      "depuis": 1797976800,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     }
    },
    "journal": [
@@ -935,17 +935,17 @@
     "XPLUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 28
+     "rang": 26
     },
     "SUIUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 17
+     "rang": 16
     },
     "AAVEUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "TAOUSDT": {
      "depuis": 1797203700,
@@ -1040,7 +1040,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 26
+     "rang": 28
     },
     "GRAMUSDT": {
      "depuis": 1797276600,
@@ -1195,7 +1195,7 @@
     "BMTUSDT": {
      "depuis": 1797922800,
      "jusqua": null,
-     "rang": 16
+     "rang": 17
     },
     "ENSOUSDT": {
      "depuis": 1797928200,
@@ -1210,7 +1210,7 @@
     "TOWNSUSDT": {
      "depuis": 1797977700,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     }
    },
    "journal": [
@@ -1590,7 +1590,7 @@
      "frais": false
     }
    ],
-   "capital": 10022.677987177305,
+   "capital": 10024.445301562437,
    "wallet_saver": 37.839618760569024,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
@@ -1840,7 +1840,7 @@
     "XPLUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 28
+     "rang": 26
     },
     "WLDUSDT": {
      "depuis": 1797246000,
@@ -1870,7 +1870,7 @@
     "SUIUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 17
+     "rang": 16
     },
     "ADAUSDT": {
      "depuis": 1797246000,
@@ -1900,7 +1900,7 @@
     "AAVEUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "ASTERUSDT": {
      "depuis": 1797246000,
@@ -1930,7 +1930,7 @@
     "FETUSDT": {
      "depuis": 1797267600,
      "jusqua": null,
-     "rang": 26
+     "rang": 28
     },
     "GRAMUSDT": {
      "depuis": 1797274800,
@@ -2100,7 +2100,7 @@
     "BMTUSDT": {
      "depuis": 1797922800,
      "jusqua": null,
-     "rang": 16
+     "rang": 17
     },
     "ENSOUSDT": {
      "depuis": 1797926400,
@@ -2115,7 +2115,7 @@
     "TOWNSUSDT": {
      "depuis": 1797976800,
      "jusqua": null,
-     "rang": 25
+     "rang": 24
     }
    },
    "journal": [
@@ -2611,7 +2611,7 @@
    }
   }
  },
- "dernier": 1797999499,
+ "dernier": 1798000400,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
@@ -4206,26 +4206,26 @@
      "stopDist": 0.06055478531338585,
      "cost": 0.0022,
      "rank": 8,
-     "cursor": 1797999300,
+     "cursor": 1798000200,
      "tIn": 1797984000,
      "tInC": 1797983100,
      "trailing": false,
      "limite": 1798243200,
-     "tOut": 1797999499,
+     "tOut": 1798000400,
      "why": "en cours",
-     "bougies": 17,
-     "ret": -0.03604390955506922,
-     "R": -0.595228095823198,
-     "prixNow": 66.23,
-     "exit": 66.23,
+     "bougies": 18,
+     "ret": -0.035606272793581216,
+     "R": -0.5880009748083497,
+     "prixNow": 66.26,
+     "exit": 66.26,
      "id": "[\"OB fixe\",\"\",\"HYPEUSDT\",\"15m\",1797983100]",
      "objectif": null,
      "notional": 411.72639248437247,
      "riskUsd": 24.93200330474602,
      "eqBefore": 9972.801321898407,
-     "pnl": -14.840228852141653,
+     "pnl": -14.660042247115653,
      "saved": 0,
-     "eqAfter": 9957.961093046266,
+     "eqAfter": 9958.14127965129,
      "wsAfter": 0
     },
     {
@@ -4241,26 +4241,26 @@
      "stopDist": 0.05868232599357971,
      "cost": 0.0022,
      "rank": 9,
-     "cursor": 1797999300,
+     "cursor": 1798000200,
      "tIn": 1797984000,
      "tInC": 1797983100,
      "trailing": false,
      "limite": 1798243200,
-     "tOut": 1797999499,
+     "tOut": 1798000400,
      "why": "en cours",
-     "bougies": 17,
-     "ret": -0.03829051892313686,
-     "R": -0.6525051329309294,
-     "prixNow": 0.04941,
-     "exit": 0.04941,
+     "bougies": 18,
+     "ret": -0.03692493172063984,
+     "R": -0.6292342898043902,
+     "prixNow": 0.04948,
+     "exit": 0.04948,
      "id": "[\"OB fixe\",\"\",\"DOGEUSDT\",\"15m\",1797983100]",
      "objectif": null,
      "notional": 424.86392423289027,
      "riskUsd": 24.93200330474602,
      "eqBefore": 9972.801321898407,
-     "pnl": -16.26826013059767,
+     "pnl": -15.688071392862572,
      "saved": 0,
-     "eqAfter": 9941.692832915669,
+     "eqAfter": 9942.453208258428,
      "wsAfter": 0
     },
     {
@@ -4276,26 +4276,26 @@
      "stopDist": 0.05020737830168085,
      "cost": 0.0022,
      "rank": 6,
-     "cursor": 1797999300,
+     "cursor": 1798000200,
      "tIn": 1797986700,
      "tInC": 1797985800,
      "trailing": false,
      "limite": 1798245900,
-     "tOut": 1797999499,
+     "tOut": 1798000400,
      "why": "en cours",
-     "bougies": 14,
-     "ret": -0.02184636542239684,
-     "R": -0.4351226086956519,
-     "prixNow": 449.1,
-     "exit": 449.1,
+     "bougies": 15,
+     "ret": -0.019881728880157178,
+     "R": -0.39599217391304364,
+     "prixNow": 450,
+     "exit": 450,
      "id": "[\"OB fixe\",\"\",\"BNBUSDT\",\"15m\",1797985800]",
      "objectif": null,
      "notional": 496.5804658219197,
      "riskUsd": 24.93200330474602,
      "eqBefore": 9972.801321898407,
-     "pnl": -10.848478317969702,
+     "pnl": -9.872878188653566,
      "saved": 0,
-     "eqAfter": 9930.844354597699,
+     "eqAfter": 9932.580330069775,
      "wsAfter": 0
     }
    ],
@@ -4348,26 +4348,26 @@
      "stopDist": 0.06055478531338585,
      "cost": 0.0022,
      "rank": 8,
-     "cursor": 1797999300,
+     "cursor": 1798000200,
      "tIn": 1797984000,
      "tInC": 1797983100,
      "trailing": true,
      "limite": 1798243200,
-     "tOut": 1797999499,
+     "tOut": 1798000400,
      "why": "en cours",
-     "bougies": 17,
-     "ret": -0.03604390955506922,
-     "R": -0.595228095823198,
-     "prixNow": 66.23,
-     "exit": 66.23,
+     "bougies": 18,
+     "ret": -0.035606272793581216,
+     "R": -0.5880009748083497,
+     "prixNow": 66.26,
+     "exit": 66.26,
      "id": "[\"OB suivi 4 h\",\"\",\"HYPEUSDT\",\"15m\",1797983100]",
      "objectif": null,
      "notional": 411.72639248437247,
      "riskUsd": 24.93200330474602,
      "eqBefore": 9972.801321898407,
-     "pnl": -14.840228852141653,
+     "pnl": -14.660042247115653,
      "saved": 0,
-     "eqAfter": 9957.961093046266,
+     "eqAfter": 9958.14127965129,
      "wsAfter": 0
     },
     {
@@ -4383,26 +4383,26 @@
      "stopDist": 0.05868232599357971,
      "cost": 0.0022,
      "rank": 9,
-     "cursor": 1797999300,
+     "cursor": 1798000200,
      "tIn": 1797984000,
      "tInC": 1797983100,
      "trailing": true,
      "limite": 1798243200,
-     "tOut": 1797999499,
+     "tOut": 1798000400,
      "why": "en cours",
-     "bougies": 17,
-     "ret": -0.03829051892313686,
-     "R": -0.6525051329309294,
-     "prixNow": 0.04941,
-     "exit": 0.04941,
+     "bougies": 18,
+     "ret": -0.03692493172063984,
+     "R": -0.6292342898043902,
+     "prixNow": 0.04948,
+     "exit": 0.04948,
      "id": "[\"OB suivi 4 h\",\"\",\"DOGEUSDT\",\"15m\",1797983100]",
      "objectif": null,
      "notional": 424.86392423289027,
      "riskUsd": 24.93200330474602,
      "eqBefore": 9972.801321898407,
-     "pnl": -16.26826013059767,
+     "pnl": -15.688071392862572,
      "saved": 0,
-     "eqAfter": 9941.692832915669,
+     "eqAfter": 9942.453208258428,
      "wsAfter": 0
     },
     {
@@ -4418,26 +4418,26 @@
      "stopDist": 0.05020737830168085,
      "cost": 0.0022,
      "rank": 6,
-     "cursor": 1797999300,
+     "cursor": 1798000200,
      "tIn": 1797986700,
      "tInC": 1797985800,
      "trailing": true,
      "limite": 1798245900,
-     "tOut": 1797999499,
+     "tOut": 1798000400,
      "why": "en cours",
-     "bougies": 14,
-     "ret": -0.02184636542239684,
-     "R": -0.4351226086956519,
-     "prixNow": 449.1,
-     "exit": 449.1,
+     "bougies": 15,
+     "ret": -0.019881728880157178,
+     "R": -0.39599217391304364,
+     "prixNow": 450,
+     "exit": 450,
      "id": "[\"OB suivi 4 h\",\"\",\"BNBUSDT\",\"15m\",1797985800]",
      "objectif": null,
      "notional": 496.5804658219197,
      "riskUsd": 24.93200330474602,
      "eqBefore": 9972.801321898407,
-     "pnl": -10.848478317969702,
+     "pnl": -9.872878188653566,
      "saved": 0,
-     "eqAfter": 9930.844354597699,
+     "eqAfter": 9932.580330069775,
      "wsAfter": 0
     }
    ],
