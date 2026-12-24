@@ -134,6 +134,7 @@ if __name__ == "__main__":
     p.add_argument("--graine", type=int, default=3 * 10**9)
     p.add_argument("--sens", choices=["nous", "eux", "deux"], default="deux")
     p.add_argument("--fils", type=int, default=1)
+    p.add_argument("--sortie", help="préfixe des fichiers de gains, à réunir avec reunir.py")
     a = p.parse_args()
     torch.set_num_threads(a.fils)
     nous = arene.joueur(str(pathlib.Path(a.modele).resolve()) if a.modele.endswith(".pt") else a.modele)
@@ -144,6 +145,8 @@ if __name__ == "__main__":
         x, y = (nous, eux) if sens == "nous" else (eux, nous)
         d = time.time()
         m, e, r = arene.un_contre_trois(x, y, a.donnes, graine=a.graine)
+        if a.sortie:
+            np.save(f"{a.sortie}_{sens}_{a.graine}.npy", arene.gains_par_donne(r))
         titre = f"notre IA seule contre trois {a.sorte}" if sens == "nous" else f"{a.sorte} seul contre trois notre IA"
         s = eux.stats
         print(f"{titre} : {m:+.2f} ± {1.96 * e:.2f} points par donne ({a.donnes} donnes × 4, {time.time() - d:.0f} s)")

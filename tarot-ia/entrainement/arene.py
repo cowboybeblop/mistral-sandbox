@@ -97,8 +97,14 @@ def un_contre_trois(a, b, donnes, graine=10**9):
     s = np.ones((4 * donnes, 4), np.int64)
     s[np.arange(4 * donnes), np.tile(np.arange(4), donnes)] = 0
     r = jouer([a, b], s, g)
-    x = r[np.arange(4 * donnes), np.tile(np.arange(4), donnes)].reshape(donnes, 4).mean(1)
+    x = gains_par_donne(r)
     return x.mean(), x.std(ddof=1) / np.sqrt(donnes), r
+
+
+def gains_par_donne(r):
+    """Gain de `a` sur chaque donne, moyenné sur ses quatre places."""
+    n = len(r)
+    return r[np.arange(n), np.tile(np.arange(4), n // 4)].reshape(-1, 4).mean(1)
 
 
 if __name__ == "__main__":
@@ -106,9 +112,10 @@ if __name__ == "__main__":
     p.add_argument("a")
     p.add_argument("b")
     p.add_argument("--donnes", type=int, default=2000)
+    p.add_argument("--graine", type=int, default=3 * 10**9)
     x = p.parse_args()
     a, b = joueur(x.a), joueur(x.b)
-    m, e, r = un_contre_trois(a, b, x.donnes)
+    m, e, r = un_contre_trois(a, b, x.donnes, x.graine)
     print(f"{x.a} seul contre trois {x.b} : {m:+.2f} ± {1.96 * e:.2f} points par donne")
-    m, e, _ = un_contre_trois(b, a, x.donnes)
+    m, e, _ = un_contre_trois(b, a, x.donnes, x.graine)
     print(f"{x.b} seul contre trois {x.a} : {m:+.2f} ± {1.96 * e:.2f} points par donne")
