@@ -77,6 +77,36 @@ class TestMonde(unittest.TestCase):
         agir(w, 3); agir(w, 3)
         self.assertTrue((w.lieu[:, 0] == [0, -2]).all())             # le repas est deux cases à gauche
 
+    def test_symetrie(self):
+        """Tourner la scène puis l'observer = observer puis tourner, et les déplacements suivent."""
+        import torch
+        from monde.agent import actions, tourner
+        G = Monde.G
+        for k in range(4):
+            for mi in (False, True):
+                w = MondeMemoire(e, np.arange(len(noms)), E=64, bruit=0., graine=5); v = MondeMemoire(e, np.arange(len(noms)), E=64, bruit=0., graine=5)
+                def f(p):
+                    y, x = p[..., 0], p[..., 1]
+                    if mi: x = -x
+                    for _ in range(k): y, x = x, -y
+                    return np.stack([y % G, x % G], -1)
+                v.ppos, v.mare, v.pos = f(w.ppos), f(w.mare), f(w.pos)
+                v.o = v._joindre(Monde.observer(v)); r = np.random.default_rng(0)
+                for _ in range(12):
+                    a = r.integers(0, 7, 64); w.pas(a); v.pas(actions(k, mi).numpy()[a])
+                    self.assertTrue((v.pos == f(w.pos)).all())
+                t = lambda o: {s: torch.from_numpy(x) for s, x in o.items()}
+                A, B = tourner(t(w.o), k, mi), t(v.o)
+                for s in ("odeur", "toucher", "gout", "corps", "memoire"):
+                    # à exactement une demi-carte, gauche et droite se valent : ces vies-là sont écartées
+                    d = (w.ppos - w.pos[:, None]) % G; loin = torch.from_numpy(~(d == G // 2).any((1, 2)))
+                    d = w.lieu % G; loin &= torch.from_numpy(~(d == G // 2).any((1, 2)))
+                    self.assertGreater(int(loin.sum()), 0)
+                    self.assertTrue(torch.allclose(A[s][loin], B[s][loin], atol=1e-4), (s, k, mi))
+                    self.assertLess((A[s] - B[s]).abs().mean().item(), .02)
+                # vue : égalité presque partout (deux objets à égale distance peuvent s'échanger)
+                self.assertGreater(((A["vue"] - B["vue"]).abs().amax(1) < 1e-4).float().mean().item(), .5, (k, mi))
+
     def test_separation(self):
         c, n = separer(genre, 2); ali = np.isin(genre, ("fruit", "toxique"))
         self.assertFalse(set(c[ali[c]]) & set(n[ali[n]]))

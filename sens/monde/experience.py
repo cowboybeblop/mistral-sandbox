@@ -74,6 +74,9 @@ def une(nom, graine, pas=400_000):
                 h = r.random(w.E) < .02                      # évite de rester coincé
                 return np.where(h, r.integers(0, 7, w.E), a)
         res[cle] = juger(w, f)
+    if nom not in ("hasard", "expert"):
+        from .diagnostic import mesurer
+        res["cherche"] = mesurer(nom, graine, net=net)
     res["secondes"] = round(time.time() - t0)
     return res
 

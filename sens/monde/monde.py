@@ -14,9 +14,16 @@ Portée des sens, voulue différente pour que chacun ait un rôle :
 """
 from __future__ import annotations
 
+import os
+
 import numpy as np
 
 VERT, MUR, BLET, ABSENT = 0, 1, 2, 3
+# Corrections de l'agent qui ne cherchait pas sa nourriture, testées une par une :
+#   effort    mordre ou goûter dans le vide coûte de l'énergie (avant : gratuit)
+#   faim      le manque se ressent plus tôt et plus fort
+#   symetrie  l'agent apprend dans les 4 sens et en miroir à partir d'une seule expérience (agent.py)
+CORR = set(filter(None, os.environ.get("SENS_CORR", "").split(",")))
 HAUT, BAS, GAUCHE, DROITE, GOUTER, MANGER, DORMIR = range(7)
 N_ACTIONS = 7
 DEPL = np.array([[-1, 0], [1, 0], [0, -1], [0, 1], [0, 0], [0, 0], [0, 0]])
@@ -116,6 +123,9 @@ class Monde:
     def inconfort(c):
         """Écart à l'équilibre du corps (récompense homéostatique : on cherche à le réduire)."""
         man = lambda x, seuil: np.clip(seuil - x, 0, 1) / seuil
+        if "faim" in CORR:
+            return (3 * man(c["energie"], .9) ** 2 + 3 * man(c["eau"], .9) ** 2 + man(c["vitc"], .5) ** 2
+                    + 2. * np.clip(c["sang"], 0, 1) + .5 * np.clip(c["fatigue"] - .4, 0, 1) ** 2 + 3. * (1 - c["sante"]))
         return (man(c["energie"], .7) ** 2 + man(c["eau"], .7) ** 2 + .5 * man(c["vitc"], .4) ** 2
                 + 2. * np.clip(c["sang"], 0, 1) + .5 * np.clip(c["fatigue"] - .4, 0, 1) ** 2
                 + 3. * (1 - c["sante"]))
@@ -163,7 +173,7 @@ class Monde:
         c["sang"] = np.clip((c["sang"] + passe) * .95, 0, 1.5)
 
         scorbut = c["vitc"] < .1
-        c["energie"] -= .0035 + .0015 * bouge + .0015 * scorbut + .003 * trop_dur - .0015 * dort
+        c["energie"] -= .0035 + .0015 * bouge + .0015 * scorbut + .003 * trop_dur - .0015 * dort + (.003 if "effort" in CORR else 0) * (essaie & ~touche & ~boit)
         c["eau"] -= .0035 + .0015 * jour * ~dort
         c["vitc"] -= .0015
         c["fatigue"] += np.where(dort, -.03 - .04 * (jour < .3), .008 + .006 * (jour < .3))

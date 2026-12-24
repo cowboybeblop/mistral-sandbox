@@ -14,7 +14,7 @@ import torch
 import torch.nn as nn
 
 from .memoire import N_POS
-from .monde import DIMS, N_ACTIONS, N_ODEUR
+from .monde import CORR, DIMS, N_ACTIONS, N_ODEUR
 
 TRANCHES = 8          # tranches par canal : une entrée continue devient creuse
 
@@ -107,6 +107,46 @@ def tenseurs(o, sens):
     return {s: torch.from_numpy(o[s]) for s in sens}
 
 
+def tourner(o, quarts, miroir):
+    """La même scène vue tournée de `quarts` quarts de tour (et en miroir) : le monde est symétrique."""
+    n, o = N_ODEUR, dict(o)
+
+    def vect(y, x):
+        if miroir:
+            x = -x
+        for _ in range(quarts):
+            y, x = x, -y
+        return y, x
+
+    if "vue" in o:
+        s = torch.arange(8)
+        vers = ((4 - s if miroir else s) + 2 * quarts) % 8          # où va chaque secteur
+        v = o["vue"].clone()
+        v[:, :40] = v[:, :40].view(-1, 8, 5)[:, vers.argsort()].flatten(1)
+        o["vue"] = v
+    if "odeur" in o:
+        z = o["odeur"]
+        o["odeur"] = torch.cat([z[:, :n], *vect(z[:, n:2 * n], z[:, 2 * n:])], 1)
+    if "memoire" in o:
+        z, k = o["memoire"].clone(), N_POS
+        for i in (k, k + 2, k + 4):
+            z[:, i], z[:, i + 1] = vect(z[:, i].clone(), z[:, i + 1].clone())
+        o["memoire"] = z
+    c = o["corps"].clone()
+    c[:, 9:16] = c[:, 9:16][:, actions(quarts, miroir).argsort()]
+    o["corps"] = c
+    return o
+
+
+def actions(quarts, miroir):
+    """actions(...)[a] : ce que devient l'action a dans la scène tournée."""
+    p = [0, 1, 3, 2, 4, 5, 6] if miroir else list(range(7))
+    q = [3, 2, 0, 1, 4, 5, 6]                                        # haut>droite, bas>gauche, gauche>haut, droite>bas
+    for _ in range(quarts):
+        p = [q[i] for i in p]
+    return torch.tensor(p)
+
+
 class Rejeu:
     """Mémoire de rejeu en anneau, pour réapprendre sur des expériences passées."""
 
@@ -166,6 +206,9 @@ def vivre(monde, sens, pas=400_000, n_pas=3, graine=0, maj=3, lot=256,
         if t > 60:
             for _ in range(maj):
                 X, A, G, M, Y = mem.tirer(rng, lot)
+                if "symetrie" in CORR:
+                    k, mi = int(rng.integers(4)), bool(rng.integers(2))
+                    X, Y, A = tourner(X, k, mi), tourner(Y, k, mi), actions(k, mi)[A]
                 with torch.no_grad():
                     b = net(Y).argmax(1, keepdim=True)      # double Q
                     y = G + gamma ** n_pas * M * cible(Y).gather(1, b)[:, 0]
