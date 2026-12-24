@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-24 06:18 UTC** · démarré le 2026-12-13 16:00 UTC · 951 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-24 06:33 UTC** · démarré le 2026-12-13 16:00 UTC · 952 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -116,11 +116,11 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 336 $** | -6.6 % | 7.9 % | 67 | 6 |
+| **9 329 $** | -6.7 % | 7.9 % | 67 | 6 |
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. HYPE · 7. BNB · 8. ENA · 9. DOGE · 10. NEAR · 11. TRX · 12. WLD · 13. PEPE · 14. SUI · 15. ADA · 16. UNI · 17. PUMP · 18. TAO · 19. LTC · 20. ONDO · 21. LINK · 22. SKY · 23. PNUT · 24. RVN · 25. AVAX · 26. AAVE · 27. INJ · 28. XPL · 29. QNT · 30. HBAR
+1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. HYPE · 7. BNB · 8. ENA · 9. NEAR · 10. DOGE · 11. TRX · 12. WLD · 13. PEPE · 14. SUI · 15. ADA · 16. PUMP · 17. UNI · 18. TAO · 19. LTC · 20. ONDO · 21. LINK · 22. SKY · 23. PNUT · 24. RVN · 25. AVAX · 26. AAVE · 27. INJ · 28. XPL · 29. QNT · 30. HBAR
 
 
 Écartées : DIA (corrélation BTC 0.22), STRK (corrélation BTC 0.05), HOME (corrélation BTC 0.19), RWUSD (corrélation BTC -0.02), WLFI (corrélation BTC 0.29), MMT (corrélation BTC 0.21).
