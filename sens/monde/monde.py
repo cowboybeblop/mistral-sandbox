@@ -136,10 +136,13 @@ class Monde:
         essaie = (a == MANGER) | (a == GOUTER)
         touche = essaie & (p >= 0)
         s_ = np.where(touche, s, MUR)
-        trop_dur = touche & (e["fermete"][k, s_] > self.MORSURE)
+        dure = touche & (e["fermete"][k, s_] > self.MORSURE)
+        trop_dur = dure & (a == MANGER)
         plein = (a == MANGER) & (c["ventre"] > .9)
+        # On peut lécher ce qui est trop dur pour être mordu : le goût reste
+        # accessible, et ce n'est donc pas lui qui révèle la dureté.
         mord = touche & ~trop_dur & ~plein
-        dose = np.where(a == MANGER, 1., .1) * mord
+        dose = np.where(a == MANGER, 1., .1) * mord * np.where(dure, .3, 1.)
         att = lambda n: e[n][k, s_] * dose
 
         boit = essaie & (p < 0) & mare
@@ -172,14 +175,14 @@ class Monde:
 
         # La langue garde la dernière saveur un pas de plus, puis s'efface.
         self.langue *= .3
-        g = np.concatenate([e["gout"][k, s_], np.ones((self.E, 1))], 1)
+        g = np.concatenate([e["gout"][k, s_] * np.where(dure, .3, 1.)[:, None], np.ones((self.E, 1))], 1)
         self.langue = np.where(mord[:, None], g, self.langue)
         self.langue = np.where(boit[:, None], np.array([0, 0, 0, 0, 0, 1., 1.]), self.langue)
         self.derniere[:] = 0
         self.derniere[E, a] = 1
 
         # Les plantes : on épuise le stock, les saisons règlent la vitesse de maturation.
-        fini = mord & (a == MANGER) & ~e["objet"][k]
+        fini = mord & (a == MANGER) & ~trop_dur & ~e["objet"][k]
         self.stock[E[fini], p[fini]] -= 1
         phase = 2 * np.pi * (self.saison0 + self.t)[:, None] / self.ANNEE
         vit = 1 + .7 * np.cos(phase - e["saison"][self.esp])
@@ -192,7 +195,7 @@ class Monde:
         mort = c["sante"] <= 0
         fin = mort | (self.t >= self.VIE)
         rec = avant - self.inconfort(c) + .02 - 1. * mort       # +0,02 par pas vécu
-        info = dict(mange=mord & (a == MANGER), goute=mord & (a == GOUTER), dur=trop_dur, boit=boit,
+        info = dict(mange=mord & (a == MANGER) & ~trop_dur, goute=mord & (a == GOUTER), dur=trop_dur, boit=boit,
                     espece=k, stade=s_, toxine=e["toxine"][k, s_], energie=e["energie"][k, s_],
                     mort=mort, fin=fin, age=self.t.copy(), sur=p >= 0,
                     ici_tox=e["toxine"][k, s_] * (p >= 0),
@@ -214,17 +217,24 @@ class Monde:
         lum = self.lumiere()
         rvb = e["rvb"][self.esp, s_]
         tail = e["taille"][self.esp][..., None]
-        vis = np.concatenate([1 / (1 + dist)[..., None], rvb, tail], -1)
-        sect = ((np.arctan2(d[..., 0], d[..., 1]) / (2 * np.pi) * N_SECT + .5) % N_SECT).astype(int)
-        vu = la & (dist > 0) & (dist <= self.PORTEE)
-        v = np.zeros((self.E, N_SECT, 5))
+        vis = np.concatenate([1 - dist[..., None] / (self.PORTEE + 1), rvb, tail], -1)
+        G = self.G
+        dm = (self.mare - self.pos[:, None] + G // 2) % G - G // 2
+        distm = np.sqrt((dm ** 2).sum(-1))
+        bleu = np.broadcast_to(np.array([.2, .4, .9, 1.]), (self.E, self.MARES, 4))
+        vis = np.concatenate([vis, np.concatenate([1 - distm[..., None] / (self.PORTEE + 1), bleu], -1)], 1)
+        dv, distv = np.concatenate([d, dm], 1), np.concatenate([dist, distm], 1)
+        lav = np.concatenate([la, np.ones((self.E, self.MARES), bool)], 1)
+        sect = ((np.arctan2(dv[..., 0], dv[..., 1]) / (2 * np.pi) * N_SECT + .5) % N_SECT).astype(int)
+        vu = lav & (distv > 0) & (distv <= self.PORTEE)
         dd = np.where(vu[:, None] & (sect[:, None] == np.arange(N_SECT)[None, :, None]),
-                      dist[:, None], 99.)
+                      distv[:, None], 99.)
         i = dd.argmin(-1)
         ok = dd.min(-1) < 99
         v = vis[E[:, None], i] * ok[..., None]
         p, mare = self._pieds()
         pieds = np.where((p >= 0)[:, None], vis[E, np.maximum(p, 0)], 0.)
+        pieds = np.where((mare & (p < 0))[:, None], np.array([1., .2, .4, .9, 1.]), pieds)
         v = np.concatenate([v.reshape(self.E, -1), pieds], 1) * lum[:, None]
         v = v + r.normal(0, self.bruit, v.shape)
         o["vue"] = np.concatenate([v, lum[:, None]], 1)

@@ -144,6 +144,8 @@ def _garder(code: str, nom: str) -> bool:
         return False
     if any(mot in haut for mot in EXCLUS):
         return False
+    if haut.startswith(("RHUBARB", "TOMATOES,GREEN")):   # une tige ; et la tomate verte cachait la rouge
+        return False
     if code.startswith("11") and not any(lg in haut for lg in LEGUMES_FRUITS):
         return False
     return True
