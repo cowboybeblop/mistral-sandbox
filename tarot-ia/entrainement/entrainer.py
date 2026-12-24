@@ -2,7 +2,11 @@
 
 L'acteur ne voit que ce qu'un joueur verrait. Le critique, jeté après
 l'entraînement, voit les quatre mains : il sait donc dire si un coup était bon
-indépendamment de la chance de la donne, ce qui réduit énormément le bruit.
+indépendamment de la chance de la donne, ce qui réduit énormément le bruit. Il
+évalue tous les coups légaux, pas seulement celui qui a été joué.
+
+Les enchères s'apprennent à part, en prédisant les points que rapporte chacune :
+avec PPO, l'IA cessait de prendre au bout de quelques minutes, sans retour possible.
 """
 import argparse
 import json
@@ -34,23 +38,67 @@ def valeurs(sortie, inf):
     return v
 
 
+def politique(lo, leg, ench, temp, eps):
+    """Probabilités de jeu. Les sorties d'enchère sont des gains attendus (unité :
+    `U_ENCH` points / 100) : on enchérit selon leur softmax à la température `temp`."""
+    f = torch.where(ench[:, None], U_ENCH / temp, 1.0)
+    p = torch.softmax(lo * f, 1)
+    # Un peu d'exploration aux enchères, pour que le critique connaisse tous les contrats.
+    e = torch.where(ench, eps, 0.0)[:, None]
+    return p * (1 - e) + e * leg / leg.sum(1, keepdim=True)
+
+
+# Une unité de sortie du réseau vaut 5 points aux enchères.
+U_ENCH = 0.05
+
+
 @torch.no_grad()
-def recolter(acteur, critique, graines, force, lam):
+def tous_les_coups(critique, t, idx, leg, lot=16384):
+    """Score / 100 attendu de chaque siège après chaque coup légal : (n, 85, 4)."""
+    pos, act = np.nonzero(leg)
+    c = t.copier(idx[pos])
+    fin = c.agir(np.arange(c.n), act)
+    s = np.empty((c.n, 4), np.float32)
+    if fin.any():
+        s[fin] = c.resultats()[fin, :4] / 100
+    r = np.flatnonzero(~fin)
+    for k in range(0, len(r), lot):
+        i = r[k:k + lot]
+        v, sec, _, inf = c.voir(i, secret=True)
+        with autocast():
+            o = critique(torch.from_numpy(v).float(), torch.from_numpy(sec).float())
+        s[i] = valeurs(o.numpy(), inf)
+    q = np.zeros((len(idx), M.N_ACTIONS, 4), np.float32)
+    q[pos, act] = s
+    return q
+
+
+@torch.no_grad()
+def recolter(acteur, critique, graines, force, lam, temp, eps):
     acteur.eval(), critique.eval()
     t = M.Tables(graines, force)
     actifs = np.arange(t.n)
     pas = []
     while len(actifs):
         vue, sec, leg, inf = t.voir(actifs, secret=True)
-        x = torch.from_numpy(vue).float()
+        ench = inf[:, M.PHASE] == M.ENCHERES
+        l = torch.from_numpy(leg).bool()
         with autocast():
-            lo = acteur(x, torch.from_numpy(leg).bool())
-            sv = critique(x, torch.from_numpy(sec).float())
-        lp = torch.log_softmax(lo, 1)
-        act = (lp - torch.log(-torch.log(torch.rand_like(lp).clamp_min(1e-20)))).argmax(1)
-        pas.append(dict(idx=actifs, vue=vue, sec=sec, leg=leg, inf=inf, act=act.numpy(),
-                        lp=lp.gather(1, act[:, None])[:, 0].numpy(), v=valeurs(sv.numpy(), inf)))
-        actifs = actifs[~t.agir(actifs, act.numpy())]
+            lo = acteur(torch.from_numpy(vue).float(), l)
+        p = politique(lo, l, torch.from_numpy(ench), temp, eps).numpy()
+        q = tous_les_coups(critique, t, actifs, leg)
+        v = np.einsum("na,nas->ns", p, q)
+        lig = np.arange(len(actifs))
+        j, pr = inf[:, M.JOUEUR].astype(int), inf[:, M.PRENEUR].astype(int)
+        mult = np.maximum(M.MULT[inf[:, M.CONTRAT]] * 0.5, 0.5)
+        qj = q[lig, :, j]
+        # Enchères : gain par rapport à passer. Jeu : avantage à l'unité du contrat.
+        adv = np.where(ench[:, None], qj - qj[:, M.N_ACTIONS - 7, None],
+                       (qj - v[lig, j][:, None]) / (mult * np.where(j == pr, 3.0, 1.0))[:, None])
+        act = (np.cumsum(p, 1) > np.random.rand(len(p), 1) * p.sum(1, keepdims=True)).argmax(1)
+        pas.append(dict(idx=actifs, vue=vue, sec=sec, leg=leg, inf=inf, p=p.astype(np.float32),
+                        adv=(adv * leg).astype(np.float32), v=v))
+        actifs = actifs[~t.agir(actifs, act)]
     res = t.resultats()
     suite = res[:, :4].astype(np.float32) / 100
     gae = np.zeros_like(suite)
@@ -63,9 +111,6 @@ def recolter(acteur, critique, graines, force, lam):
         ench = inf[:, M.PHASE] == M.ENCHERES
         cible = p["v"] + gae[i]
         mult = np.maximum(M.MULT[inf[:, M.CONTRAT]] * 0.5, 0.5)
-        # Avantage du joueur, ramené à l'unité du contrat une fois celui-ci fixé.
-        unite = np.where(ench, 1.0, mult * np.where(j == pr, 3.0, 1.0))
-        p["adv"] = (gae[i][lig, j] / unite).astype(np.float32)
         c = np.zeros((len(i), 5), np.float32)
         for k in range(4):
             c[:, 1 + k] = cible[lig, (j + k) % 4]
@@ -88,12 +133,10 @@ def variance_expliquee(v, c):
 
 
 def apprendre(d, acteur, critique, oa, oc, a):
-    n = len(d["act"])
+    n = len(d["inf"])
     ench = d["inf"][:, M.PHASE] == M.ENCHERES
-    adv = d["adv"].copy()
-    for m in (ench, ~ench):
-        if m.sum() > 1:
-            adv[m] = (adv[m] - adv[m].mean()) / (adv[m].std() + 1e-6)
+    ecart_type = float(np.sqrt((d["p"] * d["adv"] ** 2).sum(1)[~ench].mean()) + 1e-6)
+    poids_ench = torch.tensor([0.0, 1.0, 0.5, 0.25, 1 / 6])
     acteur.train(), critique.train()
     s = dict(kl=0.0, clip=0.0)
     ent = {}
@@ -104,17 +147,23 @@ def apprendre(d, acteur, critique, oa, oc, a):
             i = ordre[k:k + a.lot]
             x = torch.from_numpy(d["vue"][i]).float()
             leg = torch.from_numpy(d["leg"][i]).bool()
-            act = torch.from_numpy(d["act"][i])[:, None]
             e = torch.from_numpy(ench[i])
+            p0 = torch.from_numpy(d["p"][i])
+            A = torch.from_numpy(d["adv"][i])
             with autocast():
                 lo = acteur(x, leg)
             lp = torch.log_softmax(lo, 1)
-            h = -(lp.exp() * lp.masked_fill(~leg, 0)).sum(1)
-            r = lp.gather(1, act)[:, 0] - torch.from_numpy(d["lp"][i])
-            A = torch.from_numpy(adv[i])
-            q = r.exp()
-            pg = -torch.min(q * A, q.clamp(1 - a.clip, 1 + a.clip) * A)
-            perte = (pg - a.ent * h).mean()
+            p = lp.exp()
+            h = -(p * lp.masked_fill(~leg, 0)).sum(1)
+            # Jeu : objectif tronqué de PPO, en espérance exacte sur tous les coups.
+            r = p / p0.clamp_min(1e-8)
+            An = A / ecart_type
+            pg = -(p0 * torch.min(r * An, r.clamp(1 - a.clip, 1 + a.clip) * An)).sum(1)
+            # Enchères : régression des gains attendus, comparés à ceux d'une passe.
+            b = lo[:, 78:83]
+            q = U_ENCH * (b - b[:, :1]).masked_fill(~leg[:, 78:83], 0)
+            pq = ((q - A[:, 78:83]) * poids_ench).pow(2).sum(1)
+            perte = torch.where(e, 2 * pq, pg - a.ent * h).mean()
             oa.zero_grad(set_to_none=True)
             perte.backward()
             torch.nn.utils.clip_grad_norm_(acteur.parameters(), 1.0)
@@ -131,8 +180,9 @@ def apprendre(d, acteur, critique, oa, oc, a):
             oc.step()
             if ep == a.epoques - 1:
                 with torch.no_grad():
-                    s["kl"] += float((q - 1 - r).mean())
-                    s["clip"] += float(((q - 1).abs() > a.clip).float().mean())
+                    kl = (p0 * (p0.clamp_min(1e-8).log() - lp.clamp_min(-20))).sum(1)
+                    s["kl"] += float(kl[~e].mean())
+                    s["clip"] += float((p0 * ((r - 1).abs() > a.clip)).sum(1)[~e].mean())
                     ph = d["inf"][i, M.PHASE]
                     for f in range(4):
                         m = ph == f
@@ -152,7 +202,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--nom", default="v1")
     p.add_argument("--minutes", type=float, default=60)
-    p.add_argument("--parties", type=int, default=6144)
+    p.add_argument("--parties", type=int, default=2048)
     p.add_argument("--lot", type=int, default=4096)
     p.add_argument("--epoques", type=int, default=2)
     p.add_argument("--lr", type=float, default=5e-4)
@@ -161,12 +211,15 @@ def main():
     p.add_argument("--ent1", type=float, default=0.003)
     p.add_argument("--clip", type=float, default=0.2)
     p.add_argument("--lam", type=float, default=0.95)
+    p.add_argument("--temp0", type=float, default=0.15, help="température des enchères (points / 100)")
+    p.add_argument("--temp1", type=float, default=0.04)
+    p.add_argument("--eps", type=float, default=0.03)
     p.add_argument("--force", type=float, default=0.3, help="part des donnes au preneur imposé")
     p.add_argument("--dc", type=int, default=128)
     p.add_argument("--dg", type=int, default=256)
     p.add_argument("--blocs", type=int, default=3)
     p.add_argument("--reprise", help="point de sauvegarde dont on part")
-    p.add_argument("--eval", type=int, default=20)
+    p.add_argument("--eval", type=int, default=25)
     a = p.parse_args()
 
     dossier = pathlib.Path(__file__).resolve().parent / "modeles"
@@ -202,15 +255,16 @@ def main():
             for gr in o.param_groups:
                 gr["lr"] = a.lr * (a.lr_fin / a.lr) ** f
         a.ent = a.ent0 * (a.ent1 / a.ent0) ** f
+        temp = a.temp0 * (a.temp1 / a.temp0) ** f
         t0 = time.time()
         # Graines d'entraînement disjointes de celles de l'arène (>= 10^9).
         graines = np.random.randint(2**40, 2**62, a.parties, dtype=np.uint64)
-        d, st = recolter(acteur, critique, graines, a.force, a.lam)
+        d, st = recolter(acteur, critique, graines, a.force, a.lam, temp, a.eps)
         t1 = time.time()
         st |= apprendre(d, acteur, critique, oa, oc, a)
         it += 1
         parties += a.parties
-        decisions += len(d["act"])
+        decisions += len(d["inf"])
         ligne = dict(it=it, min=round((time.time() - debut) / 60, 1), parties=parties, decisions=decisions,
                      s_jeu=round(t1 - t0, 1), s_app=round(time.time() - t1, 1), **st)
         del d

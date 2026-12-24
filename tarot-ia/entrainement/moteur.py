@@ -1,5 +1,6 @@
 """Accès au moteur Rust : des milliers de parties menées de front."""
 import ctypes as C
+import os
 import pathlib
 import subprocess
 
@@ -7,7 +8,7 @@ import numpy as np
 
 ICI = pathlib.Path(__file__).resolve().parent
 CRATE = ICI.parent / "moteur"
-LIB = CRATE / "target" / "release" / "libtarot.so"
+LIB = pathlib.Path(os.environ.get("TAROT_LIB") or CRATE / "target" / "release" / "libtarot.so")
 if not LIB.exists():
     subprocess.run(["cargo", "build", "--release"], cwd=CRATE, check=True)
 _l = C.CDLL(str(LIB))
@@ -26,6 +27,8 @@ _l.t_mondes.argtypes = [_p, _p, C.c_size_t, C.c_size_t]
 _l.t_mondes.restype = _p
 _l.t_copier.argtypes = [_p, _p, C.c_size_t]
 _l.t_copier.restype = _p
+_l.t_encheres.argtypes = [_p, _p, C.c_size_t, _p]
+_l.t_encheres.restype = _p
 
 _d = np.zeros(8, np.int64)
 _l.t_dims(_d.ctypes.data)
@@ -95,3 +98,10 @@ class Tables:
     def copier(self, idx):
         idx = np.ascontiguousarray(idx, np.int64)
         return Tables(_ptr=_l.t_copier(self.ptr, idx.ctypes.data, len(idx)), _n=len(idx))
+
+    def encheres(self, idx):
+        """États où chacun a parlé, et (joueur, action) pour chacun des 4 rangs."""
+        idx = np.ascontiguousarray(idx, np.int64)
+        qui = np.empty((4 * len(idx), 2), np.uint8)
+        t = Tables(_ptr=_l.t_encheres(self.ptr, idx.ctypes.data, len(idx), qui.ctypes.data), _n=4 * len(idx))
+        return t, qui

@@ -215,3 +215,62 @@ pub unsafe extern "C" fn t_copier(t: *mut Tables, idx: *const i64, n: usize) -> 
     }
     Box::into_raw(Box::new(r))
 }
+
+/// Rejoue les enchères de chaque monde `idx[k]` : la table `4k + e` est l'état où
+/// le `e`-ième à parler allait enchérir. `parole` reçoit (joueur, action), ou
+/// (255, 0) si personne n'a parlé à ce rang.
+#[no_mangle]
+pub unsafe extern "C" fn t_encheres(t: *const Tables, idx: *const i64, n: usize, parole: *mut u8) -> *mut Tables {
+    let t = &*t;
+    let mut r = Tables { jeux: Vec::with_capacity(4 * n), rng: Vec::with_capacity(4 * n) };
+    for k in 0..n {
+        let g = &t.jeux[*idx.add(k) as usize];
+        let mut mains: [Ens; 4] = std::array::from_fn(|p| g.main[p] | g.joue[p]);
+        if g.chien_vu() {
+            let q = g.preneur as usize;
+            mains[q] = (mains[q] | g.ecart) & !g.chien;
+        }
+        let mut b = Jeu::depuis(mains, g.chien, g.donneur);
+        for e in 0..4 {
+            let o = std::slice::from_raw_parts_mut(parole.add(2 * (4 * k + e)), 2);
+            let dit = g.encheres[b.tour as usize];
+            if b.phase == Phase::Encheres && dit >= 0 && a(b.legales(), A_ENCHERE + dit as u8) {
+                o.copy_from_slice(&[b.tour, A_ENCHERE + dit as u8]);
+                r.jeux.push(b.clone());
+                b.agir(A_ENCHERE + dit as u8);
+            } else {
+                o.copy_from_slice(&[255, 0]);
+                r.jeux.push(b.clone());
+            }
+            r.rng.push(Rng::new(0));
+        }
+    }
+    Box::into_raw(Box::new(r))
+}
+
+/// Réseau au format de `exporter.py`. Sert à vérifier l'inférence contre PyTorch.
+#[no_mangle]
+pub unsafe extern "C" fn t_reseau(o: *const u8, n: usize) -> *mut crate::reseau::Reseau {
+    Box::into_raw(Box::new(crate::reseau::Reseau::lire(std::slice::from_raw_parts(o, n))))
+}
+
+/// `critique` = 0 : probabilités (85 par partie) ; 1 : valeurs des sièges (4 par partie).
+#[no_mangle]
+pub unsafe extern "C" fn t_inferer(
+    r: *const crate::reseau::Reseau,
+    t: *const Tables,
+    idx: *const i64,
+    n: usize,
+    critique: i32,
+    o: *mut f32,
+) {
+    let (r, t) = (&*r, &*t);
+    for k in 0..n {
+        let g = &t.jeux[*idx.add(k) as usize];
+        if critique == 1 {
+            std::slice::from_raw_parts_mut(o.add(4 * k), 4).copy_from_slice(&r.valeurs(g));
+        } else {
+            std::slice::from_raw_parts_mut(o.add(N_ACTIONS * k), N_ACTIONS).copy_from_slice(&r.politique(g));
+        }
+    }
+}
