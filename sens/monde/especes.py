@@ -8,6 +8,8 @@ D'où vient chaque nombre (à garder visible) :
 """
 from __future__ import annotations
 
+import os
+
 import numpy as np
 
 from .fruits_reels import charger
@@ -106,12 +108,18 @@ def construire():
                   [sucre * .7, min(1, acide + .15), min(1, am + .1), ast, prot, m["eau"] / 100]],
             fermete=[fv, fm, fm * .4 if not f.dur else fm], rugosite=rug, humide=[.05, .1, .5], taille=d,
             odeur=[_odeur("V", .35), _odeur(od, .8), _odeur(od, .5) + _odeur("X", .9)], adsorbant=[0] * 3, objet=False))
-    for nom, (mure, verte, d, fv, fm, rug, od, dang, su, am, ast) in TOXIQUES.items():
+    # Contrôle K1 : les toxiques sentent aussi fort que les fruits, avec les mêmes notes.
+    equitable = os.environ.get("SENS_ODEUR") == "equitable"
+    notes = ["F", "FL", "A", "FV", "F", "V", "FS", "F", "FL", "V"]
+    for j, (nom, (mure, verte, d, fv, fm, rug, od, dang, su, am, ast)) in enumerate(TOXIQUES.items()):
+        fort = .6
+        if equitable:
+            od, fort = notes[j], .8
         L.append(dict(nom=nom, genre="toxique", rvb=[_rvb(verte), _rvb(mure), _rvb(mure) * .45 + _rvb("4a3520") * .3],
             energie=[.02, .05, .04], eau=[.09] * 3, vitc=[.02] * 3, toxine=dang * DEFENSE_STADE,
             gout=[[su * .3, .5, min(1, am * 1.3), min(1, ast + .3), .1, .8], [su, .3, am, ast, .1, .8], [su * .8, .4, am, ast, .1, .8]],
             fermete=[fv, fm, fm * .4], rugosite=rug, humide=[.05, .1, .5], taille=d,
-            odeur=[_odeur("V", .35), _odeur(od, .6), _odeur(od, .4) + _odeur("X", .9)], adsorbant=[0] * 3, objet=False))
+            odeur=[_odeur("V", .35), _odeur(od, fort), _odeur(od, .5 if equitable else .4) + _odeur("X", .9)], adsorbant=[0] * 3, objet=False))
     for nom, (coul, d, fe, rug, od, ads) in OBJETS.items():
         L.append(dict(nom=nom, genre="soin" if ads else "objet", rvb=[_rvb(coul)] * 3, energie=[0] * 3, eau=[0] * 3, vitc=[0] * 3,
             toxine=[0] * 3, gout=[[0, 0, .2, .3 if ads else .1, 0, 0]] * 3, fermete=[fe] * 3, rugosite=rug, humide=[.05] * 3,

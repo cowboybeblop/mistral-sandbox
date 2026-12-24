@@ -19,3 +19,13 @@ des cartes neuves, avec des espèces connues puis des espèces jamais vues.
 
 **Déjà réglé avant la série, après l'audit du monde :** goûts rendus moins révélateurs (toxiques doux, fruits
 sains amers), léchée possible sur objet dur, mares visibles.
+
+## Contrôles après la série (écrits après ses résultats, avant de les lancer)
+
+La série donne l'odeur dominante et une vue **nuisible** (la retirer rapporte 11 pas). Deux explications à tester :
+
+- **K1, l'odeur trahit-elle ?** Presque tous les toxiques ont été créés inodores ou peu odorants. Monde
+  « odeur équitable » : les toxiques sentent aussi fort et les mêmes notes que les fruits. 300 000 pas, graines 0 à 3.
+  L'artefact est confirmé si l'avance de l'odeur seule sur le corps seul baisse d'au moins 40 pas.
+- **K2, la vue apprend-elle trop lentement ?** Même monde, 1 000 000 de pas au lieu de 300 000, graines 0 et 1.
+  Confirmé si la vue seule gagne au moins 40 pas, et si le retrait de la vue ne rapporte plus rien.

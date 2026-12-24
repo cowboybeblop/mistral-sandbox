@@ -78,15 +78,14 @@ le modèle du monde, et un modèle faux donne de mauvais plans.
 Priorité choisie : **améliorer le monde, puis le réseau. Les mots sont en pause.**
 
 ### 5.1 De vrais fruits
-- 58 espèces réelles lues dans la base USDA SR28 : eau, calories, sucre, fibres, vitamine C,
+- 57 espèces réelles lues dans la base USDA SR28 : eau, calories, sucre, fibres, vitamine C,
   pigments (`monde/fruits_reels.py`).
 - **Ne vient pas de l'USDA :** toxicité, pH, fermeté, couleur de peau, odeur, taille, maturité.
 - Fermetés trouvées par recherche web : kiwi 12 à 16 livres-force à la récolte, 2 à 3 mûr ;
   mangue mûre 3 à 8 N ; avocat dur au-dessus de 28 N, mûr 5 à 8 N. Le reste est à estimer,
   et à marquer comme tel.
-- L'USDA ne contient pas de fruits vénéneux : à ajouter à part, avec des traits estimés.
-- À corriger : une seule fiche est gardée par premier mot du nom (la tomate gardée est la verte),
-  et `masse_portion_g` est une portion de cuisine, pas la taille du fruit.
+- L'USDA ne contient pas de fruits vénéneux : 10 ajoutés, entièrement estimés (couleur, goût, danger, odeur).
+- 4 objets (pierre, bois, coquille, feuille) et 2 soins (charbon, argile).
 
 ### 5.2 Des besoins plus réels
 Énergie, eau, vitamine C, fatigue et sommeil, ventre qui se remplit, poison qui passe du ventre
@@ -108,24 +107,50 @@ L'état du corps (faim, soif, nausée…) est toujours perçu : c'est la base co
 Jour et nuit, saisons, fruits qui mûrissent puis pourrissent, stocks qui s'épuisent.
 
 ### 5.5 Le plan de test
-1. **Audit du monde :** que peut dire chaque sens sur « poison », « nourrit », « trop dur » ?
+1. **Audit du monde (fait) :** que peut dire chaque sens sur « poison », « nourrit », « trop dur » ?
    Aucun ne doit tout trahir.
-2. **Mono-sens :** corps seul, puis vue, odeur, toucher, goût, un par un.
-3. **Combinaisons :** les 6 paires, les 4 « tout sauf un », puis tous les sens.
+2. **Mono-sens (fait) :** corps seul, puis vue, odeur, toucher, goût, un par un.
+3. **Combinaisons (fait) :** les 6 paires, les 4 « tout sauf un », puis tous les sens.
 4. Témoins : hasard, corps seul. Plafond : un agent écrit à la main qui connaît la vérité.
 5. Mesures : durée de vie, bien-être, poisons mangés, sur des cartes neuves et des espèces
    jamais vues.
 
-### 5.6 Ensuite
+### 5.6 Résultats de la première série (24 décembre 2026)
+16 combinaisons de sens × 4 graines, 300 000 pas chacune. Durée de vie sur 480, espèces connues / jamais vues :
+
+| Agent | Connues | Jamais vues |
+|---|---|---|
+| expert qui connaît tout | 480 | 480 |
+| odeur + toucher (le meilleur) | 473 | 433 |
+| odeur + toucher + goût | 470 | 435 |
+| tous les sens | 458 | 406 |
+| odeur seule | 427 | 365 |
+| toucher seul | 314 | 268 |
+| vue seule | 284 | 255 |
+| goût seul | 252 | 236 |
+| corps seul | 237 | 228 |
+| hasard | 199 | 193 |
+
+- C1 : odeur, toucher et vue servent seuls (la vue de justesse échoue sur espèces nouvelles) ; le goût, non.
+- C2 réussi de justesse : tous les sens battent l'odeur seule de 31 pas (seuil 30).
+- C3 : l'odeur (−111) et le toucher (−28) sont irremplaçables ; pas le goût ; **retirer la vue rapporte 11 pas**.
+- C4 réussi : 11 % de perte sur les espèces jamais vues.
+- Pronostic faux : on attendait la vue en tête.
+- **À ne pas conclure trop vite :** les toxiques ont presque tous été créés sans odeur, ce qui avantage l'odeur.
+  Contrôles K1 (odeur équitable) et K2 (apprentissage plus long) décrits dans `CRITERES_V4.md`, lancés par
+  `controles.sh`, résultats dans `logs/k1` et `logs/k2`.
+
+### 5.7 Ensuite
 - Réseau : la mémoire (où était le fruit, qu'est-ce qui m'a rendu malade), puis la réflexion.
 - Puis curiosité et peur, et enfin les mots (« dur et amer », négation, mère qui se trompe).
 
 ## 6. Où sont les choses
 
 - **Dépôt** `cowboybeblop/mistral-sandbox`, branche `claude/pensive-hypatia-0xuin0`, dossier `sens/` :
-  - `monde/fruits_reels.py` : lecture des mesures USDA. Fonctionne.
-  - `monde/monde.py` : le monde v4. **Écrit, pas encore exécuté.**
-  - pas encore faits : table des espèces, agent, audit, tests.
+  - `monde/fruits_reels.py` : mesures USDA ; `monde/especes.py` : 73 espèces et objets, avec ce qui est estimé.
+  - `monde/monde.py` : le monde ; `monde/agent.py` : l'agent NNUE ; `monde/audit.py` : ce que dit chaque sens.
+  - `monde/experience.py`, `lancer.sh`, `monde/analyse.py` : la série et son jugement (`logs/v4`).
+  - `CRITERES_V4.md` : critères écrits d'avance ; `tests/test_monde.py` : 7 tests du monde.
 - **PC** `T:\mistery` : tout l'ancien projet. Bilan complet dans `BILAN_MONDE_BRUT.md`, code dans
   `mistery/monde_brut.py`, `exp_brut.py`, `exp_integre.py`, `exp_reflexion.py`, `exp_valid_sens.py`.
   Une session en ligne n'y a pas accès si le PC n'est pas connecté.
@@ -133,5 +158,5 @@ Jour et nuit, saisons, fruits qui mûrissent puis pourrissent, stocks qui s'épu
 
 ## 7. Pour reprendre
 
-> Lis `sens/CONTEXTE_PROJET.md` sur la branche `claude/pensive-hypatia-0xuin0`, puis continue le
-> patch « monde v4 » à la première étape non faite de la partie 5.
+> Lis `sens/CONTEXTE_PROJET.md` sur la branche `claude/pensive-hypatia-0xuin0`, lis les
+> contrôles K1 et K2 (`logs/k1`, `logs/k2`), puis continue le patch à la partie 5.7.
