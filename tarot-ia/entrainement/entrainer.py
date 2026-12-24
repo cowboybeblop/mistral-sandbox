@@ -10,6 +10,7 @@ avec PPO, l'IA cessait de prendre au bout de quelques minutes, sans retour possi
 """
 import argparse
 import json
+import os
 import pathlib
 import time
 
@@ -232,27 +233,39 @@ def main():
     cfg = dict(dc=a.dc, dg=a.dg, blocs=a.blocs)
     acteur, critique = R.Acteur(**cfg), R.Critique(**cfg)
     it = parties = decisions = 0
+    ecoule = 0.0  # minutes déjà faites sous ce nom, avant une éventuelle coupure
     ck = None
-    if a.reprise:
-        ck = torch.load(a.reprise, map_location="cpu", weights_only=True)
+    coupure = dossier / f"{a.nom}.pt"
+    if coupure.exists() or a.reprise:
+        ck = torch.load(coupure if coupure.exists() else a.reprise, map_location="cpu", weights_only=True)
         acteur, critique = R.Acteur(**ck["cfg_acteur"]), R.Critique(**ck["cfg_critique"])
         acteur.load_state_dict(ck["acteur"]), critique.load_state_dict(ck["critique"])
         it, parties, decisions = ck["it"], ck["parties"], ck["decisions"]
+        if coupure.exists():
+            ecoule = ck.get("minutes", 0.0)
+        np.random.seed(it)  # sinon une reprise rejouerait les mêmes donnes
+        torch.manual_seed(it)
     oa = torch.optim.Adam(acteur.parameters(), a.lr, eps=1e-5)
     oc = torch.optim.Adam(critique.parameters(), a.lr, eps=1e-5)
     if ck and "oa" in ck:
         oa.load_state_dict(ck["oa"]), oc.load_state_dict(ck["oc"])
 
     def sauver(nom):
+        # Écriture à côté puis renommage : une coupure ne laisse jamais de fichier tronqué.
         torch.save(dict(acteur=acteur.state_dict(), cfg_acteur=acteur.cfg, critique=critique.state_dict(),
                         cfg_critique=critique.cfg, oa=oa.state_dict(), oc=oc.state_dict(),
-                        it=it, parties=parties, decisions=decisions), dossier / nom)
+                        it=it, parties=parties, decisions=decisions, minutes=minutes()), dossier / (nom + ".tmp"))
+        os.replace(dossier / (nom + ".tmp"), dossier / nom)
 
     debut = time.time()
+
+    def minutes():
+        return ecoule + (time.time() - debut) / 60
+
     regles = arene.Bot(M.REGLES)
     rival = arene.Reseau(arene.charger_acteur(a.rival)) if a.rival else None
     while True:
-        f = min((time.time() - debut) / 60 / a.minutes, 1.0)
+        f = min(minutes() / a.minutes, 1.0)
         if f >= 1:
             break
         for o in (oa, oc):
@@ -269,7 +282,7 @@ def main():
         it += 1
         parties += a.parties
         decisions += len(d["inf"])
-        ligne = dict(it=it, min=round((time.time() - debut) / 60, 1), parties=parties, decisions=decisions,
+        ligne = dict(it=it, min=round(minutes(), 1), parties=parties, decisions=decisions,
                      s_jeu=round(t1 - t0, 1), s_app=round(time.time() - t1, 1), **st)
         del d
         if it % a.eval == 0 or it == 1:
@@ -278,6 +291,7 @@ def main():
             if rival:
                 m, e, _ = arene.un_contre_trois(arene.Reseau(acteur), rival, 1000)
                 ligne["contre_rival"] = [round(m, 2), round(1.96 * e, 2)]
+        if it % 10 == 0 or it % a.eval == 0:
             sauver(f"{a.nom}.pt")
         print(json.dumps(ligne), file=journal, flush=True)
         print(json.dumps(ligne), flush=True)
