@@ -183,7 +183,9 @@ def vivre(monde, sens, pas=400_000, n_pas=3, graine=0, maj=3, lot=256,
     cible.load_state_dict(net.state_dict())
     noms = net.sens
     opt = torch.optim.Adam(net.parameters(), 1e-3)
-    mem = Rejeu({s: DIMS[s] for s in noms}, 60_000)
+    etude = "etude" in CORR
+    maj = 8 if etude else maj
+    mem = Rejeu({s: DIMS[s] for s in noms}, 150_000 if etude else 60_000)
     o = monde.observer()
     hist = []
     tours = pas // monde.E
@@ -204,6 +206,9 @@ def vivre(monde, sens, pas=400_000, n_pas=3, graine=0, maj=3, lot=256,
             mem.ajouter(hist[0][0], hist[0][1], g, vivant, hist[-1][4])
             hist.pop(0)
         if t > 60:
+            if etude:
+                for grp in opt.param_groups:
+                    grp["lr"] = 1e-3 * (1 - .9 * t / tours)
             for _ in range(maj):
                 X, A, G, M, Y = mem.tirer(rng, lot)
                 if "symetrie" in CORR:
@@ -217,7 +222,11 @@ def vivre(monde, sens, pas=400_000, n_pas=3, graine=0, maj=3, lot=256,
                 nn.functional.smooth_l1_loss(pred, y).backward()
                 nn.utils.clip_grad_norm_(net.parameters(), 5.)
                 opt.step()
-            if t % 100 == 0:
+                if etude:
+                    with torch.no_grad():
+                        for p, q_ in zip(cible.parameters(), net.parameters()):
+                            p.lerp_(q_, .005)
+            if not etude and t % 100 == 0:
                 cible.load_state_dict(net.state_dict())
         o = o2
     return net

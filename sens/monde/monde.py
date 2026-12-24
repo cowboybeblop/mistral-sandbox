@@ -24,6 +24,8 @@ VERT, MUR, BLET, ABSENT = 0, 1, 2, 3
 #   faim      le manque se ressent plus tôt et plus fort
 #   douleur   souffrir coûte À CHAQUE PAS (avant : seul le changement comptait, donc rester affamé était
 #             presque gratuit), et le corps s'abîme peu à peu dès 20 % d'énergie ou d'eau, plus seulement à 0
+#   etude     il révise plus : 8 leçons par pas au lieu de 3, cible qui suit en douceur, pas d'apprentissage
+#             décroissant, 150 000 souvenirs au lieu de 60 000 (agent.py). Même nombre de pas vécus.
 #   symetrie  l'agent apprend dans les 4 sens et en miroir à partir d'une seule expérience (agent.py)
 CORR = set(filter(None, os.environ.get("SENS_CORR", "").split(",")))
 HAUT, BAS, GAUCHE, DROITE, GOUTER, MANGER, DORMIR = range(7)
