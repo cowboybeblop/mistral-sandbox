@@ -21,7 +21,7 @@ def mesurer(agent, graine, nets="logs/nets", E=256, pas=480, net=None):
         ex = expert(w)
     elif agent != "hasard" and net is None:
         net = Cerveau(sens); net.load_state_dict(torch.load(f"{nets}/{agent}.{graine}.pt", weights_only=True))
-    o, n = w.observer(), dict.fromkeys(("pas", "manger", "vide", "plein", "absent", "bouge", "faim", "faim_bouge", "vers", "loin", "sur_bon", "sur_bon_mange", "gouter", "gouter_vide"), 0)
+    o, n = w.observer(), dict.fromkeys(("pas", "manger", "vide", "plein", "absent", "bouge", "faim", "faim_bouge", "vers", "loin", "sur_bon", "sur_bon_mange", "gouter", "gouter_vide", "affame", "repas", "nrj_repas"), 0)
     for _ in range(pas):
         if net is None: a = ex(o) if agent == "expert" else r.integers(0, 7, E)
         else:
@@ -41,9 +41,11 @@ def mesurer(agent, graine, nets="logs/nets", E=256, pas=480, net=None):
         for k, v in dict(pas=np.ones(E, bool), manger=a == 5, vide=(a == 5) & vide & ~rien, absent=(a == 5) & rien & ~mare, plein=(a == 5) & (p >= 0) & plein,
                          gouter=a == 4, gouter_vide=(a == 4) & vide, bouge=bouge, faim=f, faim_bouge=f & bouge, vers=f & bouge & (d1 < d0), loin=f & bouge & (d1 > d0),
                          sur_bon=faim & (d0 == 0), sur_bon_mange=faim & (d0 == 0) & (a == 5)).items(): n[k] += int(v.sum())
-        o, *_ = w.pas(a)
+        nrj = w.corps["energie"].copy()
+        o, _, _, info = w.pas(a)
+        n["affame"] += int((nrj < .1).sum()); n["repas"] += int(info["mange"].sum()); n["nrj_repas"] += float(nrj[info["mange"]].sum())
     q = lambda a, b: 100 * n[a] / max(n[b], 1)
-    return dict(vide=round(q("vide", "manger")), manger=round(q("manger", "pas")), bouge=round(q("faim_bouge", "faim")),
+    return dict(affame=round(q("affame", "pas")), energie_au_repas=round(q("nrj_repas", "repas")), vide=round(q("vide", "manger")), manger=round(q("manger", "pas")), bouge=round(q("faim_bouge", "faim")),
                 vers=round(q("vers", "faim_bouge")), sur_bon_mange=round(q("sur_bon_mange", "sur_bon")))
 
 

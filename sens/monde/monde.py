@@ -22,6 +22,8 @@ VERT, MUR, BLET, ABSENT = 0, 1, 2, 3
 # Corrections de l'agent qui ne cherchait pas sa nourriture, testées une par une :
 #   effort    mordre ou goûter dans le vide coûte de l'énergie (avant : gratuit)
 #   faim      le manque se ressent plus tôt et plus fort
+#   douleur   souffrir coûte À CHAQUE PAS (avant : seul le changement comptait, donc rester affamé était
+#             presque gratuit), et le corps s'abîme peu à peu dès 20 % d'énergie ou d'eau, plus seulement à 0
 #   symetrie  l'agent apprend dans les 4 sens et en miroir à partir d'une seule expérience (agent.py)
 CORR = set(filter(None, os.environ.get("SENS_CORR", "").split(",")))
 HAUT, BAS, GAUCHE, DROITE, GOUTER, MANGER, DORMIR = range(7)
@@ -179,7 +181,11 @@ class Monde:
         c["fatigue"] += np.where(dort, -.03 - .04 * (jour < .3), .008 + .006 * (jour < .3))
         for n in ("energie", "eau", "vitc", "fatigue"):
             c[n] = np.clip(c[n], 0, 1)
-        mal = (.02 * (c["energie"] <= 0) + .02 * (c["eau"] <= 0) + .004 * scorbut
+        if "douleur" in CORR:
+            privation = .02 * (np.clip(.2 - c["energie"], 0, 1) + np.clip(.2 - c["eau"], 0, 1)) / .2
+        else:
+            privation = .02 * (c["energie"] <= 0) + .02 * (c["eau"] <= 0)
+        mal = (privation + .004 * scorbut
                + .06 * np.clip(c["sang"] - .12, 0, 1))
         c["sante"] = np.clip(c["sante"] - mal + .004 * (mal == 0), 0, 1)
 
@@ -205,6 +211,8 @@ class Monde:
         mort = c["sante"] <= 0
         fin = mort | (self.t >= self.VIE)
         rec = avant - self.inconfort(c) + .02 - 1. * mort       # +0,02 par pas vécu
+        if "douleur" in CORR:                                    # mourir ne doit jamais être un soulagement
+            rec = rec - .05 * self.inconfort(c) - 4. * mort
         info = dict(mange=mord & (a == MANGER) & ~trop_dur, goute=mord & (a == GOUTER), dur=trop_dur, boit=boit,
                     espece=k, stade=s_, toxine=e["toxine"][k, s_], energie=e["energie"][k, s_],
                     mort=mort, fin=fin, age=self.t.copy(), sur=p >= 0,
