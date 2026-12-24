@@ -95,7 +95,9 @@ def recolter(acteur, critique, graines, force, lam, temp, eps):
         # Enchères : gain par rapport à passer. Jeu : avantage à l'unité du contrat.
         adv = np.where(ench[:, None], qj - qj[:, M.N_ACTIONS - 7, None],
                        (qj - v[lig, j][:, None]) / (mult * np.where(j == pr, 3.0, 1.0))[:, None])
-        act = (np.cumsum(p, 1) > np.random.rand(len(p), 1) * p.sum(1, keepdims=True)).argmax(1)
+        # Le seuil se rapporte au cumul lui-même : `p.sum` peut le dépasser d'un arrondi.
+        cumul = np.cumsum(p, 1, dtype=np.float64)
+        act = (cumul > np.random.rand(len(p), 1) * cumul[:, -1:]).argmax(1)
         pas.append(dict(idx=actifs, vue=vue, sec=sec, leg=leg, inf=inf, p=p.astype(np.float32),
                         adv=(adv * leg).astype(np.float32), v=v))
         actifs = actifs[~t.agir(actifs, act)]
@@ -219,6 +221,7 @@ def main():
     p.add_argument("--dg", type=int, default=256)
     p.add_argument("--blocs", type=int, default=3)
     p.add_argument("--reprise", help="point de sauvegarde dont on part")
+    p.add_argument("--rival", help="modèle figé servant de second repère")
     p.add_argument("--eval", type=int, default=25)
     a = p.parse_args()
 
@@ -247,6 +250,7 @@ def main():
 
     debut = time.time()
     regles = arene.Bot(M.REGLES)
+    rival = arene.Reseau(arene.charger_acteur(a.rival)) if a.rival else None
     while True:
         f = min((time.time() - debut) / 60 / a.minutes, 1.0)
         if f >= 1:
@@ -271,6 +275,9 @@ def main():
         if it % a.eval == 0 or it == 1:
             m, e, _ = arene.un_contre_trois(arene.Reseau(acteur), regles, 1000)
             ligne["contre_regles"] = [round(m, 2), round(1.96 * e, 2)]
+            if rival:
+                m, e, _ = arene.un_contre_trois(arene.Reseau(acteur), rival, 1000)
+                ligne["contre_rival"] = [round(m, 2), round(1.96 * e, 2)]
             sauver(f"{a.nom}.pt")
         print(json.dumps(ligne), file=journal, flush=True)
         print(json.dumps(ligne), flush=True)
