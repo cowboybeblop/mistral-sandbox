@@ -29,3 +29,7 @@ La série donne l'odeur dominante et une vue **nuisible** (la retirer rapporte 1
   L'artefact est confirmé si l'avance de l'odeur seule sur le corps seul baisse d'au moins 40 pas.
 - **K2, la vue apprend-elle trop lentement ?** Même monde, 1 000 000 de pas au lieu de 300 000, graines 0 et 1.
   Confirmé si la vue seule gagne au moins 40 pas, et si le retrait de la vue ne rapporte plus rien.
+
+**Verdict :** K1 confirmé (l'avance de l'odeur baisse de 63 pas, seuil 40). K2 non confirmé (vue seule +18 pas, seuil
+40 ; retirer la vue rapporte encore 14 pas). Le corps seul n'a pas été relancé pour K1 : il ne sent rien, donc
+le réglage de l'odeur ne le concerne pas.

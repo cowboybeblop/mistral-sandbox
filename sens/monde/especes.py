@@ -108,8 +108,9 @@ def construire():
                   [sucre * .7, min(1, acide + .15), min(1, am + .1), ast, prot, m["eau"] / 100]],
             fermete=[fv, fm, fm * .4 if not f.dur else fm], rugosite=rug, humide=[.05, .1, .5], taille=d,
             odeur=[_odeur("V", .35), _odeur(od, .8), _odeur(od, .5) + _odeur("X", .9)], adsorbant=[0] * 3, objet=False))
-    # Contrôle K1 : les toxiques sentent aussi fort que les fruits, avec les mêmes notes.
-    equitable = os.environ.get("SENS_ODEUR") == "equitable"
+    # Depuis le contrôle K1, les toxiques sentent aussi fort que les fruits, avec les mêmes notes.
+    # SENS_ODEUR=origine redonne le monde de la première série (toxiques peu odorants).
+    equitable = os.environ.get("SENS_ODEUR", "equitable") != "origine"
     notes = ["F", "FL", "A", "FV", "F", "V", "FS", "F", "FL", "V"]
     for j, (nom, (mure, verte, d, fv, fm, rug, od, dang, su, am, ast)) in enumerate(TOXIQUES.items()):
         fort = .6

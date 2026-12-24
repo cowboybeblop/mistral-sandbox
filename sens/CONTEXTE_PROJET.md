@@ -136,11 +136,29 @@ Jour et nuit, saisons, fruits qui mûrissent puis pourrissent, stocks qui s'épu
 - C3 : l'odeur (−111) et le toucher (−28) sont irremplaçables ; pas le goût ; **retirer la vue rapporte 11 pas**.
 - C4 réussi : 11 % de perte sur les espèces jamais vues.
 - Pronostic faux : on attendait la vue en tête.
-- **À ne pas conclure trop vite :** les toxiques ont presque tous été créés sans odeur, ce qui avantage l'odeur.
-  Contrôles K1 (odeur équitable) et K2 (apprentissage plus long) décrits dans `CRITERES_V4.md`, lancés par
-  `controles.sh`, résultats dans `logs/k1` et `logs/k2`.
+
+**Contrôle K1, odeur équitable (4 graines) : l'artefact est confirmé.** J'avais créé presque tous les toxiques sans
+odeur. Quand ils sentent comme les fruits, l'avance de l'odeur seule sur le corps seul passe de +190 à +127 pas (connues)
+et de +136 à +35 (jamais vues), où 38 % de ses bouchées sont du poison.
+
+| Monde à odeur équitable | Connues | Jamais vues |
+|---|---|---|
+| tous les sens | 431 | 339 |
+| sans la vue | 430 | 320 |
+| odeur seule | 364 | 264 |
+
+La vue n'y nuit plus : +1 pas (connues), +19 (jamais vues, 4 graines sur 4).
+
+**Contrôle K2, 1 000 000 de pas (2 graines, monde d'origine) : non confirmé.** La vue seule ne gagne que 18 pas
+(seuil 40), et la retirer rapporte encore 14 pas sur espèces connues. S'entraîner plus ne suffit pas.
+
+**Décision :** l'odeur équitable est le monde par défaut. Le tableau de la première série vaut pour l'ancien
+réglage (`SENS_ODEUR=origine`), donc le classement mono-sens et les paires sont à refaire.
 
 ### 5.7 Ensuite
+- Refaire la série complète dans le monde à odeur équitable.
+- Réseau : mieux lire la vue. Hypothèse non testée : couleur, taille et distance entrent séparément, alors qu'il
+  faudrait les croiser par objet (comme « pièce × case » dans un NNUE).
 - Réseau : la mémoire (où était le fruit, qu'est-ce qui m'a rendu malade), puis la réflexion.
 - Puis curiosité et peur, et enfin les mots (« dur et amer », négation, mère qui se trompe).
 
@@ -158,5 +176,5 @@ Jour et nuit, saisons, fruits qui mûrissent puis pourrissent, stocks qui s'épu
 
 ## 7. Pour reprendre
 
-> Lis `sens/CONTEXTE_PROJET.md` sur la branche `claude/pensive-hypatia-0xuin0`, lis les
-> contrôles K1 et K2 (`logs/k1`, `logs/k2`), puis continue le patch à la partie 5.7.
+> Lis `sens/CONTEXTE_PROJET.md` sur la branche `claude/pensive-hypatia-0xuin0`, puis
+> continue le patch à la partie 5.7.
