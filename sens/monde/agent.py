@@ -13,6 +13,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 
+from .memoire import N_POS
 from .monde import DIMS, N_ACTIONS, N_ODEUR
 
 TRANCHES = 8          # tranches par canal : une entrée continue devient creuse
@@ -39,17 +40,63 @@ class Tranches(nn.Module):
         return self.table(i).sum(1)
 
 
+class OeilCroise(nn.Module):
+    """Vue croisée façon « pièce × case » : (couleur × taille) × secteur, et × distance.
+
+    On garde aussi les entrées séparées, qui aident pour les aspects jamais vus."""
+
+    def __init__(self, large):
+        super().__init__()
+        self.simple = Tranches(DIMS["vue"], large)
+        self.case = nn.Embedding(9 * 256, large)          # 8 secteurs + les pieds
+        self.loin = nn.Embedding(4 * 256, large)
+        nn.init.uniform_(self.case.weight, -.04, .04); nn.init.uniform_(self.loin.weight, -.04, .04)
+        self.register_buffer("sect", torch.arange(9) * 256)
+
+    def forward(self, x):
+        lum = x[:, -1:]
+        z = x[:, :45].view(-1, 9, 5) / lum.clamp(min=.15)[..., None]
+        q = lambda c, n: (c * n).long().clamp(0, n - 1)
+        genre = ((q(z[..., 1], 4) * 4 + q(z[..., 2], 4)) * 4 + q(z[..., 3], 4)) * 4 + q(z[..., 4], 4)
+        vu = ((z[..., 0] > .1) & (lum > .15))[..., None]
+        return self.simple(x) + (vu * (self.case(genre + self.sect) + self.loin(genre + 256 * q(z[..., 0], 4)))).sum(1)
+
+
+class OeilPartage(nn.Module):
+    """Le même petit œil regarde chaque objet, puis chaque secteur l'ajoute à sa façon."""
+
+    def __init__(self, large, n=24):
+        super().__init__()
+        self.oeil = nn.Sequential(nn.Linear(6, 48), nn.ReLU(), nn.Linear(48, n), nn.ReLU())
+        self.place = nn.Linear(9 * n + 1, large)
+        self.n = n
+
+    def forward(self, x):
+        lum = x[:, -1:]
+        z = x[:, :45].view(-1, 9, 5) / lum.clamp(min=.15)[..., None]
+        z = torch.cat([z, lum[:, None].expand(-1, 9, 1)], -1)
+        return self.place(torch.cat([self.oeil(z).flatten(1), lum], 1))
+
+
+def signes(s):
+    """Premier canal allant de -1 à 1 (directions) ; None si tous vont de 0 à 1."""
+    return {"odeur": N_ODEUR, "memoire": N_POS}.get(s)
+
+
 class Cerveau(nn.Module):
+    """sens : noms parmi vue / vueX (croisée) / vueP (œil partagé), odeur, toucher, gout, memoire."""
+
     def __init__(self, sens, large=96, cache=48):
         super().__init__()
-        self.sens = tuple(sens) + ("corps",)        # le corps est toujours perçu
-        self.acc = nn.ModuleDict({s: Tranches(DIMS[s], large, N_ODEUR if s == "odeur" else None) for s in self.sens})
+        self.sens = tuple("vue" if s.startswith("vue") else s for s in sens) + ("corps",)
+        bloc = lambda s: (OeilCroise(large) if s == "vueX" else OeilPartage(large) if s == "vueP"
+                          else Tranches(DIMS[s], large, signes(s)))
+        self.acc = nn.ModuleDict({k: bloc(s) for k, s in zip(self.sens, tuple(sens) + ("corps",))})
         self.suite = nn.Sequential(nn.ReLU(), nn.Linear(large, cache), nn.ReLU(),
                                    nn.Linear(cache, N_ACTIONS))
 
     def forward(self, o):
-        a = sum(self.acc[s](o[s]) for s in self.sens)
-        return self.suite(a)
+        return self.suite(sum(self.acc[s](o[s]) for s in self.sens))
 
     @property
     def taille(self):

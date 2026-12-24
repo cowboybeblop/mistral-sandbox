@@ -2,6 +2,7 @@
 import unittest
 import numpy as np
 from monde.especes import construire, separer
+from monde.memoire import MondeMemoire
 from monde.monde import *
 
 e, noms, genre = construire()
@@ -61,7 +62,20 @@ class TestMonde(unittest.TestCase):
             o, rec, _, _ = w.pas(r.integers(0, 7, 64))
             self.assertTrue(np.isfinite(rec).all() and all(np.isfinite(x).all() for x in o.values()))
             self.assertTrue(all((w.corps[k] >= 0).all() and (w.corps[k] <= 1).all() for k in ("energie", "eau", "vitc", "sante", "fatigue")))
-            self.assertTrue(all(o[s].shape[1] == DIMS[s] for s in DIMS))
+            self.assertTrue(all(o[s].shape[1] == DIMS[s] for s in o))
+
+    def test_memoire(self):
+        """Lieu du repas retrouvé en comptant ses pas ; ce qui rend malade est reconnu ensuite."""
+        w = MondeMemoire(e, np.arange(len(noms)), E=2, bruit=0.)
+        w.esp[:] = noms.index("belladone"); w.age[:] = 1.1; w.stock[:] = 9; w.pos = w.ppos[:, 0].copy(); w.t[:] = 0
+        w.o = w._joindre(Monde.observer(w)); w.corps["energie"][:] = .5; w.corps["ventre"][:] = 0
+        self.assertTrue((w.o["memoire"][:, 4] < .01).all())
+        agir(w, MANGER); agir(w, MANGER)
+        self.assertTrue((w.lieu[:, 0] == 0).all())
+        for _ in range(8): agir(w, DORMIR)
+        self.assertTrue((w.o["memoire"][:, 4] > .5).all())           # dégoût appris
+        agir(w, 3); agir(w, 3)
+        self.assertTrue((w.lieu[:, 0] == [0, -2]).all())             # le repas est deux cases à gauche
 
     def test_separation(self):
         c, n = separer(genre, 2); ali = np.isin(genre, ("fruit", "toxique"))

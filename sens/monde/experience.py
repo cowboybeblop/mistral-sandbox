@@ -3,6 +3,7 @@
     python3 -m monde.experience <vue+odeur|corps|hasard|expert> <graine> [pas]
 """
 import json
+import os
 import sys
 import time
 
@@ -11,6 +12,7 @@ import torch
 
 from .agent import juger, tenseurs, vivre
 from .especes import construire, separer
+from .memoire import MondeMemoire
 from .monde import DORMIR, MANGER, Monde
 
 torch.set_num_threads(1)
@@ -50,13 +52,16 @@ def expert(w):
 def une(nom, graine, pas=400_000):
     t0, (c, n) = time.time(), separer(genre, graine)
     sens = () if nom in ("corps", "hasard", "expert") else tuple(nom.split("+"))
+    monde = MondeMemoire if "memoire" in sens else Monde
     if nom in ("hasard", "expert"):
         net = None
     else:
-        net = vivre(Monde(e, c, E=128, graine=graine), sens, pas, graine=graine)
+        net = vivre(monde(e, c, E=128, graine=graine), sens, pas, graine=graine)
+    if net and os.environ.get("SENS_GARDER"):
+        torch.save(net.state_dict(), f"{os.environ['SENS_GARDER']}/{nom}.{graine}.pt")
     res = dict(sens=nom, graine=graine, pas=pas, params=net.taille if net else 0)
     for cle, ind, g in (("connues", c, 9000), ("nouvelles", n, 9500)):
-        w = Monde(e, ind, E=512, graine=g + graine)          # cartes neuves, les mêmes pour tous
+        w = monde(e, ind, E=512, graine=g + graine)          # cartes neuves, les mêmes pour tous
         r = np.random.default_rng(graine)
         if nom == "hasard":
             f = lambda o: r.integers(0, 7, w.E)
