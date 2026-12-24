@@ -33,6 +33,9 @@ _l.t_encheres.restype = _p
 if hasattr(_l, "t_brut"):
     _l.t_brut.argtypes = [_p, C.c_int64, _p]
     _l.t_chien.argtypes = [_p, C.c_int64, _p]
+if hasattr(_l, "t_resoudre"):
+    _l.t_resoudre.argtypes = [_p, C.c_int64, C.c_size_t, C.c_uint64, _p, _p]
+    _l.t_resoudre.restype = C.c_size_t
 
 _d = np.zeros(8, np.int64)
 _l.t_dims(_d.ctypes.data)
@@ -116,3 +119,8 @@ class Tables:
         _l.t_brut(self.ptr, int(i), o.ctypes.data)
         _l.t_chien(self.ptr, int(i), c.ctypes.data)
         return o, c
+
+    def resoudre(self, i, mondes, limite=10**7):
+        """Alpha-bêta sur des mondes imaginés : (gain moyen par carte, mondes résolus, nœuds)."""
+        g, n = np.empty(78, np.float32), C.c_uint64()
+        return g, _l.t_resoudre(self.ptr, int(i), mondes, limite, g.ctypes.data, C.byref(n)), n.value
