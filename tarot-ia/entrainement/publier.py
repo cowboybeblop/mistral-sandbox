@@ -1,4 +1,4 @@
-"""Prépare `page/poids.js` : moteur WebAssembly et réseaux, en base64."""
+"""Fabrique `page/tarot.html`, un fichier unique et autonome : python publier.py modele.pt"""
 import base64
 import json
 import os
@@ -23,6 +23,11 @@ d = dict(
     acteur=b(octets(ck["cfg_acteur"], ck["acteur"], False)),
     critique=b(octets(ck["cfg_critique"], ck["critique"], True)),
 )
-f = RACINE / "page" / "poids.js"
-f.write_text("self.POIDS=" + json.dumps(d, separators=(",", ":")) + "\n")
+page = (RACINE / "page" / "index.html").read_text()
+balise = '<script src="poids.js"></script>'
+assert balise in page
+poids = "self.POIDS=" + json.dumps(d, separators=(",", ":"))
+(RACINE / "page" / "poids.js").write_text(poids + "\n")
+f = RACINE / "page" / "tarot.html"
+f.write_text(page.replace(balise, "<script>" + poids + "</script>"))
 print(f, f.stat().st_size // 1024, "Ko")

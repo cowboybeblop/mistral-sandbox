@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tarot contre l'IA</title>
-<meta name="claude:search" content="Jeu de tarot français à quatre joueurs, contre trois copies d'une IA qui a appris seule en jouant contre elle-même. On enchérit, on fait son écart et on joue ses cartes sur une table rouge sombre. Un bouton montre ce que l'IA ferait, et un bilan signale les coups les plus coûteux. French tarot card game against a neural network.">
+<meta name="claude:search" content="Jeu de tarot français à quatre joueurs, contre trois bots différents : une IA qui a appris seule en jouant contre elle-même, un bot Monte-Carlo et un bot à règles. On enchérit, on fait son écart et on joue ses cartes sur une table rouge sombre. Un bouton montre ce que l'IA ferait, et un bilan signale les coups les plus coûteux. French tarot card game against a neural network.">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Alegreya+Sans:wght@400;500;700&display=swap');
 :root{color-scheme:dark;--feutre:#6d1a26;--fonce:#4b0f19;--ivoire:#fbf4e2;--encre:#1f1a2b;--rouge:#c02232;--bleu:#1d3f8a;--or:#f2c14e;--l:clamp(46px,5.6vw,68px)}
@@ -68,15 +68,18 @@ p{margin:0 0 8px;max-width:68ch}
 </style></head><body>
 <div id="charge"><h1>Tarot contre l'IA</h1><p id="charge-t">Installation des trois adversaires…</p></div>
 <header><h1>Tarot contre l'IA</h1>
-<label>Adversaires <select id="niveau"><option value="0">Rapides</option><option value="24">Réfléchis</option><option value="64" selected>Appliqués</option></select></label>
+<label>Notre IA joue <select id="niveau"><option value="0" selected>d'instinct</option><option value="32">en réfléchissant</option></select></label>
 <button id="conseil" class="vide">Que ferait l'IA ?</button><button id="nouvelle" class="vide">Nouvelle donne</button></header>
 <main><div id="table"><div class="siege" id="s2"></div><div class="siege" id="s3"></div><div id="pli" aria-live="polite"></div><div class="siege" id="s1"></div><div class="siege" id="s0"></div></div>
 <div id="actions"></div><div id="main"></div></main>
 <section class="bas"><div><div><h2>Marque</h2><div id="marque"></div></div><div><h2 id="titre-avis">L'avis de l'IA</h2><div id="avis"><p>Demande « Que ferait l'IA ? » à ton tour. Elle ne voit que tes cartes et ce qui a été joué. Le bilan de tes coups s'affiche ici en fin de donne.</p></div></div>
-<div><h2>Comment elle a appris</h2><p id="histoire">Elle ne connaissait que les règles. Elle a joué contre elle-même et retenu ce qui rapporte, sans voir une seule partie humaine. Pendant la partie, elle imagine des mains possibles pour les autres joueurs et choisit le coup qui rapporte le plus en moyenne.</p></div></div></section>
+<div><h2>Tes adversaires</h2><div id="bots"></div><p>Ils changent de place à chaque donne ; la marque suit le bot, pas la chaise.</p></div></div></section>
 <script src="poids.js"></script>
 <script>{
-const $=i=>document.getElementById(i),NOMS=['Toi','Est','Nord','Ouest'],CONTRATS=['Passe','Petite','Garde','Garde sans','Garde contre'];
+const $=i=>document.getElementById(i),CONTRATS=['Passe','Petite','Garde','Garde sans','Garde contre'];
+// Les trois adversaires, qui changent de place à chaque donne.
+const BOTS=[{nom:'Notre IA',note:"Réseau de neurones entraîné uniquement en jouant contre lui-même."},{nom:'Monte-Carlo',quoi:2,mondes:50,note:'Imagine 50 répartitions des cartes cachées à chaque coup et simule la suite.'},{nom:'Règles',quoi:1,note:'Applique des conseils de club écrits à la main.'}];
+let places=[-1,0,1,2];const nomDe=p=>p===0?'Toi':BOTS[places[p]].nom;
 const POIGNEES=['','Poignée','Double poignée','Triple poignée'],attendre=ms=>new Promise(r=>setTimeout(r,ms));
 const TETES={11:'V',12:'C',13:'D',14:'R'},NOM_TETE={11:'Valet',12:'Cavalier',13:'Dame',14:'Roi'},SIGNES=['♠','♥','♣','♦'],NOM_COUL=['pique','cœur','trèfle','carreau'];
 // Les couleurs du moteur sont interchangeables : seul l'affichage leur donne un nom.
@@ -86,23 +89,26 @@ const nomAct=a=>a<78?carte(a).n:a<83?CONTRATS[a-78]:a===83?'Ne rien annoncer':'A
 const dessin=(c,k='',t='div',x='')=>{const d=carte(c);return`<${t} class="carte ${d.k} ${k}" data-c="${c}" ${t==='button'?`aria-label="${d.n}"`:`title="${d.n}"`} ${x}><i>${d.h}<small>${d.b}</small></i><u>${d.b||d.h}</u></${t}>`};
 
 // Le moteur et les réseaux vivent dans un travailleur, pour ne pas figer la page.
-const code=()=>{let e;const lire=r=>{const p=Number(r>>32n),n=Number(r&0xffffffffn);return JSON.parse(new TextDecoder().decode(new Uint8Array(e.memory.buffer,p,n)))};
+const moteur=()=>{let e;const lire=r=>{r=BigInt.asUintN(64,r);const p=Number(r>>32n),n=Number(r&0xffffffffn);return JSON.parse(new TextDecoder().decode(new Uint8Array(e.memory.buffer,p,n)))};
  const oct=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
- const ops={async init(w,a,c){e=(await WebAssembly.instantiate(oct(w),{})).instance.exports;[a,c].forEach((x,k)=>{const o=oct(x),p=e.reserver(o.length);new Uint8Array(e.memory.buffer).set(o,p);e.charger(p,o.length,k)})},
-  nouvelle:(h,b,d)=>e.nouvelle(h,b,d),agir:a=>e.agir(a),etat:()=>lire(e.etat()),avis:(m,r,p,s)=>lire(e.avis(m,r,p,s))};
- onmessage=async({data:[id,op,args]})=>{try{postMessage([id,await ops[op](...args)])}catch(x){postMessage([id,null,String(x)])}}};
-const W=new Worker(URL.createObjectURL(new Blob(['('+code+')()'],{type:'text/javascript'})));
-let num=0;const att={};W.onmessage=({data:[id,r,x]})=>{x?att[id][1](Error(x)):att[id][0](r);delete att[id]};
-const W_=(op,...args)=>new Promise((ok,non)=>{att[++num]=[ok,non];W.postMessage([num,op,args])});
+ return{async init(w,a,c){e=(await WebAssembly.instantiate(oct(w),{})).instance.exports;[a,c].forEach((x,k)=>{const o=oct(x),p=e.reserver(o.length);new Uint8Array(e.memory.buffer).set(o,p);e.charger(p,o.length,k)})},
+  nouvelle:(h,b,d)=>e.nouvelle(h,b,d),agir:a=>e.agir(a),etat:()=>lire(e.etat()),avis:(m,r,p,s)=>lire(e.avis(m,r,p,s)),bot:(q,m)=>e.bot(q,m)}};
+let W_;
+async function demarrer(...poids){try{const W=new Worker(URL.createObjectURL(new Blob(['const ops=('+moteur+')();onmessage=async({data:[id,op,args]})=>{try{postMessage([id,await ops[op](...args)])}catch(x){postMessage([id,null,String(x)])}}'],{type:'text/javascript'})));
+  let num=0;const att={};W.onmessage=({data:[id,r,x]})=>{x?att[id][1](Error(x)):att[id][0](r);delete att[id]};
+  W_=(op,...args)=>new Promise((ok,non)=>{att[++num]=[ok,non];W.postMessage([num,op,args])});
+  await Promise.race([W_('init',...poids),new Promise((_,non)=>{W.onerror=()=>non(Error('travailleur refusé'))})])}
+ catch{// Certains lecteurs interdisent les travailleurs : le calcul se fait alors dans la page.
+  const ops=moteur();W_=async(op,...args)=>ops[op](...args);await W_('init',...poids)}}
 
 let S,partie=0,donneur=Math.random()*4|0,choix=new Set,aToi=false,avant=null,pliVu=null,chienVu=false,notes={},erreurs=[],analyse=null,marques=[];
-try{marques=JSON.parse(localStorage.tarotMarques||'[]').filter(l=>Array.isArray(l)&&l.length===4)}catch{}
+try{marques=JSON.parse(localStorage.tarotTroisBots||'[]').filter(l=>Array.isArray(l)&&l.length===4)}catch{}
 const A_PRIORI=self.POIDS?.a_priori??.02;
 
 function sieges(){for(let p=0;p<4;p++){const e=S.encheres[p],pr=S.preneur===p&&S.phase>0;let l=[];
  if(S.phase===0)l.push(e<0?(S.donneur===p?'donne':'…'):CONTRATS[e]);
  else{if(pr)l.push(CONTRATS[S.contrat]);if(S.poignee[p])l.push(POIGNEES[S.poignee[p]])}
- $('s'+p).className='siege'+(S.tour===p&&S.phase<4?' tour':'');$('s'+p).innerHTML=`<b>${NOMS[p]}</b>`+l.map(x=>`<span>${x}</span>`).join('')}
+ $('s'+p).className='siege'+(S.tour===p&&S.phase<4?' tour':'');$('s'+p).innerHTML=`<b>${nomDe(p)}</b>`+l.map(x=>`<span>${x}</span>`).join('')}
  if(S.phase>=2&&S.phase<4)$('s0').innerHTML+=`<span>Plis : attaque ${S.plis[1]}, défense ${S.plis[0]}</span>`}
 function tapis(){let h='';if(chienVu)h=`<div id="chien">${S.chien.map(c=>dessin(c)).join('')}</div>`;
  else if(pliVu)h=pliVu.c.map((c,i)=>{const p=(pliVu.e+i)%4;return dessin(c,`p${p}`+(p===pliVu.g?' gagne':''))}).join('');
@@ -119,13 +125,13 @@ function actions(){let h='';if(aToi){if(S.phase===0)h=S.legales.map(a=>`<button 
   else if(S.phase===1)h=`<p>Écarte six cartes</p><button id="valider" class="fort" ${choix.size===6?'':'disabled'}>Valider l'écart (${choix.size}/6)</button>`;
   else if(S.phase===2)h=`<p>Tu as une poignée.</p><button data-a="84" class="fort">L'annoncer</button><button data-a="83">La taire</button>`;
   else h='<p>À toi de jouer</p>'}
- else if(chienVu)h=`<p>${S.tour===0?'Voici le chien, il est à toi.':'Le chien va à '+NOMS[S.preneur]+'.'}</p><button id="suite" class="fort">Continuer</button>`;
- else if(S.phase===4)h=fin();else h=`<p>${NOMS[S.tour]} réfléchit…</p>`;$('actions').innerHTML=h}
+ else if(chienVu)h=`<p>${S.tour===0?'Voici le chien, il est à toi.':'Preneur : '+nomDe(S.preneur)+'. Voici le chien.'}</p><button id="suite" class="fort">Continuer</button>`;
+ else if(S.phase===4)h=fin();else h=`<p>${nomDe(S.tour)} joue…</p>`;$('actions').innerHTML=h}
 function fin(){if(S.preneur<0)return'<p>Tout le monde passe.</p><button id="rejouer" class="fort">Donne suivante</button>';
  const but=[56,51,41,36][S.bouts],d=S.points-but,moi=S.scores[0];
- return`<p>${S.preneur===0?'Tu as':NOMS[S.preneur]+' a'} fait ${S.points} points pour ${but} : ${CONTRATS[S.contrat].toLowerCase()} ${d>=0?'réussie de '+d:'chutée de '+-d}. <b>${moi>0?'+':''}${moi} pour toi.</b></p><button id="rejouer" class="fort">Donne suivante</button>`}
+ return`<p>${S.preneur===0?'Tu as':nomDe(S.preneur)+' a'} fait ${S.points} points pour ${but} : ${CONTRATS[S.contrat].toLowerCase()} ${d>=0?'réussie de '+d:'chutée de '+-d}. <b>${moi>0?'+':''}${moi} pour toi.</b></p><button id="rejouer" class="fort">Donne suivante</button>`}
 function marque(){const t=[0,1,2,3].map(p=>marques.reduce((s,l)=>s+l[p],0)),f=x=>(x>0?'+':'')+x;
- $('marque').innerHTML=`<table><thead><tr><th>Donne</th>${NOMS.map(n=>`<th>${n}</th>`).join('')}</tr></thead><tbody>${marques.map((l,i)=>[l,i]).slice(-5).map(([l,i])=>`<tr><td>${i+1}</td>${l.map(x=>`<td>${f(x)}</td>`).join('')}</tr>`).join('')}<tr><th>Total</th>${t.map(x=>`<th>${f(x)}</th>`).join('')}</tr></tbody></table>${marques.length?'<p style="margin-top:10px"><button id="zero" class="vide">Remettre à zéro</button></p>':''}`}
+ $('marque').innerHTML=`<table><thead><tr><th>Donne</th>${['Toi',...BOTS.map(b=>b.nom)].map(n=>`<th>${n}</th>`).join('')}</tr></thead><tbody>${marques.map((l,i)=>[l,i]).slice(-5).map(([l,i])=>`<tr><td>${i+1}</td>${l.map(x=>`<td>${f(x)}</td>`).join('')}</tr>`).join('')}<tr><th>Total</th>${t.map(x=>`<th>${f(x)}</th>`).join('')}</tr></tbody></table>${marques.length?'<p style="margin-top:10px"><button id="zero" class="vide">Remettre à zéro</button></p>':''}`}
 const dessiner=()=>{sieges();tapis();main();actions()};
 const pts=x=>(x>0?'+':'')+Math.round(x);
 function montrerAvis(l){$('titre-avis').textContent="L'avis de l'IA";const v=l.filter(x=>x.gain!=null),t=(v.length?v:l).slice(0,6);
@@ -133,33 +139,33 @@ function montrerAvis(l){$('titre-avis').textContent="L'avis de l'IA";const v=l.f
 function bilan(){if(S.preneur<0)return;$('titre-avis').textContent='Bilan de tes coups';const t=erreurs.filter(e=>e.perte>=2).sort((a,b)=>b.perte-a.perte).slice(0,4);
  $('avis').innerHTML=t.length?'<p>Tes choix les plus coûteux, d\'après l\'IA et sans voir les mains cachées :</p><table><thead><tr><th>Moment</th><th>Ton choix</th><th>Le sien</th><th>Coût</th></tr></thead><tbody>'+t.map(e=>`<tr><td>${e.ou}</td><td>${nomAct(e.toi)}</td><td>${nomAct(e.ia)}</td><td>${Math.round(e.perte)}</td></tr>`).join('')+'</tbody></table>':'<p>L\'IA ne te reproche aucun coup coûteux sur cette donne.</p>'}
 
-async function agir(a,moi){const e=S.entameur,n=S.ordre.length;if(!await W_('agir',a))return;S=await W_('etat');
- if(S.ordre.length>n&&S.ordre.length%4===0){pliVu={c:S.ordre.slice(-4),e,g:S.entameur};dessiner();const p=partie;await attendre(+$('niveau').value?1300:1000);if(p!==partie)return;pliVu=null}}
+async function agir(a){const p=partie,e=S.entameur,n=S.ordre.length;await W_('agir',a);const s=await W_('etat');if(p!==partie)return;S=s;
+ if(S.ordre.length>n&&S.ordre.length%4===0){pliVu={c:S.ordre.slice(-4),e,g:S.entameur};dessiner();await attendre(+$('niveau').value?1300:1000);if(p!==partie)return;pliVu=null}}
 async function boucle(){const p=partie;for(;;){if(p!==partie)return;
   if(S.phase===1&&!S.ecart.length&&!chienVu&&!avant){avant=1;chienVu=true;aToi=false;dessiner();return}
   aToi=S.tour===0&&S.phase<4;notes={};dessiner();
-  if(S.phase===4){if(S.preneur>=0){marques.push(S.scores);try{localStorage.tarotMarques=JSON.stringify(marques.slice(-200))}catch{}}marque();bilan();return}
+  if(S.phase===4){if(S.preneur>=0){marques.push([S.scores[0],...BOTS.map((_,b)=>S.scores[places.indexOf(b)])]);try{localStorage.tarotTroisBots=JSON.stringify(marques.slice(-200))}catch{}}marque();bilan();return}
   if(aToi){const s=S;analyse=S.phase===1?null:W_('avis',64,3,A_PRIORI,0).then(l=>({s,l}));return}
-  const t=Date.now(),l=await W_('avis',S.phase===1?0:+$('niveau').value,3,A_PRIORI,.01);
-  if(S.phase!==1)await attendre(Math.max(0,520-(Date.now()-t)));if(p!==partie)return;await agir(l[0].action)}}
-async function jouer(a){if(!aToi)return;aToi=false;main();const p=partie;
+  const t=Date.now(),b=BOTS[places[S.tour]],a=b.quoi?await W_('bot',b.quoi,b.mondes||0):(await W_('avis',S.phase===1?0:+$('niveau').value,3,A_PRIORI,.01))[0].action;
+  if(S.phase!==1)await attendre(Math.max(0,520-(Date.now()-t)));if(p!==partie)return;await agir(a)}}
+async function jouer(a){if(!aToi)return;aToi=false;main();$('actions').innerHTML='<p>Un instant…</p>';const p=partie;
  if(analyse){const{s,l}=await analyse;analyse=null;const c=l.find(x=>x.action===a),b=l.filter(x=>x.gain!=null).sort((x,y)=>y.gain-x.gain)[0];
   if(p!==partie)return;if(c&&b&&c.gain!=null)erreurs.push({perte:b.gain-c.gain,toi:a,ia:b.action,ou:s.phase===0?'Enchère':s.phase===2?'Poignée':'Pli '+(s.no_pli+1)})}
  await agir(a);if(p===partie)boucle()}
-async function donne(){partie++;donneur=(donneur+1)%4;choix.clear();avant=null;pliVu=null;chienVu=false;erreurs=[];analyse=null;notes={};
- $('titre-avis').textContent="L'avis de l'IA";const g=crypto.getRandomValues(new Uint32Array(2));await W_('nouvelle',g[0],g[1],donneur);S=await W_('etat');boucle()}
+async function donne(){const p=++partie;aToi=false;$('main').innerHTML=$('pli').innerHTML='';$('actions').innerHTML='<p>Distribution…</p>';places=[-1,...[0,1,2].map(b=>[Math.random(),b]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])];donneur=(donneur+1)%4;choix.clear();avant=null;pliVu=null;chienVu=false;erreurs=[];analyse=null;notes={};
+ $('titre-avis').textContent="L'avis de l'IA";const g=crypto.getRandomValues(new Uint32Array(2));await W_('nouvelle',g[0],g[1],donneur);const s=await W_('etat');if(p!==partie)return;S=s;boucle()}
 
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const c=b.dataset.c;
  if(c!=null){const n=+c;if(S.phase===3)jouer(n);else if(S.phase===1){choix.has(n)?choix.delete(n):choix.size<6&&choix.add(n);main();actions()}}
  else if(b.dataset.a)jouer(+b.dataset.a);
  else if(b.id==='suite'){chienVu=false;boucle()}
- else if(b.id==='valider'){aToi=false;const l=[...choix].sort((x,y)=>x-y);choix.clear();for(const x of l)await W_('agir',x);S=await W_('etat');boucle()}
+ else if(b.id==='valider'){aToi=false;b.disabled=true;const p=partie,l=[...choix].sort((x,y)=>x-y);choix.clear();main();$('actions').innerHTML='<p>Un instant…</p>';for(const x of l)if(p===partie)await W_('agir',x);const s=await W_('etat');if(p!==partie)return;S=s;boucle()}
  else if(b.id==='rejouer'||b.id==='nouvelle')donne();
- else if(b.id==='zero'){marques=[];try{localStorage.removeItem('tarotMarques')}catch{}marque()}
+ else if(b.id==='zero'){marques=[];try{localStorage.removeItem('tarotTroisBots')}catch{}marque()}
  else if(b.id==='conseil'){if(!aToi){$('avis').innerHTML='<p>Attends ton tour pour demander un avis.</p>';return}
   if(S.phase===1){const p=partie,l=[];b.disabled=true;const g=await W_('avis',0,1,0,0);b.disabled=false;if(p!==partie)return;montrerAvis(g);return}
   const p=partie,{s,l}=await analyse;if(p!==partie||s!==S)return;notes={};if(S.phase===3)l.forEach(x=>{if(x.gain!=null)notes[x.action]=pts(x.gain)});main();montrerAvis(l)}});
 let r;addEventListener('resize',()=>{clearTimeout(r);r=setTimeout(()=>S&&main(),120)});
-(async()=>{try{await W_('init',POIDS.moteur,POIDS.acteur,POIDS.critique);marque();await donne();$('charge').remove()}
+(async()=>{try{await demarrer(POIDS.moteur,POIDS.acteur,POIDS.critique);marque();$('bots').innerHTML=BOTS.map(b=>`<p><b>${b.nom}.</b> ${b.note}</p>`).join('');await donne();$('charge').remove()}
  catch(x){$('charge-t').textContent="L'IA n'a pas pu démarrer dans ce navigateur : "+x.message}})();
 }</script></body></html>

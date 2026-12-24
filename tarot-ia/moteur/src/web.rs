@@ -1,5 +1,6 @@
 //! Pont vers la page web : une partie, deux réseaux, des échanges en JSON.
 
+use crate::bots;
 use crate::cartes::*;
 use crate::jeu::*;
 use crate::recherche::*;
@@ -126,5 +127,16 @@ pub extern "C" fn avis(mondes: u32, reserve: u32, a_priori: f32, seuil: f32) -> 
         o.push(']');
         e.texte = o;
         rendre(e)
+    })
+}
+
+/// Coup d'un bot sans apprentissage : 1 = règles, 2 = Monte-Carlo à `mondes` mondes.
+#[no_mangle]
+pub extern "C" fn bot(quoi: u32, mondes: u32) -> u32 {
+    E.with_borrow_mut(|e| {
+        let mut rng = e.rng.clone();
+        let c = if quoi == 2 { bots::monte_carlo(&e.jeu, mondes, &mut rng) } else { bots::regles(&e.jeu) };
+        e.rng = rng;
+        c as u32
     })
 }
