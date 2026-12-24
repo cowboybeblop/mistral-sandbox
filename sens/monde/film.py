@@ -1,4 +1,4 @@
-"""Filme une vraie vie : python3 -m monde.film sortie.json  "titre|agent|graine|connues|cas" ...
+"""Filme une vraie vie : python3 -m monde.film sortie.json  "titre|agent|graine|connues|cas|texte" ...
 
 cas : « typique » (la vie la plus proche de la médiane) ou « poison » (une mort par poison).
 L'agent n'a jamais accès aux noms : ils ne servent qu'au spectateur.
@@ -34,7 +34,7 @@ def penser(net, o, moy=None):
 
 
 @torch.no_grad()
-def filmer(titre, agent, graine, quoi, cas, E=256):
+def filmer(titre, agent, graine, quoi, cas, texte="", E=256):
     c, n = separer(genre, graine)
     ind = c if quoi == "connues" else n
     sens = () if agent in ("hasard", "corps") else tuple(agent.split("+"))
@@ -83,7 +83,7 @@ def filmer(titre, agent, graine, quoi, cas, E=256):
                     if info[cle][i]: f["e"] = [cle, k, s, int(info["toxine"][i] > .2)]
                 if info["boit"][i]: f["e"] = ["boit"]
                 if info["mort"][i]:
-                    f["fin"] = "poison" if avant["sang"][i] > .12 else "soif" if avant["eau"][i] <= .01 else "faim"
+                    f["fin"] = "poison" if avant["sang"][i] > .12 else "soif" if avant["eau"][i] <= .01 else "faim" if avant["energie"][i] <= .01 else "scorbut"
                 film["pas"].append(f)
                 if fin[i]: break
             neuf = vit & fin
@@ -96,7 +96,7 @@ def filmer(titre, agent, graine, quoi, cas, E=256):
     i = int(ok[np.abs(age[ok] - (np.median(age[ok]) if cas == "poison" else med)).argmin()])
     film = tourner(i, moy)
     assert len(film["pas"]) == age[i]
-    film.update(titre=titre, agent=agent, quoi=quoi, cas=cas, vie=int(age[i]), mediane=med, moyenne=round(float(age.mean()), 1),
+    film.update(titre=titre, texte=texte, agent=agent, quoi=quoi, cas=cas, vie=int(age[i]), mediane=med, moyenne=round(float(age.mean()), 1),
                 sens=list(net.sens) if net else [], params=net.taille if net else 0)
     return film
 

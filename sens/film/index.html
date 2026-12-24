@@ -46,7 +46,7 @@ input[type=range]{width:100%;accent-color:var(--mangue);height:28px;margin:0}
   <canvas id="ligne" aria-hidden="true"></canvas>
   <input type="range" id="temps" min="0" value="0" step="1" aria-label="Moment de la vie">
   <div class="rang"><button id="play">Lecture</button><button id="vit">Vitesse ×1</button><button id="zoom" aria-pressed="false">De près</button><button id="percoit" aria-pressed="true">Portée des sens</button></div>
-  <p class="note">Un cercle violet marque les plantes toxiques. C'est pour toi : l'agent ne le voit pas. Touche un objet pour lire son nom.</p>
+  <p class="note">Un cercle violet marque les plantes toxiques. C'est pour toi : l'agent ne le voit pas. Autour de lui, le cercle plein est la portée de sa vue, le pointillé celle de son odorat (à peu près). Touche un objet pour lire son nom.</p>
  </div>
  <div class="col">
   <p id="dit" aria-live="off">Chargement…</p>
@@ -57,7 +57,7 @@ input[type=range]{width:100%;accent-color:var(--mangue);height:28px;margin:0}
 </div></div></main>
 <section class="band"><div class="in bas">
  <div style="grid-column:1/-1"><h2 id="rt"></h2><div id="res"></div><p class="note" id="rn"></p></div>
- <div><h2>Comment il est fait</h2><p>C'est un petit réseau de type NNUE, comme celui de Stockfish. Chaque sens remplit son accumulateur, on les additionne, puis deux petites couches donnent une note à sept actions. Il fait la mieux notée.</p><p>Il n'est récompensé que quand son corps revient à l'équilibre.</p></div>
+ <div><h2>Comment il est fait</h2><p>C'est un petit réseau de type NNUE, comme celui de Stockfish. Chaque sens remplit son accumulateur, on les additionne, puis deux petites couches donnent une note à sept actions. Il fait la mieux notée, sauf une fois sur cinquante où il en tente une au hasard.</p><p>Il n'est récompensé que quand son corps revient à l'équilibre.</p></div>
  <div><h2>Comment marche son monde</h2><p>Les fruits mûrissent, pourrissent et s'épuisent. La nuit, la vue baisse mais pas l'odorat. Le poison agit plusieurs pas après la bouchée. Le charbon et l'argile le captent. Sortir d'un bord ramène de l'autre côté.</p></div>
  <div><h2>Ce qui est réel, ce qui est inventé</h2><p>Eau, calories, sucre et vitamine C de 57 fruits et légumes-fruits viennent de la base USDA. Les couleurs, les odeurs, presque toutes les fermetés et tout ce qui concerne les dix toxiques sont des estimations.</p></div>
 </div></section>
@@ -85,7 +85,6 @@ function plante(x,X,Y,c,k,s,p){
  else if(E.nom==='coquille'){ovale(x,X,Y+c*.14,b*.42,b*.36,'#d8ccb8');ovale(x,X+b*.08,Y+c*.17,b*.22,b*.18,'#b09d82')}
  else if(g==='coque'){rond(x,X,Y+c*.1,b*.5,'#3b2818');rond(x,X-b*.05,Y+c*.08,b*.43,col)}
  else{x.fillStyle=col;x.beginPath();[[-.62,.4],[-.5,-.05],[-.1,-.35],[.4,-.2],[.62,.2],[.45,.5]].forEach(([a,d],i)=>x[i?'lineTo':'moveTo'](X+a*b,Y+d*b+c*.08));x.fill();ovale(x,X-b*.1,Y-b*.05+c*.05,b*.25,b*.1,'rgba(255,255,255,.22)',-.4)}
- if(g==='toxique'&&s<3){x.strokeStyle='#8a3fd1';x.lineWidth=Math.max(1.5,c*.05);x.beginPath();x.arc(X,Y,c*.46,0,7);x.stroke()}
 }
 function bete(x,X,Y,c,P,t){
  const dort=P.a===6,mal=P.c[3]>12,mange=P.a===5||P.a===4,co=mal?'#c9cf72':'#ffb45c',bo=mal?'#8a9040':'#c96f1a';
@@ -109,6 +108,7 @@ function carte(){
  f.plantes.map(([a,b,k],p)=>[S(a,b),k,et[p],p]).sort((a,b)=>a[0][1]-b[0][1]).forEach(([p,k,s])=>vis(p)&&plante(x,p[0],p[1],c,k,s));
  const A=S(ax,ay);
  const nuit=1-(P.l+(N.l-P.l)*t);x.fillStyle=`rgba(16,20,74,${(nuit*.62).toFixed(3)})`;x.fillRect(0,0,W,W);
+ f.plantes.forEach(([a,b,k],j)=>{const p=S(a,b);if(ESP[k].genre==='toxique'&&et[j]<3&&vis(p)){x.strokeStyle=nuit>.5?'#d3a6ff':'#7a2fc4';x.lineWidth=Math.max(1.5,c*.06);x.beginPath();x.arc(p[0],p[1],c*.46,0,7);x.stroke()}});
  if(sens&&f.sens.length){const cercle=(r,col,tr)=>{x.strokeStyle=col;x.lineWidth=2;x.setLineDash(tr);x.beginPath();x.arc(A[0],A[1],r*c,0,7);x.stroke();x.setLineDash([])};
   if(f.sens.includes('vue')){x.fillStyle=`rgba(255,250,200,${(.2*(1-nuit)+.02).toFixed(3)})`;x.beginPath();x.arc(A[0],A[1],7*c,0,7);x.fill();cercle(7,`rgba(255,255,255,${(.75*(1-nuit)+.1).toFixed(2)})`,[])}
   if(f.sens.includes('odeur'))cercle(3,'#ffd9a0',[5,5])}
@@ -158,6 +158,6 @@ const ro=new ResizeObserver(()=>dessine());ro.observe($('carte'));
 (async()=>{try{const r=await fetch('films.json');if(!r.ok)throw 0;const lec=r.body.getReader(),bl=[];let n=0;for(;;){const{done,value}=await lec.read();if(done)break;bl.push(value);n+=value.length;$('dit').textContent=`Chargement des films : ${Math.round(n/1024)} Ko`}
  const D=JSON.parse(await new Blob(bl).text());ESP=D[0].especes;F=D.slice(1);
  F.forEach((g,k)=>{const b=document.createElement('button');b.textContent=g.titre;b.onclick=()=>{charge(k);lire(true)};$('films').append(b)});
- const R=D[0].resultats;if(R){$('rt').textContent=R.titre;$('rn').textContent=R.note;R.barres.forEach(([n,z,fort])=>{const d=document.createElement('div');d.className='bar'+(fort?' fort':'');const s=document.createElement('span'),w=document.createElement('div'),i=document.createElement('i'),b=document.createElement('b');s.textContent=n;i.style.width=`calc((100% - 48px)*${z/VIE})`;b.textContent=z;w.append(i,b);d.append(s,w);$('res').append(d)})}
+ const R=D[0].resultats;$('rt').parentNode.hidden=!R;if(R){$('rt').textContent=R.titre;$('rn').textContent=R.note;R.barres.forEach(([n,z,fort])=>{const d=document.createElement('div');d.className='bar'+(fort?' fort':'');const s=document.createElement('span'),w=document.createElement('div'),i=document.createElement('i'),b=document.createElement('b');s.textContent=n;i.style.width=`calc((100% - 48px)*${z/VIE})`;b.textContent=z;w.append(i,b);d.append(s,w);$('res').append(d)})}
  charge(0);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)lire(true)}catch(e){$('dit').textContent="Les films n'ont pas pu être chargés. Recharge la page."}})();
 }</script></body></html>
