@@ -137,7 +137,7 @@ if __name__ == "__main__":
     p.add_argument("--sortie", help="préfixe des fichiers de gains, à réunir avec reunir.py")
     a = p.parse_args()
     torch.set_num_threads(a.fils)
-    nous = arene.joueur(str(pathlib.Path(a.modele).resolve()) if a.modele.endswith(".pt") else a.modele)
+    nous = arene.joueur(str(pathlib.Path(a.modele).resolve()) if ".pt" in a.modele else a.modele)
     for sens in ("nous", "eux"):
         if a.sens not in (sens, "deux"):
             continue

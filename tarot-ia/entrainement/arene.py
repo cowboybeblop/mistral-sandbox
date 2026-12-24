@@ -61,6 +61,11 @@ def charger_critique(chemin):
 
 
 def joueur(nom):
+    """`hasard`, `regles`, `mc:MONDES`, `modele.pt` ou `modele.pt+PLIS` (alpha-bêta sur les derniers)."""
+    if ".pt+" in nom:
+        from hybride import Hybride
+        f, plis = nom.split("+")
+        return Hybride(charger_acteur(f), int(plis), 20)
     if nom == "hasard":
         return Bot(M.HASARD)
     if nom == "regles":
@@ -113,9 +118,15 @@ if __name__ == "__main__":
     p.add_argument("b")
     p.add_argument("--donnes", type=int, default=2000)
     p.add_argument("--graine", type=int, default=3 * 10**9)
+    p.add_argument("--seul", action="store_true", help="seulement `a` contre trois `b`")
+    p.add_argument("--sortie", help="préfixe des fichiers de gains, à réunir avec reunir.py")
     x = p.parse_args()
     a, b = joueur(x.a), joueur(x.b)
     m, e, r = un_contre_trois(a, b, x.donnes, x.graine)
     print(f"{x.a} seul contre trois {x.b} : {m:+.2f} ± {1.96 * e:.2f} points par donne")
+    if x.sortie:
+        np.save(f"{x.sortie}_{x.graine}.npy", gains_par_donne(r))
+    if x.seul:
+        raise SystemExit
     m, e, _ = un_contre_trois(b, a, x.donnes, x.graine)
     print(f"{x.b} seul contre trois {x.a} : {m:+.2f} ± {1.96 * e:.2f} points par donne")
