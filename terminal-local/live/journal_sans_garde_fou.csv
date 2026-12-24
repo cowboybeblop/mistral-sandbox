@@ -67,3 +67,4 @@ entree_utc,crypto,strategie,sens,motif,prix_entree,stop,sortie_utc,prix_sortie,r
 2026-12-22 21:45,XPLUSDT,"15m expérimental",achat,"BTC a cassé sa bande",0.0239,0.023018,2026-12-23 18:00,0.02446,"durée (81 bougies)",0.565,0.25,13.68
 2026-12-23 19:00,ENAUSDT,"1h expérimentale",achat,"BTC a cassé sa bande",0.1289,0.125437,2026-12-23 22:00,0.12543667592041396,"stop",-1.082,0.25,-24.80
 2026-12-17 16:00,ENAUSDT,"4h",achat,"signal du bot",0.1175,0.110149,2026-12-24 08:00,0.1274,"durée (40 bougies)",1.312,0.75,94.56
+2026-12-23 03:00,TOWNSUSDT,"1h expérimentale",achat,"BTC a cassé sa bande",0.000679,0.000602,2026-12-24 12:00,0.000616,"retour à la moyenne des bandes",-0.838,0.25,-19.49
