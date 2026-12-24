@@ -315,15 +315,16 @@ pub unsafe extern "C" fn t_chien(t: *const Tables, i: i64, o: *mut u8) {
 }
 
 /// Alpha-bêta sur `mondes` répartitions imaginées pour la partie `i`. Rend les mondes
-/// résolus dans la limite de nœuds ; `noeuds` reçoit ceux du dernier monde.
+/// résolus dans la limite de nœuds par monde ; `noeuds` reçoit le total examiné.
 #[no_mangle]
-pub unsafe extern "C" fn t_resoudre(t: *mut Tables, i: i64, mondes: usize, limite: u64, gains: *mut f32, noeuds: *mut u64) -> usize {
+pub unsafe extern "C" fn t_resoudre(t: *mut Tables, i: i64, candidats: *const u8, mondes: usize, limite: u64, gains: *mut f32, noeuds: *mut u64) -> usize {
     thread_local!(static S: std::cell::RefCell<crate::solveur::Solveur> = std::cell::RefCell::new(crate::solveur::Solveur::new(18)));
     let t = &mut *t;
     let g = &t.jeux[i as usize];
+    let candidats = (0..78).filter(|&c| *candidats.add(c) != 0).fold(0, |e, c| e | bit(c as u8));
     let gains = &mut *(gains as *mut [f32; 78]);
     S.with_borrow_mut(|s| {
-        let n = crate::solveur::juger(s, g, mondes, limite, &mut t.rng[i as usize], gains);
+        let n = crate::solveur::juger(s, g, candidats, mondes, limite, &mut t.rng[i as usize], gains);
         *noeuds = s.noeuds;
         n
     })
