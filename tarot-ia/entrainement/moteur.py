@@ -1,0 +1,97 @@
+"""Accès au moteur Rust : des milliers de parties menées de front."""
+import ctypes as C
+import pathlib
+import subprocess
+
+import numpy as np
+
+ICI = pathlib.Path(__file__).resolve().parent
+CRATE = ICI.parent / "moteur"
+LIB = CRATE / "target" / "release" / "libtarot.so"
+if not LIB.exists():
+    subprocess.run(["cargo", "build", "--release"], cwd=CRATE, check=True)
+_l = C.CDLL(str(LIB))
+
+_p = C.c_void_p
+_l.t_dims.argtypes = [_p]
+_l.t_nouvelles.argtypes = [C.c_size_t, _p, C.c_float, _p]
+_l.t_nouvelles.restype = _p
+_l.t_liberer.argtypes = [_p]
+_l.t_voir.argtypes = [_p, _p, C.c_size_t, _p, _p, _p, _p]
+_l.t_agir.argtypes = [_p, _p, C.c_size_t, _p, _p]
+_l.t_agir.restype = C.c_int64
+_l.t_bot.argtypes = [_p, _p, C.c_size_t, C.c_int32, C.c_uint32, _p]
+_l.t_resultats.argtypes = [_p, _p]
+_l.t_mondes.argtypes = [_p, _p, C.c_size_t, C.c_size_t]
+_l.t_mondes.restype = _p
+_l.t_copier.argtypes = [_p, _p, C.c_size_t]
+_l.t_copier.restype = _p
+
+_d = np.zeros(8, np.int64)
+_l.t_dims(_d.ctypes.data)
+D_COULEUR, D_ATOUT, D_GENERAL, D_VUE, D_SEC_COULEUR, D_SEC_ATOUT, D_SECRET, N_ACTIONS = map(int, _d)
+
+ENCHERES, ECART, POIGNEE, JEU, FIN = range(5)
+MULT = np.array([0, 1, 2, 4, 6], np.float32)
+HASARD, REGLES, MONTE_CARLO = range(3)
+# Colonnes de `infos`
+JOUEUR, PHASE, CONTRAT, PRENEUR, PLI, N_LEGALES = range(6)
+
+
+class Tables:
+    """Un lot de parties. Les donnes ne dépendent que des graines."""
+
+    def __init__(self, graines=None, force=0.0, _ptr=None, _n=0):
+        if _ptr is not None:
+            self.ptr, self.n = _ptr, _n
+            return
+        g = np.ascontiguousarray(graines, np.uint64)
+        self.n = len(g)
+        self.imposees = np.zeros(self.n, np.uint8)
+        self.ptr = _l.t_nouvelles(self.n, g.ctypes.data, force, self.imposees.ctypes.data)
+
+    def __del__(self):
+        if getattr(self, "ptr", None):
+            _l.t_liberer(self.ptr)
+            self.ptr = None
+
+    def voir(self, idx, secret=False):
+        idx = np.ascontiguousarray(idx, np.int64)
+        n = len(idx)
+        vue = np.empty((n, D_VUE), np.uint8)
+        sec = np.empty((n, D_SECRET), np.uint8) if secret else None
+        leg = np.empty((n, N_ACTIONS), np.uint8)
+        inf = np.empty((n, 6), np.uint8)
+        _l.t_voir(self.ptr, idx.ctypes.data, n, vue.ctypes.data,
+                  sec.ctypes.data if secret else None, leg.ctypes.data, inf.ctypes.data)
+        return vue, sec, leg, inf
+
+    def agir(self, idx, actions):
+        idx = np.ascontiguousarray(idx, np.int64)
+        act = np.ascontiguousarray(actions, np.int64)
+        assert len(idx) == len(act)
+        fin = np.zeros(len(idx), np.uint8)
+        fautes = _l.t_agir(self.ptr, idx.ctypes.data, len(idx), act.ctypes.data, fin.ctypes.data)
+        if fautes:
+            raise ValueError(f"{fautes} action(s) illégale(s)")
+        return fin.astype(bool)
+
+    def bot(self, idx, bot, mondes=0):
+        idx = np.ascontiguousarray(idx, np.int64)
+        act = np.empty(len(idx), np.int64)
+        _l.t_bot(self.ptr, idx.ctypes.data, len(idx), bot, mondes, act.ctypes.data)
+        return act
+
+    def resultats(self):
+        """(n, 8) : quatre scores, preneur, contrat, points d'attaque, bouts."""
+        r = np.empty((self.n, 8), np.int32)
+        _l.t_resultats(self.ptr, r.ctypes.data)
+        return r
+
+    def mondes(self, idx, m):
+        idx = np.ascontiguousarray(idx, np.int64)
+        return Tables(_ptr=_l.t_mondes(self.ptr, idx.ctypes.data, len(idx), m), _n=len(idx) * m)
+
+    def copier(self, idx):
+        idx = np.ascontiguousarray(idx, np.int64)
+        return Tables(_ptr=_l.t_copier(self.ptr, idx.ctypes.data, len(idx)), _n=len(idx))

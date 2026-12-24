@@ -1,0 +1,217 @@
+//! Beaucoup de parties menées de front, et l'interface C utilisée par Python.
+//! Les tableaux appartiennent à l'appelant, qui garantit leurs tailles.
+
+use crate::bots;
+use crate::cartes::*;
+use crate::jeu::*;
+use crate::monde;
+use crate::vue::*;
+
+pub struct Tables {
+    jeux: Vec<Jeu>,
+    rng: Vec<Rng>,
+}
+
+#[derive(Clone, Copy)]
+struct P<T>(*mut T);
+unsafe impl<T> Send for P<T> {}
+unsafe impl<T> Sync for P<T> {}
+impl<T> P<T> {
+    /// Tranche `i` de longueur `n`. Sûr tant que les tranches sont disjointes.
+    #[allow(clippy::mut_from_ref)]
+    unsafe fn t(&self, i: usize, n: usize) -> &mut [T] {
+        std::slice::from_raw_parts_mut(self.0.add(i * n), n)
+    }
+}
+
+/// Répartit 0..n sur les cœurs, par petits paquets.
+fn par(n: usize, paquet: usize, f: impl Fn(usize) + Sync) {
+    let fils = std::thread::available_parallelism().map_or(1, |x| x.get()).min(n.div_ceil(paquet));
+    if fils <= 1 {
+        (0..n).for_each(f);
+        return;
+    }
+    let suivant = std::sync::atomic::AtomicUsize::new(0);
+    std::thread::scope(|s| {
+        for _ in 0..fils {
+            s.spawn(|| loop {
+                let d = suivant.fetch_add(paquet, std::sync::atomic::Ordering::Relaxed);
+                if d >= n {
+                    break;
+                }
+                (d..(d + paquet).min(n)).for_each(&f);
+            });
+        }
+    });
+}
+
+#[no_mangle]
+pub extern "C" fn t_dims(o: *mut i64) {
+    let v = [D_COULEUR, D_ATOUT, D_GENERAL, D_VUE, D_SECRET_COULEUR, D_SECRET_ATOUT, D_SECRET, N_ACTIONS];
+    for (i, x) in v.iter().enumerate() {
+        unsafe { *o.add(i) = *x as i64 };
+    }
+}
+
+/// Donne `n` parties. La donne `i` ne dépend que de `graines[i]`, le donneur aussi.
+/// `force` : part des donnes où preneur et contrat sont imposés.
+/// `imposees[i]` reçoit 1 dans ce cas.
+#[no_mangle]
+pub unsafe extern "C" fn t_nouvelles(n: usize, graines: *const u64, force: f32, imposees: *mut u8) -> *mut Tables {
+    let mut t = Tables { jeux: Vec::with_capacity(n), rng: Vec::with_capacity(n) };
+    for i in 0..n {
+        let mut rng = Rng::new(*graines.add(i));
+        let donneur = rng.sous(4) as u8;
+        let mut g = Jeu::donner(&mut rng, donneur);
+        let oui = rng.reel() < force;
+        if oui {
+            // Preneur tiré selon la force des mains, pour rester vraisemblable.
+            let poids: [f32; 4] = std::array::from_fn(|p| (bots::force(g.main[p]) as f32 / 9.0).exp());
+            let mut x = rng.reel() * poids.iter().sum::<f32>();
+            let mut p = 0;
+            while p < 3 && x >= poids[p] {
+                x -= poids[p];
+                p += 1;
+            }
+            let c = [1, 1, 1, 2, 2, 2, 2, 2, 3, 4][rng.sous(10) as usize];
+            g.imposer(p as u8, c);
+        }
+        *imposees.add(i) = oui as u8;
+        t.jeux.push(g);
+        t.rng.push(rng);
+    }
+    Box::into_raw(Box::new(t))
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn t_liberer(t: *mut Tables) {
+    drop(Box::from_raw(t));
+}
+
+/// Décrit les parties `idx[0..n]`. `infos` reçoit 6 octets par partie :
+/// joueur, phase, contrat, preneur (4 = aucun), pli, nombre d'actions légales.
+/// `secrets` peut être nul.
+#[no_mangle]
+pub unsafe extern "C" fn t_voir(
+    t: *const Tables,
+    idx: *const i64,
+    n: usize,
+    vues: *mut u8,
+    secrets: *mut u8,
+    legales: *mut u8,
+    infos: *mut u8,
+) {
+    let t = &*t;
+    let idx = std::slice::from_raw_parts(idx, n);
+    let (v, s, l, f) = (P(vues), P(secrets), P(legales), P(infos));
+    par(n, 128, |k| {
+        let (v, s, l, f) = (&v, &s, &l, &f);
+        let g = &t.jeux[idx[k] as usize];
+        vue(g, v.t(k, D_VUE));
+        if !s.0.is_null() {
+            secret(g, s.t(k, D_SECRET));
+        }
+        let m = g.legales();
+        for (i, x) in l.t(k, N_ACTIONS).iter_mut().enumerate() {
+            *x = ((m >> i) & 1) as u8;
+        }
+        f.t(k, 6).copy_from_slice(&[
+            g.tour,
+            g.phase as u8,
+            g.contrat,
+            if g.preneur < 0 { 4 } else { g.preneur as u8 },
+            g.no_pli,
+            nb(m) as u8,
+        ]);
+    });
+}
+
+/// Joue `actions[k]` dans la partie `idx[k]` ; `finies[k]` vaut 1 si elle est terminée.
+/// Les coups forcés qui suivent sont joués d'office : ils n'apprennent rien.
+/// Une action illégale est signalée par un retour non nul, sans être jouée.
+#[no_mangle]
+pub unsafe extern "C" fn t_agir(t: *mut Tables, idx: *const i64, n: usize, actions: *const i64, finies: *mut u8) -> i64 {
+    let t = &mut *t;
+    let mut fautes = 0;
+    for k in 0..n {
+        let g = &mut t.jeux[*idx.add(k) as usize];
+        let x = *actions.add(k);
+        if !(0..N_ACTIONS as i64).contains(&x) || !a(g.legales(), x as u8) {
+            fautes += 1;
+            continue;
+        }
+        g.agir(x as u8);
+        loop {
+            let l = g.legales();
+            if nb(l) != 1 {
+                break;
+            }
+            g.agir(plus_basse(l));
+        }
+        *finies.add(k) = g.fini() as u8;
+    }
+    fautes
+}
+
+/// Actions des bots : 0 = hasard, 1 = règles, 2 = Monte-Carlo à `mondes` mondes.
+#[no_mangle]
+pub unsafe extern "C" fn t_bot(t: *mut Tables, idx: *const i64, n: usize, bot: i32, mondes: u32, actions: *mut i64) {
+    let tables = &mut *t;
+    let idx = std::slice::from_raw_parts(idx, n);
+    let (jeux, rng, o) = (&tables.jeux, P(tables.rng.as_mut_ptr()), P(actions));
+    par(n, if bot == 2 { 1 } else { 256 }, |k| {
+        let (rng, o) = (&rng, &o);
+        let i = idx[k] as usize;
+        let g = &jeux[i];
+        let r = &mut rng.t(i, 1)[0];
+        o.t(k, 1)[0] = match bot {
+            0 => bots::hasard(g, r),
+            1 => bots::regles(g),
+            _ => bots::monte_carlo(g, mondes, r),
+        } as i64;
+    });
+}
+
+/// Pour chaque partie : 4 scores, puis preneur (-1), contrat, points d'attaque, bouts.
+#[no_mangle]
+pub unsafe extern "C" fn t_resultats(t: *const Tables, o: *mut i32) {
+    for (i, g) in (*t).jeux.iter().enumerate() {
+        let r = std::slice::from_raw_parts_mut(o.add(8 * i), 8);
+        for p in 0..4 {
+            r[p] = g.score(p as u8);
+        }
+        r[4] = g.preneur as i32;
+        r[5] = g.contrat as i32;
+        r[6] = g.points_att;
+        r[7] = g.bouts_att as i32;
+    }
+}
+
+/// Crée `mondes` copies de chaque partie `idx[k]`, mains cachées retirées au sort
+/// du point de vue du joueur au trait. La copie `m` de `k` a le numéro `k * mondes + m`.
+#[no_mangle]
+pub unsafe extern "C" fn t_mondes(t: *mut Tables, idx: *const i64, n: usize, mondes: usize) -> *mut Tables {
+    let t = &mut *t;
+    let mut r = Tables { jeux: Vec::with_capacity(n * mondes), rng: Vec::with_capacity(n * mondes) };
+    for k in 0..n {
+        let i = *idx.add(k) as usize;
+        for _ in 0..mondes {
+            r.jeux.push(monde::tirer(&t.jeux[i], t.jeux[i].tour, &mut t.rng[i]));
+            r.rng.push(Rng::new(t.rng[i].suivant()));
+        }
+    }
+    Box::into_raw(Box::new(r))
+}
+
+/// Copie les parties `idx[0..n]` (avec répétitions possibles) dans de nouvelles tables.
+#[no_mangle]
+pub unsafe extern "C" fn t_copier(t: *mut Tables, idx: *const i64, n: usize) -> *mut Tables {
+    let t = &mut *t;
+    let mut r = Tables { jeux: Vec::with_capacity(n), rng: Vec::with_capacity(n) };
+    for k in 0..n {
+        let i = *idx.add(k) as usize;
+        r.jeux.push(t.jeux[i].clone());
+        r.rng.push(Rng::new(t.rng[i].suivant()));
+    }
+    Box::into_raw(Box::new(r))
+}
