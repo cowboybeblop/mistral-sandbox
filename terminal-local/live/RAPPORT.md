@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-24 01:33 UTC** · démarré le 2026-12-13 16:00 UTC · 932 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-24 01:48 UTC** · démarré le 2026-12-13 16:00 UTC · 933 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -120,7 +120,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. HYPE · 7. BNB · 8. NEAR · 9. ENA · 10. DOGE · 11. TRX · 12. PEPE · 13. SUI · 14. WLD · 15. ADA · 16. PUMP · 17. UNI · 18. TAO · 19. LTC · 20. ONDO · 21. LINK · 22. AVAX · 23. TOWNS · 24. SKY · 25. PNUT · 26. AAVE · 27. INJ · 28. XPL · 29. QNT · 30. RVN
+1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. HYPE · 7. BNB · 8. NEAR · 9. ENA · 10. DOGE · 11. TRX · 12. PEPE · 13. SUI · 14. WLD · 15. PUMP · 16. ADA · 17. TAO · 18. UNI · 19. LTC · 20. ONDO · 21. LINK · 22. AVAX · 23. TOWNS · 24. SKY · 25. PNUT · 26. AAVE · 27. INJ · 28. XPL · 29. QNT · 30. RVN
 
 
 Écartées : DIA (corrélation BTC 0.22), STRK (corrélation BTC 0.05), HOME (corrélation BTC 0.19), RWUSD (corrélation BTC -0.02), WLFI (corrélation BTC 0.29), MMT (corrélation BTC 0.20).
