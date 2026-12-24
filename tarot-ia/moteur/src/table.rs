@@ -274,3 +274,42 @@ pub unsafe extern "C" fn t_inferer(
         }
     }
 }
+
+/// État brut d'une partie, pour brancher un joueur extérieur. `o` reçoit 162 octets :
+/// 0..78 détenteur de chaque carte (0-3 main, 4 chien, 5 écart, 6 jouée), 78..150 cartes
+/// dans l'ordre joué, 150 leur nombre, 151 donneur, 152 preneur (4 = aucun), 153 contrat,
+/// 154..158 enchères + 1, 158 joueur au trait, 159 phase, 160 premier à entamer, 161 pli.
+#[no_mangle]
+pub unsafe extern "C" fn t_brut(t: *const Tables, i: i64, o: *mut u8) {
+    let g = &(&(*t).jeux)[i as usize];
+    let o = std::slice::from_raw_parts_mut(o, 162);
+    for c in 0..78u8 {
+        o[c as usize] = match (0..4).find(|&p| a(g.main[p], c)) {
+            Some(p) => p as u8,
+            None if g.joue.iter().any(|&e| a(e, c)) => 6,
+            None if g.phase as u8 >= Phase::Ecart as u8 && a(g.ecart, c) => 5,
+            None => 4,
+        };
+    }
+    o[78..150].copy_from_slice(&g.ordre);
+    o[150] = g.n_ordre;
+    o[151] = g.donneur;
+    o[152] = if g.preneur < 0 { 4 } else { g.preneur as u8 };
+    o[153] = g.contrat;
+    for p in 0..4 {
+        o[154 + p] = (g.encheres[p] + 1) as u8;
+    }
+    o[158] = g.tour;
+    o[159] = g.phase as u8;
+    o[160] = (g.donneur + 1) % 4;
+    o[161] = g.no_pli;
+}
+
+/// Cartes du chien d'origine (6 octets).
+#[no_mangle]
+pub unsafe extern "C" fn t_chien(t: *const Tables, i: i64, o: *mut u8) {
+    let g = &(&(*t).jeux)[i as usize];
+    for (k, c) in Iter(g.chien).enumerate() {
+        *o.add(k) = c;
+    }
+}

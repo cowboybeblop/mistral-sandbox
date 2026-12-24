@@ -29,6 +29,10 @@ _l.t_copier.argtypes = [_p, _p, C.c_size_t]
 _l.t_copier.restype = _p
 _l.t_encheres.argtypes = [_p, _p, C.c_size_t, _p]
 _l.t_encheres.restype = _p
+# Absentes d'une bibliothèque compilée avant leur ajout.
+if hasattr(_l, "t_brut"):
+    _l.t_brut.argtypes = [_p, C.c_int64, _p]
+    _l.t_chien.argtypes = [_p, C.c_int64, _p]
 
 _d = np.zeros(8, np.int64)
 _l.t_dims(_d.ctypes.data)
@@ -105,3 +109,10 @@ class Tables:
         qui = np.empty((4 * len(idx), 2), np.uint8)
         t = Tables(_ptr=_l.t_encheres(self.ptr, idx.ctypes.data, len(idx), qui.ctypes.data), _n=4 * len(idx))
         return t, qui
+
+    def brut(self, i):
+        """État complet de la partie `i` (voir `t_brut`) et son chien."""
+        o, c = np.empty(162, np.uint8), np.empty(6, np.uint8)
+        _l.t_brut(self.ptr, int(i), o.ctypes.data)
+        _l.t_chien(self.ptr, int(i), c.ctypes.data)
+        return o, c
