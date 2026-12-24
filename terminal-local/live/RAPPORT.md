@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-24 07:48 UTC** · démarré le 2026-12-13 16:00 UTC · 957 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-24 08:03 UTC** · démarré le 2026-12-13 16:00 UTC · 958 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -8,18 +8,18 @@ Bollinger 65 × 2.9 en 4h, sortie à la moyenne (40 bougies max), stop 0.5 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **9 847 $** | **8 $** | 9 838 $ | -1.5 % | 2.3 % | 3 | 0 % |
+| **9 864 $** | **10 $** | 9 854 $ | -1.4 % | 2.3 % | 4 | 25 % |
 
-**Positions ouvertes (1)**
+**Positions ouvertes (0)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| ENA | ACHAT | 2026-12-17 12:00 | 0.1175 | 0.1101 | 0.1257 | 39 b. | +1.08 R · 81 $ |
 
 **10 derniers trades terminés**
 
 | Crypto | Sens | Entrée | Sortie | Raison | R | Résultat |
 |---|---|---|---|---|---|---|
+| ENA | achat | 2026-12-17 12:00 | 2026-12-24 04:00 | durée (40 bougies) | +1.31 | 98 $ |
 | 币安人生 | achat | 2026-12-21 12:00 | 2026-12-22 12:00 | stop | -1.07 | −80 $ |
 | PUMP | achat | 2026-12-18 16:00 | 2026-12-22 04:00 | stop | -1.04 | −77 $ |
 | HYPE | achat | 2026-12-17 00:00 | 2026-12-17 20:00 | stop | -1.04 | −78 $ |
@@ -30,13 +30,13 @@ Bollinger 260 × 2.9 en 1h, sortie à la moyenne (160 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **9 993 $** | **7 $** | 9 986 $ | -0.1 % | 0.8 % | 1 | 0 % |
+| **10 011 $** | **9 $** | 10 002 $ | +0.1 % | 0.8 % | 1 | 0 % |
 
 **Positions ouvertes (1)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| UNI | ACHAT | 2026-12-18 19:00 | 4.2370 | 4.0394 | 4.4370 | 131 b. | +0.96 R · 71 $ |
+| UNI | ACHAT | 2026-12-18 19:00 | 4.2370 | 4.0394 | 4.4830 | 132 b. | +1.19 R · 88 $ |
 
 **10 derniers trades terminés**
 
@@ -104,9 +104,9 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Variante | Total | Résultat | Pire baisse | Trades terminés | Ouvertes | À comparer avec |
 |---|---|---|---|---|---|---|
-| 4h foule | **9 822 $** | -1.8 % | 2.9 % | 3 | 1 | Stratégie 4h |
-| 1h foule | **9 991 $** | -0.1 % | 1.0 % | 1 | 1 | Stratégie 1h |
-| 4h + 1h fraîcheur | **9 860 $** | -1.4 % | 2.1 % | 4 | 2 | Stratégie 4h |
+| 4h foule | **9 846 $** | -1.5 % | 2.9 % | 4 | 0 | Stratégie 4h |
+| 1h foule | **10 014 $** | +0.1 % | 1.0 % | 1 | 1 | Stratégie 1h |
+| 4h + 1h fraîcheur | **9 875 $** | -1.2 % | 2.1 % | 5 | 1 | Stratégie 4h |
 
 Financement indisponible pour 1 trade(s) : taille normale en attendant.
 
@@ -116,11 +116,11 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 343 $** | -6.6 % | 7.9 % | 67 | 6 |
+| **9 369 $** | -6.3 % | 7.9 % | 68 | 5 |
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. HYPE · 7. BNB · 8. ENA · 9. DOGE · 10. NEAR · 11. TRX · 12. WLD · 13. PUMP · 14. PEPE · 15. UNI · 16. ADA · 17. LTC · 18. TAO · 19. SUI · 20. ONDO · 21. LINK · 22. SKY · 23. PNUT · 24. RVN · 25. AVAX · 26. AAVE · 27. XPL · 28. QNT · 29. HBAR · 30. TLM
+1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. HYPE · 7. BNB · 8. ENA · 9. DOGE · 10. NEAR · 11. TRX · 12. WLD · 13. PUMP · 14. PEPE · 15. UNI · 16. ADA · 17. LTC · 18. TAO · 19. SUI · 20. ONDO · 21. LINK · 22. SKY · 23. PNUT · 24. AVAX · 25. RVN · 26. AAVE · 27. XPL · 28. INJ · 29. HBAR · 30. TLM
 
 
-Écartées : HOME (corrélation BTC 0.19), STRK (corrélation BTC 0.05), DIA (corrélation BTC 0.22), RWUSD (corrélation BTC -0.02), MMT (corrélation BTC 0.21), WLFI (corrélation BTC 0.29), MEME (corrélation BTC 0.17).
+Écartées : HOME (corrélation BTC 0.19), STRK (corrélation BTC 0.05), DIA (corrélation BTC 0.21), RWUSD (corrélation BTC -0.01), MMT (corrélation BTC 0.21), WLFI (corrélation BTC 0.29), MEME (corrélation BTC 0.17).
