@@ -82,3 +82,4 @@ entree_utc,crypto,strategie,sens,motif,prix_entree,stop,sortie_utc,prix_sortie,r
 2026-12-24 08:45,ADAUSDT,"15m expérimental",achat,"BTC proche de sa bande",0.1307,0.128964,2026-12-24 19:45,0.1289636777917946,"stop",-1.196,0.25,-27.59
 2026-12-24 15:15,ZECUSDT,"15m expérimental",achat,"signal du bot",781.9,750.520749,2026-12-24 19:45,750.5207490149331,"stop",-1.055,0.25,-24.36
 2026-12-24 17:00,BTCUSDT,"1h",achat,"BTC a cassé sa bande",49793.51,48423.960683,2026-12-24 20:00,48423.960683095815,"stop",-1.080,0.75,-74.98
+2026-12-24 08:45,SOLUSDT,"15m expérimental",achat,"BTC proche de sa bande",60.28,59.695713,2026-12-24 20:15,59.69571255623821,"stop",-1.227,0.25,-28.31
