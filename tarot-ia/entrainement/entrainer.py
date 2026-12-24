@@ -51,12 +51,14 @@ def politique(lo, leg, ench, temp, eps):
 
 # Une unité de sortie du réseau vaut 5 points aux enchères.
 U_ENCH = 0.05
+# Sous cette probabilité, un coup est tenu pour abandonné.
+SEUIL = 0.003
 
 
 @torch.no_grad()
-def tous_les_coups(critique, t, idx, leg, lot=16384):
-    """Score / 100 attendu de chaque siège après chaque coup légal : (n, 85, 4)."""
-    pos, act = np.nonzero(leg)
+def tous_les_coups(critique, t, idx, garde, lot=16384):
+    """Score / 100 attendu de chaque siège après chaque coup de `garde` : (n, 85, 4)."""
+    pos, act = np.nonzero(garde)
     c = t.copier(idx[pos])
     fin = c.agir(np.arange(c.n), act)
     s = np.empty((c.n, 4), np.float32)
@@ -87,7 +89,11 @@ def recolter(acteur, critique, graines, force, lam, temp, eps):
         with autocast():
             lo = acteur(torch.from_numpy(vue).float(), l)
         p = politique(lo, l, torch.from_numpy(ench), temp, eps).numpy()
-        q = tous_les_coups(critique, t, actifs, leg)
+        # Les coups que l'acteur n'envisage plus ne sont ni joués, ni évalués.
+        garde = (leg > 0) & (ench[:, None] | (p >= SEUIL))
+        p = np.where(garde, p, 0)
+        p /= p.sum(1, keepdims=True)
+        q = tous_les_coups(critique, t, actifs, garde)
         v = np.einsum("na,nas->ns", p, q)
         lig = np.arange(len(actifs))
         j, pr = inf[:, M.JOUEUR].astype(int), inf[:, M.PRENEUR].astype(int)
@@ -100,7 +106,7 @@ def recolter(acteur, critique, graines, force, lam, temp, eps):
         cumul = np.cumsum(p, 1, dtype=np.float64)
         act = (cumul > np.random.rand(len(p), 1) * cumul[:, -1:]).argmax(1)
         pas.append(dict(idx=actifs, vue=vue, sec=sec, leg=leg, inf=inf, p=p.astype(np.float32),
-                        adv=(adv * leg).astype(np.float32), v=v))
+                        adv=(adv * garde).astype(np.float32), v=v))
         actifs = actifs[~t.agir(actifs, act)]
     res = t.resultats()
     suite = res[:, :4].astype(np.float32) / 100
@@ -138,6 +144,9 @@ def variance_expliquee(v, c):
 def apprendre(d, acteur, critique, oa, oc, a):
     n = len(d["inf"])
     ench = d["inf"][:, M.PHASE] == M.ENCHERES
+    # Les décisions quasi certaines n'apprennent presque rien à l'acteur : on en garde
+    # une sur quatre, comptée quatre fois.
+    sures = ~ench & (d["p"].max(1) > 0.97)
     ecart_type = float(np.sqrt((d["p"] * d["adv"] ** 2).sum(1)[~ench].mean()) + 1e-6)
     poids_ench = torch.tensor([0.0, 1.0, 0.5, 0.25, 1 / 6])
     acteur.train(), critique.train()
@@ -147,7 +156,9 @@ def apprendre(d, acteur, critique, oa, oc, a):
     for ep in range(a.epoques):
         ordre = np.random.permutation(n)
         for k in range(0, n - a.lot // 2, a.lot):
-            i = ordre[k:k + a.lot]
+            tout = ordre[k:k + a.lot]
+            i = tout[~sures[tout] | (np.random.rand(len(tout)) < 0.25)]
+            w = torch.from_numpy(np.where(sures[i], 4.0, 1.0).astype(np.float32))
             x = torch.from_numpy(d["vue"][i]).float()
             leg = torch.from_numpy(d["leg"][i]).bool()
             e = torch.from_numpy(ench[i])
@@ -166,17 +177,18 @@ def apprendre(d, acteur, critique, oa, oc, a):
             b = lo[:, 78:83]
             q = U_ENCH * (b - b[:, :1]).masked_fill(~leg[:, 78:83], 0)
             pq = ((q - A[:, 78:83]) * poids_ench).pow(2).sum(1)
-            perte = torch.where(e, 2 * pq, pg - a.ent * h).mean()
+            perte = (w * torch.where(e, 2 * pq, pg - a.ent * h)).sum() / len(tout)
             oa.zero_grad(set_to_none=True)
             perte.backward()
             torch.nn.utils.clip_grad_norm_(acteur.parameters(), 1.0)
             oa.step()
 
+            ic = tout[np.random.rand(len(tout)) < a.part_critique]
             with autocast():
-                sv = critique(x, torch.from_numpy(d["sec"][i]).float())
-            c = torch.from_numpy(d["cible"][i])
+                sv = critique(torch.from_numpy(d["vue"][ic]).float(), torch.from_numpy(d["sec"][ic]).float())
+            c = torch.from_numpy(d["cible"][ic])
             err = (sv - c).pow(2)
-            pc = torch.where(e, err[:, 1:].mean(1), err[:, 0]).mean()
+            pc = torch.where(torch.from_numpy(ench[ic]), err[:, 1:].mean(1), err[:, 0]).mean()
             oc.zero_grad(set_to_none=True)
             pc.backward()
             torch.nn.utils.clip_grad_norm_(critique.parameters(), 1.0)
@@ -184,15 +196,16 @@ def apprendre(d, acteur, critique, oa, oc, a):
             if ep == a.epoques - 1:
                 with torch.no_grad():
                     kl = (p0 * (p0.clamp_min(1e-8).log() - lp.clamp_min(-20))).sum(1)
-                    s["kl"] += float(kl[~e].mean())
-                    s["clip"] += float((p0 * ((r - 1).abs() > a.clip)).sum(1)[~e].mean())
+                    s["kl"] += float((kl * w)[~e].sum() / w[~e].sum())
+                    s["clip"] += float(((p0 * ((r - 1).abs() > a.clip)).sum(1) * w)[~e].sum() / w[~e].sum())
                     ph = d["inf"][i, M.PHASE]
                     for f in range(4):
                         m = ph == f
                         if m.any():
                             u = ent.setdefault(f, [0.0, 0])
-                            u[0] += float(h[torch.from_numpy(m)].sum())
-                            u[1] += int(m.sum())
+                            m = torch.from_numpy(m)
+                            u[0] += float((h * w)[m].sum())
+                            u[1] += float(w[m].sum())
                 nb += 1
     s = {k: round(v / nb, 4) for k, v in s.items()}
     s["entropie"] = [round(ent[f][0] / ent[f][1], 3) if f in ent else None for f in range(4)]
@@ -222,6 +235,7 @@ def main():
     p.add_argument("--dg", type=int, default=256)
     p.add_argument("--blocs", type=int, default=3)
     p.add_argument("--reprise", help="point de sauvegarde dont on part")
+    p.add_argument("--part-critique", type=float, default=0.7, help="part des positions vues par le critique")
     p.add_argument("--rival", help="modèle figé servant de second repère")
     p.add_argument("--eval", type=int, default=25)
     a = p.parse_args()

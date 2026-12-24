@@ -5,6 +5,7 @@ Exemples :
     python arene.py modeles/x.pt mc:50 --donnes 100
 """
 import argparse
+import pathlib
 
 import numpy as np
 import torch
@@ -13,8 +14,12 @@ import moteur as M
 import reseau as R
 
 
+# Le bf16 n'est rapide que sur les processeurs dotés de l'AMX ; ailleurs il est émulé.
+_AMX = pathlib.Path("/proc/cpuinfo").exists() and "amx_bf16" in pathlib.Path("/proc/cpuinfo").read_text()
+
+
 def autocast():
-    return torch.autocast("cpu", torch.bfloat16)
+    return torch.autocast("cpu", torch.bfloat16, enabled=_AMX)
 
 
 class Bot:
