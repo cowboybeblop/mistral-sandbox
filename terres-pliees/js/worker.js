@@ -1,6 +1,6 @@
 // Terres Pliées — travail d'arrière-plan : génère, éclaire et maille les tronçons.
 /* global TP, importScripts */
-if (typeof TP === 'undefined') importScripts('data.js', 'build.js', 'core.js', 'maille.js');
+if (typeof TP === 'undefined') importScripts('data.js', 'build.js', 'core.js', 'sous-sol.js', 'maille.js');
 (function () {
   'use strict';
   const { ckey, H } = TP;
@@ -26,7 +26,7 @@ if (typeof TP === 'undefined') importScripts('data.js', 'build.js', 'core.js', '
     const m = TP.mesh(c, bushy); c.dirty = false; c.meshed = true;
     const msg = { t: 'chunk', epoch, dim, cx: c.cx, cz: c.cz, light: c.light.slice(), m }; const tr = [msg.light.buffer];
     if (!c.sent) { msg.data = c.data.slice(); msg.bio = gen.columns(c.cx, c.cz).b.slice(); msg.top = gen.columns(c.cx, c.cz).h.slice(); tr.push(msg.data.buffer, msg.bio.buffer, msg.top.buffer); c.sent = true; }
-    for (const k of ['solid', 'cut', 'wat']) if (m[k]) tr.push(m[k].pos.buffer, m[k].dat.buffer, m[k].lit.buffer, m[k].col.buffer);
+    for (const k of ['solid', 'cut', 'wat']) if (m[k]) tr.push(m[k].pos.buffer, m[k].dat.buffer, m[k].lit.buffer, m[k].col.buffer, ...(m[k].lum ? [m[k].lum.buffer] : [])); if (m.lum) tr.push(m.lum.buffer);
     postMessage(msg, tr);
   }
   function flushDirty() { for (const c of chunks.values()) if (c.dirty && c.meshed && !c.hid && ready(c)) send(c); }
@@ -62,13 +62,13 @@ if (typeof TP === 'undefined') importScripts('data.js', 'build.js', 'core.js', '
     const m = ev.data;
     switch (m.t) {
       case 'init': {
-        dim = m.dim; gen = new TP.Gen(m.seed, dim); folds = new TP.Folds(m.folds); epoch = m.epoch; R = m.radius; bushy = m.bushy; center = m.center; chunks.clear(); relight.clear(); urgent = [];
+        dim = m.dim; gen = new TP.Gen(m.seed, dim, m.old); folds = new TP.Folds(m.folds); epoch = m.epoch; R = m.radius; bushy = m.bushy; center = m.center; chunks.clear(); relight.clear(); urgent = [];
         edits = {}; for (const k in m.edits) { const a = m.edits[k], mp = new Map(); for (let i = 0; i < a.length; i += 2) mp.set(a[i], a[i + 1]); edits[k] = mp; }
         buildSpiral(); restart(); break;
       }
       case 'view': if (m.center[0] === center[0] && m.center[1] === center[1] && m.radius === R && m.bushy === bushy) break; { const nr = m.radius !== R, nb = m.bushy !== bushy; center = m.center; R = m.radius; bushy = m.bushy; if (nr) buildSpiral(); if (nb) for (const c of chunks.values()) c.dirty = true; } purge(); restart(); break;
       case 'set': { // liste [cx,cz,i,id,...] en coordonnées de la Feuille
-        const a = m.list; for (let k = 0; k < a.length; k += 4) { const key = a[k] + ',' + a[k + 1]; (edits[key] || (edits[key] = new Map())).set(a[k + 2], a[k + 3]); const c = chunks.get(ckey(a[k], a[k + 1])); if (c) { if (c.lit && !c.hid) TP.setLight(c, a[k + 2], a[k + 3]); else c.data[a[k + 2]] = a[k + 3]; } }
+        const a = m.list; for (let k = 0; k < a.length; k += 4) { const key = a[k] + ',' + a[k + 1]; (edits[key] || (edits[key] = new Map())).set(a[k + 2], a[k + 3]); const c = chunks.get(ckey(a[k], a[k + 1])); if (c) { c.emi = null; if (c.lit && !c.hid) TP.setLight(c, a[k + 2], a[k + 3]); else c.data[a[k + 2]] = a[k + 3]; } }
         flushDirty(); restart(); break;
       }
       case 'fold': { // nouvelle topologie : relie, rééclaire et remaille les coutures

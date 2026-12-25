@@ -29,7 +29,7 @@
       cutout: !!o.cutout, dir: o.dir ?? 0, base: o.base || key, replace: !!o.replace,
       hidden: !!o.hidden, extra: o.extra || null, wave: o.wave || 0, aqua: o.aqua || 0, blend: !!o.blend, half: o.half || 0, open: !!o.open,
       use: o.use || null, burn: o.burn || 0,
-      phase: o.phase || 0, climb: !!o.climb,   // phase : 1 n'existe que dans le noir, 2 n'existe qu'à la lumière
+      phase: o.phase || 0, climb: !!o.climb, pend: !!o.pend || !!o.climb || key === 'star_hang',   // phase : 1 n'existe que dans le noir, 2 n'existe qu'à la lumière
     };
     blocks[id] = b; byKey[key] = b;
     return b;
@@ -178,6 +178,45 @@
   B(204, 'ore_sequin', 'Paillettes prises dans le carton', 'ore_sequin', { hard: 2.6, tool: 'pick', drop: 'sequin', dropN: 2, snd: 'paper', light: 4 });
   B(205, 'moon_block', 'Lune de carton', 'moon_block', { hard: 1, tool: 'axe', snd: 'paper', light: 11 });
   B(206, 'rope', 'Corde de coulisse', 'rope', { shape: 'cross', hard: .3, snd: 'grass', cutout: true, climb: true });
+  /* --- mise à jour « Sous la Feuille » : tout ce qui est sous le sol (identifiants à la suite) --- */
+  B(207, 'chalk', 'Craie feuilletée', 'chalk', { hard: 2, tool: 'pick', lvl: 1 });
+  B(208, 'carbon', 'Papier carbone', 'carbon', { hard: 3.6, tool: 'pick', lvl: 2 });
+  B(209, 'mycel', 'Feutre à spores', ['mycel_top', 'mycel', 'mycel'], { hard: .7, tool: 'shovel', snd: 'grass' });
+  B(210, 'cap_teal', 'Ombrelle lagon', ['cap_teal', 'cap_teal', 'cap_under'], { hard: .5, tool: 'axe', snd: 'grass', light: 9 });
+  B(211, 'cap_rose', 'Ombrelle corail', ['cap_rose', 'cap_rose', 'cap_under'], { hard: .5, tool: 'axe', snd: 'grass', light: 9 });
+  B(212, 'cap_stem', "Pied d'ombrelle", ['cap_under', 'cap_stem', 'cap_under'], { hard: 1.2, tool: 'axe', snd: 'wood', burn: 6 });
+  B(213, 'cap_spring', 'Ombrelle à ressort', ['cap_spring', 'cap_spring', 'cap_under'], { hard: .5, tool: 'axe', snd: 'grass', light: 7 });
+  B(214, 'crystal', 'Cristal violet', 'crystal', { hard: 2.2, tool: 'pick', lvl: 1, snd: 'glass', light: 7, drop: 'prism' });
+  B(215, 'crystal_b', 'Cristal azur', 'crystal_b', { hard: 2.2, tool: 'pick', lvl: 1, snd: 'glass', light: 7, drop: 'prism' });
+  plant(216, 'shard', 'Aiguilles violettes', 'crystal', { light: 11, drop: 'prism', snd: 'glass' });
+  plant(217, 'shard_b', 'Aiguilles azur', 'crystal_b', { light: 11, drop: 'prism', snd: 'glass' });
+  B(218, 'melt', 'Cire en fusion', 'melt', { shape: 'liquid', opaque: false, drop: null, replace: true, hidden: true, light: 14 });
+  B(219, 'crust', 'Croûte de cire', 'crust', { hard: 1.5, tool: 'pick', lvl: 1, light: 6, drop: 'wax', dropN: 2 });
+  B(220, 'rime', 'Givre tassé', ['rime_top', 'rime', 'rime'], { hard: 1.2, tool: 'pick', snd: 'glass' });
+  plant(221, 'icicle', 'Glaçon pendant', 'rime', { drop: null, snd: 'glass', pend: true });
+  plant(222, 'stalac', 'Stalactite', 'chalk', { drop: 'chalk', snd: 'stone', pend: true });
+  plant(223, 'stalag', 'Stalagmite', 'chalk', { drop: 'chalk', snd: 'stone' });
+  B(224, 'vine', 'Liane', 'vine', { shape: 'cross', hard: .2, snd: 'grass', cutout: true, climb: true });
+  B(225, 'fruit_lamp', 'Fruit-lampion', 'fruit_lamp', { shape: 'cross', hard: .1, snd: 'grass', cutout: true, light: 13, pend: true });
+  plant(226, 'glowcap', 'Lumignons', 'glowcap', { light: 9 });
+  plant(227, 'root', 'Racine pendante', 'root', { drop: 'stick', pend: true, snd: 'wood' });
+  plant(228, 'shadefern', "Fougère d'ombre", 'shadefern', { drop: null, wave: 1, replace: true });
+  B(229, 'ore_amber', 'Ambre fossile', 'ore_amber', { hard: 2.8, tool: 'pick', lvl: 2, drop: 'amber', light: 3 });
+  B(230, 'ore_cinnabar', 'Filon de cinabre', 'ore_cinnabar', { hard: 4.2, tool: 'pick', lvl: 3, drop: 'cinnabar', light: 4 });
+  B(231, 'geode', 'Écorce de géode', 'geode', { hard: 2.6, tool: 'pick', lvl: 1 });
+  B(232, 'bone', 'Os de papier mâché', ['bone_top', 'bone', 'bone_top'], { hard: 1.6, tool: 'pick', snd: 'wood' });
+  B(233, 'amber_block', "Bloc d'ambre", 'amber_block', { hard: 1.4, tool: 'pick', snd: 'glass', light: 9 });
+  B(234, 'pot', 'Jarre scellée', ['pot', 'pot', 'cap_under'], { shape: 'pot', hard: .15, snd: 'glass', opaque: false, solid: true });
+  B(235, 'charge', 'Charge pliée', ['charge', 'charge', 'charge'], { shape: 'charge', hard: .2, snd: 'paper', opaque: false, solid: true, use: 'charge' });
+  B(236, 'glowstick', 'Bâton de lueur', 'washi', { shape: 'glowstick', hard: .05, snd: 'paper', opaque: false, solid: false, light: 13 });
+  B(237, 'vent', 'Évent', ['vent', 'carbon', 'carbon'], { hard: 3, tool: 'pick', lvl: 1, light: 7 });
+  B(238, 'rail', 'Rail de papier fort', 'rail', { shape: 'rail', hard: .3, tool: 'pick', snd: 'wood', opaque: false, solid: false });
+  B(239, 'lamp_miner', 'Lampe de mineur', 'lantern', { shape: 'miner', hard: .3, snd: 'glass', opaque: false, light: 15 });
+  B(240, 'cinnabar_block', 'Bloc de cinabre', 'cinnabar_block', { hard: 4, tool: 'pick', lvl: 2, light: 5 });
+  B(241, 'prism_lamp', 'Lampe de prisme', 'prism_lamp', { hard: 1, tool: 'pick', snd: 'glass', light: 14 });
+  B(242, 'chalk_bricks', 'Briques de craie', 'chalk_bricks', { hard: 2.4, tool: 'pick', lvl: 1 });
+  B(243, 'carbon_bricks', 'Briques de carbone', 'carbon_bricks', { hard: 3.4, tool: 'pick', lvl: 1 });
+  B(244, 'glowmoss', 'Mousse luisante', ['glowmoss', 'moss', 'dirt'], { hard: .6, tool: 'shovel', snd: 'grass', light: 4 });
   TP.blocks = blocks; TP.B = {};
   for (const k in byKey) TP.B[k] = byKey[k].id;
   TP.blockByKey = byKey;
@@ -277,6 +316,17 @@
   I('fish_stew', 'Bouillabaisse de papier', 'food', { food: 12, heal: 10, stack: 16, desc: 'Trois poissons différents n’auraient jamais dû se rencontrer.' });
   I('relic_boot', 'Botte de carton', 'mat', { desc: 'Pointure inconnue. Déjà mouillée.' });
 
+  // « Sous la Feuille » : ce que donne la roche, et de quoi l'ouvrir
+  I('amber', 'Ambre', 'mat', { desc: 'De la colle très ancienne. Chaude dans la main, claire dans le noir.' });
+  I('prism', 'Éclat de prisme', 'mat', { desc: 'Il plie la lumière en sept.' });
+  I('cinnabar', 'Cinabre', 'mat', { desc: 'Le rouge des grands sceaux. On ne le trouve qu’au bord de la cire en fusion.' });
+  I('wax_heart', 'Cœur de Cire', 'quest', { stack: 1, desc: 'Il bat encore, très lentement. Il sent la bougie d’anniversaire.' });
+  I('pick_ember', 'Pioche de braise', 'tool', { tool: 'pick', tier: 5, speed: 14, dur: 1700, stack: 1, dmg: 7, smelt: 1, glow: 1, desc: 'Le minerai sort déjà fondu. Elle éclaire un peu devant toi.' });
+  I('sword_ember', 'Lame de braise', 'tool', { tool: 'sword', tier: 5, speed: 9, dur: 1500, stack: 1, dmg: 14, glow: 1, burnt: 1, desc: 'Ce qu’elle touche continue de brûler.' });
+  I('armor_cinnabar', 'Armure de cinabre', 'armor', { stack: 1, armor: .68, dur: 1700, fire: 1, desc: 'La cire en fusion ne la traverse presque plus.' });
+  I('diapason', 'Diapason', 'fork', { stack: 1, dur: 160, desc: 'Frappe-le : les minerais proches répondent, et tu les vois à travers la roche.' });
+  I('velvet_soup', 'Velouté de lumignons', 'food', { food: 9, heal: 6, stack: 16, dark: 1, desc: 'Une minute et demie à voir dans le noir.' });
+
   // Sceaux : un par objet, rangé dans la décimale de l'usure (d = usure + numéro / 100) : tout ce qui copie une pile le garde.
   TP.seals = [null,
     { id: 1, key: 'vif', name: 'Sceau vif', on: ['pick', 'axe', 'shovel'], text: 'Creuse et coupe 40 % plus vite.', cost: { wax: 1, sequin: 3, feather: 2 }, col: '#e2553d' },
@@ -302,7 +352,7 @@
   TP.groups = {
     '#planks': { name: 'Planches', keys: ['planks_oak', 'planks_cherry', 'planks_pine', 'planks_maple', 'bamboo_block'] },
     '#log': { name: 'Tronc', keys: ['log_oak', 'log_cherry', 'log_pine', 'log_maple', 'env_log', 'sk_log'] },
-    '#stone': { name: 'Galets', keys: ['cobble', 'redrock', 'env_stone', 'sk_stone', 'ancient'] },
+    '#stone': { name: 'Galets', keys: ['cobble', 'redrock', 'env_stone', 'sk_stone', 'ancient', 'chalk', 'carbon'] },
     '#flower': { name: 'Fleur', keys: ['flower_red', 'flower_blue', 'flower_white', 'sk_flower', 'env_plant'] },
     '#fibre': { name: 'Fibre', keys: ['reed', 'bamboo', 'wheat'] },
     '#prise': { name: 'Poisson pêché', keys: Object.keys(TP.fish).map(k => 'fish_' + k).concat('fish_raw') },
@@ -377,6 +427,15 @@
   r('card_black', 4, { paper: 2, graphite: 1 }, 'table', 'bloc'); r('sequin', 3, { gold_leaf: 1 }, 'hand'); r('sequin', 4, { gold_ingot: 1 }, 'table');
   r('fish', 1, { '#prise': 1 }, 'furnace', 'four'); r('fish_stew', 1, { '#prise': 3, berries: 1, mushroom: 1 }, 'table', 'cuisine');
 
+  // « Sous la Feuille » (toujours à la suite)
+  r('charge', 2, { paper: 3, graphite: 3, string: 1 }, 'table', 'equip'); r('charge', 3, { paper: 3, cinnabar: 1, string: 1 }, 'table', 'equip');
+  r('glowstick', 4, { stick: 1, glowcap: 2 }, 'hand', 'equip'); r('glowstick', 6, { stick: 1, amber: 1 }, 'hand', 'equip');
+  r('diapason', 1, { iron_ingot: 3, prism: 2 }, 'table', 'equip'); r('lamp_miner', 1, { iron_ingot: 1, amber: 1, glass: 1 }, 'table', 'bloc');
+  r('pick_ember', 1, { pick_jade: 1, cinnabar: 5, amber: 2 }, 'table', 'equip'); r('sword_ember', 1, { sword_jade: 1, cinnabar: 4, amber: 2 }, 'table', 'equip'); r('armor_cinnabar', 1, { armor_jade: 1, cinnabar: 8 }, 'table', 'equip');
+  r('rail', 8, { iron_ingot: 1, stick: 2 }, 'table', 'bloc'); r('pot', 2, { clay: 2 }, 'furnace', 'four'); r('velvet_soup', 1, { glowcap: 2, mushroom: 1 }, 'table', 'cuisine');
+  r('chalk_bricks', 4, { chalk: 4 }, 'table', 'bloc'); r('carbon_bricks', 4, { carbon: 4 }, 'table', 'bloc'); r('amber_block', 1, { amber: 4 }, 'table', 'bloc'); r('cinnabar_block', 1, { cinnabar: 9 }, 'table', 'bloc');
+  r('prism_lamp', 1, { prism: 3, amber: 1 }, 'table', 'bloc'); r('crystal', 1, { prism: 4 }, 'table', 'bloc'); r('paper', 2, { bone: 1 }, 'hand'); r('glass', 2, { chalk: 1, sand: 1 }, 'furnace', 'four');
+
   /* ------------------------------------------------------------------ */
   /* CRÉATURES — model = nom du fichier dans models/                      */
   /* ------------------------------------------------------------------ */
@@ -414,6 +473,13 @@
     // le Théâtre d'Ombres — shy : la lumière lui fait mal
     cutout: { name: 'Figurant', hp: 24, w: .7, h: 1.8, speed: 3.3, ai: 'melee', dmg: 4, hostile: true, shy: 1, drops: [['sequin', 1, 2], ['paper', 0, 2]] },
     moth: { name: 'Phalène', hp: 14, w: .7, h: .6, speed: 4.6, ai: 'flyer', dmg: 3, hostile: true, drops: [['sequin', 0, 1], ['feather', 0, 1]] },
+    // « Sous la Feuille »
+    snail: { name: 'Escargot-lampion', hp: 10, w: .8, h: .8, speed: .8, ai: 'slow', drops: [['wax', 1, 1], ['glowstick', 0, 2]] },
+    geodin: { name: 'Géodin', hp: 36, w: 1.1, h: 1.6, speed: 2.4, ai: 'melee', dmg: 5, hostile: true, drops: [['prism', 0, 2], ['cobble', 1, 3], ['amber', 0, 1]] },
+    wick: { name: 'Mèche folle', hp: 18, w: .7, h: 1.3, speed: 2.6, ai: 'ranged', dmg: 4, shot: 'feu', fire: 1, hostile: true, drops: [['wax', 1, 2], ['cinnabar', 0, 1]] },
+    jarling: { name: 'Jarre mal lunée', hp: 16, w: .7, h: .9, speed: 4, ai: 'leaper', dmg: 3, hostile: true, drops: [['gold_raw', 0, 2], ['clay', 1, 1], ['glowstick', 0, 2]] },
+    waxheart: { name: 'Le Cœur de Cire', hp: 460, w: 2.4, h: 4, speed: 2.3, ai: 'boss', dmg: 8, fire: 1, hostile: true, boss: true, drops: [['cinnabar', 9, 14], ['amber', 4, 7], ['wax_heart', 1, 1]] },
+    mole: { name: 'Taupe', hp: 40, w: .8, h: 1.4, speed: 1.2, ai: 'npc' },
     marionette: { name: 'Pantin', hp: 30, w: .7, h: 1.6, speed: 3.6, ai: 'leaper', dmg: 5, hostile: true, drops: [['string', 1, 3], ['sequin', 0, 2]] },
     shadow: { name: 'Ton Ombre', hp: 560, w: 1.1, h: 2.9, speed: 3.6, ai: 'boss', dmg: 8, hostile: true, boss: true, scale: 1.6, drops: [['sequin', 14, 20]] },
     prompter: { name: 'La Souffleuse', hp: 40, w: .8, h: 1.6, speed: 1, ai: 'npc' },

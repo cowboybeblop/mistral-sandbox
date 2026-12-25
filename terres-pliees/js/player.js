@@ -34,7 +34,7 @@ export class Player {
       else { this.vy -= 27 * slow * dt; if (this.vy < -52) this.vy = -52; }
       if (this.ground) this.coyote = .1; else this.coyote -= dt;
       // trappe à ressort : douze blocs, et la réception ne fait pas mal
-      if (this.ground && !this.ride && !sneak && w.get(Math.floor(this.x), Math.floor(this.y - .1), Math.floor(this.z)) === B.trap) { this.vy = 26 * (slow < .5 ? .7 : 1); this.soft = true; this.ground = false; this.coyote = 0; this.jumpBuf = 0; this.dip = .2; g.sfx('spring'); g.dust(this.x, this.y, this.z, B.trap); }
+      const res = this.ground && !this.ride && !sneak ? w.get(Math.floor(this.x), Math.floor(this.y - .1), Math.floor(this.z)) : 0; if (res && (res === B.trap || res === B.cap_spring)) { this.vy = (res === B.trap ? 26 : 21) * (slow < .5 ? .7 : 1); this.soft = true; this.ground = false; this.coyote = 0; this.jumpBuf = 0; this.dip = .2; g.sfx('spring'); g.dust(this.x, this.y, this.z, res); }
       if (this.jumpBuf > 0 && this.coyote > 0 && !inLiq && !this.ladder && !this.fly) { this.vy = (deer ? 11.7 : g.sealA('ressort') ? 10.7 : 8.35) * (slow < .5 ? .86 : 1); this.coyote = 0; this.jumpBuf = 0; this.ground = false; g.sfx('jump', { vol: .5 }); if (sprint) { this.vx += dx * 1.1; this.vz += dz * 1.1; } g.hunger(.012); }
       if (inp.jump && this.ground && this.jumpBuf <= 0 && !inp.touch) this.jumpBuf = .01;
     }

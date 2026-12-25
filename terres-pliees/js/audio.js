@@ -455,6 +455,28 @@ def('boss_roar', 2.6, .22, 2, (s) => {
 }, 100);
 def('boss_hit', .8, .2, 3, (s) => s.thump({ d: .4, a: 1.7, f0: 170, f1: 48, dr: 16 }).noise({ d: .05, a: 1.7, f: 900, q: .6, at: .001, c: 5 }).modes([[92, .6, .6], [184, .5, .5], [277, .25, .35]], {}).crackle({ d: .55, n: 170, a: 1, f0: 700, f1: 4200, pw: 5 }), 70);
 
+/* --- sous la Feuille --- */
+def('boum', 2.2, .34, 3, (s) => s.thump({ d: .9, a: 2.6, f0: 150, f1: 30, dr: 9 }).noise({ d: .09, a: 2.4, f: 1100, q: .5, at: .0008, c: 5 }).noise({ t: .02, d: 1.5, a: 1.1, f: [900, 420, 160], q: .6, m: 'lp', at: .01, c: 2 }).crackle({ t: .08, d: 1.9, n: 420, a: 1, f0: 380, f1: 2600, pw: 4, len: .012, tone: .5, c: 1.6 }), 110);
+def('meche', 2.4, .06, 2, (s) => s.noise({ d: 2.3, a: .5, f: [4200, 5600, 7000], q: 1.2, e: 'flat', am: (t) => .6 + .4 * Math.sin(TAU * 23 * t) }).crackle({ d: 2.3, n: 420, a: .9, f0: 2600, f1: 9000, e: 'flat', pw: 5, len: .003 }), 34);
+def('tic', .09, .09, 2, (s) => s.modes([[1250, .9, .03], [2480, .4, .02]], { at: .0008 }), 34);
+def('lueur', .5, .07, 3, (s) => s.crackle({ d: .06, n: 24, a: 1.2, f0: 1800, f1: 7000, pw: 3 }).modes([[1320, .3, .3], [1980, .2, .24]], { t: .05, at: .02 }), 24);
+def('craque', .7, .15, 4, (s) => { for (const t of [.002, .16, .3, .37]) s.noise({ t, d: .02, a: 1.3 * (1 - t), f: 2100, q: .9, at: .0008, c: 5 }).crackle({ t, d: .14, n: 26, a: .8, f0: 900, f1: 3800, len: .006, tone: .5, pw: 3 }); }, 30);
+def('gresille', .8, .12, 4, (s) => s.noise({ d: .75, a: 1, f: [5200, 3600, 2400], q: .7, at: .01, c: 2.2 }).crackle({ d: .7, n: 210, a: .9, f0: 2400, f1: 8000, pw: 4, len: .003, c: 2 }), 28);
+def('bulle_cire', .6, .1, 5, (s) => { const f = s.rnd(80, 130); bub(s, .003, f, 1.2, .16); bub(s, .13, f * 1.6, .6, .1); s.noise({ t: .02, d: .3, a: .35, f: 600, q: 1, m: 'lp', e: 'bell' }); }, 26);
+def('event_air', 1.1, .09, 3, (s) => s.noise({ d: 1.05, a: 1, f: [500, 1100, 700], q: .8, e: 'bell', c: .9 }).noise({ d: 1, a: .3, f: [2400, 3400, 2600], q: 1.4, e: 'bell' }), 30);
+def('diapason', 3.4, .12, 1, (s) => s.modes([[528, 1, 3], [1056, .24, 1.8], [1584, .1, 1.1], [3310, .16, .35]], { at: .002 }).noise({ d: .01, a: .7, f: 3800, q: .8, at: .0008, c: 5 }).tone({ d: 3.2, a: .12, f: 264, e: 'dec', c: 1.4 }), 40);
+def('echo', .9, .075, 3, (s) => s.modes([[792, .8, .7], [1584, .3, .4], [2376, .12, .25]], { at: .012 }), 30);
+def('filon', .8, .12, 3, (s) => s.modes([[784, .8, .6], [1568, .35, .4], [2352, .16, .25], [3920, .07, .12]], { at: .002 }).noise({ d: .008, a: .6, f: 5000, q: .7, at: .0008, c: 5 }), 30);
+def('snail', .6, .05, 3, (s) => { const f = s.rnd(300, 380); s.tone({ d: .5, a: .7, f: [f, f * 1.4, f * 1.1], w: 'tri', e: 'bell', c: 1.1, vib: [7, .3] }); }, 24);
+def('geodin', .9, .15, 3, (s) => { for (let i = 0; i < 3; i++) { MAT.stone.body(s, .004 + i * .2, 1.1 - i * .2); MAT.stone.tex(s, .01 + i * .2, 1, .14); } s.modes([[1170, .16, .4], [1740, .1, .3]], { t: .05 }); }, 34);
+def('_goutte', 1.5, .06, 5, (s) => { const f = s.rnd(700, 1500); for (let i = 0; i < 3; i++) { bub(s, .003 + i * .34, f, .9 * Math.pow(.42, i), .06); s.modes([[f * 1.7, .3 * Math.pow(.4, i), .35]], { t: .03 + i * .34, at: .004 }); } });
+def('_spore', 1.6, .035, 4, (s) => { const b = s.rnd(900, 1500); s.tone({ d: 1.3, a: .7, f: [b, b * 1.5], e: 'bell', c: 1.4 }).tone({ t: .2, d: 1.2, a: .4, f: [b * 1.5, b * 2.2], e: 'bell', c: 1.4 }); });
+def('_verre', 2.4, .04, 5, (s) => { const b = [523, 659, 784, 988, 1175][(s.r() * 5) | 0]; s.modes([[b, .7, 2], [b * 2.01, .25, 1.4], [b * 3.02, .1, .8]], { t: .01, at: .03 }).modes([[b * 1.5, .3, 1.4]], { t: .35, at: .05 }); });
+def('_grillon_bas', 1.1, .03, 3, (s) => { const b = s.rnd(1900, 2500); for (let i = 0; i < 6; i++) s.tone({ t: .01 + i * .16, d: .09, a: .8, f: [b, b * 1.1], e: 'bell', c: .8 }); });
+def('_glace', 1.3, .06, 4, (s) => { s.modes([[s.rnd(180, 260), .5, .5], [s.rnd(700, 900), .3, .3]], { t: .01 }).crackle({ d: .5, n: 34, a: .9, f0: 1800, f1: 7000, pw: 3, len: .005, tone: .6 }); });
+def('_sable', 1.8, .04, 3, (s) => s.noise({ d: 1.7, a: .7, f: [5200, 4100, 5600], q: .8, e: 'bell', c: 1 }).crackle({ d: 1.6, n: 240, a: .3, f0: 4000, f1: 9000, e: 'bell', len: .0015 }));
+def('_braise', 1.4, .06, 4, (s) => { s.crackle({ d: 1.2, n: 60, a: 1, f0: 900, f1: 5200, e: 'bell', pw: 5, len: .006 }); const f = s.rnd(70, 110); bub(s, .2, f, 1, .2); bub(s, .5, f * 1.4, .6, .14); });
+
 /* --- moments du jour --- */
 def('night_fall', 3.2, .1, 1, (s) => {  // la Feuille gémit, un gong étouffé
   s.modes([[73.4, .5, 3], [110, .35, 2.6], [147.4, .5, 2.4], [221, .5, 1.8], [311, .35, 1.4], [442, .15, 1]], { t: .05, at: .05 })
@@ -528,6 +550,11 @@ const LAND = {
   library: { day: [{ blank: .7, high: .12 }, { _leaf: 9, _pencil: 3, _creak: 2.5 }], night: [{ blank: .7, high: .12 }, { _leaf: 8, _creak: 3 }] },
 };
 LAND.theatre = { day: [{ blank: .5, cave: .22 }, { _creak: 5, _leaf: 2.5, _tap: 1.4 }], night: [{ blank: .5, cave: .3 }, { _creak: 4, _leaf: 2, _tap: .8 }] };
+// les régions du dessous : ce qui s'ajoute au souffle des grottes
+const SOUS = {
+  racines: [{ cave: .55 }, { _goutte: 4, _creak: 3 }], craie: [{ cave: .8, under: .12 }, { _goutte: 14, _groan: .8 }], champi: [{ cave: .4, insects: .22 }, { _spore: 8, _goutte: 5, _frog: 2 }], cristal: [{ cave: .5, high: .16 }, { _verre: 11, _goutte: 2 }],
+  jungle: [{ cave: .3, leaves: .3, insects: .4 }, { _grillon_bas: 8, _goutte: 6, _leaf: 4, _frog: 3 }], givre: [{ cave: .5, high: .55 }, { _glace: 6, _groan: .8 }], sable: [{ cave: .5, sandy: .4 }, { _sable: 7, _creak: 2, _groan: .7 }], forge: [{ cave: 1, under: .35 }, { _braise: 16, _groan: 2.4 }],
+};
 LAND.water = LAND.beach = LAND.ocean;
 
 // Fond très discret : gammes en demi-tons autour de 220 Hz, écart entre notes, silence entre phrases (s)
@@ -539,6 +566,14 @@ const MOODS = {
   draft: { n: '_note', scale: [0, 2, 6, 7, 11], count: [1, 2], gap: [4, 7], rest: [55, 110], v: .5, first: 12 },
   theatre: { n: '_note', scale: [-9, -5, -2, 3, 7], count: [3, 3], gap: [1.1, 1.3], rest: [40, 85], v: .55, first: 10 },
   reverse: { n: '_dread', scale: [-17, -12, -10, -5], count: [1, 2], gap: [4, 6], rest: [45, 90], v: .6, first: 10 },
+  sous_racines: { n: '_note', scale: [-17, -12, -10, -5], count: [2, 3], gap: [3.4, 5.4], rest: [40, 80], v: .55, first: 8 },
+  sous_craie: { n: '_note', scale: [-12, -10, -5, -3, 2], count: [2, 4], gap: [3, 5], rest: [32, 64], v: .6, first: 5 },
+  sous_champi: { n: '_note', scale: [-8, -5, -1, 2, 6], count: [3, 4], gap: [2.2, 3.4], rest: [26, 52], v: .6, first: 4 },
+  sous_cristal: { n: '_verre', scale: [-12, -7, -5, 0, 2, 7], count: [4, 7], gap: [.7, 1.4], rest: [14, 30], v: .9, first: 2 },
+  sous_jungle: { n: '_note', scale: [-7, -5, 0, 2, 5], count: [2, 4], gap: [2.4, 3.8], rest: [28, 60], v: .6, first: 4 },
+  sous_givre: { n: '_note', scale: [-5, 2, 7, 9, 14], count: [2, 3], gap: [3.6, 5.6], rest: [32, 64], v: .5, first: 5 },
+  sous_sable: { n: '_note', scale: [-17, -16, -12, -9, -5], count: [2, 4], gap: [2.6, 4], rest: [32, 60], v: .6, first: 5 },
+  sous_forge: { n: '_dread', scale: [-24, -17, -16, -12], count: [2, 3], gap: [3, 4.6], rest: [20, 40], v: .75, first: 3 },
   boss: { n: '_dread', scale: [-17, -16, -12, -11], count: [3, 5], gap: [1.6, 2.6], rest: [5, 9], v: 1, first: .5 },
 };
 
@@ -802,6 +837,7 @@ export class Sound {
   }
 
   /* --- ambiance ------------------------------------------------------ */
+  // region : clé de la région du dessous, ou rien
   // { biome, night, cave, underwater, rain, height, dim, city } ; night, rain, cave et city : booléen ou 0..1 ; height : altitude y
   ambience(e) { this._env = e || null; }
 
@@ -821,7 +857,8 @@ export class Sound {
       add(loops, 'high', up * .5 * open); add(loops, 'wind', up * .25 * open);
     }
     add(loops, 'rain', rain * (1 - cave * .85) * (1 - under * .8));
-    if (cave) { add(loops, 'cave', cave * .9 * (1 - under)); add(ev, '_drop', 9 * cave); add(ev, '_groan', .8 * cave); add(ev, '_creak', .8 * cave); }
+    const reg = SOUS[e.region]; if (reg) { for (const k in reg[0]) add(loops, k, reg[0][k] * (1 - under)); for (const k in reg[1]) add(ev, k, reg[1][k] * (1 - under)); }
+    else if (cave) { add(loops, 'cave', cave * .9 * (1 - under)); add(ev, '_drop', 9 * cave); add(ev, '_groan', .8 * cave); add(ev, '_creak', .8 * cave); }
     if (under) { add(loops, 'under', under); add(ev, 'bubble', 7 * under); }
     if (city) {
       add(loops, 'crowd', city * (.75 - .5 * night) * open);

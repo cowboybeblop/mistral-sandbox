@@ -58,7 +58,8 @@
   const BK = TP.biomeKeys, bi = {}; BK.forEach((k, i) => bi[k] = i); TP.biomeIdx = bi;
   const CLIM = [['plains', .0, -.12], ['cherry', .1, .42], ['desert', .75, -.6], ['cliffs', .72, .05], ['bamboo', .62, .68], ['marsh', -.18, .85], ['autumn', -.42, .12], ['peaks', -.7, -.4]];
   class Gen {
-    constructor(seed, dim = 'over') {
+    constructor(seed, dim = 'over', old = null) {
+      this.old = old && old.length ? new Set(old) : null;   // tronçons où l'ancien sous-sol est gardé
       this.seed = seed | 0; this.dim = dim; this.nA = new Noise(seed + 11); this.nB = new Noise(seed + 23); this.nC = new Noise(seed + 37); this.nT = new Noise(seed + 41); this.nM = new Noise(seed + 53); this.nK = new Noise(seed + 67); this.nR = new Noise(seed + 71);
       this.cols = new Map(); this.flats = []; this.sites = {}; this.structs = []; this.ruins = new Map(); this.strip = null; this.chasm = null; this.o = { h: 0, b: 0, r: 0, g: 0, bl: 0 };
       if (dim === 'over') this.planOver(); else if (dim === 'draft') this.planDraft(); else if (dim === 'library') this.planLibrary(); else if (dim === 'theatre') this.planTheatre(); else this.planReverse();
@@ -138,7 +139,7 @@
       // grues cachées
       const spots = [[70, 160], [120, 260], [180, 340], [240, 420], [300, 520], [360, 620], [420, 680], [120, 700], [200, 640], [90, 220]];
       spots.forEach(([a, b], i) => { const c = this.find('', a, b, 0x400 + i * 77, (q) => q.b === bi.ocean || q.h < SEA + 2 ? -99 : 40 + q.h + (hash(i, q.h | 0, 3) % 30)); const s = this.sites['crane_' + i] = { key: 'crane_' + i, x: c.x, z: c.z, y: c.h, r: 1, dim: 'over', crane: true }; this.structs.push({ x0: c.x - 3, z0: c.z - 3, x1: c.x + 3, z1: c.z + 3, make: st => { const y = this.heightAt(c.x, c.z) + 1; TP.buildCrane(st, this, c.x, y, c.z); s.y = y; } }); });
-      this.spawn = { x: 0, z: 0 };
+      this.spawn = { x: 0, z: 0 }; if (this.planUnder) this.planUnder();
     }
     planDraft() { this.site('draft_landing', 0, 0, 60, 10); const r = TP.rng(this.seed ^ 77), a = r() * 6.28; this.site('draft_workshop', Math.round(Math.cos(a) * 300), Math.round(Math.sin(a) * 300), 62, 26); }
     planReverse() { this.site('rev_landing', 0, 0, 62, 10, { island: 34 }); const r = TP.rng(this.seed ^ 99), a = r() * 6.28; this.site('rev_camp', Math.round(Math.cos(a) * 150), Math.round(Math.sin(a) * 150), 62, 16, { island: 40 }); const b = a + .5; this.site('rev_heart', Math.round(Math.cos(b) * 330), Math.round(Math.sin(b) * 330), 64, 29, { island: 60 }); }
@@ -281,7 +282,7 @@
     detail(key) { const s = this.structs.find(q => q.site && q.site.key === key); if (s) this.stampOf(s); return this.sites[key]; }
 
     generate(cx, cz) {
-      const out = new Uint8Array(VOL), c = this.columns(cx, cz), X0 = cx * 16, Z0 = cz * 16, dim = this.dim, h = c.h;
+      const out = new Uint8Array(VOL), c = this.columns(cx, cz), X0 = cx * 16, Z0 = cz * 16, dim = this.dim, h = c.h, neuf = dim === 'over' && !!this.under2 && !(this.old && this.old.has(cx + ',' + cz));
       const rnd = TP.rng(hash(this.seed ^ 0xabc, cx, cz));
       let top = 0; for (let i = 0; i < AREA; i++) if (h[i] > top) top = h[i];
       if (dim === 'over') {
@@ -304,7 +305,7 @@
           for (let y = y1 + 1; y <= SEA; y++) out[y << 8 | i] = B.water;
           if (b === 'peaks' && y1 < SEA) out[SEA << 8 | i] = B.ice;
         }
-        this.caves(out, cx, cz, h, top); this.ores(out, rnd, cx, cz, top);
+        if (neuf) this.under2(out, cx, cz, h, top); else { this.caves(out, cx, cz, h, top); this.ores(out, rnd, cx, cz, top); }
       } else if (dim === 'library') {
         const BK4 = [B.book_red, B.book_blue, B.book_green, B.book_gold], TOP = [B.parquet, B.pages, B.carpet], INK = 42;
         for (let i = 0; i < AREA; i++) {
@@ -343,10 +344,11 @@
       }
       // végétation
       const put = (x, y, z, id, soft) => { x -= X0; z -= Z0; if (x < 0 || z < 0 || x > 15 || z > 15 || y < 1 || y >= H - 1) return; const j = y << 8 | z << 4 | x, o = out[j]; if (soft ? (o === 0 || blocks[o].replace && o !== B.water) : (!blocks[o].opaque)) out[j] = id; };
-      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const t of this.trees(cx + a, cz + b)) this.placeTree(t, put);
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const t of this.trees(cx + a, cz + b)) if (!neuf || !this.inPit(t.x, t.z)) this.placeTree(t, put);
       this.decor(out, c, cx, cz, rnd);
       // constructions
-      for (const s of this.structs) if (s.x1 >= X0 && s.x0 <= X0 + 15 && s.z1 >= Z0 && s.z0 <= Z0 + 15) this.apply(out, this.stampOf(s), cx, cz);
+      if (neuf) this.uStructs(out, cx, cz);
+      for (const s of this.structs) if (s.x1 >= X0 && s.x0 <= X0 + 15 && s.z1 >= Z0 && s.z0 <= Z0 + 15 && (neuf || !s.site || !s.site.sous)) this.apply(out, this.stampOf(s), cx, cz);
       const S = 88; for (let gx = Math.floor((X0 - 9) / S); gx <= Math.floor((X0 + 25) / S); gx++) for (let gz = Math.floor((Z0 - 9) / S); gz <= Math.floor((Z0 + 25) / S); gz++) { const r = this.ruinAt(gx, gz); if (r && r.x1 >= X0 && r.x0 <= X0 + 15 && r.z1 >= Z0 && r.z0 <= Z0 + 15) this.apply(out, this.stampOf(r), cx, cz); }
       return out;
     }
@@ -407,6 +409,7 @@
       case 'door': return [DOOR[b.open ? (b.dir + 1) % 4 : b.dir]];
       case 'fence': { const o = [[6, 0, 6, 10, 24, 10]]; if (nb) { if (fenceLink(nb(1, 0, 0))) o.push([10, 0, 6, 16, 24, 10]); if (fenceLink(nb(-1, 0, 0))) o.push([0, 0, 6, 6, 24, 10]); if (fenceLink(nb(0, 0, 1))) o.push([6, 0, 10, 10, 24, 16]); if (fenceLink(nb(0, 0, -1))) o.push([6, 0, 0, 10, 24, 6]); } return o; }
       case 'lantern': return [[4, 1, 4, 12, 13, 12]];
+      case 'pot': case 'charge': return [[3, 0, 3, 13, 12, 13]]; case 'miner': return [[4, 0, 4, 12, 12, 12]];
       case 'slantern': return [[3, 0, 3, 13, 16, 13]];
       case 'model': return [[2, 0, 2, 14, 14, 14]];
       case 'banner': return [[6, 0, 6, 10, 16, 10]];
@@ -416,8 +419,9 @@
   TP.selBoxes = (id, nb) => {
     const b = blocks[id];
     switch (b.shape) {
-      case 'cross': return [b.key === 'bamboo' || b.climb ? [5, 0, 5, 11, 16, 11] : b.key === 'star_hang' ? [4, 2, 4, 12, 16, 12] : [3, 0, 3, 13, 12, 13]];
+      case 'cross': return [b.key === 'bamboo' || b.climb || b.key === 'root' ? [5, 0, 5, 11, 16, 11] : b.pend ? [4, 2, 4, 12, 16, 12] : [3, 0, 3, 13, 12, 13]];
       case 'torch': case 'candle': return [[5, 0, 5, 11, 12, 11]];
+      case 'glowstick': return [[3, 0, 3, 13, 3, 13]]; case 'rail': return [[0, 0, 0, 16, 3, 16]];
       case 'banner': return [[1, 0, 5, 15, 16, 11]];
       case 'ladder': return [[[13, 0, 0, 16, 16, 16], [0, 0, 13, 16, 16, 16], [0, 0, 0, 3, 16, 16], [0, 0, 0, 16, 16, 3]][b.dir]];
       case 'liquid': case 'none': return null;

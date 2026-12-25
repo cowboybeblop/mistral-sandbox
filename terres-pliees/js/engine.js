@@ -20,16 +20,16 @@ export class Engine {
       uSunDir: { value: new T.Vector3(.4, .8, .3) }, uSunCol: { value: new T.Vector3(1, 1, 1) }, uAmb: { value: new T.Vector3() }, uGnd: { value: new T.Vector3() }, uHor: { value: new T.Vector3() }, uZen: { value: new T.Vector3() }, uGlow: { value: new T.Vector3() }, uMin: { value: new T.Vector3(.02, .02, .03) },
       uFogP: { value: new T.Vector4(60, 110, 0, 0) }, uCam: { value: new T.Vector3() }, uTime: { value: 0 }, uTime2: { value: 0 }, uWind: { value: 1 }, uFold: { value: new T.Vector4() }, uFoldT: { value: 0 },
       uShadow: { value: null }, uShadowM: { value: new T.Matrix4() }, uShadowOn: { value: 0 }, uCrease: { value: 0 }, uBand: { value: new T.Vector4() }, uSeamX: { value: [new T.Vector4(1e6, 1e6, 1e6, 1e6), new T.Vector4(1e6, 1e6, 1e6, 1e6)] }, uSeamZ: { value: [new T.Vector4(1e6, 1e6, 1e6, 1e6), new T.Vector4(1e6, 1e6, 1e6, 1e6)] }, uSeamP: { value: .55 },
-      uTex: { value: null }, uWater: { value: lin([.24, .62, .68]) }, uNight: { value: 0 }, uDim: { value: 0 }, uMount: { value: 1 }, uMoonDir: { value: new T.Vector3(0, 1, 0) }, uDisc: { value: new T.Vector3(0, 1, 0) }, uItemL: { value: new T.Vector3(1, 0, 0) }, uTorch: { value: 0 }, uHalo: { value: new T.Vector4(0, 0, 0, 0) }, uMask: { value: null }, uMat: { value: null }, uNoise: { value: null }, uPost: { value: 0 }, uMist: { value: 0 }, uWet: { value: 0 }, uCloudS: { value: 0 }, uAur: { value: 0 }, uScene: { value: null }, uDepth: { value: null }, uRes: { value: new T.Vector2(1, 1) }, uVP: { value: new T.Matrix4() },
+      uTex: { value: null }, uWater: { value: lin([.24, .62, .68]) }, uNight: { value: 0 }, uDim: { value: 0 }, uMount: { value: 1 }, uMoonDir: { value: new T.Vector3(0, 1, 0) }, uDisc: { value: new T.Vector3(0, 1, 0) }, uItemL: { value: new T.Vector3(1, 0, 0) }, uTorch: { value: 0 }, uHalo: { value: new T.Vector4(0, 0, 0, 0) }, uMask: { value: null }, uMat: { value: null }, uNoise: { value: null }, uPost: { value: 0 }, uSous: { value: 0 }, uMist: { value: 0 }, uWet: { value: 0 }, uCloudS: { value: 0 }, uAur: { value: 0 }, uScene: { value: null }, uDepth: { value: null }, uRes: { value: new T.Vector2(1, 1) }, uVP: { value: new T.Matrix4() },
     };
     // textures
     const { size: TEX, col: px, mat } = opts.tex; this.avg = TP.texList.map((_, k) => { let r = 0, g = 0, b = 0, n = 0; for (let i = k * TEX * TEX * 4; i < (k + 1) * TEX * TEX * 4; i += 4) if (px[i + 3] > 90) { r += px[i]; g += px[i + 1]; b += px[i + 2]; n++; } n = n || 1; return [r / n, g / n, b / n].map(v => Math.pow(v / 255, 2.2)); });
     const arr = (d, cs) => { const t = new T.DataArrayTexture(d, TEX, TEX, TP.texList.length); t.format = T.RGBAFormat; t.type = T.UnsignedByteType; t.colorSpace = cs; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = Math.min(opts.aa ? 8 : 4, r.capabilities.getMaxAnisotropy()); t.wrapS = t.wrapT = T.ClampToEdgeWrapping; t.needsUpdate = true; return t; };
     this.tex = U.uTex.value = arr(px, T.SRGBColorSpace); this.mat = U.uMat.value = arr(mat, T.NoColorSpace);
     const ns = new T.DataTexture(noiseData(TP.rng(77)), 128, 128, T.RGBAFormat, T.UnsignedByteType); ns.wrapS = ns.wrapT = T.RepeatWrapping; ns.magFilter = T.LinearFilter; ns.minFilter = T.LinearMipmapLinearFilter; ns.generateMipmaps = true; ns.needsUpdate = true; U.uNoise.value = ns;
-    const mk = (v, f, o = {}) => new T.ShaderMaterial(Object.assign({ glslVersion: T.GLSL3, vertexShader: v, fragmentShader: f, uniforms: U }, o));
+    this.warm = new Uint8Array(0); const mk = (v, f, o = {}) => new T.ShaderMaterial(Object.assign({ glslVersion: T.GLSL3, vertexShader: v, fragmentShader: f, uniforms: U }, o));
     this.mSolid = mk(TERRAIN_V, TERRAIN_F); this.mSolidF = mk(TERRAIN_V, TERRAIN_F, { defines: { FOLDING: 1 } }); /* « discard » seulement pendant un pli : le tri de profondeur du téléphone reste actif */ this.mCut = mk(TERRAIN_V, TERRAIN_F, { defines: { CUT: 1 }, side: T.DoubleSide }); this.mWater = mk(WATER_V, WATER_F, { transparent: true, side: T.DoubleSide, depthWrite: true });
-    this.EU = Object.assign({}, U, { uL: { value: new T.Vector2(1, 0) }, uTint: { value: new T.Vector3(1, 1, 1) }, uFlash: { value: new T.Vector4(0, 0, 0, 1) }, uAlpha: { value: 1 }, uFogOn: { value: 1 } });
+    this.EU = Object.assign({}, U, { uL: { value: new T.Vector2(1, 0) }, uTint: { value: new T.Vector3(1, 1, 1) }, uFlash: { value: new T.Vector4(0, 0, 0, 1) }, uAlpha: { value: 1 }, uFogOn: { value: 1 }, uLum: { value: new T.Vector3(1, .592, .288) } });
     this.mEnt = mk(ENT_V, ENT_F, { uniforms: this.EU, vertexColors: true, side: T.DoubleSide });
     this.mask = new T.DataTexture(new Uint8Array(4096), 64, 64, T.RedFormat, T.UnsignedByteType); this.mask.magFilter = this.mask.minFilter = T.NearestFilter; this.mask.unpackAlignment = 1; this.mask.needsUpdate = true; U.uMask.value = this.mask; this.mNew = new Uint8Array(4096); this.mFar = mk(FAR_V, FAR_F, { side: T.DoubleSide });
     this.mSky = mk(SKY_V, SKY_F, { side: T.DoubleSide, depthWrite: false, depthFunc: T.LessEqualDepth });
@@ -42,25 +42,27 @@ export class Engine {
     const dt = this.shRT.depthTexture = new T.DepthTexture(SM, SM, T.UnsignedIntType); dt.compareFunction = T.LessEqualCompare; dt.minFilter = dt.magFilter = T.LinearFilter; U.uShadow.value = dt; this.shCam = new T.OrthographicCamera(-52, 52, 52, -52, 1, 260); this.shFrame = 0;
     // index commun à tous les quads
     this.maxQ = 60000; this.index = this.quadIndex(this.maxQ);
-    this.chunks = new Map(); this.quality = { shadow: true, radius: 7, scale: 1 }; this.caveView = false;
+    this.chunks = new Map(); this.quality = { shadow: true, radius: 7, scale: 1 }; this.caveView = false; this.caveR = 0;
     this.aa = !!opts.aa; this.gradeSrc = GRADE; this.post = new Post(this); this.initClouds(); this.initParticles(); this.initAmbient(); this.initMarks(); this.initPlis(); this.setFx({ relief: true }); this.resize();
   }
   /* effets selon la qualité : relief, brillance, post-traitement, reflets du paysage */
   setFx(q) {
     const post = !!q.post && this.post.ok, key = [q.relief, post, q.ssr].join(); this.postOn = post; if (this.fxK === key) return; this.fxK = key; if (!post) this.post.free();
     const d = (m, o) => { const D = Object.assign({}, m === this.mCut ? { CUT: 1 } : {}); for (const k in o) if (o[k]) D[k] = o[k]; m.defines = D; m.needsUpdate = true; }; const a2c = this.aa || post; this.mCut.alphaToCoverage = a2c;
-    d(this.mSolid, { RELIEF: q.relief ? 1 : 0 }); d(this.mSolidF, { RELIEF: q.relief ? 1 : 0, FOLDING: 1 }); { const s = new T.Scene(), g = new T.BufferGeometry(); for (const k of ['aPos', 'aDat', 'aLit', 'aCol']) g.setAttribute(k, new T.BufferAttribute(new Uint8Array(12), 4)); s.add(new T.Mesh(g, this.mSolidF)); this.r.compile(s, this.cam); } d(this.mCut, { RELIEF: q.relief ? 1 : 0, A2C: a2c ? 1 : 0 }); 
+    d(this.mSolid, { RELIEF: q.relief ? 1 : 0 }); d(this.mSolidF, { RELIEF: q.relief ? 1 : 0, FOLDING: 1 }); { const s = new T.Scene(), g = new T.BufferGeometry(); for (const k of ['aPos', 'aDat', 'aLit', 'aCol', 'aLum']) g.setAttribute(k, new T.BufferAttribute(new Uint8Array(12), 4)); s.add(new T.Mesh(g, this.mSolidF)); this.r.compile(s, this.cam); } d(this.mCut, { RELIEF: q.relief ? 1 : 0, A2C: a2c ? 1 : 0 }); 
   }
+  /* teinte de lampe ordinaire, pour les tronçons sans lumière de couleur */
+  tiede(n) { const a = new Uint8Array(n * 4); new Uint32Array(a.buffer).fill(128 | 76 << 8 | 37 << 16); return a; }
   quadIndex(n) { const a = new Uint32Array(n * 6); for (let i = 0, v = 0; i < n * 6; i += 6, v += 4) { a[i] = v; a[i + 1] = v + 1; a[i + 2] = v + 2; a[i + 3] = v; a[i + 4] = v + 2; a[i + 5] = v + 3; } return new T.BufferAttribute(a, 1); }
   geo(m) {
     if (m.n / 4 > this.maxQ) { this.maxQ = Math.ceil(m.n / 4 * 1.3); this.index = this.quadIndex(this.maxQ); }
-    const g = new T.BufferGeometry(); g.setIndex(this.index); g.setAttribute('aPos', new T.BufferAttribute(m.pos, 4)); g.setAttribute('aDat', new T.BufferAttribute(m.dat, 4)); g.setAttribute('aLit', new T.BufferAttribute(m.lit, 4)); g.setAttribute('aCol', new T.BufferAttribute(m.col, 4)); g.setDrawRange(0, m.n / 4 * 6); g.boundingSphere = new T.Sphere(new T.Vector3(8, 64, 8), 200); return g;
+    const g = new T.BufferGeometry(); g.setIndex(this.index); g.setAttribute('aPos', new T.BufferAttribute(m.pos, 4)); g.setAttribute('aDat', new T.BufferAttribute(m.dat, 4)); g.setAttribute('aLit', new T.BufferAttribute(m.lit, 4)); g.setAttribute('aCol', new T.BufferAttribute(m.col, 4)); g.setAttribute('aLum', new T.BufferAttribute(m.lum || this.tiede(m.n), 4)); g.setDrawRange(0, m.n / 4 * 6); g.boundingSphere = new T.Sphere(new T.Vector3(8, 64, 8), 200); return g;
   }
   setChunk(key, m) { // remplace les maillages d'un tronçon
     let c = this.chunks.get(key); if (!c) this.chunks.set(key, c = { key, solid: null, cut: null, wat: null, x: 0, z: 0, pop: this.calme ? 0 : performance.now() });
     for (const [k, sc, mat] of [['solid', this.scSolid, this.mSolid], ['cut', this.scCut, this.mCut], ['wat', this.scWater, this.mWater]]) {
       if (c[k]) { sc.remove(c[k]); c[k].geometry.setIndex(null); c[k].geometry.dispose(); c[k] = null; }
-      if (m[k]) { const me = c[k] = new T.Mesh(this.geo(m[k]), mat); me.frustumCulled = false; me.matrixAutoUpdate = false; if (k === 'solid') me.userData = { lit: m.lit / 4 * 6, all: m.solid.n / 4 * 6 }; sc.add(me); }
+      if (m[k]) { const me = c[k] = new T.Mesh(this.geo(m[k]), mat); me.frustumCulled = false; me.matrixAutoUpdate = false; me.userData = { deb: (m[k + '0'] || 0) / 4 * 6, all: m[k].n / 4 * 6 }; sc.add(me); }
     }
     return c;
   }
@@ -137,14 +139,14 @@ export class Engine {
     this.uPx.value = r.domElement.height / (2 * Math.tan(cam.fov * Math.PI / 360));
     // ombres : une image sur deux
     const sh = this.quality.shadow && U.uSunCol.value.x + U.uSunCol.value.z > .12 && !o.noShadow; U.uShadowOn.value = sh ? 1 : 0; this.blank = this.blank || this.blankShadow(); U.uShadow.value = sh ? this.shRT.depthTexture : this.blank;
-    if (sh && (this.shFrame++ % 2 === 0 || folding)) {
+    if (sh && (this.shFrame++ % (this.caveR ? 6 : 2) === 0 || folding)) {
       const s = this.shCam, d = U.uSunDir.value, k = 104 / 2048 * 4, cx = Math.round(cam.position.x / k) * k, cz = Math.round(cam.position.z / k) * k, cy = Math.round(cam.position.y / 4) * 4; s.position.set(cx + d.x * 130, cy + d.y * 130, cz + d.z * 130); s.up.set(0, 0, 1); s.lookAt(cx, cy, cz); s.updateMatrixWorld(); s.updateProjectionMatrix(); const M = new T.Matrix4().multiplyMatrices(s.projectionMatrix, s.matrixWorldInverse); U.uShadowM.value.copy(M);
       const keep = U.uShadow.value; U.uShadow.value = this.blank;
-      for (const c of this.chunks.values()) { const dx = c.x + 8 - cam.position.x, dz = c.z + 8 - cam.position.z, on = folding || dx * dx + dz * dz < 74 * 74; if (c.solid) { c.solid.visible = on; c.solid.geometry.setDrawRange(0, c.solid.userData.lit); } if (c.cut) c.cut.visible = on; }
+      for (const c of this.chunks.values()) { const dx = c.x + 8 - cam.position.x, dz = c.z + 8 - cam.position.z, on = folding || dx * dx + dz * dz < 74 * 74; for (const q of [c.solid, c.cut]) if (q) { const u = q.userData; q.visible = on && u.all > u.deb; q.geometry.setDrawRange(u.deb, u.all - u.deb); } }
       r.setRenderTarget(this.shRT); r.clear(); this.scSolid.overrideMaterial = this.scCut.overrideMaterial = this.mDepth; this.scEnt.overrideMaterial = this.mDepthE; r.render(this.scSolid, s); r.render(this.scCut, s); r.render(this.scEnt, s); this.scSolid.overrideMaterial = this.scCut.overrideMaterial = this.scEnt.overrideMaterial = null; r.setRenderTarget(null); U.uShadow.value = keep;
     }
-    const caveD = this.quality.radius > 6 ? 72 : 48, mk = this.mNew.fill(0);
-    for (const c of this.chunks.values()) { bx.min.set(c.x, 0, c.z); bx.max.set(c.x + 16, 128, c.z + 16); const dx = c.x + 8 - cam.position.x, dz = c.z + 8 - cam.position.z, d2 = dx * dx + dz * dz, on = folding || d2 < R2 && fr.intersectsBox(bx); if (on) vis++; if ((d2 < R2 || folding && d2 < 4e5) && !(c.pop && c.k < .45)) mk[(c.z >> 4 & 63) << 6 | c.x >> 4 & 63] = 255; for (const k of ['solid', 'cut', 'wat']) if (c[k]) c[k].visible = on; if (on && c.solid) c.solid.geometry.setDrawRange(0, this.caveView || d2 < caveD * caveD ? c.solid.userData.all : c.solid.userData.lit); }
+    const caveD = 46, V2 = this.caveR ? Math.min(R2, (this.caveR + 14) ** 2) : R2, mk = this.mNew.fill(0);
+    for (const c of this.chunks.values()) { bx.min.set(c.x, 0, c.z); bx.max.set(c.x + 16, 128, c.z + 16); const dx = c.x + 8 - cam.position.x, dz = c.z + 8 - cam.position.z, d2 = dx * dx + dz * dz, on = folding || d2 < V2 && fr.intersectsBox(bx); if (on) vis++; if ((d2 < R2 || folding && d2 < 4e5) && !(c.pop && c.k < .45)) mk[(c.z >> 4 & 63) << 6 | c.x >> 4 & 63] = 255; const fond = !folding && this.caveR, tout = folding || this.caveView || d2 < caveD * caveD; for (const k of ['solid', 'cut', 'wat']) { const q = c[k]; if (!q) continue; const u = q.userData, a = tout ? 0 : u.deb, b = fond && d2 > 3136 ? u.deb : u.all; q.visible = on && b > a; if (on) q.geometry.setDrawRange(a, b - a); } }
     { const m = this.mask.image.data; let df = false; for (let i = 0; i < 4096; i++) if (m[i] !== mk[i]) { m[i] = mk[i]; df = true; } if (df) this.mask.needsUpdate = true; }
     const P = this.postOn ? this.post : null; if (P) { U.uVP.value.copy(pm); P.begin(); } U.uPost.value = P ? 1 : 0;
     r.clear(); this.scSolid.overrideMaterial = folding ? this.mSolidF : null; r.render(this.scSolid, cam); this.scSolid.overrideMaterial = null; r.render(this.scFar, cam); r.render(this.scEnt, cam); r.render(this.scCut, cam); if (P) P.snap(); r.render(this.scSky, cam); if (P) P.go(); r.render(this.scWater, cam); if (P && !o.hand) P.last(); r.render(this.scFx, cam);

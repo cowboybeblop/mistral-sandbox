@@ -5,7 +5,7 @@ async function makeWorker(base) {
   // 1) worker classique ; 2) si refusé, copie du code dans un blob
   const test = (w) => new Promise((ok, ko) => { const t = setTimeout(() => ko(new Error('délai')), 9000); w.onmessage = (e) => { if (e.data.t === 'ready') { clearTimeout(t); ok(w); } }; w.onerror = (e) => { clearTimeout(t); ko(e); }; });
   try { return await test(new Worker(new URL('worker.js', base))); } catch (e) { console.warn('worker direct refusé, essai par blob', e && e.message); }
-  const src = await Promise.all(['data.js', 'build.js', 'core.js', 'maille.js', 'worker.js'].map(f => fetch(new URL(f, base)).then(r => r.text())));
+  const src = await Promise.all(['data.js', 'build.js', 'core.js', 'sous-sol.js', 'maille.js', 'worker.js'].map(f => fetch(new URL(f, base)).then(r => r.text())));
   return test(new Worker(URL.createObjectURL(new Blob([src.join('\n;\n')], { type: 'text/javascript' }))));
 }
 
@@ -19,11 +19,12 @@ export class World {
   async revive() {
     this.hiring = true; try { this.w.terminate(); await this.init(); for (const c of this.chunks.values()) c.old = true; this.hello(); this.emit('revive', true); } catch (e) { console.error(e); this.quiet = -30; this.emit('revive', false); } this.hiring = false;
   }
-  hello() { const ed = {}; for (const k in this.edits) { const a = []; for (const [i, id] of this.edits[k]) a.push(i, id); ed[k] = a; } this.idle = false; this.w.postMessage({ t: 'init', seed: this.seed, dim: this.dim, folds: this.foldList, edits: ed, center: this.center, radius: this.radius, bushy: this.bushy, epoch: this.epoch }); }
-  genOf(seed, dim) { const k = dim + seed; this.gens = this.gens || new Map(); let g = this.gens.get(k); if (!g) { if (this.gens.size > 3) this.gens.delete(this.gens.keys().next().value); this.gens.set(k, g = new TP.Gen(seed, dim)); } return g; }
+  hello() { const ed = {}; for (const k in this.edits) { const a = []; for (const [i, id] of this.edits[k]) a.push(i, id); ed[k] = a; } this.idle = false; this.w.postMessage({ t: 'init', seed: this.seed, dim: this.dim, old: this.old, folds: this.foldList, edits: ed, center: this.center, radius: this.radius, bushy: this.bushy, epoch: this.epoch }); }
+  genOf(seed, dim, old = this.old) { const k = dim + seed; if (!this.gens || old !== this.gensOld) { this.gens = new Map(); this.gensOld = old; } let g = this.gens.get(k); if (!g) { if (this.gens.size > 3) this.gens.delete(this.gens.keys().next().value); this.gens.set(k, g = new TP.Gen(seed, dim, dim === 'over' ? old : null)); } return g; }
   emit(k, ...a) { if (this.on[k]) this.on[k](...a); }
 
-  open({ seed, dim, folds, edits, center, radius, bushy }) {
+  open({ seed, dim, folds, edits, center, radius, bushy, old = null }) {
+    this.old = old;
     this.e.clearChunks(); this.chunks.clear(); this.dmap.clear(); this.last = null; this.lastK = -1; this.fold = null; this.e.U.uFoldT.value = 0; this.queue = [];
     this.seed = seed; this.dim = dim; this.foldList = folds; this.folds = new TP.Folds(folds); this.edits = edits; this.radius = radius; this.bushy = bushy; this.center = center; this.epoch++; this.base = this.epoch; this.ready = false;
     this.gen = this.genOf(seed, dim);
@@ -40,7 +41,7 @@ export class World {
     if (!c) { if (!m.data) return; c = { cx: m.cx, cz: m.cz, key, dk: null }; this.chunks.set(key, c); this.place(c); }
     if (m.data) { c.old = false; c.data = m.data; c.bio = m.bio; c.top = m.top; }
     const f = this.fold; if (f && f.kind === 'fold' && f.phase !== 'done' && m.epoch === f.epoch && !fresh && c.light) { f.pending.set(key, m); return; }
-    c.light = m.light; const ec = this.e.setChunk(key, m.m); if (c.dx !== null) this.e.placeChunk(ec, c.dx, c.dz); if (fresh) this.emit('load', c); else this.emit('mesh', c);
+    c.light = m.light; c.lum = m.m.lum || null; const ec = this.e.setChunk(key, m.m); if (c.dx !== null) this.e.placeChunk(ec, c.dx, c.dz); if (fresh) this.emit('load', c); else this.emit('mesh', c);
   }
   place(c) { c.dx = this.folds.toD('x', c.cx); c.dz = this.folds.toD('z', c.cz); if (c.dx === null || c.dz === null) { c.dx = null; c.dk = null; } else { c.dk = ckey(c.dx, c.dz); this.dmap.set(c.dk, c); } }
   replaceAll() { this.dmap.clear(); this.last = null; this.lastK = -1; for (const c of this.chunks.values()) { this.place(c); const ec = this.e.chunks.get(c.key); if (ec) { if (c.dx !== null) this.e.placeChunk(ec, c.dx, c.dz); else this.e.placeChunk(ec, 1e5, 1e5); } } this.seams(); }
@@ -100,7 +101,9 @@ export class World {
       }
     }
   }
-  liquidAt(x, y, z) { x = Math.floor(x); y = Math.floor(y); z = Math.floor(z); const id = this.get(x, y, z); if (id && blocks[id].aqua) { let k = y; while (k < y + 4 && blocks[this.get(x, k, z)].aqua) k++; return this.get(x, k, z) === B.water ? 1 : 0; } return id === B.water ? 1 : id === B.ink ? 2 : 0; }
+  liquidAt(x, y, z) { x = Math.floor(x); y = Math.floor(y); z = Math.floor(z); const id = this.get(x, y, z); if (id && blocks[id].aqua) { let k = y; while (k < y + 4 && blocks[this.get(x, k, z)].aqua) k++; return this.get(x, k, z) === B.water ? 1 : 0; } return id === B.water ? 1 : id === B.ink ? 2 : id === B.melt ? 3 : 0; }
+  /* teinte de la lumière des lampes à cet endroit (grille du tronçon, un nœud tous les quatre blocs) */
+  tint(x, y, z, v) { const c = this.at(Math.floor(x) >> 4, Math.floor(z) >> 4), L = c && c.lum; if (!L || y < 0 || y >= H) return v.set(1, .592, .288); const i = ((Math.round(y / 4) * 5 + Math.round((z - Math.floor(z / 16) * 16) / 4)) * 5 + Math.round((x - Math.floor(x / 16) * 16) / 4)) * 3; return v.set(L[i] / 128, L[i + 1] / 128, L[i + 2] / 128); }
 
   /* ---------------- le Pli ---------------- */
   // Prépare un pli sur l'axe ax entre les lignes a et b (en tronçons visibles)

@@ -2,10 +2,11 @@
 // Quatre règles : une matière est un aplat de papier fibreux ; une coupe montre l'âme claire de la feuille ;
 // un pli casse la lumière d'un trait net ; deux feuilles posées l'une sur l'autre se font de l'ombre.
 
-export const GRADE = `vec3 grade(vec3 c){ c=min(c*1.10,vec3(4.)); c=c*(1.+c*.04)/(1.+c*(.30+c*.14)); c=pow(clamp(c,0.,1.),vec3(1./2.2)); float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.12); c=mix(c,c*c*(3.-2.*c),.12); return clamp(c+vec3(.014,.004,-.012)*(l-.35),0.,1.); }`;
+export const GRADE = `vec3 grade(vec3 c){ c=min(c*1.10,vec3(4.)); c=c*(1.+c*.04)/(1.+c*(.30+c*.14)); c=pow(clamp(c,0.,1.),vec3(1./2.2)); float l=dot(c,vec3(.3,.59,.11)); float s=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b)); c=max(mix(vec3(l),c,1.14+.24*(1.-s)*smoothstep(.02,.16,s)),0.); c=mix(c,c*c*(3.-2.*c),.14); return clamp(c+vec3(.026,.006,-.024)*(l-.38),0.,1.); }`;
 
 export const COMMON = /* glsl */`
-uniform vec3 uSunDir, uSunCol, uAmb, uGnd, uHor, uZen, uGlow, uMin; uniform vec4 uFogP; uniform vec3 uCam; uniform float uTime, uTorch, uPost, uMist, uCloudS; uniform sampler2D uNoise;
+uniform vec3 uSunDir, uSunCol, uAmb, uGnd, uHor, uZen, uGlow, uMin; uniform vec4 uFogP; uniform vec3 uCam; uniform float uTime, uTorch, uPost, uMist, uCloudS, uSous; uniform sampler2D uNoise;
+vec3 gLum=vec3(1.,.592,.288);   // couleur de la lumière des lampes, au point peint
 float torchAt(vec3 w, vec3 N){ if(uTorch<.01) return 0.; vec3 r=uCam-w; float d=length(r); return uTorch*1.3*max(0.,1.-d/14.)*(.62+.38*max(dot(N,r/max(d,.01)),0.)); }
 vec3 skyCol(vec3 d){ float h=max(d.y,0.); vec3 c=mix(uHor,uZen,1.-exp(-h*3.4)); c=max(mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.28),0.); float s=max(dot(d,uSunDir),0.); return c+uGlow*(pow(s,5.)*.22+pow(s,40.)*.3); }
 // l'ombre des nuages glisse sur la Feuille
@@ -13,7 +14,7 @@ float cloudSh(vec3 w){ return 1.-.42*uCloudS*smoothstep(.52,.60,texture(uNoise,(
 // papier mat : la lumière déborde un peu du côté de l'ombre
 vec3 shade(vec3 alb, vec3 N, float sky, float blk, float ao, float sh, float em){
   float s=sky*sky*(.35+.65*sky); vec3 amb=mix(uGnd,uAmb,N.y*.5+.5)*s; float nl=max((dot(N,uSunDir)+.10)/1.10,0.);
-  vec3 l=amb*ao+uSunCol*nl*sh*smoothstep(.45,.95,sky)*(.45+.55*ao)+vec3(1.25,.74,.36)*blk*blk*(.35+.65*blk)*ao*1.35*(1.-.80*min(1.,s*dot(uAmb,vec3(.5))))+uMin*ao; return alb*l+alb*em*1.5; }
+  vec3 l=amb*ao+uSunCol*nl*sh*smoothstep(.45,.95,sky)*(.45+.55*ao)+gLum*1.69*mix(blk*blk*(.35+.65*blk),pow(max(blk,.0001),1.55),uSous*.75)*ao*(1.-.80*min(1.,s*dot(uAmb,vec3(.5))))+uMin*ao*mix(1.,.72+.56*(N.y*.5+.5)+.22*abs(N.x),uSous); return alb*l+alb*em*1.5; }
 vec3 fogit(vec3 c, vec3 rel){ float d=length(rel); vec3 dir=rel/max(d,.001); float f=smoothstep(uFogP.x,uFogP.y,length(rel.xz)); f=max(f,1.-exp(-d*uFogP.z)); vec3 fc=uFogP.w>.5?uHor:skyCol(vec3(dir.x,max(dir.y,0.)*.6,dir.z));
   if(uMist>.0001){ float a=exp(-max(uCam.y-51.,0.)*.13), b=exp(-max(uCam.y+rel.y-51.,0.)*.13); f=max(f,1.-exp(-d*uMist*(a+b)*.5)); } return mix(c,fc,clamp(f,0.,1.)); }
 // trait net : d distance, w demi-largeur, aa taille d'un pixel
@@ -40,7 +41,7 @@ float shadowAt(vec3 w, vec3 N){ if(uShadowOn<.5) return 1.; vec4 p=uShadowM*vec4
 `;
 
 export const TERRAIN_V = /* glsl */`
-in vec4 aPos, aDat, aLit, aCol; out vec3 vUv; out float vFo, vSt; out vec3 vW, vP, vLp; out vec4 vL; out vec3 vC; flat out vec3 vN, vS; flat out vec4 vE; flat out float vK, vG;
+in vec4 aPos, aDat, aLit, aCol, aLum; out vec3 vLum; out vec3 vUv; out float vFo, vSt; out vec3 vW, vP, vLp; out vec4 vL; out vec3 vC; flat out vec3 vN, vS; flat out vec4 vE; flat out float vK, vG;
 uniform float uTime2, uWind; uniform vec4 uHalo; ${FOLD}
 const vec3 NS[6]=vec3[6](vec3(1,0,0),vec3(-1,0,0),vec3(0,1,0),vec3(0,-1,0),vec3(0,0,1),vec3(0,0,-1));
 void main(){ vec3 p=aPos.xyz/128.; vLp=p; vec3 w=(modelMatrix*vec4(p,1.)).xyz; vP=w; float st=floor(aDat.w*.25), wv=aDat.w-st*4.;
@@ -48,7 +49,7 @@ void main(){ vec3 p=aPos.xyz/128.; vLp=p; vec3 w=(modelMatrix*vec4(p,1.)).xyz; v
   if(wv>.5){ float k=(wv>1.5?.17:.045)*(.45+.75*smoothstep(-.4,1.,sin(w.x*.11+w.z*.08-uTime2*.8))); w.x+=sin(uTime2*1.7+w.x*.7+w.z*.4+w.y*.3)*k*uWind; w.z+=cos(uTime2*1.3+w.z*.8+w.x*.3)*k*uWind; }
   #endif
   float n=aDat.z, dg=step(127.5,n); n-=dg*128.; float e=floor(n*.125); n-=e*8.; vN=NS[int(n+.5)]; vE=mod(floor(vec4(e,e*.5,e*.25,e*.125)+.01),2.);
-  float la=mod(aPos.w,256.); vS=vec3(st,floor(aPos.w/256.)/127.,dg); vUv=vec3(aDat.xy/16.,la); vL=aLit/255.; vC=aCol.rgb/255.; vC*=vC; vK=step(253.5,aCol.a)*(1.-step(254.5,aCol.a))*step(2.5,st)+step(1.5,st)*(1.-step(2.5,st))*step(aCol.a,254.5);
+  float la=mod(aPos.w,256.); vS=vec3(st,floor(aPos.w/256.)/127.,dg); vUv=vec3(aDat.xy/16.,la); vL=aLit/255.; vLum=aLum.rgb/128.; vC=aCol.rgb/255.; vC*=vC; vK=step(253.5,aCol.a)*(1.-step(254.5,aCol.a))*step(2.5,st)+step(1.5,st)*(1.-step(2.5,st))*step(aCol.a,254.5);
   // blocs à phase : numéro 1 à 4 (ombre, lueur, puis les mêmes sous une lampe) ; les faces cachées ne servent qu'au bord du halo
   vG=0.; if(aCol.a>239.5&&aCol.a<247.5){ float a=aCol.a-240., inn=step(3.5,a); vG=a-inn*4.+1.; if(inn>.5){ vec3 cel=floor(vP-vN*.5)+.5; if(uHalo.w<=0.||distance(cel,uHalo.xyz)>uHalo.w+1.2) w=vec3(0.,-900.,0.); } }
   w=foldPos(w); vFo=gFo; vSt=gSt; vW=w; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }
@@ -56,7 +57,7 @@ void main(){ vec3 p=aPos.xyz/128.; vLp=p; vec3 w=(modelMatrix*vec4(p,1.)).xyz; v
 
 export const TERRAIN_F = /* glsl */`
 precision highp float; precision highp sampler2DArray; precision highp sampler2DShadow;
-in vec3 vUv; in float vFo, vSt; uniform float uFoldT; in vec3 vW, vP, vLp; in vec4 vL; in vec3 vC; flat in vec3 vN, vS; flat in vec4 vE; flat in float vK, vG; uniform vec4 uHalo; out vec4 o; uniform sampler2DArray uTex, uMat; ${COMMON} ${SHADOWF}
+in vec3 vUv, vLum; in float vFo, vSt; uniform float uFoldT; in vec3 vW, vP, vLp; in vec4 vL; in vec3 vC; flat in vec3 vN, vS; flat in vec4 vE; flat in float vK, vG; uniform vec4 uHalo; out vec4 o; uniform sampler2DArray uTex, uMat; ${COMMON} ${SHADOWF}
 uniform float uCrease, uWet, uDim; uniform vec3 uItemL; uniform vec4 uBand; uniform vec4 uSeamX[2], uSeamZ[2]; uniform float uSeamP;
 float seamD(vec4 s, float c){ vec4 d=abs(s-c); return min(min(d.x,d.y),min(d.z,d.w)); }
 void main(){ vec4 t=texture(uTex,vUv); float cutE=0.; bool held=uItemL.z>.5;
@@ -90,7 +91,7 @@ void main(){ vec4 t=texture(uTex,vUv); float cutE=0.; bool held=uItemL.z>.5;
   { vec4 m=texture(uMat,vUv); gl=m.b; em=m.a*m.a; if(vK<.5){ vec3 n=vec3(m.xy*2.-1.,0.); vec2 u1=dFdx(vUv.xy), u2=dFdy(vUv.xy); vec3 a=cross(dy,Ng), b=cross(Ng,dx); vec3 T=a*u1.x+b*u2.x, B=a*u1.y+b*u2.y; float k=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20)); N=normalize((T*n.x+B*n.y)*k*(foli?.55:.95)+Ng*sqrt(max(1.-dot(n.xy,n.xy),.04))); } }
   #endif
   float sh=shadowAt(vW,plant?vec3(0.,.8,0.):Ng); if(plant) N=normalize(N*.75+vec3(0.,.55,0.)); else if(foli) N=normalize(N+vec3(0.,.12,0.));
-  vec2 LL=mix(vL.xy,uItemL.xy,uItemL.z); if(!held){ LL.y=max(LL.y,torchAt(vW,N)); sh*=cloudSh(vW); }
+  vec2 LL=mix(vL.xy,uItemL.xy,uItemL.z); if(!held){ float tq=torchAt(vW,N); gLum=mix(vLum,gLum,tq*tq/(tq*tq+LL.y*LL.y+.0004)); LL.y=max(LL.y,tq); sh*=cloudSh(vW); }
   vec3 V=normalize(uCam-vW); float skl=smoothstep(.45,.95,LL.x), pud=0.;
   #ifdef RELIEF
   // sous la pluie, la feuille boit l'eau, fonce, et des flaques se forment
@@ -102,7 +103,7 @@ void main(){ vec4 t=texture(uTex,vUv); float cutE=0.; bool held=uItemL.z>.5;
   if(st>1.5){ float bk=max(dot(-V,uSunDir),0.); bk*=bk; c+=alb*uSunCol*skl*(foli?.35+.65*sh:sh)*(.10+.62*bk*bk); }
   #ifdef RELIEF
   c+=alb*em*(1.9+.9*(1.-skl));
-  if(gl>.12){ float mt=smoothstep(.92,.945,gl)*(1.-pud); vec3 Hf=normalize(V+uSunDir), sc=mix(vec3(1.),alb*1.7,mt); float nv=max(dot(N,V),0.), fr=pow(1.-nv,4.), pw=mix(9.,120.,gl*gl); c+=uSunCol*sc*pow(max(dot(N,Hf),0.),pw)*gl*gl*(pw*.012+.15)*sh*skl*1.4; float e=smoothstep(.45,1.,gl)*(.14+.30*mt+.5*fr); if(e>.01){ vec3 R=reflect(-V,N); R.y=abs(R.y); c=mix(c,(skyCol(R)*LL.x*LL.x*.95+vec3(1.1,.62,.28)*LL.y*LL.y*.5)*sc,e*max(LL.x*LL.x,LL.y*.8)); } }
+  if(gl>.12){ float mt=smoothstep(.92,.945,gl)*(1.-pud); vec3 Hf=normalize(V+uSunDir), sc=mix(vec3(1.),alb*1.7,mt); float nv=max(dot(N,V),0.), fr=pow(1.-nv,4.), pw=mix(9.,120.,gl*gl); c+=uSunCol*sc*pow(max(dot(N,Hf),0.),pw)*gl*gl*(pw*.012+.15)*sh*skl*1.4; float e=smoothstep(.45,1.,gl)*(.14+.30*mt+.5*fr); if(e>.01){ vec3 R=reflect(-V,N); R.y=abs(R.y); c=mix(c,(skyCol(R)*LL.x*LL.x*.95+gLum*1.1*LL.y*LL.y*.5)*sc,e*max(LL.x*LL.x,LL.y*.8)); } }
   #endif
   // sous la mer : la lumière passe entre les bandes de papier
   if(!held&&uDim<.5&&vP.y<47.9&&LL.x>.08&&uFoldT<=0.){ vec2 p=vP.xz+vP.y*uSunDir.xz; float a=sin(p.x*1.1+p.y*.6+sin(p.y*1.7+uTime*.5)*.8+uTime*.35); c+=alb*uSunCol*smoothstep(.72,.80,a)*.55*min(1.,LL.x*1.6)*max(N.y,.2)*smoothstep(47.9,47.2,vP.y); }
@@ -116,9 +117,9 @@ void main(){ vec4 t=texture(uTex,vUv); float cutE=0.; bool held=uItemL.z>.5;
 `;
 
 export const WATER_V = /* glsl */`
-in vec4 aPos, aDat, aLit, aCol; out vec3 vUv, vW, vP; out vec4 vL; out float vShore; flat out float vK; flat out vec3 vN; out float vSt; ${FOLD} uniform float uTime2;
+in vec4 aPos, aDat, aLit, aCol, aLum; out vec3 vLum; out vec3 vUv, vW, vP; out vec4 vL; out float vShore; flat out float vK; flat out vec3 vN; out float vSt; ${FOLD} uniform float uTime2;
 const vec3 NS[6]=vec3[6](vec3(1,0,0),vec3(-1,0,0),vec3(0,1,0),vec3(0,-1,0),vec3(0,0,1),vec3(0,0,-1));
-void main(){ vec3 p=aPos.xyz/128.; vec3 w=(modelMatrix*vec4(p,1.)).xyz; vP=w; vK=aCol.a; vShore=1.-aCol.r/255.; float n=mod(aDat.z,8.); vN=NS[int(n+.5)]; vUv=vec3(aDat.xy/16.,mod(aPos.w,256.)); vL=aLit/255.;
+void main(){ vec3 p=aPos.xyz/128.; vec3 w=(modelMatrix*vec4(p,1.)).xyz; vP=w; vK=aCol.a; vShore=1.-aCol.r/255.; float n=mod(aDat.z,8.); vN=NS[int(n+.5)]; vUv=vec3(aDat.xy/16.,mod(aPos.w,256.)); vL=aLit/255.; vLum=aLum.rgb/128.;
   if(mod(aDat.w,4.)>2.5){ w.y+=(sin(w.x*.9+uTime2*1.1)+cos(w.z*1.1-uTime2*.9)+sin((w.x+w.z)*.55+uTime2*.7))*.05*(1.-.6*vShore)-.03; }
   w=foldPos(w); vSt=gSt; vW=w; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }
 `;
@@ -138,16 +139,19 @@ vec3 merCol(vec2 p, float dep, float px, float dist, out float arete){
 `;
 
 export const WATER_F = /* glsl */`
-precision highp float; precision highp sampler2DArray; precision highp sampler2DShadow; in vec3 vUv, vW, vP; in vec4 vL; in float vShore; flat in float vK; flat in vec3 vN; in float vSt; uniform float uFoldT; out vec4 o; uniform sampler2DArray uTex, uMat; ${COMMON} ${SHADOWF} ${MER} uniform float uNight;
+precision highp float; precision highp sampler2DArray; precision highp sampler2DShadow; in vec3 vUv, vW, vP, vLum; in vec4 vL; in float vShore; flat in float vK; flat in vec3 vN; in float vSt; uniform float uFoldT; out vec4 o; uniform sampler2DArray uTex, uMat; ${COMMON} ${SHADOWF} ${MER} uniform float uNight;
 void main(){ if(vSt>.5&&uFoldT>.9) discard; vec3 rel=vW-uCam, V=normalize(rel); vec3 dx=dFdx(vP), dy=dFdy(vP); float px=max(length(dx),length(dy));
   if(vK>40.&&vK<60.){ // voile de passage : rosace de papier de soie qui tourne
     vec2 q=vec2(vP.x+vP.z,vP.y); vec4 n=texture(uNoise,q*.11+vec2(uTime*.04,-uTime*.1)); float r=n.r*1.3+q.y*.16-uTime*.22, k=floor(r*3.), f=fract(r*3.); vec3 c=mix(vec3(.20,.09,.66),vec3(.30,.95,1.20),h11(k*.31)); c*=1.-.35*exp(-f*6.); c=mix(c,vec3(1.8,1.3,.6),trait(f,.05,fwidth(r)*3.)*.8); o=vec4(tone(c*(.62+.40*uNight)),.93); return; }
   if(vK>90.&&vK<110.){ // encre vive : couches de papier noir à liseré irisé
     vec2 q=vP.xz; vec4 n=texture(uNoise,q/41.+uTime*vec2(.004,.003)), m=texture(uNoise,q/23.+n.rg*.35-uTime*vec2(.004,.006)); float r=(m.r*.6+n.g*.5)*5., k=floor(r), f=fract(r); vec3 c=mix(vec3(.05,.02,.12),vec3(.22,.08,.52),h11(k*.77))*(1.-.4*exp(-f*7.)); c+=(.55+.45*cos(6.28*(k*.17+vec3(0.,.33,.67))))*trait(f,.045,fwidth(r))*.9; o=vec4(tone(fogit(c,rel)),.98); return; }
-  if(vK>250.&&texture(uTex,vUv).a<.99){ // glace : papier calque
+  if(vK>140.&&vK<160.){ // cire en fusion : plaques sombres qui dérivent sur un fond de braise, bulles et veines claires
+    vec2 q=abs(vN.y)>.5?vP.xz:vec2(vP.x+vP.z,vP.y+uTime*1.1); vec2 d=vec2(sin(uTime*.05),cos(uTime*.04))*2.; vec4 n=texture(uNoise,q/19.+d*.05), m=texture(uNoise,q/9.+(n.rg-.5)*.5+vec2(uTime*.008,-uTime*.006)); float e=m.b, pl=smoothstep(.34,.42,e+(n.r-.5)*.5), pu=.5+.5*sin(uTime*.7+n.g*9.);
+    vec3 c=mix(vec3(3.4,1.35,.20),vec3(1.9,.42,.05),smoothstep(.10,.34,e)); c=mix(c,vec3(.42,.055,.018)*(1.+.8*pu*(n.g)),pl); c+=vec3(1.6,.55,.06)*trait(abs(e+(n.r-.5)*.5-.38),.018,fwidth(e)+.01); if(abs(vN.y)<.5) c*=1.15; o=vec4(tone(fogit(c,rel)),1.); return; }
+  if(vK>250.&&texture(uTex,vUv).a<.99){ gLum=vLum; // glace : papier calque
     vec4 t=texture(uTex,vUv); vec4 m=texture(uMat,vUv); vec3 N=normalize(vN+vec3(m.x-.5,0.,m.y-.5)*.8*abs(vN.y)); float fr=pow(1.-max(dot(-V,N),0.),4.); vec3 R=reflect(V,N); R.y=abs(R.y); vec3 c=mix(shade(t.rgb,N,vL.x,vL.y,vL.z,shadowAt(vW,vN),0.),skyCol(R)*vL.x,.10+.4*fr); o=vec4(tone(fogit(c,rel)),mix(.82,.97,fr)); return; }
   float dist=length(rel), dep=vL.w*8.; bool top=vN.y>.5, under=V.y>0.&&top; vec3 N=vN; if(top){ N=normalize(cross(dx,dy)); if(N.y<0.) N=-N; N=normalize(N*vec3(1.8,1.,1.8)); }
-  float sh=shadowAt(vW,vec3(0.,1.,0.))*cloudSh(vW), bl=max(vL.y,torchAt(vW,vec3(0.,1.,0.))), ar=0.; vec3 alb=top?merCol(vP.xz,dep,px,dist,ar):uWater*vec3(.8,.9,.95);
+  float sh=shadowAt(vW,vec3(0.,1.,0.))*cloudSh(vW), tq=torchAt(vW,vec3(0.,1.,0.)), bl=max(vL.y,tq), ar=0.; gLum=mix(vLum,gLum,tq*tq/(tq*tq+vL.y*vL.y+.0004)); vec3 alb=top?merCol(vP.xz,dep,px,dist,ar):uWater*vec3(.8,.9,.95);
   float grain=texture(uNoise,vP.xz*.9).a-.5; alb*=1.+grain*.12*(1.-smoothstep(.02,.12,px)); float al=mix(.72,.965,smoothstep(.4,3.4,dep)); al=max(al,ar*.95);
   // écume : un liseré de papier déchiré le long des rives
   if(top){ float n=texture(uNoise,vP.xz/5.1+uTime*.006).g*.6+texture(uNoise,vP.xz/1.7).a*.4, s=vShore*1.15+(n-.5)*.55+.07*sin(uTime*.8+vP.x*.35+vP.z*.3), aw=fwidth(s)+.01, f=smoothstep(.80-aw,.80+aw,s), g=smoothstep(.52-aw,.52+aw,s)*(1.-smoothstep(.62-aw,.62+aw,s)); float om=smoothstep(.62,.80,s)*(1.-f); alb*=1.-.30*om; alb=mix(alb,vec3(.95,.95,.92),max(f,g*.55)); al=max(al,max(f,g*.7)*.98); }
@@ -188,12 +192,12 @@ void main(){
 `;
 
 export const ENT_F = /* glsl */`
-precision highp float; precision highp sampler2DShadow; in vec3 vC, vW, vO, vNo; in float vA; in vec3 vNn; in vec4 vB; out vec4 o; ${COMMON} ${SHADOWF} uniform vec2 uL; uniform vec3 uTint; uniform vec4 uFlash; uniform float uAlpha, uFogOn;
+precision highp float; precision highp sampler2DShadow; in vec3 vC, vW, vO, vNo; in float vA; in vec3 vNn; in vec4 vB; out vec4 o; ${COMMON} ${SHADOWF} uniform vec2 uL; uniform vec3 uTint, uLum; uniform vec4 uFlash; uniform float uAlpha, uFogOn;
 void main(){ vec3 N=normalize(vNn); if(!gl_FrontFacing) N=-N; vec3 alb=vC; if(vA<.75) alb*=uTint*1.25; float mx=max(alb.r,max(alb.g,alb.b)), mn=min(alb.r,min(alb.g,alb.b)); float em=smoothstep(.72,.95,mx)*smoothstep(.75,.97,(mx-mn)/max(mx,.001))*uFlash.w;
   vec2 pu=vNo.x>vNo.y&&vNo.x>vNo.z?vO.zy:vNo.y>vNo.z?vO.xz:vO.xy; float pap=texture(uNoise,pu*1.6).a-.5, pap2=texture(uNoise,pu*.45).r-.5; alb*=1.+(pap*.30+pap2*.14)*(1.-em);
   // pliures : distance (en mètres) à l'arête la plus proche ; le papier blanchit là où il a été plié
   if(vB.w>.5){ float d=max(min(vB.x,min(vB.y,vB.z)),0.), px=max(length(dFdx(vO)),length(dFdy(vO))), k=trait(d,.0075,px)*(1.-smoothstep(.012,.05,px)); alb*=1.-.10*exp(-d*60.)*(1.-em); alb=mix(alb,ame(alb),k*.50*(1.-em)); alb*=1.+(h11(vB.w*.137)-.5)*.10; }
-  vec3 Ve=normalize(uCam-vW); vec3 c=shade(alb,N,uL.x,max(uL.y,uFogOn>.5?torchAt(vW,N):0.),1.,shadowAt(vW,N),em*1.5); float bk=max(dot(-Ve,uSunDir),0.); c+=alb*uSunCol*uL.x*uL.x*(.05+.35*bk*bk*bk); float rim=pow(1.-max(dot(N,Ve),0.),3.); c+=uAmb*rim*uL.x*uL.x*.20*(.4+alb); c=mix(c,uFlash.rgb*2.,step(.01,uFlash.r+uFlash.g+uFlash.b)*.55); if(uFogOn>.5) c=fogit(c,vW-uCam); o=vec4(tone(c),uAlpha); }
+  gLum=uLum; vec3 Ve=normalize(uCam-vW); vec3 c=shade(alb,N,uL.x,max(uL.y,uFogOn>.5?torchAt(vW,N):0.),1.,shadowAt(vW,N),em*1.5); float bk=max(dot(-Ve,uSunDir),0.); c+=alb*uSunCol*uL.x*uL.x*(.05+.35*bk*bk*bk); float rim=pow(1.-max(dot(N,Ve),0.),3.); c+=uAmb*rim*uL.x*uL.x*.20*(.4+alb); c=mix(c,uFlash.rgb*2.,step(.01,uFlash.r+uFlash.g+uFlash.b)*.55); if(uFogOn>.5) c=fogit(c,vW-uCam); o=vec4(tone(c),uAlpha); }
 `;
 
 export const FAR_V = /* glsl */`

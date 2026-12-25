@@ -7,9 +7,10 @@ from PIL import Image
 import matieres
 import origami  # la charte papier repeint par-dessus
 import theatre
+import sousol    # « Sous la Feuille » : gros grains peints, et les régions du dessous
 from papier import S, Tex, hexa
 ICI = os.path.dirname(os.path.abspath(__file__)); JEU = os.path.normpath(os.path.join(ICI, '..', '..')); C = 16
-def noms(): return json.loads(subprocess.check_output(['node', '-e', "const fs=require('fs'),vm=require('vm');for(const f of['data','build','core'])vm.runInThisContext(fs.readFileSync(process.argv[1]+'/js/'+f+'.js','utf8'));console.log(JSON.stringify(TP.texList))", JEU]))
+def noms(): return json.loads(subprocess.check_output(['node', '-e', "const fs=require('fs'),vm=require('vm');for(const f of['data','build','core','sous-sol'])vm.runInThisContext(fs.readFileSync(process.argv[1]+'/js/'+f+'.js','utf8'));console.log(JSON.stringify(TP.texList))", JEU]))
 MOY = json.load(open(os.path.join(ICI, 'moyennes.json')))
 CLAIR = set('tallgrass flower_red flower_blue flower_white mushroom reed bamboo berrybush berrybush0 wheat0 wheat1 wheat2 env_plant sk_flower coral_red coral_yellow seagrass ladder glass flame wordgrass quill banner cutgrass cutflower star_hang rope'.split())
 def un(n): t = Tex(n, clear=n in CLAIR); matieres.P[n](t); return n, t.finish(MOY.get(n))

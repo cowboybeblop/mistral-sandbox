@@ -12,9 +12,11 @@ Identité : papier washi, origami à facettes, encre, cartonnage, sceaux vermill
 - `js/data.js` : tables (blocs, objets, recettes, créatures, biomes), script classique -> `TP` global. **Référence des identifiants.**
 - `js/core.js`, `js/worker.js` : génération et lumière (worker).
 - `js/maille.js` : maillage des tronçons (`TP.mesh`), script classique partagé par la page et le worker.
+- `js/sous-sol.js` : génération de tout ce qui est sous le sol de `over` (`TP.under`), script classique partagé avec le worker.
+- `js/dessous.js` : le sous-sol côté joueur (`g.dessous`) : ambiance, dangers, charges, diapason, page du carnet.
 - `js/papier.js` : tous les shaders (terrain, mer, créatures, relief lointain, ciel, nuages).
 - `js/plis.js` : arêtes pliées des modèles, calculées au chargement (`aBar`).
-- `outils/textures/` : matières peintes en Python ; `origami.py` repeint par-dessus `matieres.py`. `python3 construire.py` écrit `textures/`.
+- `outils/textures/` : matières peintes en Python ; `origami.py` repeint par-dessus `matieres.py`. `sousol.py` peint les matières à gros grain (32 × 32) et tout le sous-sol. `python3 construire.py` écrit `textures/`.
 - `js/story.js` : histoire, PNJ, quêtes (module ES).
 - `js/audio.js` : sons synthétisés (module ES).
 - `models/*.glb` : modèles faits dans Blender (`outils/blender/*.py`).
@@ -23,6 +25,7 @@ Identité : papier washi, origami à facettes, encre, cartonnage, sceaux vermill
 ## Lieux (clé -> nom)
 Monde principal `over` :
 `start_shrine` Sanctuaire du Premier Pli (à ~50 m du départ, coffre avec l'Aiguille de pli et des piquets, au bord d'une entaille) · `origa` Origa, ville-village fortifiée des plaines (à ~200 m) · `watch_tower` Tour du Guetteur · `velin` Port-Vélin, ville portuaire sur pilotis avec phare · `drowned` Temple englouti (sous la mer, près de Port-Vélin) · `kirigami` Kirigami, grande cité d'or cachée dans un **pli ancien** (invisible tant que ce pli n'est pas ouvert avec l'Aiguille royale) · `arch_draft` Arche du Brouillon (dans Kirigami) · `arch_reverse` Arche de l'Envers (au sommet d'une montagne) · `midnight_grove` Clairière de Minuit · `giant_mine` Mine du Géant · `koi_pond` Étang de la Carpe dorée · 10 `crane_0`…`crane_9` grues cachées.
+Sous la Feuille : `mine_camp` le camp du fond (Gaspard ; chevalement en surface, échelle, relais), `wax_heart` le puits noir (arène du Cœur de Cire, sol à y = 8).
 Monde `draft` (le Brouillon : page blanche esquissée au crayon, gravité faible, failles gommées) : `draft_landing`, `draft_workshop` L'Atelier.
 Monde `reverse` (l'Envers : dos de la Feuille, îles flottantes, encre lumineuse) : `rev_landing`, `rev_camp` Camp des Oubliés, `rev_heart` le Cœur froissé (arène finale).
 
@@ -49,7 +52,21 @@ Monde `theatre` (le Théâtre d'Ombres) : `th_landing` les Coulisses (la Souffle
 - **Pêche** : table `TP.fish`, prises dans `save.fish` ({n, max}). États : `fly`, `wait`, `bite`, `fight`.
 - **Album** : IndexedDB `terres-pliees-album`, 60 photos au plus, sur l'appareil seulement. L'enregistrement d'un fichier passe par la capacité `downloads` de l'artifact ; sans elle, le bouton n'apparaît pas.
 - Événements de quête ajoutés : `fish`, `photo` (lieu ou nuit), `especes`, `scene`, `seal`, `altar`.
-- La génération de `over` n'a pas bougé : c'est ce qui garde les anciens mondes intacts. Les nouvelles recettes vont à la fin de la liste.
+- La surface de `over` n'a pas bougé : c'est ce qui garde les anciens mondes intacts (pour le dessous, voir « Sous la Feuille »). Les nouvelles recettes vont à la fin de la liste.
+
+## Mise à jour « Sous la Feuille »
+
+- **Étages** : racines (y > 40), grandes salles (y 14 à 40), forges de cire (y < 17, lacs de `melt` à y = 6). La région des salles vient d'une cellule de 112 blocs (`gen.uCell`), tirée selon le biome du dessus. `gen.underAt(x, y, z)` prend des coordonnées **feuille**.
+- **Anciennes parties** : `gen.old` contient les tronçons où le joueur a creusé ou bâti (et leurs voisins) ; ils gardent l'ancien sous-sol. La liste est faite une fois, puis rangée dans `save.vieux`. Les deux lieux nouveaux évitent ces tronçons.
+- **Lumière colorée** : `TP.LC` donne la couleur de chaque bloc lumineux. Le maillage écrit `aLum` par sommet (128 = 1) et une grille de 5 × 5 nœuds par étage de quatre blocs, lue par `world.tint(x, y, z, v)` pour les créatures. Sans source colorée proche, la teinte chaude d'avant s'applique.
+- **Minerais en relief** : `PEP` dans `maille.js`. La roche autour des pépites est celle du bloc voisin.
+- **Tri des faces** : chaque maillage range l'enterré d'abord, l'éclairé par le ciel ensuite. `engine.render` dessine l'un, l'autre ou les deux (`caveView`, `caveR`).
+- **Ambiance** : `dessous.ciel` règle brume, lumière propre et poussières ; `uSous` vaut 1 sous terre. Sons par région : `SOUS` et `MOODS.sous_*` dans `audio.js`.
+- **Charges** : position en coordonnées feuille, refusées dans `cityZone`. `explose` épargne ce qui a `hard < 0` ou `use`.
+- **Liquides** : `world.liquidAt` rend 1 eau, 2 encre, 3 cire. Cire et eau qui se touchent donnent de la pierre ou de la croûte.
+- `save.under` : `reg` (région → jour), `ore` (minerai → nombre), `blast`. Étapes de quête ajoutées : `region` {n ou region}, `pot`, `ping`, `blast`.
+- Blocs 207 à 244. Libres : 245 à 255.
+- Style : couleurs franches, matières peintes à gros grain, ombres qui changent de teinte, lumières fortes. Les règles du papier ci-dessous restent valables ; seule la règle « pas de grain » s'assouplit pour les matières naturelles.
 
 ## Refonte papier (direction artistique)
 
@@ -92,7 +109,7 @@ export class Sound {
   setVolumes({master, sfx, amb, music});     // 0..1
   listener(x,y,z, yaw);          // position de la caméra, à chaque image
   sfx(name, {x,y,z, vol=1, pitch=1});  // position facultative ; atténuation + panoramique
-  ambience({biome, night, cave, underwater, rain, height, dim, city}); // appelée ~4 fois/s, transitions douces
+  ambience({biome, night, cave, underwater, rain, height, dim, city, region}); // appelée ~4 fois/s, transitions douces
   mood(name);                    // fond très discret : 'title','day','night','city','boss','draft','reverse','none'
   suspend(); resume();
 }
