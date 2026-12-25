@@ -16,6 +16,8 @@ pa.add_argument("--sortie", required=True); pa.add_argument("--iters", type=int,
 pa.add_argument("--lr", type=float, default=1.5e-4); pa.add_argument("--epoques", type=int, default=2); pa.add_argument("--lot", type=int, default=8192)
 pa.add_argument("--entropie", type=float, default=0.003); pa.add_argument("--chauffe", type=int, default=3); pa.add_argument("--mesure", type=int, default=10)
 pa.add_argument("--graine", type=int, default=1); pa.add_argument("--reprise", action="store_true"); pa.add_argument("--lam", type=float, default=0.95)
+pa.add_argument("--estimateur", help="etat.npz d'une manche precedente dont on reprend l'estimateur de score")
+pa.add_argument("--fin", type=float, default=1.0, help="part de la vitesse d'apprentissage a la derniere etape")
 A = pa.parse_args(); os.makedirs(A.sortie, exist_ok=True)
 ECHELLE = 40.0
 
@@ -68,6 +70,8 @@ def par_lots(f, x, n=16384):
 ref_p = lire(A.ref); ref = plat(ref_p); rng = np.random.default_rng(A.graine); t = 0; it0 = 0
 p = {k: jnp.array(v) for k, v in lire(A.depart).items()}; q = {k: jnp.array(v) for k, v in crit_init(rng).items()}
 pq = (p, q); m = jax.tree.map(jnp.zeros_like, pq); v = jax.tree.map(jnp.zeros_like, pq)
+if A.estimateur:
+    d = np.load(A.estimateur); f, arb = jax.tree.flatten((pq, m, v)); pq = (p, jax.tree.unflatten(arb, [jnp.array(d[f"a{i}"]) for i in range(len(f))])[0][1])
 etat = os.path.join(A.sortie, "etat.npz")
 if A.reprise and os.path.exists(etat):
     d = np.load(etat); f, arb = jax.tree.flatten((pq, m, v)); pq, m, v = jax.tree.unflatten(arb, [jnp.array(d[f"a{i}"]) for i in range(len(f))]); t, it0 = int(d["t"]), int(d["it"])
@@ -92,7 +96,7 @@ for it in range(it0, it0 + A.iters):
     for i in range(len(V) - 1, -1, -1): acc = delta[i] + (0.0 if fin[i] else A.lam * acc); adv[i] = acc
     ret = adv + V; ad = adv * camp; ad = (ad - ad.mean()) / (ad.std() + 1e-8); expl = 1 - np.var(R[g] - V) / np.var(R[g])
     BE = par_lots(partial(bids, {k: jnp.array(z) for k, z in ref_p.items()}), XE); S = []; stop = False
-    chauffe = it < A.chauffe; lr = A.lr * min(1, (it - A.chauffe + 1) / 5) if not chauffe else 0.0
+    chauffe = it < A.chauffe; lr = A.lr * min(1, (it - A.chauffe + 1) / 5) * (1 - (1 - A.fin) * (it - it0) / A.iters) if not chauffe else 0.0
     for e in range(A.epoques):
         o = rng.permutation(len(a))
         for i in range(0, len(o) - A.lot + 1, A.lot):
