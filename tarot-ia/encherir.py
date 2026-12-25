@@ -15,6 +15,7 @@ pa.add_argument("--depart", required=True); pa.add_argument("--ref", default="po
 pa.add_argument("--donnes", type=int, default=40000); pa.add_argument("--valid", type=int, default=8000); pa.add_argument("--iters", type=int, default=40)
 pa.add_argument("--par_iter", type=int, default=4096); pa.add_argument("--K", type=int, default=8); pa.add_argument("--lot", type=int, default=4096)
 pa.add_argument("--lr", type=float, default=1e-4); pa.add_argument("--entropie", type=float, default=0.01); pa.add_argument("--mesure", type=int, default=5)
+pa.add_argument("--temp", type=float, default=3.0)  # hasard des encheres pendant l'apprentissage ; en jeu, le reseau prend son meilleur choix
 A = pa.parse_args(); os.makedirs(A.sortie, exist_ok=True)
 GT, GV = 5_000_011, 6_000_011  # graines des donnes d'apprentissage et de validation
 
@@ -32,7 +33,7 @@ XJ = generer(w0, w0, 2000, 7_000_011)[0]; rng = np.random.default_rng(0)
 
 
 def perte(p, x, a, pl, lp0, adv, xj, lj):
-    _, g = reseau(p, deb(x)[:, :1705]); c = jnp.arange(5)[None]; l = jnp.where((c == 0) | (c > pl[:, None]), g[:, 22:27], -1e9); L = jax.nn.log_softmax(l)
+    _, g = reseau(p, deb(x)[:, :1705]); c = jnp.arange(5)[None]; l = jnp.where((c == 0) | (c > pl[:, None]), g[:, 22:27] / A.temp, -1e9); L = jax.nn.log_softmax(l)
     lp = jnp.take_along_axis(L, a[:, None], 1)[:, 0]; r = jnp.exp(lp - lp0); pol = -jnp.minimum(r * adv, jnp.clip(r, 0.85, 1.15) * adv).mean()
     ent = -(jnp.exp(L) * jnp.where(l > -1e8, L, 0)).sum(-1).mean(); m, g2 = logits_cartes(p, deb(xj)[:, :1705]); L0 = jax.nn.log_softmax(lj[:, :78])
     kl = (jnp.exp(L0) * jnp.where(lj[:, :78] > -1e8, L0 - jax.nn.log_softmax(m), 0)).sum(-1).mean()
@@ -63,7 +64,7 @@ print("depart", mesurer(w0), flush=True)
 for it in range(A.iters):
     t1 = time.time(); S = []
     for b in rng.choice(len(blocs), max(1, A.par_iter // BLOC), replace=False):
-        X, a, pl, lp, g, _ = encheres(plat(p), blocs[b], A.K, GT + int(b), it * 1000 + int(b)); G = g.reshape(BLOC, A.K, 4); ad = (G - G.mean(1, keepdims=True)).reshape(-1); ad = ad / (ad.std() + 1e-6)
+        X, a, pl, lp, g, _ = encheres(plat(p), blocs[b], A.K, GT + int(b), it * 1000 + int(b), A.temp); G = g.reshape(BLOC, A.K, 4); ad = (G - G.mean(1, keepdims=True)).reshape(-1); ad = ad / (ad.std() + 1e-6)
         o = rng.permutation(len(a))
         for i in range(0, len(o) - A.lot + 1, A.lot):
             j = o[i:i + A.lot]; xj = XJ[rng.integers(len(XJ), size=2048)]; t += 1
