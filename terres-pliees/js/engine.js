@@ -4,7 +4,7 @@ import { noiseData } from './textures.js';
 import { Post } from './post.js';
 const TP = globalThis.TP;
 
-const GRADE = `vec3 grade(vec3 c){ c*=1.06; c=c*(1.+c*.12)/(1.+c*.42); c=pow(clamp(c,0.,1.),vec3(1./2.2)); float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.09); c=mix(c,c*c*(3.-2.*c),.20); return clamp(c+vec3(.016,.003,-.014)*(l-.42),0.,1.); }`;
+const GRADE = `vec3 grade(vec3 c){ c*=1.13; c=c*(1.+c*.03)/(1.+c*(.36+c*.12)); c=pow(clamp(c,0.,1.),vec3(1./2.2)); float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.09); c=mix(c,c*c*(3.-2.*c),.20); return clamp(c+vec3(.016,.003,-.014)*(l-.42),0.,1.); }`;
 const COMMON = /* glsl */`
 uniform vec3 uSunDir, uSunCol, uAmb, uGnd, uHor, uZen, uGlow, uMin; uniform vec4 uFogP; uniform vec3 uCam; uniform float uTime, uTorch, uPost, uMist, uCloudS; uniform sampler2D uNoise;
 float torchAt(vec3 w, vec3 N){ if(uTorch<.01) return 0.; vec3 r=uCam-w; float d=length(r); return uTorch*1.3*max(0.,1.-d/14.)*(.62+.38*max(dot(N,r/max(d,.01)),0.)); }
@@ -50,7 +50,9 @@ uniform float uCrease, uWet, uDim; uniform vec3 uItemL; uniform vec4 uBand; unif
 float seamD(vec4 s, float c){ vec4 d=abs(s-c); return min(min(d.x,d.y),min(d.z,d.w)); }
 void main(){ vec4 t=texture(uTex,vUv); float cutE=0.; bool held=uItemL.z>.5;
   // la bande repliée disparaît de haut en bas, le long d'un fil d'or
+  #if defined(FOLDING) || defined(CUT)
   if(vSt>.5&&uFoldT>.78){ float lim=mix(118.,14.,smoothstep(.78,1.,uFoldT)); if(vP.y>lim) discard; cutE=smoothstep(2.2,0.,lim-vP.y); }
+  #endif
   float cov=1.;
   #ifdef CUT
   vec2 tq=vUv.xy*128., q1=dFdx(tq), q2=dFdy(tq); float lod=.5*log2(max(dot(q1,q1),dot(q2,q2))+1e-6), al=t.a*(1.+clamp(lod,0.,4.)*.3);
@@ -228,7 +230,7 @@ export class Engine {
     this.tex = U.uTex.value = arr(px, T.SRGBColorSpace); this.mat = U.uMat.value = arr(mat, T.NoColorSpace);
     const ns = new T.DataTexture(noiseData(TP.rng(77)), 128, 128, T.RGBAFormat, T.UnsignedByteType); ns.wrapS = ns.wrapT = T.RepeatWrapping; ns.magFilter = T.LinearFilter; ns.minFilter = T.LinearMipmapLinearFilter; ns.generateMipmaps = true; ns.needsUpdate = true; U.uNoise.value = ns;
     const mk = (v, f, o = {}) => new T.ShaderMaterial(Object.assign({ glslVersion: T.GLSL3, vertexShader: v, fragmentShader: f, uniforms: U }, o));
-    this.mSolid = mk(TERRAIN_V, TERRAIN_F); this.mCut = mk(TERRAIN_V, TERRAIN_F, { defines: { CUT: 1 } }); this.mWater = mk(WATER_V, WATER_F, { transparent: true, side: T.DoubleSide, depthWrite: true });
+    this.mSolid = mk(TERRAIN_V, TERRAIN_F); this.mSolidF = mk(TERRAIN_V, TERRAIN_F, { defines: { FOLDING: 1 } }); /* « discard » seulement pendant un pli : le tri de profondeur du téléphone reste actif */ this.mCut = mk(TERRAIN_V, TERRAIN_F, { defines: { CUT: 1 } }); this.mWater = mk(WATER_V, WATER_F, { transparent: true, side: T.DoubleSide, depthWrite: true });
     this.EU = Object.assign({}, U, { uL: { value: new T.Vector2(1, 0) }, uTint: { value: new T.Vector3(1, 1, 1) }, uFlash: { value: new T.Vector4(0, 0, 0, 1) }, uAlpha: { value: 1 }, uFogOn: { value: 1 } });
     this.mEnt = mk(ENT_V, ENT_F, { uniforms: this.EU, vertexColors: true, side: T.DoubleSide });
     this.mask = new T.DataTexture(new Uint8Array(4096), 64, 64, T.RedFormat, T.UnsignedByteType); this.mask.magFilter = this.mask.minFilter = T.NearestFilter; this.mask.unpackAlignment = 1; this.mask.needsUpdate = true; U.uMask.value = this.mask; this.mNew = new Uint8Array(4096); this.mFar = mk(FAR_V, FAR_F, { side: T.DoubleSide });
@@ -249,7 +251,7 @@ export class Engine {
   setFx(q) {
     const post = !!q.post && this.post.ok, key = [q.relief, post, q.ssr].join(); this.postOn = post; if (this.fxK === key) return; this.fxK = key; if (!post) this.post.free();
     const d = (m, o) => { const D = Object.assign({}, m === this.mCut ? { CUT: 1 } : {}); for (const k in o) if (o[k]) D[k] = o[k]; m.defines = D; m.needsUpdate = true; }; const a2c = this.aa || post; this.mCut.alphaToCoverage = a2c;
-    d(this.mSolid, { RELIEF: q.relief ? 1 : 0 }); d(this.mCut, { RELIEF: q.relief ? 1 : 0, A2C: a2c ? 1 : 0 }); d(this.mWater, { POST: post ? 1 : 0, SSR: post ? q.ssr || 0 : 0 });
+    d(this.mSolid, { RELIEF: q.relief ? 1 : 0 }); d(this.mSolidF, { RELIEF: q.relief ? 1 : 0, FOLDING: 1 }); { const s = new T.Scene(), g = new T.BufferGeometry(); for (const k of ['aPos', 'aDat', 'aLit', 'aCol']) g.setAttribute(k, new T.BufferAttribute(new Uint8Array(12), 4)); s.add(new T.Mesh(g, this.mSolidF)); this.r.compile(s, this.cam); } d(this.mCut, { RELIEF: q.relief ? 1 : 0, A2C: a2c ? 1 : 0 }); d(this.mWater, { POST: post ? 1 : 0, SSR: post ? q.ssr || 0 : 0 });
   }
   quadIndex(n) { const a = new Uint32Array(n * 6); for (let i = 0, v = 0; i < n * 6; i += 6, v += 4) { a[i] = v; a[i + 1] = v + 1; a[i + 2] = v + 2; a[i + 3] = v; a[i + 4] = v + 2; a[i + 5] = v + 3; } return new T.BufferAttribute(a, 1); }
   geo(m) {
@@ -328,7 +330,7 @@ export class Engine {
     for (const c of this.chunks.values()) { bx.min.set(c.x, 0, c.z); bx.max.set(c.x + 16, 128, c.z + 16); const dx = c.x + 8 - cam.position.x, dz = c.z + 8 - cam.position.z, d2 = dx * dx + dz * dz, on = folding || d2 < R2 && fr.intersectsBox(bx); if (on) vis++; if (d2 < R2 || folding && d2 < 4e5) mk[(c.z >> 4 & 63) << 6 | c.x >> 4 & 63] = 255; for (const k of ['solid', 'cut', 'wat']) if (c[k]) c[k].visible = on; if (on && c.solid) c.solid.geometry.setDrawRange(0, this.caveView || d2 < caveD * caveD ? c.solid.userData.all : c.solid.userData.lit); }
     { const m = this.mask.image.data; let df = false; for (let i = 0; i < 4096; i++) if (m[i] !== mk[i]) { m[i] = mk[i]; df = true; } if (df) this.mask.needsUpdate = true; }
     const P = this.postOn ? this.post : null; if (P) { U.uVP.value.copy(pm); P.begin(); } U.uPost.value = P ? 1 : 0;
-    r.clear(); r.render(this.scSolid, cam); r.render(this.scFar, cam); r.render(this.scEnt, cam); r.render(this.scCut, cam); if (P) P.snap(); r.render(this.scSky, cam); if (P) P.go(); r.render(this.scWater, cam); if (P && !o.hand) P.last(); r.render(this.scFx, cam);
+    r.clear(); this.scSolid.overrideMaterial = folding ? this.mSolidF : null; r.render(this.scSolid, cam); this.scSolid.overrideMaterial = null; r.render(this.scFar, cam); r.render(this.scEnt, cam); r.render(this.scCut, cam); if (P) P.snap(); r.render(this.scSky, cam); if (P) P.go(); r.render(this.scWater, cam); if (P && !o.hand) P.last(); r.render(this.scFx, cam);
     if (o.hand) { if (P) P.last(); r.clearDepth(); const sv = U.uShadowOn.value; U.uShadowOn.value = 0; this.EU.uFogOn.value = 0; const ft = U.uFoldT.value; U.uFoldT.value = 0; U.uCam.value.set(0, 0, 0); r.render(this.scHand, this.handCam); U.uFoldT.value = ft; U.uCam.value.copy(cam.position); this.EU.uFogOn.value = 1; U.uShadowOn.value = sv; }
     if (P) { P.finish(cam, U); U.uPost.value = 0; }
     this.stats = { calls: r.info.render.calls, tris: r.info.render.triangles, vis };
