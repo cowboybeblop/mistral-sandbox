@@ -1,6 +1,7 @@
 //! Pont vers la page web : la partie du joueur, le banc d'essai des bots, des échanges en JSON.
 
 use crate::bots;
+use crate::champion::Champion;
 use crate::cartes::*;
 use crate::fr2::Fr2;
 use crate::jeu::*;
@@ -21,6 +22,7 @@ struct Etat {
     suite: Option<crate::suite::Suite>,
     v4: Option<Reseau>,
     fr2: Option<Fr2>,
+    champion: Option<Champion>,
     /// Plis de la fin où l'élève remplace l'acteur : ceux sur lesquels il a été formé.
     plis_eleve: u8,
     /// Les parties du banc d'essai, chacune avec son hasard.
@@ -40,6 +42,7 @@ thread_local! {
         suite: None,
         v4: None,
         fr2: None,
+        champion: None,
         plis_eleve: 9,
         banc: Vec::new(),
         solveur: Solveur::new(18),
@@ -57,13 +60,17 @@ pub extern "C" fn reserver(n: usize) -> *mut u8 {
 
 /// Charge des poids déposés par `reserver` (et libère le tampon) :
 /// 0 acteur, 1 critique, 2 élève, 3 devin, 4 V4, 5 FR2, 6 annonces de notre IA,
-/// 7 oracle de la suite.
+/// 7 oracle de la suite, 8 Champion R3.
 #[no_mangle]
 pub unsafe extern "C" fn charger(p: *mut u8, n: usize, quoi: i32) {
     let v = Vec::from_raw_parts(p, n, n);
     if quoi == 5 {
         let r = Some(Fr2::lire(&v));
         return E.with_borrow_mut(|e| e.fr2 = r);
+    }
+    if quoi == 8 {
+        let r = Some(Champion::lire(&v));
+        return E.with_borrow_mut(|e| e.champion = r);
     }
     if quoi == 7 {
         let r = Some(crate::suite::Suite::lire(&v));
@@ -117,10 +124,7 @@ fn liste(o: &mut String, e: Ens) {
 }
 
 /// État complet en JSON ; c'est la page qui choisit ce qu'elle montre.
-#[no_mangle]
-pub extern "C" fn etat() -> u64 {
-    E.with_borrow_mut(|e| {
-        let g = &e.jeu;
+fn decrire(g: &Jeu) -> String {
         let mut o = String::with_capacity(2048);
         let _ = write!(
             o,
@@ -144,8 +148,14 @@ pub extern "C" fn etat() -> u64 {
             let _ = write!(o, ",\"{nom}\":");
             liste(&mut o, v);
         }
-        o.push('}');
-        e.texte = o;
+        let _ = write!(o, ",\"demi\":{},\"bouts_att\":{}}}", demi_points_ens(g.pile[1]) + g.echange, nb(g.pile[1] & BOUTS));
+        o
+}
+
+#[no_mangle]
+pub extern "C" fn etat() -> u64 {
+    E.with_borrow_mut(|e| {
+        e.texte = decrire(&e.jeu);
         rendre(e)
     })
 }
@@ -201,6 +211,8 @@ const NOUS: u32 = 0;
 const FR2: u32 = 1;
 const V4: u32 = 2;
 const PROF: u32 = 3;
+/// Après le bot à règles (4), pour garder les numéros des parties déjà mesurées.
+const CHAMPION: u32 = 5;
 /// Le Prof : alpha-bêta sur les 6 derniers plis, 20 répartitions.
 const PLIS_PROF: u8 = 6;
 
@@ -225,6 +237,37 @@ pub extern "C" fn banc_donner(k: usize, graine_h: u32, graine_b: u32, donneur: u
         }
         e.banc[k] = (g, rng);
         e.texte = o;
+        rendre(e)
+    })
+}
+
+/// Pose dans la partie `k` une donne choisie : 78 octets déposés par `reserver` (et libérés ici),
+/// la place de chaque carte, 0 à 3 pour les joueurs et 4 pour le chien. 0 si le compte n'y est pas.
+#[no_mangle]
+pub unsafe extern "C" fn banc_poser(k: usize, places: *mut u8, graine_h: u32, graine_b: u32, donneur: u32) -> u32 {
+    let v = Vec::from_raw_parts(places, 78, 78);
+    let mut m = [0u128; 5];
+    for (c, &p) in v.iter().enumerate() {
+        m[p.min(4) as usize] |= bit(c as u8);
+    }
+    if m[..4].iter().any(|&x| nb(x) != 18) {
+        return 0;
+    }
+    let x = (Jeu::depuis([m[0], m[1], m[2], m[3]], m[4], donneur as u8 % 4), Rng::new((graine_h as u64) << 32 | graine_b as u64));
+    E.with_borrow_mut(|e| {
+        while e.banc.len() <= k {
+            e.banc.push(x.clone());
+        }
+        e.banc[k] = x;
+    });
+    1
+}
+
+/// État de la partie `k` du banc, comme `etat`.
+#[no_mangle]
+pub extern "C" fn banc_etat(k: usize) -> u64 {
+    E.with_borrow_mut(|e| {
+        e.texte = decrire(&e.banc[k].0);
         rendre(e)
     })
 }
@@ -282,6 +325,7 @@ fn lignes(o: &mut String, l: &[Avis]) {
 /// en résulte. `avis` : une ligne par choix, du préféré au moins bon, dont le sens dépend de
 /// `par` (la façon de décider) :
 /// - `instinct` : [action, vide, probabilité] ;
+/// - `champion` : [action, vide, probabilité moyenne sur les répartitions imaginées] ;
 /// - `annonce` : [enchère, points attendus par rapport à passer, probabilité] ;
 /// - `simulation`, `alphabeta` : [action, points attendus, probabilité d'instinct, marge] ;
 /// - `fr2` : [action, note totale, note du réseau, complément] ;
@@ -302,12 +346,17 @@ pub extern "C" fn banc_jouer(k: usize, bot: u32, plis: u32, mondes: u32) -> u64 
         o.push_str("\"avis\":[");
         if nb(leg) == 1 {
             (par, action) = ("seul", plus_basse(leg));
-        } else if bot == NOUS || bot == PROF || bot == V4 {
+        } else if bot == CHAMPION && g.phase == Phase::Jeu {
+            let l = instinct(&e.champion.as_ref().unwrap().politique(&g, mondes as usize, &mut rng), &g);
+            lignes(&mut o, &l);
+            (par, action) = ("champion", l[0].action);
+        } else if bot == NOUS || bot == PROF || bot == V4 || bot == CHAMPION {
+            // Le Champion ne sait que jouer : il emprunte au Prof enchères, écart et poignée.
             let jeu = g.phase == Phase::Jeu;
             let calcul = match bot {
                 NOUS if jeu && reste as u32 <= plis => simuler(&tete, &g, mondes as usize, 1.0, 0.5, &mut rng),
                 PROF if jeu && reste <= PLIS_PROF => finale(acteur, &mut e.solveur, &g, 20, 1_000_000, &mut rng),
-                NOUS | PROF if g.phase == Phase::Encheres => {
+                NOUS | PROF | CHAMPION if g.phase == Phase::Encheres => {
                     let p = if bot == NOUS { tete.politique(&g) } else { acteur.politique(&g) };
                     Some(encherir(&p, &g))
                 }

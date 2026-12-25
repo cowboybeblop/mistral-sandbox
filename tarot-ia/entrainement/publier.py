@@ -1,6 +1,6 @@
 """Fabrique `page/tarot.html`, un fichier unique et autonome.
 
-    python publier.py modeles/final.pt modeles/eleve.pt modeles/devin.pt modeles/v4.pt modeles/fr2.bin modeles/annonces.pt
+    python publier.py modeles/final.pt modeles/eleve.pt modeles/devin.pt modeles/v4.pt modeles/fr2.bin modeles/annonces.pt modeles/champion.bin
 """
 import base64
 import json
@@ -33,6 +33,7 @@ d = dict(
     v4=b(octets(v4["cfg_acteur"], v4["acteur"], V4)),
     annonces=b(octets(annonces["cfg_acteur"], annonces["acteur"], ACTEUR)),
     fr2=b(pathlib.Path(sys.argv[5]).read_bytes()),
+    champion=b(pathlib.Path(sys.argv[7]).read_bytes()),
 )
 reference = RACINE / "page" / "reference.json"
 if reference.exists():
@@ -48,7 +49,8 @@ def integrer(balise, contenu):
 
 lire = lambda n: (RACINE / "page" / n).read_text()
 integrer('<link rel="stylesheet" href="banc.css">', "<style>\n" + lire("banc.css") + "</style>")
-integrer('<script src="banc.js"></script>', "<script>\n" + lire("banc.js") + "</script>")
+for n in ("banc.js", "atelier.js"):
+    integrer(f'<script src="{n}"></script>', "<script>\n" + lire(n) + "</script>")
 poids = "self.POIDS=" + json.dumps(d, separators=(",", ":"))
 (RACINE / "page" / "poids.js").write_text(poids + "\n")
 f = RACINE / "page" / "tarot.html"

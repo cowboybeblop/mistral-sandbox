@@ -532,3 +532,29 @@ pub unsafe extern "C" fn t_fr2(t: *const Tables, idx: *const i64, n: usize, bot:
         }
     });
 }
+
+/// Charge le Champion R3 (voir `exporter_champion.py`) ; il reste en mémoire jusqu'à la fin.
+#[no_mangle]
+pub unsafe extern "C" fn t_champion_lire(o: *const u8, n: usize) -> *mut crate::champion::Champion {
+    Box::into_raw(Box::new(crate::champion::Champion::lire(std::slice::from_raw_parts(o, n))))
+}
+
+/// Avis du Champion R3 en phase de jeu : 78 probabilités par partie, en moyenne sur `mondes`
+/// répartitions imaginées, ou cartes ouvertes si `mondes` vaut 0. `entrees`, s'il n'est pas nul,
+/// reçoit ses 1 085 entrées cartes ouvertes.
+#[no_mangle]
+pub unsafe extern "C" fn t_champion(t: *mut Tables, idx: *const i64, n: usize, bot: *const crate::champion::Champion, mondes: usize, o: *mut f32, entrees: *mut f32) {
+    let t = &mut *t;
+    let idx = std::slice::from_raw_parts(idx, n);
+    let mut rngs: Vec<Rng> = idx.iter().map(|&i| Rng::new(t.rng[i as usize].suivant())).collect();
+    let (jeux, bot, o, e, r) = (&t.jeux, &*bot, P(o), P(entrees), P(rngs.as_mut_ptr()));
+    par(n, 4, |k| {
+        let (o, e, r) = (&o, &e, &r);
+        let g = &jeux[idx[k] as usize];
+        let p = if mondes == 0 { bot.ouvert(g) } else { bot.politique(g, mondes, &mut r.t(k, 1)[0]) };
+        o.t(k, 78).copy_from_slice(&p[..78]);
+        if !e.0.is_null() {
+            crate::champion::entrees(g, e.t(k, crate::champion::D_ENTREE));
+        }
+    });
+}

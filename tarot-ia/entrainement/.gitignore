@@ -7,4 +7,5 @@ modeles/*
 !modeles/fr2.bin
 !modeles/eleve18.pt
 !modeles/annonces.pt
+!modeles/champion.bin
 __pycache__/

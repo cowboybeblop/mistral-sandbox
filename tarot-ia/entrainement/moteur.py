@@ -56,6 +56,10 @@ if hasattr(_l, "t_suite"):
     _l.t_suivre.argtypes = [_p, _p, C.c_uint8, _p]
     _l.t_imaginer.argtypes, _l.t_imaginer.restype = [_p, _p, C.c_size_t, _p, C.c_size_t], _p
 
+if hasattr(_l, "t_champion"):
+    _l.t_champion_lire.argtypes, _l.t_champion_lire.restype = [C.c_char_p, C.c_size_t], _p
+    _l.t_champion.argtypes = [_p, _p, C.c_size_t, _p, C.c_size_t, _p, _p]
+
 _d = np.zeros(8, np.int64)
 _l.t_dims(_d.ctypes.data)
 D_COULEUR, D_ATOUT, D_GENERAL, D_VUE, D_SEC_COULEUR, D_SEC_ATOUT, D_SECRET, N_ACTIONS = map(int, _d)
@@ -200,10 +204,23 @@ class Tables:
         _l.t_parties(self.ptr, o.ctypes.data)
         return o
 
+    def champion(self, idx, bot, mondes=30, entrees=False):
+        """(n, 78) avis du Champion R3 ; `mondes=0` : cartes ouvertes."""
+        idx = np.ascontiguousarray(idx, np.int64)
+        o = np.empty((len(idx), 78), np.float32)
+        e = np.empty((len(idx), 1085), np.float32) if entrees else None
+        _l.t_champion(self.ptr, idx.ctypes.data, len(idx), bot, mondes, o.ctypes.data, e.ctypes.data if entrees else None)
+        return (o, e) if entrees else o
+
     def imaginer(self, idx, suite, m):
         """`m` mondes par partie, d'après l'oracle de la suite."""
         idx = np.ascontiguousarray(idx, np.int64)
         return Tables(_ptr=_l.t_imaginer(self.ptr, idx.ctypes.data, len(idx), suite, m), _n=len(idx) * m)
+
+
+def champion(o):
+    """Charge le Champion R3 exporté (octets)."""
+    return _l.t_champion_lire(o, len(o))
 
 
 # Oracle de la suite (`suite.rs`).

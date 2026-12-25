@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tarot contre l'IA</title>
-<meta name="claude:search" content="Jeu de tarot français à quatre joueurs, contre trois bots différents : une IA qui a appris seule en jouant contre elle-même, un bot Monte-Carlo et un bot à règles. On enchérit, on fait son écart et on joue ses cartes sur une table rouge sombre. Un bouton montre ce que l'IA ferait, et un bilan signale les coups les plus coûteux. Un banc d'essai fait jouer cinq bots à 100 tables et montre leurs mains et leurs réflexions. French tarot card game against a neural network.">
+<meta name="claude:search" content="Jeu de tarot français à quatre joueurs, contre trois bots différents : une IA qui a appris seule en jouant contre elle-même, un bot Monte-Carlo et un bot à règles. On enchérit, on fait son écart et on joue ses cartes sur une table rouge sombre. Un bouton montre ce que l'IA ferait, et un bilan signale les coups les plus coûteux. Un banc d'essai fait jouer six bots à 100 tables et montre leurs mains et leurs réflexions. French tarot card game against a neural network.">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Alegreya+Sans:wght@400;500;700&display=swap');
 :root{color-scheme:dark;--feutre:#6d1a26;--fonce:#4b0f19;--ivoire:#fbf4e2;--encre:#1f1a2b;--rouge:#c02232;--bleu:#1d3f8a;--or:#f2c14e;--l:clamp(46px,5.6vw,68px)}
@@ -68,7 +68,7 @@ p{margin:0 0 8px;max-width:68ch}
 </style><link rel="stylesheet" href="banc.css"></head><body>
 <div id="charge"><h1>Tarot contre l'IA</h1><p id="charge-t">Installation des trois adversaires…</p></div>
 <header><h1>Tarot contre l'IA</h1>
-<nav aria-label="Vues"><button data-vue="jeu" aria-pressed="true">Jouer</button><button data-vue="banc" aria-pressed="false">Banc d'essai</button></nav>
+<nav aria-label="Vues"><button data-vue="jeu" aria-pressed="true">Jouer</button><button data-vue="atelier" aria-pressed="false">Choisir les mains</button><button data-vue="banc" aria-pressed="false">Banc d'essai</button></nav>
 <label class="jeu-seul">Notre IA réfléchit sur <select id="niveau"><option value="9">les 9 derniers plis</option><option value="12" selected>les 12 derniers plis</option><option value="18">toute la donne (lent)</option></select></label>
 <button id="conseil" class="vide jeu-seul">Que ferait l'IA ?</button><button id="nouvelle" class="vide jeu-seul">Nouvelle donne</button></header>
 <main class="jeu-seul"><div id="table"><div class="siege" id="s2"></div><div class="siege" id="s3"></div><div id="pli" aria-live="polite"></div><div class="siege" id="s1"></div><div class="siege" id="s0"></div></div>
@@ -78,10 +78,10 @@ p{margin:0 0 8px;max-width:68ch}
 <div id="banc" data-volet="tables" hidden>
 <div class="volets" role="group" aria-label="Partie de la page"><button data-volet="partie" aria-pressed="false">Partie</button><button data-volet="tables" aria-pressed="true">Tables</button><button data-volet="rang" aria-pressed="false">Classement</button></div>
 <div class="commandes" data-dans="tables"><button id="b-lancer" class="fort">Lancer 100 parties</button><button id="b-pause" class="vide" disabled>Pause</button>
-<label>À table <select id="b-repos"><option value="-1">4 bots sur 5, à tour de rôle</option></select></label>
+<div class="a-table"><span>À table</span><div id="b-joueurs" role="group" aria-label="Bots à table"></div><p id="b-combien" class="doux" role="status"></p></div>
 <label>Notre IA <select id="b-plis"><option value="0">joue d'instinct (rapide)</option><option value="9">réfléchit sur 9 plis</option><option value="12" selected>réfléchit sur 12 plis</option><option value="18">réfléchit toute la donne (lent)</option></select></label>
 <label>Table suivie <select id="b-rythme"><option value="0">à pleine vitesse</option><option value="1000" selected>un coup par seconde</option><option value="3000">un coup toutes les 3 s</option></select></label>
-<label><input type="checkbox" id="b-suite"> Enchaîner les séries</label><p id="b-etat" class="doux" role="status">Toujours quatre joueurs par table. Tu peux choisir les quatre bots qui jouent.</p></div>
+<label><input type="checkbox" id="b-suite"> Enchaîner les séries</label><p id="b-etat" class="doux" role="status">Toujours quatre joueurs par table. Les quatre IA jouent d'office ; touche un nom pour changer.</p></div>
 <div class="deux"><section data-dans="rang"><div class="titre"><h2>Classement</h2></div><table id="b-rang"></table><p style="margin-top:10px"><button id="b-zero" class="vide">Remettre à zéro</button></p></section>
 <section data-dans="tables"><div class="titre"><h2>Les 100 tables</h2><p class="doux">Par groupe de quatre : la même donne, les bots tournent d'une place. Choisis une table pour la suivre.</p></div><div id="b-grille"></div><p class="doux" style="margin-top:8px">En cours : le numéro du pli, et la couleur du bot qui réfléchit. Finie : la couleur et le score du gagnant.</p></section></div>
 <section id="b-suivie" data-dans="partie"><div class="titre"><h2>La table suivie</h2><p id="b-ou" class="doux">Lance les parties pour voir une table, toutes mains ouvertes.</p></div>
@@ -91,8 +91,9 @@ p{margin:0 0 8px;max-width:68ch}
 <div class="deux"><section data-dans="partie"><div class="titre"><h2>Les plis de cette table</h2><p class="doux">Choisis un pli pour y revenir.</p></div><div class="defile"><table class="plis" id="b-plis-joues"></table></div></section>
 <section data-dans="rang"><div class="titre"><h2>Points par donne au fil des parties</h2></div><div class="legende" id="b-legende"></div><div class="cadre"><svg id="b-courbe" role="img" aria-label="Moyenne des points par donne de chaque bot, au fil des parties finies. Les valeurs actuelles sont dans le classement."></svg><div id="b-bulle" hidden></div></div></section></div>
 <section id="b-ref" data-dans="rang" hidden></section>
-<section data-dans="rang"><div class="titre"><h2>Les cinq bots</h2></div><div class="fiches" id="b-fiches"></div></section>
+<section data-dans="rang"><div class="titre"><h2>Les six bots</h2></div><div class="fiches" id="b-fiches"></div></section>
 </div>
+<div id="atelier" hidden></div>
 <script src="poids.js"></script>
 <script>{
 const $=i=>document.getElementById(i),CONTRATS=['Passe','Petite','Garde','Garde sans','Garde contre'];
@@ -111,10 +112,11 @@ const dessin=(c,k='',t='div',x='')=>{const d=carte(c);return`<${t} class="carte 
 const moteur=()=>{let e;const lire=r=>{r=BigInt.asUintN(64,r);const p=Number(r>>32n),n=Number(r&0xffffffffn);return JSON.parse(new TextDecoder().decode(new Uint8Array(e.memory.buffer,p,n)))};
  const oct=b=>typeof b==='string'?Uint8Array.from(atob(b),c=>c.charCodeAt(0)):b;
  return{async init(w,...r){e=(await WebAssembly.instantiate(oct(w),{})).instance.exports;r.forEach((x,k)=>{if(!x)return;const o=oct(x),p=e.reserver(o.length);new Uint8Array(e.memory.buffer).set(o,p);e.charger(p,o.length,k)})},
-  reglerEleve:n=>e.regler_eleve(n),bancDonner:(k,h,b,d)=>lire(e.banc_donner(k,h,b,d)),bancJouer:(k,b,p,m)=>lire(e.banc_jouer(k,b,p,m)),bancAgir:(k,a)=>e.banc_agir(k,a),bancCopier:(a,b)=>e.banc_copier(a,b),
+  reglerEleve:n=>e.regler_eleve(n),bancDonner:(k,h,b,d)=>lire(e.banc_donner(k,h,b,d)),bancJouer:(k,b,p,m)=>lire(e.banc_jouer(k,b,p,m)),bancAgir:(k,a)=>e.banc_agir(k,a),bancCopier:(a,b)=>e.banc_copier(a,b),bancEtat:k=>lire(e.banc_etat(k)),
+  bancPoser:(k,l,h,b,d)=>{const p=e.reserver(78);new Uint8Array(e.memory.buffer).set(l,p);return e.banc_poser(k,p,h,b,d)},
   nouvelle:(h,b,d)=>e.nouvelle(h,b,d),agir:a=>e.agir(a),etat:()=>lire(e.etat()),avis:(l,n,m,r,p,s)=>lire(e.avis(l,n,m,r,p,s)),bot:(q,m)=>e.bot(q,m)}};
 let W_;
-self.TAROT={carte,nomAct,ordre:c=>ordre(c),moteur,octets:b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0))};
+self.TAROT={carte,nomAct,dessin,ordre:c=>ordre(c),moteur,appeler:(...x)=>W_(...x),octets:b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0))};
 async function demarrer(...poids){try{const W=new Worker(URL.createObjectURL(new Blob(['const ops=('+moteur+')();onmessage=async({data:[id,op,args]})=>{try{postMessage([id,await ops[op](...args)])}catch(x){postMessage([id,null,String(x)])}}'],{type:'text/javascript'})));
   let num=0;const att={};W.onmessage=({data:[id,r,x]})=>{x?att[id][1](Error(x)):att[id][0](r);delete att[id]};
   W_=(op,...args)=>new Promise((ok,non)=>{att[++num]=[ok,non];W.postMessage([num,op,args])});
@@ -188,7 +190,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(S.phase===1){const p=partie,l=[];b.disabled=true;const g=await W_('avis',0,0,0,1,0,0);b.disabled=false;if(p!==partie)return;montrerAvis(g);return}
   const p=partie,{s,l}=await analyse;if(p!==partie||s!==S)return;notes={};if(S.phase===3)l.forEach(x=>{if(x.gain!=null)notes[x.action]=pts(x.gain)});main();montrerAvis(l)}});
 let r;addEventListener('resize',()=>{clearTimeout(r);r=setTimeout(()=>S&&main(),120)});
-(async()=>{try{await demarrer(POIDS.moteur,POIDS.acteur,POIDS.critique,POIDS.eleve,POIDS.devin,null,null,POIDS.annonces);await W_('reglerEleve',POIDS.plis_eleve);marque();$('bots').innerHTML=BOTS.map(b=>`<p><b>${b.nom}.</b> ${b.note}</p>`).join('');await donne();$('charge').remove()}
+(async()=>{try{await demarrer(POIDS.moteur,POIDS.acteur,POIDS.critique,POIDS.eleve,POIDS.devin,POIDS.v4,POIDS.fr2,POIDS.annonces,null,POIDS.champion);await W_('reglerEleve',POIDS.plis_eleve);marque();$('bots').innerHTML=BOTS.map(b=>`<p><b>${b.nom}.</b> ${b.note}</p>`).join('');await donne();$('charge').remove()}
  catch(x){$('charge-t').textContent="L'IA n'a pas pu démarrer dans ce navigateur : "+x.message}})();
 }</script>
-<script src="banc.js"></script></body></html>
+<script src="banc.js"></script>
+<script src="atelier.js"></script></body></html>
