@@ -22,6 +22,18 @@ Monde principal `over` :
 Monde `draft` (le Brouillon : page blanche esquissée au crayon, gravité faible, failles gommées) : `draft_landing`, `draft_workshop` L'Atelier.
 Monde `reverse` (l'Envers : dos de la Feuille, îles flottantes, encre lumineuse) : `rev_landing`, `rev_camp` Camp des Oubliés, `rev_heart` le Cœur froissé (arène finale).
 
+Monde `library` (la Grande Bibliothèque, acte 6) : `lib_landing` le Seuil, `lib_hall` la Salle de lecture (Hulotte, Errata, Alinéa), `lib_atlas` l'Atlas, `lib_bindery` l'Atelier du Relieur (arène). On y entre par la porte-livre que le joueur pose lui-même avec `seal_library` (`game.openGate`, position dans `save.libGate`, coordonnées feuille).
+
+## Mise à jour « Les Bâtisseurs »
+
+- `js/compagnons.js` (`g.pals`, `save.pals`) : renard, tortue-coffre, cerf de selle, grande grue. Un compagnon se plie en objet et se déplie en créature ; `g.p.ride` contient la monture.
+- `js/bourg.js` (`g.bourg`, `save.bourg`) : bannière, maisons vérifiées par remplissage (`room`), habitants et métiers, commandes, rangs, attaques de nuit. Positions en coordonnées feuille.
+- `js/nuits.js` (`g.nuits`, `save.nuits`) : la nuit est tirée une fois par jour (`soir()`), `fete` tous les 7 jours, `encre` à partir du jour 5. Le module teinte le ciel (`ciel`), gère les lanternes, le vœu et l'éventail (`souffle`).
+- `js/suite.js` : personnages, quêtes, pages et textes ajoutés ; fusionnés par `story.js`, qui reste le seul point d'entrée.
+- Étapes de quête ajoutées : `pal` {item, made?}, `ride` {item}, `dig`, `haut`, `bourg`, `folk` n, `order` n, `lvl` n, `raid` n, `metier` {job}, `gate`, `wish`, `tempete`, `tuer` n. Celles qui se lisent dans l'état du monde passent par `game.stateDone`.
+- `game.lead()` : quand aucune quête n'est suivie, désigne le personnage qui lance la suite de l'histoire (boussole et encart).
+- Une vieille sauvegarde n'a aucune de ces clés : chaque module crée la sienne à la première lecture.
+
 ## Contrat `js/story.js`
 ```js
 export const STORY = {

@@ -58,7 +58,7 @@ export class Bourg {
   }
   baptise(first) {
     const g = this.g, U = g.ui, b = this.b, i = el('input'); i.maxLength = 22; i.value = first ? '' : b.name; i.placeholder = 'Pliebourg'; i.autocomplete = 'off'; const f = el('form', 'form', el('p', '', first ? 'La bannière claque. Il ne manque qu’un nom.' : 'Change le nom sur la bannière.'), U.field('b-name', 'Nom du bourg', i)), ok = el('button', 'b gold big', first ? 'Fonder' : 'Renommer'); ok.type = 'submit'; f.append(ok);
-    let done = false; const fin = () => { if (done) return; done = true; b.name = i.value.trim() || b.name; if (first) { g.ui.place(b.name, 'Une bannière, de l’herbe, et tout à construire.'); g.toast('Bâtis une maison : murs, toit, porte, futon, lumière. Quelqu’un viendra.', 'big'); } g.save_(); }; f.addEventListener('submit', (e) => { e.preventDefault(); fin(); U.close(); }); U.show('bourg', U.sheet(first ? 'Une nouvelle place sur la Feuille' : b.name, f, { cls: 'nar' }), { onClose: fin });
+    let done = false; const fin = () => { if (done) return; done = true; b.name = i.value.trim() || b.name; if (first) { g.ui.place(b.name, 'Une bannière, de l’herbe, et tout à construire.'); g.toast('Bâtis une maison : murs, toit, porte, futon, lumière. Quelqu’un viendra.', 'big'); } g.save_(); }; f.addEventListener('submit', (e) => { e.preventDefault(); fin(); U.close(); }); U.show('bourg', U.sheet(first ? 'Un nouveau bourg' : b.name, f, { cls: 'nar' }), { onClose: fin });
   }
   uproot() { const b = this.b, g = this.g; if (!b || b.down) return; b.down = true; this.raid = null; for (const e of [...this.ents.values()]) this.off(e); g.toast('La bannière de ' + b.name + ' est repliée. Plante-la où tu veux : tout le monde suivra.', 'big'); g.save_(); }
 

@@ -93,7 +93,7 @@ kbd { font: 600 14px "Klee One", sans-serif; background: var(--ink); color: #fff
 @media (max-width: 640px) { .fold { flex-wrap: wrap; justify-content: center; bottom: calc(var(--s) * 1.5 + 66px + var(--sb)); } .touch .fold { bottom: auto; top: calc(148px + var(--st)); } .hud:has(.fold.on) .toasts { top: calc(300px + var(--st)); } }
 .fold .b { flex: none; } .fold strong { flex: none; }
 .fly .hud > *:not(.place):not(.toasts) { display: none !important; } .cap.on { animation-name: capin; } @keyframes capin { from { opacity: 0; } }
-@media (max-width: 640px) { .toasts { top: calc(150px + var(--st)); width: calc(100vw - 24px); } .trades .b { flex: 1 0 100%; } .trades .row { flex: 1 0 100%; } }
+@media (max-width: 640px) { .tabs { flex-wrap: wrap; } .tabs .b { flex: 1 0 auto; padding: 6px 9px; } .toasts { top: calc(150px + var(--st)); width: calc(100vw - 24px); } .trades .b { flex: 1 0 100%; } .trades .row { flex: 1 0 100%; } }
 .place { background: radial-gradient(ellipse 46% 60% at 50% 50%, #1d2a5270, #1d2a5200); padding-block: 22px; }
 
 /* tactile : rien ne se glisse sous les pouces */
