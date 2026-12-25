@@ -95,7 +95,7 @@ export class Entities {
     }
     this.phys(e, dt, slow, liq);
   }
-  phys(e, dt, slow, liq) { if (liq === 2 && !e.d.hostile) this.hit(e, 4 * dt, 0, 0, true); if (liq) { e.vy += ((this.g.world.liquidAt(e.x, e.y + e.h * .6, e.z) ? 2.4 : -.3) - e.vy) * damp(5, dt); if (e.hitX || e.hitZ) e.vy = 5.5; } else { e.vy -= 26 * slow * dt; if (e.vy < -40) e.vy = -40; if ((e.hitX || e.hitZ) && e.ground && Math.hypot(e.vx, e.vz) + .2 > .15 && !(e.npc)) e.vy = e.d.boss ? 11 : 8.4 * (slow < 1 ? .8 : 1); } this.g.world.move(e, dt, e.d.boss ? 1.05 : .56); if (e.y < -5) this.remove(e); }
+  phys(e, dt, slow, liq) { if (liq === 2 && !e.d.hostile) this.hit(e, 4 * dt, 0, 0, true); if (liq) { e.vy += ((this.g.world.liquidAt(e.x, e.y + e.h * .6, e.z) ? 2.4 : -.3) - e.vy) * damp(5, dt); if (e.hitX || e.hitZ) e.vy = 5.5; } else { e.vy -= 26 * slow * dt; if (e.vy < -40) e.vy = -40; if ((e.hitX || e.hitZ) && e.ground && Math.hypot(e.vx, e.vz) + .2 > .15 && (!e.npc || e.pal || e.folk)) e.vy = e.d.boss ? 11 : 8.4 * (slow < 1 ? .8 : 1); } this.g.world.move(e, dt, e.d.boss ? 1.05 : .56); if (e.y < -5) this.remove(e); }
   hostile(e, dt, dx, dy, dz, dist, far, can) {
     const { g } = this, d = e.d, see = can && far < (e.mad ? 34 : g.night > .5 || g.dim !== 'over' ? 30 : 14); if (see) {
       e.mad = Math.max(e.mad || 0, .1);

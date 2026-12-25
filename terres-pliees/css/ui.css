@@ -122,3 +122,4 @@ body:not(.touch) .cap { bottom: calc(var(--s) * 1.5 + 58px + var(--sb)); } body:
 /* compagnons, bourg */
 .prompt.p2 { top: calc(50% + 76px); background: #1d2a52e0; color: #fff; font-size: 15px; padding: 5px 14px; } .touch .prompt.p2 { top: calc(50% + 78px); min-height: 40px; padding: 8px 20px; font-size: 16px; }
 .touch .ride .tb.sn, .touch.ride .tb.sn { color: #ffd873; }
+.mk.k-bourg { background: #e2a52a; } .btete .dh p { margin-top: 4px; } .worlds article.non { background: #f6dcd3; } .jr > .row { margin: 10px 0; }
