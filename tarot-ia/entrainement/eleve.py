@@ -138,6 +138,11 @@ if __name__ == "__main__":
     m = Eleve(x.dc, x.dg, dh=dh)
     if x.depart:
         m.a.load_state_dict(torch.load(x.depart, weights_only=True)["acteur"])
+        # Ses logits sont ceux d'une politique très tranchée : on les ramène à l'échelle des points.
+        with torch.no_grad():
+            for q in (m.a.sc, m.a.sg):
+                q.weight *= 0.15
+                q.bias *= 0.15
     n, r = len(d["pli"]), regret(m, te)
     print(f"{R.n_params(m)} poids, {n} exercices ; avant : {r.mean():.3f} points perdus par décision", flush=True)
     opt = torch.optim.AdamW(m.parameters(), lr=x.lr, weight_decay=0.01)

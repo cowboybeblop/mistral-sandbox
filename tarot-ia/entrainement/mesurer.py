@@ -41,6 +41,10 @@ if __name__ == "__main__":
         if not len(idx):
             return
         g = t.corriger(idx)
+        s = ~np.isnan(g).all(1)  # Sans corrigé (trop long), pas de note.
+        g, idx, v, l, inf = g[s], idx[s], v[s], l[s], inf[s]
+        if not len(idx):
+            return
         ok = ~np.isnan(g)
         with torch.no_grad(), arene.autocast():
             lp = torch.log_softmax(a(torch.from_numpy(v).float(), torch.from_numpy(l).bool()).float(), 1).numpy()[:, :78]
@@ -52,7 +56,9 @@ if __name__ == "__main__":
                 z = np.stack([t.resoudre(i, m, 3 * 10**6, croyance=b[k])[0] for k, i in enumerate(idx)])
                 nom = f"alpha-bêta {m} mondes, tirage {d.split('/')[-1]}"
                 temps[nom] = temps.get(nom, 0) + time.time() - e
-                choix[nom] = np.nan_to_num(z + 0.5 * lp, nan=-1e9).argmax(1)
+                # Rien de résolu dans la limite : on garde l'instinct, comme en partie.
+                resolu = ~np.isnan(z).all(1)
+                choix[nom] = np.where(resolu, np.nan_to_num(z + 0.5 * lp, nan=-1e9).argmax(1), choix["instinct"])
         for f, e in eleves.items():
             h = None
             if e.cfg["dh"]:
