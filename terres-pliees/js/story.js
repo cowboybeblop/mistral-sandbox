@@ -467,10 +467,10 @@ const quests = {
       ] },
     ],
     outro: [
-      L('cornelie', 'Prends ce futon. Quand on ne sait pas d’où on vient, il faut au moins savoir où on dort.'),
+      L('cornelie', 'Prends ces lanternes. Quand on ne sait pas d’où on vient, il faut au moins voir où on met les pieds.'),
       L('cornelie', 'Ensuite, reviens me voir. J’ai une histoire de papier froissé qui m’empêche de dormir, moi.'),
     ],
-    rewards: { bed: 1, bread: 2 },
+    rewards: { lantern: 3, bread: 2 },
   },
 
   /* -------------------- ACTE 2 — L'encre et le sel ------------------- */

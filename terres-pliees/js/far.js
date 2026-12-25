@@ -2,14 +2,14 @@
 // Une grille de 8 m suit les plis : replier le monde rapproche vraiment les montagnes.
 import * as T from '../lib/three.bundle.js';
 const TP = globalThis.TP, { blocks, B, SEA } = TP;
-const S = 8, HALF = 48, N = HALF * 2 + 1, MAXT = 2600;
+const S = 8, HALF = 48, N = HALF * 2 + 1, MAXT = 2200, BARK = [.10, .045, .04];
 const DENS = { plains: .10, cherry: .34, bamboo: .55, marsh: .3, autumn: .42, peaks: .3, cliffs: 0, desert: 0 };
 const LEAF = { plains: 'leaves_oak', cherry: 'leaves_cherry', bamboo: 'leaves_pine', marsh: 'leaves_oak', autumn: 'leaves_maple', peaks: 'leaves_pine' };
 
 export class Far {
   constructor(engine) {
     this.e = engine; this.cache = new Map(); this.job = null; this.center = null; this.reach = HALF * S - 10;
-    const nv = N * N + MAXT * 5, g = this.g = new T.BufferGeometry(); this.pos = new Float32Array(nv * 3); this.col = new Uint8Array(nv * 4); this.idx = new Uint32Array((N - 1) * (N - 1) * 6 + MAXT * 12);
+    const nv = N * N + MAXT * 22, g = this.g = new T.BufferGeometry(); this.pos = new Float32Array(nv * 3); this.col = new Uint8Array(nv * 4); this.idx = new Uint32Array((N - 1) * (N - 1) * 6 + MAXT * 93);
     g.setAttribute('position', new T.BufferAttribute(this.pos, 3)); g.setAttribute('aCol', new T.BufferAttribute(this.col, 4, true)); g.setIndex(new T.BufferAttribute(this.idx, 1)); g.setDrawRange(0, 0);
     this.mesh = new T.Mesh(g, engine.mFar); this.mesh.frustumCulled = false; this.mesh.visible = false; engine.scFar.add(this.mesh);
     const c = (k, face = 0) => engine.avg[blocks[B[k]].ti[face]]; this.pal = { grass: c('grass'), sand: c('sand'), red: c('redrock'), stone: c('stone'), snow: c('snow'), mud: c('mud'), dirt: c('dirt') }; this.leaf = {}; for (const k in LEAF) this.leaf[k] = c(LEAF[k]);
@@ -38,7 +38,13 @@ export class Far {
       const v = .93 + s.r * .14; put(i, x, s.h, z, s.kind ? [c[0] * v, c[1] * v, c[2] * v] : c, s.kind);
       if (d < inner) continue;
       // arbres : petites pyramides pliées
-      const p = s.kind && s.h > SEA + 2 && !(s.b === 'peaks' && s.h > 90) ? DENS[s.b] || 0 : 0; if (s.r < p && nt < MAXT) { const u = s.r / p, w = s.b === 'bamboo' ? 2.4 : 2.5 + u * 1.6, H = s.b === 'peaks' ? 10 + u * 6 : s.b === 'bamboo' ? 10 + u * 6 : 7.5 + u * 3.5, l = this.leaf[s.b], ox = ((u * 7919) % 1 - .5) * 6, oz = ((u * 5381) % 1 - .5) * 6, y = s.h + (s.b === 'peaks' ? 0 : 1.5); for (let k = 0; k < 4; k++) { const a = u * 6 + k * 1.5708, sh = .8 + k * .11; put(nv + k, x + ox + Math.cos(a) * w, y, z + oz + Math.sin(a) * w, [l[0] * sh, l[1] * sh, l[2] * sh], 1); } put(nv + 4, x + ox, y + H, z + oz, l, 1); for (let k = 0; k < 4; k++) { idx[ni++] = nv + 4; idx[ni++] = nv + (k + 1) % 4; idx[ni++] = nv + k; } nv += 5; nt++; }
+      const p = s.kind && s.h > SEA + 2 && !(s.b === 'peaks' && s.h > 90) ? DENS[s.b] || 0 : 0; if (s.r < p && nt < MAXT) {
+        const u = s.r / p, l = this.leaf[s.b], ox = ((u * 7919) % 1 - .5) * 6, oz = ((u * 5381) % 1 - .5) * 6, nx = q[i + (ox < 0 ? -1 : 1)], nz = q[i + (oz < 0 ? -N : N)], X = x + ox, Z = z + oz, y = s.h - .6 + Math.min(0, nx ? (nx.h - s.h) * Math.abs(ox) / S : 0) + Math.min(0, nz ? (nz.h - s.h) * Math.abs(oz) / S : 0);
+        const ring = (n, r, h, a0, c, m) => { const v = nv; for (let k = 0; k < n; k++) { const a = a0 + k / n * 6.2832, sh = m + (k & 1) * .1 + k * .04; put(nv++, X + Math.cos(a) * r, y + h, Z + Math.sin(a) * r, [c[0] * sh, c[1] * sh, c[2] * sh], 1); } return v; }, band = (a, b, n) => { for (let k = 0; k < n; k++) { const k1 = (k + 1) % n; idx[ni++] = b + k; idx[ni++] = b + k1; idx[ni++] = a + k; idx[ni++] = b + k1; idx[ni++] = a + k1; idx[ni++] = a + k; } };
+        if (s.b === 'peaks' || s.b === 'bamboo') { const w = s.b === 'bamboo' ? 2.4 : 2.5 + u * 1.6, r = ring(4, w, .5, u * 6, l, .78); put(nv, X, y + 10.5 + u * 6, Z, l, 1); for (let k = 0; k < 4; k++) { idx[ni++] = nv; idx[ni++] = r + (k + 1) % 4; idx[ni++] = r + k; } nv++; }
+        else { const w = 2.7 + u * 1.5, h = 3.1 + u * 1.4, t0 = ring(3, .55, 0, u * 6, BARK, .9), t1 = ring(3, .45, h + 1, u * 6, BARK, .9); band(t0, t1, 3); const a = ring(5, w * .72, h, u * 6, l, .62), b = ring(5, w, h + 1.5, u * 6 + .3, l, .8), d = ring(5, w * .62, h + 3.1, u * 6 + .5, l, .92); band(a, b, 5); band(b, d, 5); put(nv, X, y + h + 3.7, Z, l, 1); for (let k = 0; k < 5; k++) { idx[ni++] = nv; idx[ni++] = d + (k + 1) % 5; idx[ni++] = d + k; } nv++; }
+        nt++;
+      }
       if (ix === N - 1 || iz === N - 1) continue; const a = i + 1, b = i + N, e = i + N + 1; if (!q[a] || !q[b] || !q[e]) continue;
       if ((ix + iz) & 1) { idx[ni++] = i; idx[ni++] = b; idx[ni++] = a; idx[ni++] = a; idx[ni++] = b; idx[ni++] = e; } else { idx[ni++] = i; idx[ni++] = b; idx[ni++] = e; idx[ni++] = a; idx[ni++] = i; idx[ni++] = e; }
     }
