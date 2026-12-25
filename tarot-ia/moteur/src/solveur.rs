@@ -14,7 +14,7 @@
 
 use crate::cartes::*;
 use crate::jeu::*;
-use crate::monde::tirer;
+use crate::monde::{tirer_selon, Croyance};
 
 const DAMES: Ens = ROIS >> 1;
 const CAVALIERS: Ens = ROIS >> 2;
@@ -468,7 +468,11 @@ impl Solveur {
 
 /// Score moyen du joueur au trait pour chaque coup, sur `mondes` répartitions imaginées.
 /// Seuls les coups de `candidats` sont étudiés. Rend le nombre de mondes entièrement résolus.
-pub fn juger(s: &mut Solveur, g: &Jeu, candidats: Ens, mondes: usize, limite: u64, rng: &mut Rng, gains: &mut [f32; 78]) -> usize {
+///
+/// `mondes == 0` joue à cartes ouvertes, sur les vraies mains : c'est de la triche, utile
+/// seulement pour mesurer ce que rapporterait une devinette parfaite.
+#[allow(clippy::too_many_arguments)]
+pub fn juger(s: &mut Solveur, g: &Jeu, croyance: Option<&Croyance>, candidats: Ens, mondes: usize, limite: u64, rng: &mut Rng, gains: &mut [f32; 78]) -> usize {
     gains.fill(f32::NAN);
     if Pos::depuis(g).is_none() {
         return 0;
@@ -478,8 +482,8 @@ pub fn juger(s: &mut Solveur, g: &Jeu, candidats: Ens, mondes: usize, limite: u6
     let mut sommes = [0f32; 78];
     let mut faits = 0;
     s.preparer(g);
-    for _ in 0..mondes {
-        let w = Pos::depuis(&tirer(g, moi, rng)).unwrap();
+    for _ in 0..mondes.max(1) {
+        let w = if mondes == 0 { Pos::depuis(g) } else { Pos::depuis(&tirer_selon(g, moi, croyance, rng)) }.unwrap();
         s.limite = s.noeuds + limite;
         let mut v = [0f32; 78];
         let distincts = w.distincts();

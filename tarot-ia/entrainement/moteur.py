@@ -34,8 +34,12 @@ if hasattr(_l, "t_brut"):
     _l.t_brut.argtypes = [_p, C.c_int64, _p]
     _l.t_chien.argtypes = [_p, C.c_int64, _p]
 if hasattr(_l, "t_resoudre"):
-    _l.t_resoudre.argtypes = [_p, C.c_int64, _p, C.c_size_t, C.c_uint64, _p, _p]
+    _l.t_resoudre.argtypes = [_p, C.c_int64, _p, _p, C.c_size_t, C.c_uint64, _p, _p]
     _l.t_resoudre.restype = C.c_size_t
+
+if hasattr(_l, "t_corriger"):
+    _l.t_corriger.argtypes = [_p, _p, C.c_size_t, C.c_uint64, _p]
+    _l.t_deviner.argtypes = [_p, _p, C.c_size_t, _p, _p, _p, _p]
 
 _d = np.zeros(8, np.int64)
 _l.t_dims(_d.ctypes.data)
@@ -120,8 +124,25 @@ class Tables:
         _l.t_chien(self.ptr, int(i), c.ctypes.data)
         return o, c
 
-    def resoudre(self, i, mondes, limite=10**7, candidats=None):
+    def resoudre(self, i, mondes, limite=10**7, candidats=None, croyance=None):
         """Alpha-bêta sur des mondes imaginés : (gain moyen par carte, mondes résolus, nœuds)."""
         k = np.ones(78, np.uint8) if candidats is None else np.ascontiguousarray(candidats, np.uint8)
+        # `croyance` : 78 × 5 poids (sièges 0 à 3, écart).
+        b = None if croyance is None else np.ascontiguousarray(croyance, np.float32)
+        b, garde = (None, None) if b is None else (b.ctypes.data, b)
         g, n = np.empty(78, np.float32), C.c_uint64()
-        return g, _l.t_resoudre(self.ptr, int(i), k.ctypes.data, mondes, limite, g.ctypes.data, C.byref(n)), n.value
+        return g, _l.t_resoudre(self.ptr, int(i), b, k.ctypes.data, mondes, limite, g.ctypes.data, C.byref(n)), n.value
+
+    def corriger(self, idx, limite=3 * 10**6):
+        """Corrigé à cartes ouvertes des vraies donnes : (n, 78) gains, NaN si non jouable."""
+        idx = np.ascontiguousarray(idx, np.int64)
+        g = np.empty((len(idx), 78), np.float32)
+        _l.t_corriger(self.ptr, idx.ctypes.data, len(idx), limite, g.ctypes.data)
+        return g
+
+    def deviner(self, idx):
+        """(permis, vérité, ordre des cartes jouées, qui les a jouées) : voir `t_deviner`."""
+        idx = np.ascontiguousarray(idx, np.int64)
+        o = [np.empty((len(idx), k), np.uint8) for k in (78, 78, 72, 72)]
+        _l.t_deviner(self.ptr, idx.ctypes.data, len(idx), *(x.ctypes.data for x in o))
+        return o

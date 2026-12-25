@@ -59,7 +59,7 @@ pub struct Reglages {
 /// Avis par alpha-bêta sur les derniers plis ; `None` si la position ne s'y prête pas.
 pub fn finale(acteur: &Reseau, s: &mut Solveur, g: &Jeu, mondes: usize, limite: u64, rng: &mut Rng) -> Option<Vec<Avis>> {
     let mut gains = [0f32; 78];
-    if juger(s, g, TOUTES, mondes, limite, rng, &mut gains) == 0 {
+    if juger(s, g, None, TOUTES, mondes, limite, rng, &mut gains) == 0 {
         return None;
     }
     let p = acteur.politique(g);

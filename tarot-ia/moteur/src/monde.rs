@@ -38,10 +38,17 @@ pub fn possibles(g: &Jeu, j: u8) -> [Ens; 5] {
     perm
 }
 
-/// Remplace les mains cachées à `j` par un tirage compatible.
-/// L'état rendu ne dépend de l'état réel que par l'information de `j`.
-pub fn tirer(g: &Jeu, j: u8, rng: &mut Rng) -> Jeu {
-    let mut w = g.clone();
+/// Tout ce que `j` peut déduire à coup sûr : qui peut tenir chaque carte de `inv`, combien
+/// de places il reste à chacun, et les cartes déjà situées (`lot`).
+pub struct Contraintes {
+    pub perm: [Ens; 5],
+    pub place: [i32; 5],
+    pub lot: [Ens; 5],
+    pub inv: Ens,
+    pub ecart_cache: bool,
+}
+
+pub fn contraintes(g: &Jeu, j: u8) -> Contraintes {
     let mut perm = possibles(g, j);
     let mut inv = g.invisibles(j);
     let mut place = [0i32; 5];
@@ -88,6 +95,22 @@ pub fn tirer(g: &Jeu, j: u8, rng: &mut Rng) -> Jeu {
             }
         }
     }
+    Contraintes { perm, place, lot, inv, ecart_cache }
+}
+
+/// Remplace les mains cachées à `j` par un tirage compatible.
+/// L'état rendu ne dépend de l'état réel que par l'information de `j`.
+pub fn tirer(g: &Jeu, j: u8, rng: &mut Rng) -> Jeu {
+    tirer_selon(g, j, None, rng)
+}
+
+/// Poids de chaque détenteur pour chaque carte : sièges réels 0 à 3, puis chien ou écart.
+pub type Croyance = [[f32; 5]; 78];
+
+/// Comme `tirer`, en suivant une croyance sur le détenteur de chaque carte.
+pub fn tirer_selon(g: &Jeu, j: u8, croyance: Option<&Croyance>, rng: &mut Rng) -> Jeu {
+    let Contraintes { perm, mut place, mut lot, inv, ecart_cache } = contraintes(g, j);
+    let mut w = g.clone();
 
     // Les cartes les plus contraintes d'abord, au hasard entre égales.
     let mut cartes = [(0u8, 0u32, 0u8); 78];
@@ -98,7 +121,35 @@ pub fn tirer(g: &Jeu, j: u8, rng: &mut Rng) -> Jeu {
         n += 1;
     }
     cartes[..n].sort_unstable();
+    // Places au départ : la croyance tient déjà compte de la taille des mains.
+    let depart = place;
     for &(_, _, c) in &cartes[..n] {
+        if let Some(b) = croyance {
+            let poids: [f32; 5] = std::array::from_fn(|p| {
+                if a(perm[p], c) && place[p] > 0 {
+                    b[c as usize][p].max(1e-4) * place[p] as f32 / depart[p] as f32
+                } else {
+                    0.0
+                }
+            });
+            let total: f32 = poids.iter().sum();
+            if total > 0.0 {
+                let mut r = rng.reel() * total;
+                let mut choix = (0..5).rfind(|&p| poids[p] > 0.0).unwrap();
+                for p in 0..5 {
+                    r -= poids[p];
+                    if poids[p] > 0.0 && r < 0.0 {
+                        choix = p;
+                        break;
+                    }
+                }
+                lot[choix] |= bit(c);
+                place[choix] -= 1;
+            } else {
+                reloger(c, &perm, &mut place, &mut lot, rng);
+            }
+            continue;
+        }
         let mut total = 0;
         for p in 0..5 {
             if a(perm[p], c) {
@@ -211,6 +262,34 @@ mod tests {
                 g.agir(rng.au_hasard(l));
             }
         }
+    }
+
+    /// Un tirage orienté reste compatible, quelle que soit la croyance, et la suit quand elle
+    /// désigne les vraies mains.
+    #[test]
+    fn mondes_orientes() {
+        let mut rng = Rng::new(11);
+        let (mut justes, mut total) = (0, 0);
+        for d in 0..3_000u32 {
+            let mut g = Jeu::donner(&mut rng, (d % 4) as u8);
+            g.imposer(rng.sous(4) as u8, 1 + rng.sous(4) as u8);
+            while !g.fini() {
+                if g.phase == Phase::Jeu && rng.sous(6) == 0 {
+                    let j = g.tour;
+                    let folle: Croyance = std::array::from_fn(|_| std::array::from_fn(|_| rng.reel().powi(8)));
+                    verifier(&g, &tirer_selon(&g, j, Some(&folle), &mut rng), j);
+                    let chez = |x: &Jeu, c: u8| (0..4).find(|&p| a(x.main[p], c)).unwrap_or(4);
+                    let vraie: Croyance = std::array::from_fn(|c| std::array::from_fn(|p| (chez(&g, c as u8) == p) as u8 as f32));
+                    let w = tirer_selon(&g, j, Some(&vraie), &mut rng);
+                    verifier(&g, &w, j);
+                    let inv = contraintes(&g, j).inv;
+                    justes += Iter(inv).filter(|&c| chez(&w, c) == chez(&g, c)).count();
+                    total += nb(inv);
+                }
+                g.agir(rng.au_hasard(g.legales()));
+            }
+        }
+        assert!(justes as f32 > 0.99 * total as f32, "{justes} / {total}");
     }
 
     fn verifier(g: &Jeu, w: &Jeu, j: u8) {

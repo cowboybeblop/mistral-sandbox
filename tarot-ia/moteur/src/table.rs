@@ -317,15 +317,69 @@ pub unsafe extern "C" fn t_chien(t: *const Tables, i: i64, o: *mut u8) {
 /// Alpha-bêta sur `mondes` répartitions imaginées pour la partie `i`. Rend les mondes
 /// résolus dans la limite de nœuds par monde ; `noeuds` reçoit le total examiné.
 #[no_mangle]
-pub unsafe extern "C" fn t_resoudre(t: *mut Tables, i: i64, candidats: *const u8, mondes: usize, limite: u64, gains: *mut f32, noeuds: *mut u64) -> usize {
+pub unsafe extern "C" fn t_resoudre(t: *mut Tables, i: i64, croyance: *const f32, candidats: *const u8, mondes: usize, limite: u64, gains: *mut f32, noeuds: *mut u64) -> usize {
     thread_local!(static S: std::cell::RefCell<crate::solveur::Solveur> = std::cell::RefCell::new(crate::solveur::Solveur::new(18)));
     let t = &mut *t;
     let g = &t.jeux[i as usize];
+    // 78 × 5 poids, ou un pointeur nul pour un tirage sans a priori.
+    let croyance = (croyance as *const crate::monde::Croyance).as_ref();
     let candidats = (0..78).filter(|&c| *candidats.add(c) != 0).fold(0, |e, c| e | bit(c as u8));
     let gains = &mut *(gains as *mut [f32; 78]);
     S.with_borrow_mut(|s| {
-        let n = crate::solveur::juger(s, g, candidats, mondes, limite, &mut t.rng[i as usize], gains);
+        let n = crate::solveur::juger(s, g, croyance, candidats, mondes, limite, &mut t.rng[i as usize], gains);
         *noeuds = s.noeuds;
         n
     })
+}
+
+/// Résout à cartes ouvertes les vraies donnes `idx[0..n]`, sur tous les cœurs : 78 gains
+/// par partie pour le joueur au trait (NaN si la carte n'est pas jouable ou pas résolue).
+/// C'est un corrigé pour l'entraînement, jamais une aide permise en partie.
+#[no_mangle]
+pub unsafe extern "C" fn t_corriger(t: *const Tables, idx: *const i64, n: usize, limite: u64, gains: *mut f32) {
+    let jeux = &(*t).jeux;
+    let idx = std::slice::from_raw_parts(idx, n);
+    let o = P(gains);
+    thread_local!(static S: std::cell::RefCell<crate::solveur::Solveur> = std::cell::RefCell::new(crate::solveur::Solveur::new(18)));
+    par(n, 32, |k| {
+        let o = &o;
+        let g = &mut *(o.t(k, 78).as_mut_ptr() as *mut [f32; 78]);
+        S.with_borrow_mut(|s| {
+            if crate::solveur::juger(s, &jeux[idx[k] as usize], None, TOUTES, 0, limite, &mut Rng::new(0), g) == 0 {
+                g.fill(f32::NAN);
+            }
+        });
+    });
+}
+
+/// De quoi apprendre à deviner les mains, vu du joueur au trait. Sièges relatifs à lui,
+/// 4 = chien ou écart. Par partie : `permis` 78 octets (bit p = p peut tenir la carte ;
+/// 0 si elle est connue), `verite` 78 (détenteur réel, 255 si connue), `ordre` 72 (cartes
+/// dans l'ordre joué, 255 ensuite), `qui` 72 (leur joueur).
+#[no_mangle]
+pub unsafe extern "C" fn t_deviner(t: *const Tables, idx: *const i64, n: usize, permis: *mut u8, verite: *mut u8, ordre: *mut u8, qui: *mut u8) {
+    let jeux = &(*t).jeux;
+    let idx = std::slice::from_raw_parts(idx, n);
+    let (pe, ve, or, qu) = (P(permis), P(verite), P(ordre), P(qui));
+    par(n, 128, |k| {
+        let (pe, ve, or, qu) = (&pe, &ve, &or, &qu);
+        let (pe, ve, or, qu) = (pe.t(k, 78), ve.t(k, 78), or.t(k, 72), qu.t(k, 72));
+        let g = &jeux[idx[k] as usize];
+        let j = g.tour;
+        let rel = |p: usize| if p == 4 { 4 } else { (p + 4 - j as usize) % 4 };
+        let x = monde::contraintes(g, j);
+        pe.fill(0);
+        ve.fill(255);
+        or.fill(255);
+        qu.fill(255);
+        for c in Iter(x.inv) {
+            pe[c as usize] = (0..5).filter(|&p| x.place[p] > 0 && a(x.perm[p], c)).fold(0, |m, p| m | 1 << rel(p));
+            ve[c as usize] = rel((0..4).find(|&p| a(g.main[p], c)).unwrap_or(4)) as u8;
+        }
+        for i in 0..g.n_ordre as usize {
+            let c = g.ordre[i];
+            or[i] = c;
+            qu[i] = rel((0..4).find(|&p| a(g.joue[p], c)).unwrap()) as u8;
+        }
+    });
 }
