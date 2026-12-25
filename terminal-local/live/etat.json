@@ -1,6 +1,6 @@
 {
  "debut": 1797177600,
- "passages": 1074,
+ "passages": 1075,
  "strategies": {
   "4h": {
    "debut": 1797177600,
@@ -128,12 +128,12 @@
     "TAOUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "AVAXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 25
+     "rang": 23
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -188,7 +188,7 @@
     "ONDOUSDT": {
      "depuis": 1797235200,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "ASTERUSDT": {
      "depuis": 1797235200,
@@ -363,7 +363,7 @@
     "BMTUSDT": {
      "depuis": 1797912000,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "ENSOUSDT": {
      "depuis": 1797926400,
@@ -398,12 +398,12 @@
     "ZILUSDT": {
      "depuis": 1798099200,
      "jusqua": null,
-     "rang": 27
+     "rang": 29
     },
     "BABYUSDT": {
      "depuis": 1798128000,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "SUPERUSDT": {
      "depuis": 1798185600,
@@ -607,12 +607,12 @@
     "TAOUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "AVAXUSDT": {
      "depuis": 1797177600,
      "jusqua": null,
-     "rang": 25
+     "rang": 23
     },
     "XLMUSDT": {
      "depuis": 1797177600,
@@ -667,7 +667,7 @@
     "ONDOUSDT": {
      "depuis": 1797238800,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "ASTERUSDT": {
      "depuis": 1797242400,
@@ -842,7 +842,7 @@
     "BMTUSDT": {
      "depuis": 1797922800,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "ENSOUSDT": {
      "depuis": 1797926400,
@@ -877,12 +877,12 @@
     "ZILUSDT": {
      "depuis": 1798106400,
      "jusqua": null,
-     "rang": 27
+     "rang": 29
     },
     "BABYUSDT": {
      "depuis": 1798128000,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "SUPERUSDT": {
      "depuis": 1798189200,
@@ -1036,7 +1036,7 @@
     "TAOUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "ADAUSDT": {
      "depuis": 1797203700,
@@ -1061,7 +1061,7 @@
     "AVAXUSDT": {
      "depuis": 1797203700,
      "jusqua": null,
-     "rang": 25
+     "rang": 23
     },
     "XLMUSDT": {
      "depuis": 1797203700,
@@ -1106,7 +1106,7 @@
     "ONDOUSDT": {
      "depuis": 1797239700,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "ASTERUSDT": {
      "depuis": 1797242400,
@@ -1281,7 +1281,7 @@
     "BMTUSDT": {
      "depuis": 1797922800,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "ENSOUSDT": {
      "depuis": 1797928200,
@@ -1316,12 +1316,12 @@
     "ZILUSDT": {
      "depuis": 1798108200,
      "jusqua": null,
-     "rang": 27
+     "rang": 29
     },
     "BABYUSDT": {
      "depuis": 1798128000,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "SUPERUSDT": {
      "depuis": 1798190100,
@@ -1796,7 +1796,7 @@
      "frais": false
     }
    ],
-   "capital": 9958.522666299818,
+   "capital": 9942.772976105052,
    "wallet_saver": 38.66863308851819,
    "regles": {
     "sig": "[130,2.9,81,2,null,true,null,true,0,2,false,null]",
@@ -2070,7 +2070,7 @@
     "TAOUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 23
+     "rang": 24
     },
     "SUIUSDT": {
      "depuis": 1797246000,
@@ -2090,7 +2090,7 @@
     "AVAXUSDT": {
      "depuis": 1797246000,
      "jusqua": null,
-     "rang": 25
+     "rang": 23
     },
     "PUMPUSDT": {
      "depuis": 1797246000,
@@ -2130,7 +2130,7 @@
     "ONDOUSDT": {
      "depuis": 1797264000,
      "jusqua": null,
-     "rang": 28
+     "rang": 27
     },
     "FETUSDT": {
      "depuis": 1797267600,
@@ -2305,7 +2305,7 @@
     "BMTUSDT": {
      "depuis": 1797922800,
      "jusqua": null,
-     "rang": 29
+     "rang": 28
     },
     "ENSOUSDT": {
      "depuis": 1797926400,
@@ -2340,12 +2340,12 @@
     "ZILUSDT": {
      "depuis": 1798106400,
      "jusqua": null,
-     "rang": 27
+     "rang": 29
     },
     "BABYUSDT": {
      "depuis": 1798128000,
      "jusqua": null,
-     "rang": 24
+     "rang": 25
     },
     "SUPERUSDT": {
      "depuis": 1798189200,
@@ -2953,7 +2953,7 @@
    }
   }
  },
- "dernier": 1798203800,
+ "dernier": 1798204700,
  "financement": {
   "HYPEUSDT:1797472800": {
    "f": 0.000028032862191633337,
@@ -5411,12 +5411,38 @@
     "prixNow": 48363.15,
     "tE": 1798131600,
     "tX": 1798142400
+   },
+   {
+    "key": "15m expérimental:ETHUSDT:1798194600",
+    "src": "15m expérimental",
+    "tf": "15m",
+    "TF": 900,
+    "periode": 130,
+    "mult0": 2.9,
+    "sym": "ETHUSDT",
+    "rang": 2,
+    "tIn": 1798194600,
+    "side": 1,
+    "entry": 1616.73,
+    "sl": 1593.3451599997807,
+    "stopDist": 0.014464282842663496,
+    "tOut": 1798203600,
+    "exit": 1593.3451599997807,
+    "why": "stop",
+    "ret": -0.016664282842663546,
+    "R": -1.152098795628566,
+    "enCours": false,
+    "bougies": 10,
+    "motif": "BTC a cassé sa bande",
+    "mult": 0.3333333333333333,
+    "prixNow": 1589.24,
+    "tE": 1798195500,
+    "tX": 1798204500
    }
   ],
   "faits": [],
   "vus": [
    "4h:ZECUSDT:1798142400",
-   "15m expérimental:ETHUSDT:1798194600",
    "15m expérimental:PEPEUSDT:1798192800"
   ]
  },
@@ -5591,27 +5617,27 @@
      "stopDist": 0.06055478531338585,
      "cost": 0.0022,
      "rank": 8,
-     "cursor": 1798203600,
+     "cursor": 1798204500,
      "tIn": 1797984000,
      "tInC": 1797983100,
      "trailing": false,
      "limite": 1798243200,
-     "tOut": 1798203800,
+     "tOut": 1798204700,
      "why": "en cours",
-     "bougies": 244,
-     "ret": 0.016764259664478344,
-     "R": 0.276844506635094,
-     "prixNow": 69.85,
-     "exit": 69.85,
+     "bougies": 245,
+     "ret": 0.006406856309263388,
+     "R": 0.10580264261703409,
+     "prixNow": 69.14,
+     "exit": 69.14,
      "id": "[\"OB fixe\",\"\",\"HYPEUSDT\",\"15m\",1797983100]",
      "objectif": null,
      "notional": 411.72639248437247,
      "riskUsd": 24.93200330474602,
      "eqBefore": 9972.801321898407,
-     "pnl": 6.9022881543269445,
-     "saved": 0.6902288154326945,
-     "eqAfter": 9899.222123530199,
-     "wsAfter": 0.6902288154326945
+     "pnl": 2.6378718353787556,
+     "saved": 0.26378718353787556,
+     "eqAfter": 9895.384148843146,
+     "wsAfter": 0.26378718353787556
     },
     {
      "sym": "BNBUSDT",
@@ -5626,27 +5652,27 @@
      "stopDist": 0.05020737830168085,
      "cost": 0.0022,
      "rank": 6,
-     "cursor": 1798203600,
+     "cursor": 1798204500,
      "tIn": 1797986700,
      "tInC": 1797985800,
      "trailing": false,
      "limite": 1798245900,
-     "tOut": 1798203800,
+     "tOut": 1798204700,
      "why": "en cours",
-     "bougies": 241,
-     "ret": 0.028142719930146255,
-     "R": 0.5605295652173914,
-     "prixNow": 472,
-     "exit": 472,
+     "bougies": 242,
+     "ret": 0.018537830168085613,
+     "R": 0.3692252173913052,
+     "prixNow": 467.6,
+     "exit": 467.6,
      "id": "[\"OB fixe\",\"\",\"BNBUSDT\",\"15m\",1797985800]",
      "objectif": null,
      "notional": 496.5804658219197,
      "riskUsd": 24.93200330474602,
      "eqBefore": 9972.801321898407,
-     "pnl": 13.975124972407851,
-     "saved": 1.3975124972407853,
-     "eqAfter": 9911.799736005365,
-     "wsAfter": 2.08774131267348
+     "pnl": 9.20552434019559,
+     "saved": 0.920552434019559,
+     "eqAfter": 9903.669120749322,
+     "wsAfter": 1.1843396175574346
     },
     {
      "sym": "WLDUSDT",
@@ -5661,27 +5687,27 @@
      "stopDist": 0.1328385899814472,
      "cost": 0.0026,
      "rank": 12,
-     "cursor": 1798203600,
+     "cursor": 1798204500,
      "tIn": 1798110900,
      "tInC": 1798110000,
      "trailing": false,
      "limite": 1798370100,
-     "tOut": 1798203800,
+     "tOut": 1798204700,
      "why": "en cours",
-     "bougies": 103,
-     "ret": -0.030429313543599297,
-     "R": -0.22906983240223477,
-     "prixNow": 0.262,
-     "exit": 0.262,
+     "bougies": 104,
+     "ret": -0.048982189239332126,
+     "R": -0.36873463687150837,
+     "prixNow": 0.257,
+     "exit": 0.257,
      "id": "[\"OB fixe\",\"\",\"WLDUSDT\",\"15m\",1798110000]",
      "objectif": null,
      "notional": 187.19964242599946,
      "riskUsd": 24.867336544900873,
      "eqBefore": 9946.934617960349,
-     "pnl": -5.696356614630411,
+     "pnl": -9.169448310845612,
      "saved": 0,
-     "eqAfter": 9906.103379390735,
-     "wsAfter": 2.08774131267348
+     "eqAfter": 9894.499672438476,
+     "wsAfter": 1.1843396175574346
     },
     {
      "sym": "INJUSDT",
@@ -5696,27 +5722,27 @@
      "stopDist": 0.020489420170756518,
      "cost": 0.0026,
      "rank": 25,
-     "cursor": 1798203600,
+     "cursor": 1798204500,
      "tIn": 1798191900,
      "tInC": 1798191000,
      "trailing": false,
      "limite": 1798451100,
-     "tOut": 1798203800,
+     "tOut": 1798204700,
      "why": "en cours",
-     "bougies": 13,
-     "ret": 0.0010314984709480137,
-     "R": 0.05034298005271119,
-     "prixNow": 5.251,
-     "exit": 5.251,
+     "bougies": 14,
+     "ret": -0.012347706422018387,
+     "R": -0.6026381576010446,
+     "prixNow": 5.181,
+     "exit": 5.181,
      "id": "[\"OB fixe\",\"\",\"INJUSDT\",\"15m\",1798191000]",
      "objectif": null,
      "notional": 1207.087606889809,
      "riskUsd": 24.732525160478264,
      "eqBefore": 9893.010064191305,
-     "pnl": 1.245109020807135,
-     "saved": 0.1245109020807135,
-     "eqAfter": 9907.223977509462,
-     "wsAfter": 2.2122522147541934
+     "pnl": -14.9047633955321,
+     "saved": 0,
+     "eqAfter": 9879.594909042944,
+     "wsAfter": 1.1843396175574346
     },
     {
      "sym": "SOLUSDT",
@@ -5731,27 +5757,27 @@
      "stopDist": 0.07354116706634684,
      "cost": 0.0022,
      "rank": 3,
-     "cursor": 1798203600,
+     "cursor": 1798204500,
      "tIn": 1798195500,
      "tInC": 1798194600,
      "trailing": false,
      "limite": 1798454700,
-     "tOut": 1798203800,
+     "tOut": 1798204700,
      "why": "en cours",
-     "bougies": 9,
-     "ret": -0.006836290967226176,
-     "R": -0.09295869565217343,
-     "prixNow": 62.26,
-     "exit": 62.26,
+     "bougies": 10,
+     "ret": -0.016748361310951164,
+     "R": -0.22774130434782533,
+     "prixNow": 61.64,
+     "exit": 61.64,
      "id": "[\"OB fixe\",\"\",\"SOLUSDT\",\"15m\",1798194600]",
      "objectif": null,
      "notional": 336.3085758234603,
      "riskUsd": 24.732525160478264,
      "eqBefore": 9893.010064191305,
-     "pnl": -2.299103279102621,
+     "pnl": -5.632617539862728,
      "saved": 0,
-     "eqAfter": 9904.924874230359,
-     "wsAfter": 2.2122522147541934
+     "eqAfter": 9873.962291503081,
+     "wsAfter": 1.1843396175574346
     }
    ],
    "OB suivi 4 h": [
@@ -5908,27 +5934,27 @@
      "stopDist": 0.06055478531338585,
      "cost": 0.0022,
      "rank": 8,
-     "cursor": 1798203600,
+     "cursor": 1798204500,
      "tIn": 1797984000,
      "tInC": 1797983100,
      "trailing": true,
      "limite": 1798243200,
-     "tOut": 1798203800,
+     "tOut": 1798204700,
      "why": "en cours",
-     "bougies": 244,
-     "ret": 0.016764259664478344,
-     "R": 0.276844506635094,
-     "prixNow": 69.85,
-     "exit": 69.85,
+     "bougies": 245,
+     "ret": 0.006406856309263388,
+     "R": 0.10580264261703409,
+     "prixNow": 69.14,
+     "exit": 69.14,
      "id": "[\"OB suivi 4 h\",\"\",\"HYPEUSDT\",\"15m\",1797983100]",
      "objectif": null,
      "notional": 411.72639248437247,
      "riskUsd": 24.93200330474602,
      "eqBefore": 9972.801321898407,
-     "pnl": 6.9022881543269445,
-     "saved": 0.6902288154326945,
-     "eqAfter": 9899.222123530199,
-     "wsAfter": 0.6902288154326945
+     "pnl": 2.6378718353787556,
+     "saved": 0.26378718353787556,
+     "eqAfter": 9895.384148843146,
+     "wsAfter": 0.26378718353787556
     },
     {
      "sym": "BNBUSDT",
@@ -5943,27 +5969,27 @@
      "stopDist": 0.05020737830168085,
      "cost": 0.0022,
      "rank": 6,
-     "cursor": 1798203600,
+     "cursor": 1798204500,
      "tIn": 1797986700,
      "tInC": 1797985800,
      "trailing": true,
      "limite": 1798245900,
-     "tOut": 1798203800,
+     "tOut": 1798204700,
      "why": "en cours",
-     "bougies": 241,
-     "ret": 0.028142719930146255,
-     "R": 0.5605295652173914,
-     "prixNow": 472,
-     "exit": 472,
+     "bougies": 242,
+     "ret": 0.018537830168085613,
+     "R": 0.3692252173913052,
+     "prixNow": 467.6,
+     "exit": 467.6,
      "id": "[\"OB suivi 4 h\",\"\",\"BNBUSDT\",\"15m\",1797985800]",
      "objectif": null,
      "notional": 496.5804658219197,
      "riskUsd": 24.93200330474602,
      "eqBefore": 9972.801321898407,
-     "pnl": 13.975124972407851,
-     "saved": 1.3975124972407853,
-     "eqAfter": 9911.799736005365,
-     "wsAfter": 2.08774131267348
+     "pnl": 9.20552434019559,
+     "saved": 0.920552434019559,
+     "eqAfter": 9903.669120749322,
+     "wsAfter": 1.1843396175574346
     },
     {
      "sym": "WLDUSDT",
@@ -5978,27 +6004,27 @@
      "stopDist": 0.1328385899814472,
      "cost": 0.0026,
      "rank": 12,
-     "cursor": 1798203600,
+     "cursor": 1798204500,
      "tIn": 1798110900,
      "tInC": 1798110000,
      "trailing": true,
      "limite": 1798370100,
-     "tOut": 1798203800,
+     "tOut": 1798204700,
      "why": "en cours",
-     "bougies": 103,
-     "ret": -0.030429313543599297,
-     "R": -0.22906983240223477,
-     "prixNow": 0.262,
-     "exit": 0.262,
+     "bougies": 104,
+     "ret": -0.048982189239332126,
+     "R": -0.36873463687150837,
+     "prixNow": 0.257,
+     "exit": 0.257,
      "id": "[\"OB suivi 4 h\",\"\",\"WLDUSDT\",\"15m\",1798110000]",
      "objectif": null,
      "notional": 187.19964242599946,
      "riskUsd": 24.867336544900873,
      "eqBefore": 9946.934617960349,
-     "pnl": -5.696356614630411,
+     "pnl": -9.169448310845612,
      "saved": 0,
-     "eqAfter": 9906.103379390735,
-     "wsAfter": 2.08774131267348
+     "eqAfter": 9894.499672438476,
+     "wsAfter": 1.1843396175574346
     },
     {
      "sym": "INJUSDT",
@@ -6013,27 +6039,27 @@
      "stopDist": 0.020489420170756518,
      "cost": 0.0026,
      "rank": 25,
-     "cursor": 1798203600,
+     "cursor": 1798204500,
      "tIn": 1798191900,
      "tInC": 1798191000,
      "trailing": true,
      "limite": 1798451100,
-     "tOut": 1798203800,
+     "tOut": 1798204700,
      "why": "en cours",
-     "bougies": 13,
-     "ret": 0.0010314984709480137,
-     "R": 0.05034298005271119,
-     "prixNow": 5.251,
-     "exit": 5.251,
+     "bougies": 14,
+     "ret": -0.012347706422018387,
+     "R": -0.6026381576010446,
+     "prixNow": 5.181,
+     "exit": 5.181,
      "id": "[\"OB suivi 4 h\",\"\",\"INJUSDT\",\"15m\",1798191000]",
      "objectif": null,
      "notional": 1207.087606889809,
      "riskUsd": 24.732525160478264,
      "eqBefore": 9893.010064191305,
-     "pnl": 1.245109020807135,
-     "saved": 0.1245109020807135,
-     "eqAfter": 9907.223977509462,
-     "wsAfter": 2.2122522147541934
+     "pnl": -14.9047633955321,
+     "saved": 0,
+     "eqAfter": 9879.594909042944,
+     "wsAfter": 1.1843396175574346
     },
     {
      "sym": "SOLUSDT",
@@ -6048,27 +6074,27 @@
      "stopDist": 0.07354116706634684,
      "cost": 0.0022,
      "rank": 3,
-     "cursor": 1798203600,
+     "cursor": 1798204500,
      "tIn": 1798195500,
      "tInC": 1798194600,
      "trailing": true,
      "limite": 1798454700,
-     "tOut": 1798203800,
+     "tOut": 1798204700,
      "why": "en cours",
-     "bougies": 9,
-     "ret": -0.006836290967226176,
-     "R": -0.09295869565217343,
-     "prixNow": 62.26,
-     "exit": 62.26,
+     "bougies": 10,
+     "ret": -0.016748361310951164,
+     "R": -0.22774130434782533,
+     "prixNow": 61.64,
+     "exit": 61.64,
      "id": "[\"OB suivi 4 h\",\"\",\"SOLUSDT\",\"15m\",1798194600]",
      "objectif": null,
      "notional": 336.3085758234603,
      "riskUsd": 24.732525160478264,
      "eqBefore": 9893.010064191305,
-     "pnl": -2.299103279102621,
+     "pnl": -5.632617539862728,
      "saved": 0,
-     "eqAfter": 9904.924874230359,
-     "wsAfter": 2.2122522147541934
+     "eqAfter": 9873.962291503081,
+     "wsAfter": 1.1843396175574346
     }
    ],
    "Rebond BTC 1 h": []
