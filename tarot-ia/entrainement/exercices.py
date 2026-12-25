@@ -77,13 +77,13 @@ def fins(acteur, graines, plis, copies):
         v, _, l, inf = t.voir(actifs)
         g = t.corriger(actifs)
         ok = ~np.isnan(g).all(1)
-        _, _, o, q = t.deviner(actifs[ok])
+        _, w, o, q = t.deviner(actifs[ok])
         # Gains ramenés à une unité commune : la marque, vue de l'attaque ou de la défense.
         role = np.where(inf[:, M.JOUEUR] == inf[:, M.PRENEUR], 3, 1) * M.MULT[inf[:, M.CONTRAT]]
         r.append((np.packbits(v[ok], 1), np.nan_to_num(g[ok], nan=-32768).astype(np.int16), role[ok].astype(np.uint8),
-                  inf[ok, M.PLI], o, q, np.repeat(vivantes, copies)[actifs[ok]].astype(np.int32)))
+                  inf[ok, M.PLI], w, o, q, np.repeat(vivantes, copies)[actifs[ok]].astype(np.int32)))
         actifs = actifs[~t.agir(actifs, tirer_coups(acteur, v, l, temp[actifs], hasard[actifs]))]
-    return dict(zip(("vue", "gains", "role", "pli", "ordre", "qui", "donne"), map(np.concatenate, zip(*r))))
+    return dict(zip(("vue", "gains", "role", "pli", "verite", "ordre", "qui", "donne"), map(np.concatenate, zip(*r))))
 
 
 def mains(acteur, graines):
