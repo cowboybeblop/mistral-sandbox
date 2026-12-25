@@ -295,6 +295,20 @@ void duel_encheres(const float *wn, const float *wo, const float *tab, int N, ui
             float m = bp < 0 ? 0 : MUL[best] * tab[i * 12 + bp * 3 + std::max(best, 1) - 1];
             gain[i * 4 + moi] = bp < 0 ? 0 : bp == moi ? 3 * m : -m; prise[i * 4 + moi] = bp == moi ? best : -1; } });
 }
+// Partie complete (encheres, ecart, cartes, multiplicateurs). A la place « moi » joue wn, aux trois autres wo.
+// gain[i*4+moi] : points FFT de ce joueur ; tout le monde passe = 0.
+void table_mixte(const float *wn, const float *wo, int N, uint64_t graine, int T, float *gain) {
+    Net A, B; A.lire(wn); B.lire(wo); static const int MUL[4] = {1, 2, 4, 6};
+    paralleliser(N, T, [&](int i, int) { Rng r(graine * 1000003ULL + i); Partie d; d.donne(r);
+        for (int moi = 0; moi < 4; moi++) { Partie s = d; int best = -1, bp = -1; gain[i * 4 + moi] = 0; Joueur JA{2, &A}, JB{2, &B};
+            for (int e = 0; e < 4; e++) { int p = s.j, o[400]; float l[85]; int n = s.coder(0, o); (p == moi ? A : B).voir(o, n, l);
+                M leg = 1; for (int c = best + 1; c < 4; c++) leg |= b(c + 1);
+                int k = choisir(l + 78, leg, 0, r, nullptr); if (k) { best = k - 1; bp = p; } s.ench[p] = k + 1; s.nench++; s.j = (p + 1) % 4; }
+            if (bp < 0) continue;
+            s.prendre(bp, best);
+            while (!s.finie()) { bool ec = s.phase == ECART; int k = jouer(s.j == moi ? JA : JB, s, ec ? s.ecartables() : s.legales(), 0, r); if (ec) s.ecarter(k); else s.poser(k); }
+            float m = MUL[best] * s.marque(); gain[i * 4 + moi] = bp == moi ? 3 * m : -m; } });
+}
 // Rejoue une donne imposee avec le bot simple (controle croise des regles). trace : 72 cartes jouees.
 void rejouer(const int *perm, int preneur, int premier, int *trace, float *res) {
     Rng r(1); Partie s; s.donne(r); for (int i = 0; i < 4; i++) s.h[i] = 0; s.chien = 0;

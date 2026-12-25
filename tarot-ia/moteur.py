@@ -61,5 +61,10 @@ def duel_encheres(wn, wo, tab, graine, T=4):
     L.duel_encheres(fp(wn), fp(wo), fp(tab), N, ct.c_uint64(graine), T, fp(g), p.ctypes.data_as(ct.POINTER(ct.c_int))); return g, p
 
 
+def table_mixte(wn, wo, N, graine, T=4):
+    """Partie complete : gain du joueur de chaque place quand il utilise wn et les trois autres wo."""
+    g = np.zeros((N, 4), np.float32); L.table_mixte(fp(wn), fp(wo), N, ct.c_uint64(graine), T, fp(g)); return g
+
+
 def sorties(w, x):
     o = np.zeros(85, np.float32); x = np.ascontiguousarray(x, np.uint8); L.sorties(fp(w), u8(x), fp(o)); return o

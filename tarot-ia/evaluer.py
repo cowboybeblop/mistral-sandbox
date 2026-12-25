@@ -1,7 +1,7 @@
 """Compare deux reseaux sur des donnes identiques : chacun prend la place de l'autre en attaque puis en defense."""
 import argparse
 import numpy as np
-from moteur import RESEAU, SIMPLE, lire, match, plat
+from moteur import RESEAU, SIMPLE, lire, match, plat, table_mixte
 
 pa = argparse.ArgumentParser()
 pa.add_argument("nouveau"); pa.add_argument("--ancien", default="poids/instinct_original.npz")
@@ -18,3 +18,9 @@ for a, d in J: print(f"preneur {'nouveau' if a == 'n' else 'ancien ':8s} / defen
 for nom, w in (("ancien", o), ("nouveau", n)):  # controle contre un joueur different
     b = match(SIMPLE, None, SIMPLE, None, A.n // 4, A.graine + 1)[1]
     print(f"{nom} contre bot simple : attaque", ic(match(RESEAU, w, SIMPLE, None, A.n // 4, A.graine + 1)[1] - b), "| defense", ic(b - match(SIMPLE, None, RESEAU, w, A.n // 4, A.graine + 1)[1]))
+# Partie complete : encheres + ecart + cartes, multiplicateurs FFT (petite 1, garde 2, sans 4, contre 6)
+m = A.n // 4
+for nom, x, y in (("1 nouveau contre 3 anciens", n, o), ("1 ancien contre 3 nouveaux", o, n)):
+    g, z = table_mixte(x, y, m, A.graine + 2).mean(1), table_mixte(y, y, m, A.graine + 2)
+    assert abs(z.sum(1)).max() < 1e-3  # jeu a somme nulle quand les quatre joueurs sont identiques
+    print(f"partie complete, {nom} ({m} donnes x 4 places) :", ic(g), "points par donne pour le joueur seul")
