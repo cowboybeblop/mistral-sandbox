@@ -61,7 +61,7 @@
     constructor(seed, dim = 'over') {
       this.seed = seed | 0; this.dim = dim; this.nA = new Noise(seed + 11); this.nB = new Noise(seed + 23); this.nC = new Noise(seed + 37); this.nT = new Noise(seed + 41); this.nM = new Noise(seed + 53); this.nK = new Noise(seed + 67); this.nR = new Noise(seed + 71);
       this.cols = new Map(); this.flats = []; this.sites = {}; this.structs = []; this.ruins = new Map(); this.strip = null; this.chasm = null; this.o = { h: 0, b: 0, r: 0, g: 0, bl: 0 };
-      if (dim === 'over') this.planOver(); else if (dim === 'draft') this.planDraft(); else if (dim === 'library') this.planLibrary(); else this.planReverse();
+      if (dim === 'over') this.planOver(); else if (dim === 'draft') this.planDraft(); else if (dim === 'library') this.planLibrary(); else if (dim === 'theatre') this.planTheatre(); else this.planReverse();
     }
     /* climat + hauteur brute du monde principal */
     raw(x, z, o) {
@@ -112,7 +112,7 @@
     }
     inStrip(p, m = 0, z) { const s = this.strip; return s ? (s.axis === 'x' ? (x => x > s.a * 16 - m && x < s.b * 16 + m)(p) : false) : false; }
     nearChasm(x, z, m) { const c = this.chasm; return c ? x > c.x0 - m && x < c.x1 + m && z > c.z0 - m && z < c.z1 + m : false; }
-    site(key, x, z, y, r, o = {}) { const s = this.sites[key] = Object.assign({ key, x, z, y, r, seed: hash(this.seed, x, z), dim: this.dim }, o); if (o.flat !== false) this.flats.push({ x, z, y, r: r + 2, e: o.blend || 26, dir: o.sea ? o.dir : null }); if (TP.buildSite[key]) this.structs.push({ x0: x - r - 6 - (o.pad || 0), z0: z - r - 6 - (o.pad || 0), x1: x + r + 6 + (o.pad || 0), z1: z + r + 6 + (o.pad || 0), make: (st) => TP.buildSite[key](st, this, s), site: s }); return s; }
+    site(key, x, z, y, r, o = {}) { const s = this.sites[key] = Object.assign({ key, x, z, y, r, seed: hash(this.seed, x, z), dim: this.dim }, o); if (o.flat !== false) this.flats.push({ x, z, y, r: r + 2, e: o.blend || 26, dir: o.sea ? o.dir : null, zone: o.zone }); if (TP.buildSite[key]) this.structs.push({ x0: x - r - 6 - (o.pad || 0), z0: z - r - 6 - (o.pad || 0), x1: x + r + 6 + (o.pad || 0), z1: z + r + 6 + (o.pad || 0), make: (st) => TP.buildSite[key](st, this, s), site: s }); return s; }
     planOver() {
       const r = TP.rng(this.seed ^ 0x51ab), o = {};
       const sg = r() < .5 ? 1 : -1, off = Math.round((r() * 2 - 1) * 3) * 16;
@@ -155,6 +155,39 @@
       o.lo = h; const m = Math.abs(this.nM.n2(x / 78, z / 78)); if (near < .02 && h > 44 && m < .062 && this.nT.n2(x / 44 + 9, z / 44) > -.2) h += 20 + 5 * Math.round(3 * (this.nT.n2(Math.floor(x / 12) * .31, Math.floor(z / 12) * .31) + .6));
       const q = this.nT.fbm(x / 88 + 31, z / 88, 2); o.zone = near > .4 ? 0 : q > .1 ? 1 : q < -.17 ? 2 : 0; o.h = Math.min(h, H - 14); o.b = bi.library; const G = TP.biomes.library.grass; o.r = G[0]; o.g = G[1]; o.bl = G[2]; o.h2 = o.zone; o.lo2 = 0;
     }
+    /* le Théâtre d'Ombres : des plans de carton découpé dressés les uns derrière les autres, un tous les vingt-six pas */
+    planTheatre() {
+      this.site('th_landing', 0, 0, 57, 14, { blend: 14, zone: 0 }); const r = TP.rng(this.seed ^ 111), a = r() * 6.28, sg = r() < .5 ? 1 : -1, at = (q, d) => [Math.round(Math.cos(a + q * sg) * d), Math.round(Math.sin(a + q * sg) * d)];
+      let p = at(0, 135); this.site('th_forest', p[0], p[1], 57, 20, { blend: 16, zone: 1 }); p = at(1.1, 215); this.site('th_moon', p[0], p[1], 57, 24, { blend: 16, zone: 1 }); p = at(-1.05, 215); this.site('th_sea', p[0], p[1], 55, 32, { blend: 16, zone: 2 }); p = at(.05, 330); this.site('th_stage', p[0], p[1], 56, 34, { blend: 18, zone: 0 });
+    }
+    /* un plan de décor : sa hauteur au-dessus du sol moyen, 0 s'il s'interrompt */
+    thTop(k, x) {
+      const s = hash(this.seed ^ 0x7a1, k, 5); if (this.nR.n2(x / 74 + k * 5.3, k * 3.7) < -.16) return 0; const t = s & 3, u0 = x + (s >> 4 & 63);
+      if (t === 0) return Math.round(16 + 11 * this.nA.n2(x / 46, k * 9.1) + 5 * this.nB.n2(x / 15, k * 4.7));
+      if (t === 1) { const c = Math.floor(u0 / 10), u = u0 - c * 10, q = hash(c, k, 11), h = 11 + (q & 15); return q & 48 ? h + (u === 7 && q & 64 ? 6 : 0) + (q & 128 ? Math.max(0, 5 - Math.abs(u - 4)) : u > 8 ? -h + 9 : 2) : h + 12 - Math.abs(u - 4) * 2; }
+      if (t === 2) { const c = Math.floor(u0 / 12), q = hash(c, k, 17), m = 5 + (q & 1), h = 18 + (q >> 2 & 15), d = Math.abs(u0 - c * 12 - m); for (let v = 0; v < h - 7; v++) if (v % 7 * .42 + v * .17 >= d) return h - v; return 7; }
+      return Math.round(12 + 9 * (1 - Math.abs(Math.sin((u0 + 6 * this.nA.n2(x / 60, k)) * 3.1416 / 19))) + 4 * this.nB.n2(x / 60, k * 3.1));
+    }
+    /* passages percés dans un plan : 0 plein, 1 ouvert, 2 bouché d'ombre, 3 bouché de lueur */
+    thDoor(k, x, y) { const c = Math.floor(x / 30), q = hash(this.seed ^ 0x3c5, c, k), m = c * 30 + 7 + (q & 15), d = Math.abs(x - m), v = q >> 5 & 15; if (d > 2 || y < 0 || y > (d > 1 ? 4 : 5)) return 0; return v < 8 ? 1 : v < 14 ? 2 : 3; }
+    thColumn(x, z, o) {
+      let g = 56.5 + 5 * this.nA.fbm(x / 150, z / 150, 2) + 1.2 * this.nC.n2(x / 34, z / 34), near = 0, zn = 0, zk = 0; const q = this.nT.fbm(x / 230 + 31, z / 230, 2); zn = q > .1 ? 1 : q < -.1 ? 2 : 0;
+      for (const f of this.flats) { const d = Math.hypot(x - f.x, z - f.z), k = 1 - ss(f.r, f.r + f.e, d); if (k > 0) { g = lerp(g, f.y, k); near = Math.max(near, k); } if (d < f.r + 60 && d > -1 && 1 / (d + 1) > zk) { zk = 1 / (d + 1); zn = f.zone; } }
+      o.lo = g; o.h = g; if (near < .02) { const ri = Math.abs(this.nR.fbm(x / 190 + 9, z / 190, 2)); if (ri < .03) o.h = Math.min(g, lerp(35, g, ss(.02, .03, ri))); const k = Math.floor(z / 26), zz = z - k * 26; if (zz < 4 && o.h > g - 1) { const t = this.thTop(k, x); if (t) o.h = Math.min(H - 20, Math.max(g + 3, 56 + t - (zz === 3 ? 1 : 0))); } }
+      o.zone = zn; o.b = [bi.theatre, bi.theatre_night, bi.theatre_dawn][zn]; const G = TP.biomes[BK[o.b]].grass; o.r = G[0]; o.g = G[1]; o.bl = G[2]; o.h2 = zn; o.lo2 = 0;
+    }
+    /* les cintres : passerelles tout en haut, et ce qui pend au bout des cordes */
+    cintres(out, cx, cz) {
+      const X0 = cx * 16, Z0 = cz * 16, Y = 111, set = (x, y, z, id) => { x -= X0; z -= Z0; if (x < 0 || z < 0 || x > 15 || z > 15) return; const j = y << 8 | z << 4 | x; if (!out[j]) out[j] = id; };
+      for (let k = Math.floor((Z0 - 20) / 52); k <= Math.floor((Z0 + 20) / 52); k++) {
+        const z = k * 52 + 14; for (let x = X0; x < X0 + 16; x++) { set(x, Y, z, B.stage); set(x, Y, z + 1, B.stage); }
+        for (let s = Math.floor((X0 - 12) / 13); s <= Math.floor((X0 + 28) / 13); s++) for (const e of [0, 1]) {
+          const q = hash(this.seed ^ 0x99, s * 2 + e, k), x = s * 13 + 2 + (q & 7), zz = z + (e ? 2 : -1), v = q >> 4 & 31; if (v > 25) continue; let L = 7 + (q >> 10 & 31); if (!this.clearOf(x, zz, 8)) L = Math.min(L, 14);
+          if (v === 25 && this.clearOf(x, zz, 3)) { const g = this.columns(x >> 4, zz >> 4), i = (zz & 15) << 4 | x & 15; if (g.h[i] === g.lo[i]) L = Y - g.lo[i] - 2; } set(x, Y, zz, B.stage); for (let y = 1; y <= L; y++) set(x, Y - y, zz, B.rope); const b = Y - L - 1; if (v === 25) continue;
+          if (v < 15) set(x, b, zz, B.star_hang); else if (v < 22) { const W = 3 + (q >> 16 & 3), id = q & 256 ? B.paper_white : B.card_grey; for (let a = -W; a <= W; a++) { const t = Math.round(1.6 * Math.abs(Math.cos(a * 1.1 + v))) + (Math.abs(a) < W - 1 ? 1 : 0); for (let c = 0; c <= t; c++) set(x + a, b - 2 + c, zz, id); } } else { const R = v === 24 ? 4 : 2; for (let a = -R; a <= R; a++) for (let c = -R; c <= R; c++) if (a * a + c * c <= R * R + 1 && (R < 4 || Math.hypot(a - 1.6, c - 1.2) > 3.1)) set(x + a, b - R + c, zz, B.moon_block); }
+        }
+      }
+    }
     column(x, z, o) {
       if (this.dim === 'over') {
         this.raw(x, z, o);
@@ -168,6 +201,7 @@
         const c = this.chasm;
         if (c && x >= c.x0 - 1 && x <= c.x1 && z >= c.z0 && z <= c.z1) { const e = Math.min(1, Math.min(z - c.z0, c.z1 - z) / 22), rag = this.nC.n2(x / 5, z / 5) * 1.6; const w = Math.min(x - c.x0 + 1, c.x1 - x) + rag; if (w > 0) o.h = lerp(o.h, SEA - 9, Math.min(1, e * 1.2) * Math.min(1, w)); }
       } else if (this.dim === 'library') { this.libColumn(x, z, o);
+      } else if (this.dim === 'theatre') { this.thColumn(x, z, o);
       } else if (this.dim === 'draft') {
         const a = this.nA.n2(x / 120, z / 120), b = this.nB.n2(x / 40, z / 40), c = this.nC.n2(x / 13, z / 13);
         o.h = 60 + 10 * a + 5 * b + c + 14 * ss(.25, .32, this.nM.n2(x / 90, z / 90)); o.b = bi.draft; o.r = o.g = o.bl = 255;
@@ -185,7 +219,7 @@
     columns(cx, cz) {
       const k = ckey(cx, cz); let c = this.cols.get(k); if (c) return c;
       if (this.cols.size > 1500) { let n = 0; for (const q of this.cols.keys()) { this.cols.delete(q); if (++n > 500) break; } }
-      const rv = this.dim === 'reverse' || this.dim === 'library'; c = { h: new Int16Array(AREA), b: new Uint8Array(AREA), t: new Uint8Array(AREA * 3), trees: null, lo: rv ? new Int16Array(AREA) : null, h2: rv ? new Int16Array(AREA) : null, lo2: rv ? new Int16Array(AREA) : null };
+      const rv = this.dim === 'reverse' || this.dim === 'library' || this.dim === 'theatre'; c = { h: new Int16Array(AREA), b: new Uint8Array(AREA), t: new Uint8Array(AREA * 3), trees: null, lo: rv ? new Int16Array(AREA) : null, h2: rv ? new Int16Array(AREA) : null, lo2: rv ? new Int16Array(AREA) : null };
       const o = this.o;
       for (let z = 0; z < 16; z++) for (let x = 0; x < 16; x++) { const i = z << 4 | x; this.column(cx * 16 + x, cz * 16 + z, o); c.h[i] = Math.floor(o.h); c.b[i] = o.b; c.t[i * 3] = o.r; c.t[i * 3 + 1] = o.g; c.t[i * 3 + 2] = o.bl; if (rv) { c.lo[i] = Math.floor(o.lo); c.h2[i] = Math.floor(o.h2); c.lo2[i] = Math.floor(o.lo2); } }
       this.cols.set(k, c); return c;
@@ -197,15 +231,15 @@
     trees(cx, cz) {
       const c = this.columns(cx, cz); if (c.trees) return c.trees;
       const r = TP.rng(hash(this.seed ^ 0x7ee, cx, cz)), out = c.trees = []; const mb = BK[c.b[136]];
-      const N = { plains: 1.2, cherry: 3.6, desert: 1.4, cliffs: 1, bamboo: 15, marsh: 3.4, autumn: 5, peaks: 3.4, reverse: 3, draft: 2.4, library: 2.6 }[mb] || 0;
+      const N = { plains: 1.2, cherry: 3.6, desert: 1.4, cliffs: 1, bamboo: 15, marsh: 3.4, autumn: 5, peaks: 3.4, reverse: 3, draft: 2.4, library: 2.6, theatre: 2.6, theatre_night: 4.4, theatre_dawn: 3 }[mb] || 0;
       const n = Math.floor(N) + (r() < N % 1 ? 1 : 0);
       for (let i = 0; i < n; i++) {
         const x = r() * 16 | 0, z = r() * 16 | 0, j = z << 4 | x, h = c.h[j], b = BK[c.b[j]], q = r(), q2 = r();
         const X = cx * 16 + x, Z = cz * 16 + z; if (h < SEA + (b === 'marsh' ? -1 : 1) || h > H - 26) continue;
-        if (!this.clearOf(X, Z, 5)) continue; if (b === 'library' && (h > c.lo[j] + 1 || h < 46)) continue;
+        if (!this.clearOf(X, Z, 5)) continue; if (b === 'library' && (h > c.lo[j] + 1 || h < 46) || this.dim === 'theatre' && h !== c.lo[j]) continue;
         if (b === 'peaks' && h > 92) continue;
         const near = out.some(t => Math.abs(t.x - X) + Math.abs(t.z - Z) < (b === 'bamboo' ? 2 : 5)); if (near) continue;
-        let t = { plains: q < .7 ? 'oak' : 'cherry', cherry: q < .85 ? 'cherry' : 'oak', desert: 'cactus', cliffs: q < .5 ? 'cactus' : 'dead', bamboo: q < .9 ? 'bamboo' : 'oak', marsh: 'willow', autumn: q < .85 ? 'maple' : 'pine', peaks: 'pine', reverse: 'env', draft: q < .45 ? 'pencil' : 'scribble', library: q < .42 ? 'cierge' : q < .8 ? 'pile' : 'plume' }[b];
+        let t = { plains: q < .7 ? 'oak' : 'cherry', cherry: q < .85 ? 'cherry' : 'oak', desert: 'cactus', cliffs: q < .5 ? 'cactus' : 'dead', bamboo: q < .9 ? 'bamboo' : 'oak', marsh: 'willow', autumn: q < .85 ? 'maple' : 'pine', peaks: 'pine', reverse: 'env', draft: q < .45 ? 'pencil' : 'scribble', library: q < .42 ? 'cierge' : q < .8 ? 'pile' : 'plume', theatre: 'decoupe', theatre_night: 'decoupe', theatre_dawn: 'decoupe' }[b];
         if (t) out.push({ x: X, z: Z, y: h, t, q: q2, s: r() });
       }
       return out;
@@ -227,6 +261,8 @@
         case 'cierge': { const h = 4 + (s * 11 | 0), R = q < .2 ? 1 : 0; if (R) { for (let k = 0; k <= h; k++) for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) if (k < h || a * c === 0) put(x + a, y + k, z + c, B.wax); for (const [a, c] of TP.DIR) for (let k = 1 + (hash(x, a, c) & 3); k <= h - 2; k += 1) if (hash(k >> 1, a + x, c) & 1) put(x + a * 2, y + k, z + c * 2, B.wax); put(x, y + h + 1, z, B.wax); put(x, y + h + 2, z, B.flame); } else { const n = 1 + (h >> 2); for (let i = 0; i < n; i++) { const d = i ? TP.DIR[(i + x) & 3] : [0, 0], g = i ? h >> 1 : h - 1; for (let k = 0; k <= g; k++) put(x + d[0], y + k, z + d[1], B.wax); put(x + d[0], y + g + 1, z + d[1], B.flame); } } break; }
         case 'pile': { const n = 2 + (s * 6 | 0), C = [B.book_red, B.book_blue, B.book_green, B.book_gold]; let X = x, Z = z; for (let i = 0; i < n; i++) { const w = hash(x, i, z) & 7, a = w & 1 ? 2 : 1, c = w & 1 ? 1 : 2, id = C[(w >> 1) + i & 3]; for (let u = -a; u <= a; u++) for (let v = -c; v <= c; v++) put(X + u, y + 1 + i, Z + v, id); if (w & 4) { X += (w & 2) - 1; } else Z += (w & 2) - 1; } if (s < .5) put(X, y + 1 + n, Z, B.candle); break; }
         case 'plume': { const h = 11 + (s * 7 | 0), d = TP.DIR[hash(x, 3, z) & 3]; for (let k = 1; k <= h; k++) { const o = k * k / 60 | 0, X = x + d[0] * o, Z = z + d[1] * o; put(X, y + k, Z, k < 3 ? B.gold_block : k < 5 ? B.gold_trim : B.whitewall); if (k > 4) { const w = Math.min(2, Math.round((h - k) / 3 + .4)); for (let u = 1; u <= w; u++) for (const g of [-u, u]) if ((k + u) % 4 || k > h - 3) L(k % 5 === 2 ? B.paper_blue : B.paper_white, X + d[1] * g, y + k - (u > 1 ? 1 : 0), Z + d[0] * g); } } break; }
+        // arbre de décor : une seule épaisseur de feuillage, tourné vers la salle
+        case 'decoupe': { const ax = s < .72, P = (u, v, id, soft) => put(ax ? x + u : x, y + v, ax ? z : z + u, id, soft), k = q * 3 | 0, h = 5 + (s * 40 % 5 | 0); if (k === 0) { const R = 2.4 + (q * 9 % 1) * 1.8, c = h + R; for (let u = -5; u <= 5; u++) for (let v = 0; v < 18; v++) if (Math.hypot(u, v - c) < R + .35) P(u, v, B.leaves_shadow, true); } else if (k === 1) { const T = h + 9; for (let v = 3; v <= T; v++) { const w = (T - v) % 4 * .75 + (T - v) * .16; for (let u = -4; u <= 4; u++) if (Math.abs(u) <= w) P(u, v, B.leaves_shadow, true); } } else { const T = h + 8; for (let v = 3; v <= T; v++) { const w = 2.1 * Math.sin((v - 2) / (T - 1) * 3.0); for (let u = -3; u <= 3; u++) if (Math.abs(u) <= w) P(u, v, B.leaves_shadow, true); } } for (let v = 1; v <= h + (k ? 2 : 1); v++) P(0, v, B.log_shadow); P(1, 1, B.log_shadow); P(-1, 1, B.log_shadow); if (s > .5 && s < .58) P(2, 1, B.star_hang, true); break; }
         case 'scribble': { const h = 4 + (q * 3 | 0); blob(B.sk_leaves, x, y + h + 1, z, 2.5 + s, 2.3); for (let k = 1; k <= h; k++) put(x, y + k, z, B.sk_log); }
       }
     }
@@ -234,8 +270,8 @@
       const k = ckey(gx, gz); let r = this.ruins.get(k); if (r !== undefined) return r; r = null;
       const S = 88, h = hash(this.seed ^ 0x2b1, gx, gz), rr = TP.rng(h);
       if (rr() < .62) {
-        const x = Math.round(gx * S + 14 + rr() * (S - 28)), z = Math.round(gz * S + 14 + rr() * (S - 28)), y = this.heightAt(x, z), L = TP.buildRuin[this.dim];
-        const ok = this.clearOf(x, z, 26) && y > (this.dim === 'over' ? SEA + 1 : 20) && y < H - 24 && !Object.values(this.sites).some(s => s.crane && Math.hypot(s.x - x, s.z - z) < 14) && Math.hypot(x, z) > 90;
+        const th = this.dim === 'theatre', x = Math.round(gx * S + 14 + rr() * (S - 28)); let z = Math.round(gz * S + 14 + rr() * (S - 28)); if (th) z = Math.floor(z / 26) * 26 + 15; const y = this.heightAt(x, z), L = TP.buildRuin[this.dim];
+        const ok = this.clearOf(x, z, 26) && y > (this.dim === 'over' ? SEA + 1 : 20) && y < H - 24 && !Object.values(this.sites).some(s => s.crane && Math.hypot(s.x - x, s.z - z) < 14) && Math.hypot(x, z) > (th ? 45 : 90) && !(th && y !== this.columns(x >> 4, z >> 4).lo[(z & 15) << 4 | x & 15]);
         if (ok) { const t = rr() * L.length | 0; r = { x0: x - 9, z0: z - 9, x1: x + 9, z1: z + 9, x, y: y + 1, z, t, make: st => L[t](st, this, x, y + 1, z, TP.rng(h + 1)) }; }
       }
       this.ruins.set(k, r); return r;
@@ -281,6 +317,19 @@
           for (let y = y1 + 1; y <= INK; y++) out[y << 8 | i] = B.ink;
         }
         this.caves(out, cx, cz, c.lo, top); for (let n = 0; n < 9; n++) { const x = rnd() * 16 | 0, z = rnd() * 16 | 0, y = 6 + rnd() * 42 | 0; this.vein(out, x, y, z, B.ore_leaf, B.pages, 6, rnd); }
+      } else if (dim === 'theatre') {
+        const INK = 37; for (let i = 0; i < AREA; i++) {
+          const y1 = h[i], lo = c.lo[i], x = X0 + (i & 15), z = Z0 + (i >> 4), k = Math.floor(z / 26), zz = z - k * 26, wall = y1 > lo + 1, t = hash(this.seed ^ 0x7a1, k, 5), T = t & 3;
+          for (let y = 0; y <= Math.min(y1, lo); y++) out[y << 8 | i] = y === 0 ? B.bedrock : y > Math.min(y1, lo) - 2 ? B.card_black : y % 13 === 6 ? B.stage : B.card_grey;
+          if (wall) { const face = zz === 0 || zz === 3, w = x + (t >> 4 & 63), cw = Math.floor(w / 10), u = w - cw * 10, hw = 11 + (hash(cw, k, 11) & 15), nc = Math.floor(w / 12), nq = hash(nc, k, 17), nh = 18 + (nq >> 2 & 15), nd = Math.abs(w - nc * 12 - 5 - (nq & 1));
+            for (let y = lo + 1; y <= y1; y++) { const d = this.thDoor(k, x, y - lo - 1), r = y - 56; let id = B.card_black;
+              if (d) id = d === 1 ? 0 : d === 2 ? B.shade : B.glow; else if (T === 1 && r > 3 && r < hw - 1 && r % 5 > 1 && r % 5 < 4 && (u === 2 || u === 3 || u === 5 || u === 6)) id = face ? (hash(cw * 2 + (u >> 2), Math.floor(r / 5), k) & 3) === 0 ? B.screen : B.card_grey : B.card_black; else if (T === 2 && r > 7) { const v = nh - r; if (v >= 0 && v % 7 * .42 + v * .17 < nd) id = 0; } else if (T === 3) id = y > y1 - 2 ? B.paper_blue : (y1 - y) % 6 === 5 ? B.card_grey : B.card_black; else if (T === 0 && y1 - y === 3 + (zz & 1)) id = B.card_grey;
+              if (id) out[y << 8 | i] = id; } }
+          for (let y = y1 + 1; y <= INK; y++) out[y << 8 | i] = B.ink;
+          // fosses d'orchestre : des passerelles d'ombre ou de lueur les enjambent
+          if (y1 < lo - 1) { const bx = (x % 40 + 40) % 40, bz = (z % 40 + 40) % 40; if (bx < 3 || bz < 3) out[lo << 8 | i] = (bx < 3 ? Math.floor(x / 40) : Math.floor(z / 40)) & 1 ? B.shade : B.glow; }
+        }
+        this.caves(out, cx, cz, c.lo, Math.min(top, 70)); for (let n = 0; n < 10; n++) { const x = rnd() * 16 | 0, z = rnd() * 16 | 0, y = 5 + rnd() * 48 | 0; this.vein(out, x, y, z, B.ore_sequin, B.card_grey, 6, rnd); } this.cintres(out, cx, cz);
       } else if (dim === 'draft') {
         for (let i = 0; i < AREA; i++) { const y1 = h[i]; if (y1 < 0) continue; for (let y = 0; y <= y1; y++) out[y << 8 | i] = y === 0 ? B.bedrock : y === y1 ? B.sk_grass : y > y1 - 3 ? B.sk_dirt : B.sk_stone; }
         for (let n = 0; n < 9; n++) { const x = rnd() * 16 | 0, z = rnd() * 16 | 0, y = 12 + rnd() * 46 | 0; this.vein(out, x, y, z, B.ore_pigment, B.sk_stone, 6, rnd); }
@@ -317,11 +366,12 @@
       go(13, B.ore_graphite, 8, Math.max(60, top), 11); go(10, B.ore_iron, 6, 62, 8); go(4, B.ore_gold, 4, 34, 7); go(2.4 + rnd() * 1.2, B.ore_jade, 3, 22, 5); go(3, B.clay, 34, 54, 12);
     }
     decor(out, c, cx, cz, rnd) {
-      const dim = this.dim, N = dim === 'over' ? 70 : dim === 'library' ? 60 : 26;
+      const dim = this.dim, N = dim === 'over' ? 70 : dim === 'library' ? 60 : dim === 'theatre' ? 64 : 26;
       for (let n = 0; n < N; n++) {
         const x = rnd() * 16 | 0, z = rnd() * 16 | 0, i = z << 4 | x, y = c.h[i], q = rnd(), q2 = rnd(); if (y < 3 || y > H - 4) continue; const j = y << 8 | i, up = (y + 1) << 8 | i, g = out[j];
         if (dim === 'draft') { if (g === B.sk_grass && !out[up]) out[up] = B.sk_flower; continue; }
         if (dim === 'library') { if (out[up]) continue; if (g === B.pages && y > 42) out[up] = q < .72 ? B.wordgrass : q < .78 ? B.quill : 0; else if (g === B.parquet && q < .06) { out[up] = B.candle; } continue; }
+        if (dim === 'theatre') { if (g === B.card_black && !out[up] && y === c.lo[i]) out[up] = q < .62 ? B.cutgrass : q < .67 ? B.cutflower : 0; continue; }
         if (dim === 'reverse') { if (g === B.env_grass && !out[up] && q < .8) out[up] = B.env_plant; continue; }
         const b = BK[c.b[i]];
         if (out[up] === B.water) { if (y < SEA - 1 && (b === 'ocean' || b === 'marsh')) out[up] = q < .55 ? B.seagrass : q < .75 && y > SEA - 14 ? (q2 < .5 ? B.coral_red : B.coral_yellow) : B.water; continue; }
@@ -366,7 +416,7 @@
   TP.selBoxes = (id, nb) => {
     const b = blocks[id];
     switch (b.shape) {
-      case 'cross': return [b.key === 'bamboo' ? [5, 0, 5, 11, 16, 11] : [3, 0, 3, 13, 12, 13]];
+      case 'cross': return [b.key === 'bamboo' || b.climb ? [5, 0, 5, 11, 16, 11] : b.key === 'star_hang' ? [4, 2, 4, 12, 16, 12] : [3, 0, 3, 13, 12, 13]];
       case 'torch': case 'candle': return [[5, 0, 5, 11, 12, 11]];
       case 'banner': return [[1, 0, 5, 15, 16, 11]];
       case 'ladder': return [[[13, 0, 0, 16, 16, 16], [0, 0, 13, 16, 16, 16], [0, 0, 0, 3, 16, 16], [0, 0, 0, 16, 16, 3]][b.dir]];
@@ -381,7 +431,7 @@
   const OP = new Uint8Array(256), EM = new Uint8Array(256), EXTRA = new Uint8Array(256), SOFT = new Uint8Array(256);
   const LQ = new Uint8Array(256); for (const b of blocks) if (b && (b.shape === 'liquid' || b.aqua)) LQ[b.id] = 1; // eau et plantes qui y baignent
   for (const b of blocks) if (b) { OP[b.id] = b.opaque ? 1 : 0; EM[b.id] = b.light; EXTRA[b.id] = b.extra === 'leaves' || b.key === 'env_leaves' || b.key === 'sk_leaves' ? 1 : LQ[b.id] ? 1 : 0; SOFT[b.id] = b.shape === 'cube' && !b.opaque ? 1 : 0; }
-  TP.OP = OP;
+  TP.OP = OP; TP.LIT = 8;   // force de lampe à partir de laquelle l'ombre s'efface et la lueur prend corps
   const QN = 1 << 20, QM = QN - 1, qc = new Array(QN), qi = new Int32Array(QN); let qh = 0, qt = 0;
   const push = (c, i) => { qc[qt] = c; qi[qt] = i; qt = (qt + 1) & QM; };
   const mark = (c, i) => { c.dirty = true; const x = i & 15, z = (i >> 4) & 15, n = c.nb, a = x === 0 ? n[2] : x === 15 ? n[0] : null, b = z === 0 ? n[3] : z === 15 ? n[1] : null; if (a) a.dirty = true; if (b) b.dirty = true; if (a && b) { const q = a.nb[z === 0 ? 3 : 1]; if (q) q.dirty = true; } };

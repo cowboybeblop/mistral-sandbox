@@ -450,6 +450,143 @@ def _():
     m.limb([P(math.radians(68), .04, 0), P(math.radians(68), .94, 0)], [.018, .012], 'root', OR, n=4); m.wad((0, -.42, 0), .06, 'root', [VERM, VERM2], n=10, rough=.05)
     m.paste((0, .26, 1), (0, 0, -1), .12, '!#fff6cf', 5, .5, off=.03); m.limb([(0, -.46, 0), (.03, -.6, .02), (-.02, -.74, 0)], [.02, .02, 0], 'root', VERM, n=4); return m
 INK_FIL = '#fff6da'
+
+# -- Entracte : le Théâtre d'Ombres, la pêche ----------------------------------
+NUIT, NUIT2, NUIT3 = '#1d1830', '#2a2242', '#3a2f58'
+@objet('theatre_ticket')
+def _():
+    m = N(81); den = [(x, y) for i in range(7) for x, y in ((-.46 + (.03 if i % 2 else 0), -.22 + i * .0733),)] ; out = [(-.46 + (.035 if i % 2 else 0), .22 - i * .0733) for i in range(7)] + [(.46 - (.035 if i % 2 else 0), -.22 + i * .0733) for i in range(7)]
+    plaque(m, out, .022, ['#c8343f', '#b52c38'], '#fff4d8', .93); 
+    for z in (1, -1):
+        m.sheet([(-.3, -.13, z * .032), (.17, -.13, z * .032), (.17, .13, z * .032), (-.3, .13, z * .032)], [(0, 1, 2), (0, 2, 3)], ['#fff4d8'], '#fff4d8', face=(0, 0, z), th=.004); m.paste((z * -.07, 0, z), (0, 0, -z), .1, NUIT, 5, .45, off=.008)
+        for y in (-.12, -.04, .04, .12): m.paste((.27, y, z), (0, 0, -z), .018, '#fff4d8', 5, off=.006)
+    return m
+@objet('lantern_show')
+def _():
+    m = N(82); r6 = lambda y, r, n=6: [(math.sin(TAU * j / n) * r, y, math.cos(TAU * j / n) * r) for j in range(n)]
+    m.loft([r6(-.46, .2), r6(-.4, .26), r6(-.36, .22)], 'root', [[OR, OR2], [OR3, OR]], 0, 0, OR2, OR); m.loft([r6(-.36, .15), r6(-.1, .19), r6(.12, .15)], 'root', [['!#fff2c8', '!#ffe0a0'], ['!#ffe0a0', '!#fff2c8']])
+    for i in range(6):  # lames de carton ajourées
+        a = TAU * i / 6; d = V(math.sin(a), 0, math.cos(a)); m.limb([d * .215 + V(0, -.37, 0), d * .25 + V(0, -.1, 0), d * .2 + V(0, .14, 0)], [.022, .024, .02], 'root', [[NUIT3, NUIT]], n=4)
+    for i, (out, c) in enumerate((([(-.05, -.09), (.05, -.09), (.035, .0), (.06, .05), (0, .11), (-.06, .05), (-.035, .0)], NUIT), ([(-.08, 0), (0, -.06), (.08, 0), (.03, .01), (0, .08), (-.03, .01)], NUIT), ([(-.07, -.08), (.07, -.08), (.0, .1)], NUIT))):
+        a = TAU * (i * 2) / 6 + TAU / 12; R_ = Matrix.Rotation(a, 4, 'Y'); m.sheet([R_ @ V(x, y - .1, .192) for x, y in out], [(0, k, k + 1) for k in range(1, len(out) - 1)], [c], c, face=R_ @ V(0, 0, 1), th=.008)
+    m.loft([r6(.12, .24), r6(.16, .26), r6(.26, .13), r6(.32, .05)], 'root', [[OR, OR3], ['#c8343f', '#9c2430'], [OR2, OR]], 0, 0, OR2, OR); m.limb([(-.1, .24, 0), (-.13, .38, 0), (0, .5, 0), (.13, .38, 0), (.1, .24, 0)], [.016] * 5, 'root', OR, n=4, hint=(0, 0, 1)); return m
+@objet('sequin')
+def _():
+    m = N(83, jitter=.12); n = 12; plaque(m, [(math.sin(TAU * i / n) * .4, math.cos(TAU * i / n) * .4) for i in range(n)], .05, [OR3, OR, '#ffd05a', OR2], OR2, .62)
+    for z in (1, -1): m.paste((0, 0, z), (0, 0, -z), .05, NUIT, 8, off=.01)
+    for x, y in ((-.16, .2), (.2, -.12)): m.paste((x, y, 1), (0, 0, -1), .05, '!#fffbe8', 4, .3, off=.02)
+    return m
+@objet('replique')
+def _():
+    m = N(84); L, R_ = -.3, .3; P = [(L, .42, .0), (R_, .42, .0), (L, .14, .05), (R_, .14, .05), (L, -.14, 0), (R_, -.14, 0), (L, -.42, .06), (R_, -.42, .06)]
+    m.sheet([V(*p) for p in P], [t for i in (0, 2, 4) for t in ((i, i + 2, i + 3), (i, i + 3, i + 1))], ['#fff6e0', '#f4e6c6'], '#e8d6b0', th=.014, edge='#c9a45e')
+    for i in range(7): y = .33 - i * .1; m.sheet([(-.2 + .08 * (i % 3 == 0), y + .014, .062), (.2 - .1 * (i % 2), y + .014, .062), (.2 - .1 * (i % 2), y - .014, .062), (-.2 + .08 * (i % 3 == 0), y - .014, .062)], [(0, 1, 2), (0, 2, 3)], [NUIT2 if i != 3 else '#c8343f'], NUIT2, th=.004)
+    for y in (.44, -.44): m.limb([(L - .05, y, .02), (R_ + .05, y, .02)], [.034, .034], 'root', [[OR, OR2, OR3, OR2]], n=6)
+    m.limb([(.2, .42, .05), (.26, .16, .1), (.22, -.06, .09)], [.02, .018, 0], 'root', '#c8343f', n=3); return m
+@objet('pal_shadow')
+def _():
+    m = N(85); m.limb([(0, -.46, 0), (0, -.3, 0), (0, .02, 0), (0, .2, 0), (0, .46, 0)], [0, (.2, .1), (.26, .13), (.15, .09), 0], 'root', [[NUIT, NUIT2], [NUIT2, NUIT3], [NUIT, NUIT2], [NUIT3, NUIT]], n=6)
+    for s in (1, -1): m.sheet([(s * .03, .06, .15), (s * .13, .11, .115), (s * .11, .03, .125), (s * .05, .01, .148)], [(0, 1, 2), (0, 2, 3)], ['!#fff4d0'], '!#fff4d0', th=.004); m.kite((s * .1, .0, 0), (s * .4, .2, -.04), (.02, -.09, .05), [NUIT3, NUIT2], '#7f1f2e', ridge=.04)
+    m.limb([(-.18, -.22, .03), (0, -.17, .15), (.18, -.22, .03)], [.02, .024, .02], 'root', OR, n=4); m.wad((0, -.18, .16), .045, 'root', [OR, OR3], 8, .05, 2); return m
+def canne(fil=True):
+    m = N(86); m.limb([(-.02, -.5, 0), (0, -.2, 0), (.02, .2, 0), (.1, .62, 0), (.26, .96, 0)], [.036, .034, .026, .018, .008], 'root', [[BOIS, BOIS2, BOIS3, BOIS2], [BOIS3, BOIS, BOIS2, BOIS], [BOIS, BOIS2, BOIS3, BOIS2], [BOIS3, BOIS, BOIS2, BOIS]], n=5)
+    for y in (-.42, -.34, -.26): m.limb([(-.016 + (y + .5) * .05, y, 0), (-.014 + (y + .5) * .05, y + .05, 0)], [.045, .045], 'root', VERM, n=5)
+    for a, b, r in (((.004, .0, 0), (.006, .03, 0), .036), ((.02, .22, 0), (.024, .25, 0), .032), ((.09, .58, 0), (.098, .61, 0), .024)): m.limb([a, b], [r, r], 'root', OR, n=5)
+    m.limb([(-.02, -.12, .05), (-.02, -.12, .13)], [.075, .075], 'root', [[OR, OR2]], n=8); m.limb([(-.02, -.12, .13), (-.02, -.04, .17)], [.012, .02], 'root', VERM, n=4); m.limb([(-.02, -.05, .09), (.05, .58, .03), (.262, .96, 0)], [.004] * 3, 'root', BLANC, n=3)
+    if not fil: return m
+    m.limb([(.262, .96, 0), (.3, .6, .02), (.3, .2, .02)], [.004] * 3, 'root', BLANC, n=3); m.wad((.3, .18, .02), (.036, .05, .036), 'root', [VERM, BLANC], 10, .05, 4); return m
+@objet('rod')
+def _(): return canne()
+@objet('rod_cast')
+def _(): return canne(False)
+def prise(forme, A, B, C, E=ENCRE, corps=None, aile=None, motif=None, haut=.17, long=.42, queue=.17, ep=.09):
+    """Un poisson plié : corps en losange, queue en deux volets, nageoires, puis son motif."""
+    m = N(28 + len(forme)); m.xf = Matrix.Rotation(math.radians(20), 4, 'Z'); D = corps or [C, B, B, C]
+    m.limb([(-long, 0, 0), (-long * .66, .02, 0), (-long * .1, .03, 0), (long * .45, .01, 0), (long * .72, 0, 0)], [0, (haut * .7, ep * .75), (haut, ep), (haut * .55, ep * .55), (.035, .02)], 'root', [D, [A, C, C, A], [B, C, C, A], [A, B, C, B]], n=6 if haut > .2 else 4, hint=(0, 1, 0))
+    F = aile or A
+    for s in (1, -1): m.kite((long * .68, 0, 0), (long * .68 + .2, s * queue, 0), (.05, -s * .05, 0), [F, B], F, ridge=.02, th=.02)
+    m.kite((-long * .3, haut * .95, 0), (long * .3, haut * 1.4, 0), (.02, .06, 0), [B, F], B, ridge=.015, th=.02); m.kite((-long * .24, -.02, ep), (long * .2, -haut * .6, ep * 1.5), (.02, .05, 0), [B, F], B, ridge=.02)
+    for z in (1, -1):
+        m.paste(m.xf @ V(-long * .69, .035, z), (0, 0, -z), .034, BLANC, 6, off=.008); m.paste(m.xf @ V(-long * .69, .035, z), (0, 0, -z), .02, E, 6, off=.014)
+        if motif: motif(m, z)
+    m.xf = None; return m
+def points(col, L, r=.026, n=5, inner=1., st=1.): return lambda m, z: [m.paste(m.xf @ V(x, y, z), (0, 0, -z), r, col, n, inner, off=.007, stretch=st) for x, y in L]
+def bandes(col, X, h=.12, w=.022):
+    def f(m, z):
+        for x in X:
+            for y in (-h * .55, 0, h * .55): m.paste(m.xf @ V(x, y + .02, z), (0, 0, -z), w, col, 4, off=.007, stretch=1.6)
+    return f
+@objet('fish_gardon')
+def _(): return prise('gardon', '#8fb3d9', '#6a92c4', '#eef3f8', motif=points('#4a6fb0', [(x, y) for x in (-.14, -.04, .06) for y in (-.05, .03, .1)], .015, 4), aile='#d0432f')
+@objet('fish_carpe')
+def _(): return prise('carpe', '#fff6e4', '#f0dfc0', '#fffdf6', motif=points(VERM, [(-.12, .1), (.04, .06), (.16, .03)], .055, 7), aile='#f6e6c8', haut=.2, ep=.11)
+@objet('fish_truite')
+def _(): return prise('truite', '#a9bfa4', '#7f9c80', '#f0e6cf', motif=points('#33506e', [(-.16, .08), (-.1, .02), (-.04, .11), (.02, .04), (.08, .09), (.13, .0), (.18, .05)], .017, 6), haut=.14, long=.46)
+@objet('fish_perche')
+def _(): return prise('perche', '#c9c46a', '#9aa04a', '#f4efc8', motif=bandes('#4c5a30', (-.16, -.06, .04, .14)), aile='#e07a3a')
+@objet('fish_petale')
+def _(): return prise('petale', '#f7b9cb', '#ee94b0', '#ffe9ef', motif=points('#ffffff', [(-.06, .04)], .07, 5, .45), aile='#ffd3de', haut=.2, long=.34, queue=.22)
+@objet('fish_silure')
+def _():
+    m = prise('silure', '#2b2f52', '#1f2240', '#4a4f7c', corps=['#3a3f68', '#1f2240', '#1f2240', '#3a3f68'], E='#14142a', haut=.13, long=.48, ep=.12, aile='#3a3f68')
+    for s in (1, -1): m.limb([(-.44, -.16, s * .03), (-.4, -.32, s * .1), (-.28, -.42, s * .12)], [.012, .01, 0], 'root', '#8a90c0', n=3); m.limb([(-.44, -.14, s * .03), (-.56, -.1, s * .1), (-.6, .04, s * .12)], [.012, .01, 0], 'root', '#8a90c0', n=3)
+    return m
+@objet('fish_feuille')
+def _():
+    m = prise('feuille', '#d9782e', '#b8541f', '#f0b04a', aile='#8c3a1c', haut=.22, long=.36, ep=.06, motif=lambda m, z: [m.paste(m.xf @ V(x, .03 + s * .06, z), (0, 0, -z), .02, '#7a2f16', 4, off=.007, stretch=.4, rot=s * .8) for x in (-.12, -.02, .08) for s in (1, -1)]); m.limb([(-.33, -.12, 0), (-.46, -.17, 0)], [.014, .01], 'root', '#7a2f16', n=3); return m
+@objet('fish_sardine')
+def _():
+    m = N(41); m.xf = Matrix.Rotation(math.radians(20), 4, 'Z'); n = 9
+    P = [(-.42, 0, 0)]; up = [(-.32 + i * .075, (.13 if i % 2 else .09) * (1 - abs(i - 3) * .1), .045 if i % 2 else .015) for i in range(n)]
+    for z in (1, -1):
+        A = [V(x, y, z * w) for x, y, w in up] + [V(x, -y * .8, z * w) for x, y, w in up]; T = [t for i in range(n - 1) for t in ((i, i + 1, n + i + 1), (i, n + i + 1, n + i))]; m._add([(p, 'root') for p in A], [(a, b, c, ['#a9c3dd', '#dfeaf4', '#7f9fc4'][(k // 2) % 3]) for k, (a, b, c) in enumerate(T)], z > 0)
+    m.limb([(-.45, .0, 0), (-.31, .01, 0)], [0, (.075, .04)], 'root', [['#7f9fc4', '#dfeaf4']], n=4, hint=(0, 1, 0))
+    for s in (1, -1): m.kite((.26, 0, 0), (.46, s * .16, 0), (.05, -s * .05, 0), ['#7f9fc4', '#a9c3dd'], '#7f9fc4', ridge=.02, th=.02)
+    for z in (1, -1): m.paste(m.xf @ V(-.35, .015, z), (0, 0, -z), .02, ENCRE, 6, off=.008)
+    m.xf = None; return m
+@objet('fish_dorade')
+def _(): return prise('dorade', OR, OR2, OR3, motif=points('!#fff0a8', [(-.1, .09), (.02, .02), (.1, .09), (-.02, .13)], .03, 4, .4), aile='#ffcf5a', haut=.24, long=.38)
+@objet('fish_thon')
+def _():
+    m = prise('thon', '#b98552', '#8f6238', '#e0b987', motif=points('#6b4526', [(-.05, .06)], .05, 4), aile='#6b4526', haut=.2, long=.5, queue=.24, ep=.13); m.limb([(-.12, -.24, 0), (-.18, .0, .135), (-.2, .17, 0), (-.16, .0, -.135), (-.12, -.24, 0)], [.012] * 5, 'root', '#f2e6cf', n=3); return m
+@objet('fish_lune')
+def _():
+    m = N(44, jitter=.09); m.wad((0, 0, 0), (.36, .36, .1), 'root', ['#e6ebff', '#cdd6f6', '#f8f9ff', '#b8c3ea'], 34, .05, 6)
+    for s in (1, -1): m.kite((.08, s * .3, 0), (.2, s * .56, 0), (.07, 0, 0), ['#b8c3ea', '#8e9bd0'], '#8e9bd0', ridge=.02, th=.02)
+    m.kite((.3, 0, 0), (.5, 0, 0), (0, .2, 0), ['#b8c3ea', '#cdd6f6'], '#8e9bd0', ridge=.02, th=.02)
+    for z in (1, -1):
+        m.paste((-.2, .06, z), (0, 0, -z), .05, ENCRE, 7, off=.01); m.paste((-.21, .075, z), (0, 0, -z), .018, BLANC, 5, off=.018)
+        for x, y, r in ((.05, .14, .05), (.13, -.08, .07), (-.03, -.18, .04)): m.paste((x, y, z), (0, 0, -z), r, '#aab6e2', 7, off=.007)
+    return m
+@objet('fish_luciole')
+def _():
+    m = prise('luciole', '#3a4f78', '#28395c', '#6f8cc0', corps=['#6f8cc0', '#28395c', '#28395c', '#6f8cc0'], aile='#8fd0ff', haut=.19, long=.36, motif=points('!#9fe8ff', [(-.02, -.04), (.06, -.02), (.13, .0)], .018, 5)); m.limb([(-.18, .06, 0), (-.3, .3, 0), (-.48, .3, 0), (-.5, .18, 0)], [.014, .012, .01, .008], 'root', '#6f8cc0', n=3); m.wad((-.5, .13, 0), .06, 'root', ['!#fff2a8', '!#ffe070'], 10, .08, 3); return m
+@objet('fish_aiguille')
+def _():
+    m = N(46); m.xf = Matrix.Rotation(math.radians(38), 4, 'Z'); m.limb([(-.66, 0, 0), (-.3, 0, 0), (.0, .01, 0), (.3, 0, 0), (.48, 0, 0)], [0, (.045, .035), (.075, .05), (.06, .04), (.02, .015)], 'root', [['#dfe7ee', '#b9c6d2'], ['#cfe0d8', '#8fb0a6', '#f4f8f8', '#8fb0a6'], ['#8fb0a6', '#cfe0d8', '#f4f8f8', '#cfe0d8']], n=4, hint=(0, 1, 0))
+    for s in (1, -1): m.kite((.46, 0, 0), (.62, s * .12, 0), (.03, -s * .03, 0), ['#8fb0a6', '#cfe0d8'], '#8fb0a6', ridge=.015, th=.016)
+    m.kite((.14, .05, 0), (.34, .14, 0), (.03, .04, 0), ['#8fb0a6', '#cfe0d8'], '#8fb0a6', ridge=.012, th=.016); m.limb([(.5, 0, 0), (.6, -.12, .02), (.5, -.26, 0), (.64, -.4, .02)], [.007] * 4, 'root', VERM, n=3)
+    for z in (1, -1): m.paste(m.xf @ V(-.27, .012, z), (0, 0, -z), .018, ENCRE, 6, off=.008)
+    m.xf = None; return m
+@objet('fish_dragon')
+def _():
+    m = prise('dragon', '#d0432f', '#9c2c24', OR3, corps=[OR3, '#d0432f', '#d0432f', OR3], aile=OR, haut=.2, long=.5, queue=.3, ep=.12, motif=points(OR, [(-.12, .1), (-.02, .04), (.08, .1), (.16, .03), (-.04, .14)], .034, 6, .7))
+    for s in (1, -1): m.limb([(-.46, -.13, s * .03), (-.62, -.22, s * .09), (-.56, -.38, s * .1)], [.014, .012, 0], 'root', OR, n=3); m.limb([(-.28, .02, s * .05), (-.3, .2, s * .1), (-.16, .32, s * .12)], [.022, .016, 0], 'root', OR3, n=4)
+    for i in range(4): m.kite((-.14 + i * .11, .1 + i * .035, 0), (-.06 + i * .11, .27 + i * .02, 0), (.04, .01, 0), [OR, '#d0432f'], OR2, ridge=.015, th=.02)
+    return m
+@objet('fish_stew')
+def _():
+    m = N(47); rg = lambda y, r: [(math.sin(TAU * j / 10) * r, y, math.cos(TAU * j / 10) * r) for j in range(10)]; m.xf = Matrix.Rotation(math.radians(24), 4, 'X') @ Matrix.Translation((0, .02, 0))
+    m.loft([rg(-.34, .15), rg(-.28, .16), rg(-.12, .36), rg(.06, .42), rg(.06, .37), rg(-.02, .34)], 'root', [['#22356f'], ['#2f4a9a', '#22356f'], ['#2f4a9a', '#3f5fb8'], [BLANC], ['#22356f']], 0, 0, '#22356f', '#e08a3a')
+    for a, c in ((.4, '#d0432f'), (2.4, '#8fb3d9'), (4.4, OR)): x, z = math.sin(a) * .17, math.cos(a) * .17; m.kite((x, -.02, z), (x * 1.2, .22, z * .8), (.075, 0, .03), [c, mix(c, '#ffffff', .3)], c, ridge=.03, th=.014)
+    for x, z in ((.05, .05), (-.12, .1), (.1, -.13)): m.wad((x, .0, z), .035, 'root', ['#6fae5a', '#8fcf74'], 7, .1, 3)
+    m.xf = None; return m
+@objet('relic_boot')
+def _():
+    m = N(48, jitter=.08); K, K2, K3 = '#a8794a', '#8a5f38', '#c79a68'; r = lambda y, a, b, z: [(math.cos(TAU * j / 8) * a + z, y, math.sin(TAU * j / 8) * b) for j in range(8)]
+    m.loft([r(-.36, .15, .13, -.1), r(-.1, .14, .12, -.1), r(.2, .16, .13, -.1), r(.36, .19, .15, -.1), r(.36, .15, .11, -.1), r(.26, .13, .1, -.1)], 'root', [[K, K2, K3], [K2, K], [K3, K, K2], [K3], [K2]], 0, 0, K2, '#4a3220')
+    m.loft([[(-.24, -.4, -.12), (.2, -.4, -.12), (.4, -.4, 0), (.2, -.4, .12), (-.24, -.4, .12)], [(-.24, -.3, -.12), (.18, -.24, -.12), (.38, -.3, 0), (.18, -.24, .12), (-.24, -.3, .12)], [(-.2, -.12, -.09), (.05, -.14, -.08), (.12, -.16, 0), (.05, -.14, .08), (-.2, -.12, .09)]], 'root', [[K2, '#6e4a2a'], [K, K3, K, K2]]); m.limb([(.14, -.26, .13), (.0, -.12, .13), (.02, .04, .13)], [.012, .012, .0], 'root', BLANC, n=3)
+    m.kite((.3, -.3, .02), (.46, -.18, .1), (.03, .03, 0), ['#5a9a5a', '#7fbf74'], '#3f7a44', ridge=.02); return m
 def verifier_cles():
     import re, subprocess, json as J
     js = "global.self=globalThis;require(process.argv[1]);const T=globalThis.TP;console.log(JSON.stringify(Object.keys(T.items).filter(k=>T.items[k].kind!=='block')))"
@@ -459,7 +596,7 @@ def build():
     verifier_cles(); reset(); tot = 0
     for k, f in O.items():
         m = f(); m.key = k; me, used = m.mesh_object(); P = [m.v[i] for i in used]; e = max(abs(c) for p in P for c in p); tot += len(m.f)
-        if k not in ('hand', 'boat', 'glider', 'dart_fly', 'crane_statue'):
+        if k not in ('hand', 'boat', 'glider', 'dart_fly', 'crane_statue', 'rod', 'rod_cast'):
             lo = [min(p[i] for p in P) for i in range(3)]; hi = [max(p[i] for p in P) for i in range(3)]; c = [(a + b) / 2 for a, b in zip(lo, hi)]; s = min(1., .98 / max(b - a for a, b in zip(lo, hi)))
             T = Matrix.Scale(s, 4) @ Matrix.Translation(BASE @ (-V(c))); me.data.transform(T)
         if len(m.f) > 200: print('  lourd :', k, len(m.f))

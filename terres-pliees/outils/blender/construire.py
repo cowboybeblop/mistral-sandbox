@@ -4,7 +4,7 @@ from origami import *
 import importlib
 def tous():
     R = {}
-    for n in ('animaux', 'froisses', 'habitants', 'compagnons', 'bibliotheque'):
+    for n in ('animaux', 'froisses', 'habitants', 'compagnons', 'bibliotheque', 'theatre'):
         if os.path.exists(os.path.join(ICI, n + '.py')): R.update(importlib.import_module(n).TOUS)
     return R
 def manifeste():

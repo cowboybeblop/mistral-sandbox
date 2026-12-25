@@ -4,6 +4,7 @@
 // byAct[6] : répliques d'après l'épilogue.
 
 import * as suite from './suite.js';
+import * as entracte from './entracte_histoire.js';
 const L = (who, text) => ({ who, text });
 const N = (text) => ({ who: 'narrateur', text });
 
@@ -1495,6 +1496,10 @@ const passants = [
 for (const k of ['npcs', 'quests', 'deaths', 'places', 'biomes']) Object.assign({ npcs, quests, deaths, places, biomes }[k], suite[k]);
 pages.push(...suite.pages); tips.push(...suite.tips); passants.push(...suite.passants);
 const epilogue2 = suite.epilogue2;
+// puis « Entracte » : le Théâtre d'Ombres, la pêche, les sceaux, la photo
+for (const k of ['npcs', 'quests', 'deaths', 'places', 'biomes']) Object.assign({ npcs, quests, deaths, places, biomes }[k], entracte[k]);
+pages.push(...entracte.pages); tips.push(...entracte.tips); passants.push(...entracte.passants);
+for (const k in entracte.trades) npcs[k].trades = (npcs[k].trades || []).concat(entracte.trades[k]);
 
 export const STORY = { npcs, quests, pages, tips, deaths, places, biomes, prologue, epilogue, epilogue2, passants };
 export default STORY;

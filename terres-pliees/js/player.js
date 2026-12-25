@@ -15,10 +15,10 @@ export class Player {
     let mx = inp.mx, mz = inp.mz; const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
     const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), dx = mx * cy + mz * sy, dz = -mx * sy + mz * cy;
     const feet = w.liquidAt(this.x, this.y + .35, this.z), body = w.liquidAt(this.x, this.y + 1, this.z), head = w.liquidAt(this.x, this.eyeY, this.z); this.inWater = !!(feet || body); this.under = head; const inLiq = this.inWater && !this.fly;
-    const lad = blocks[w.get(Math.floor(this.x), Math.floor(this.y + .1), Math.floor(this.z))].shape === 'ladder' || blocks[w.get(Math.floor(this.x), Math.floor(this.y + 1), Math.floor(this.z))].shape === 'ladder'; this.ladder = lad && !this.fly;
-    const sneak = (inp.sneak || this.sneaking && w.hits(this.x, this.y + .02, this.z, this.w, 1.78)) && !this.fly && !inLiq && !this.boat && !this.ride, sprint = inp.sprint && mz < -.2 && !sneak && (cre || this.ride || this.food > 5); this.sprinting = sprint && ml > .3;
+    const cl = (y) => { const b = blocks[w.get(Math.floor(this.x), Math.floor(y), Math.floor(this.z))]; return b.climb ? 2 : b.shape === 'ladder' ? 1 : 0; }, cq = cl(this.y + .1) || cl(this.y + 1), lad = cq > 0, corde = cq === 2; this.ladder = lad && !this.fly;
+    w.slip(this); const sneak = (inp.sneak || this.sneaking && w.hits(this.x, this.y + .02, this.z, this.w, 1.78)) && !this.fly && !inLiq && !this.boat && !this.ride, sprint = inp.sprint && mz < -.2 && !sneak && (cre || this.ride || this.food > 5); this.sprinting = sprint && ml > .3;
     const koi = g.has && g.has('mask_koi');
-    let sp = sneak ? 1.75 : sprint ? 6.7 : 4.55; if (this.fly) sp = sprint ? 22 : 11; if (inLiq) sp = koi ? 7 : sprint ? 4.4 : 3; if (this.crumple > .6) sp *= .82; const deer = this.ride === 'pal_deer'; if (this.ride) sp = inLiq ? 3.4 : deer ? (sprint ? 14 : 8.6) : 3.6;
+    let sp = sneak ? 1.75 : sprint ? 6.7 : 4.55; if (this.fly) sp = sprint ? 22 : 11; if (inLiq) sp = koi ? 7 : sprint ? 4.4 : 3; if (this.crumple > .6) sp *= .82; if (!this.fly && g.sealA('pas')) sp *= 1.15; const deer = this.ride === 'pal_deer'; if (this.ride) sp = inLiq ? 3.4 : deer ? (sprint ? 14 : 8.6) : 3.6;
     // planeur
     if (jumpEdge && !this.ground && !inLiq && !this.fly && !this.boat && !this.ride && this.coyote <= 0 && !lad) { if (this.glide) this.glide = false; else if (g.has('glider') && this.vy < 2) { this.glide = true; this.gs = Math.max(7, Math.hypot(this.vx, this.vz)); this.jumpBuf = 0; g.sfx('glide'); } }
     if (this.glide && (this.ground || inLiq || lad)) this.glide = false;
@@ -30,10 +30,12 @@ export class Player {
       const k = damp(this.fly ? 9 : inLiq ? 5 : this.ride ? this.ground ? 6.5 : 1.7 : this.ground ? 15 : 3.4, dt); this.vx += (dx * sp - this.vx) * k; this.vz += (dz * sp - this.vz) * k;
       if (this.fly) { const ty = ((inp.jump ? 1 : 0) - (inp.sneak ? 1 : 0)) * (sprint ? 14 : 8.5); this.vy += (ty - this.vy) * damp(10, dt); }
       else if (inLiq) { let ty = -1.5; if (this.ride) ty = body ? 3.4 : inp.jump ? 4 : -.2; else if (inp.jump) ty = koi ? 5 : 3.3; else if (inp.sneak) ty = -4; else if (ml > .2 && head) ty = Math.sin(this.pitch) * -mz * sp * .9; this.vy += (ty - this.vy) * damp(5, dt); if (inp.jump && !body && (this.hitX || this.hitZ)) this.vy = 7.2; else if ((this.hitX || this.hitZ) && ml > .2 && !head) this.vy = Math.max(this.vy, 5.4); }
-      else if (this.ladder) { const push = this.hitX || this.hitZ || inp.jump; this.vy = push || ml > .2 && this.pitch > .15 ? 3.4 : inp.sneak ? 0 : ml > .2 && this.pitch < -.5 ? -3.4 : -1.7; this.topY = this.y; if (!ml && !inp.jump && !inp.sneak && this.vy < -1) this.vy = -1.2; }
+      else if (this.ladder) { const push = !corde && (this.hitX || this.hitZ) || inp.jump; this.vy = push || ml > .2 && this.pitch > .15 ? 3.4 : inp.sneak ? 0 : ml > .2 && this.pitch < -.5 ? -3.4 : -1.7; this.topY = this.y; if (!ml && !inp.jump && !inp.sneak && this.vy < -1) this.vy = -1.2; }
       else { this.vy -= 27 * slow * dt; if (this.vy < -52) this.vy = -52; }
       if (this.ground) this.coyote = .1; else this.coyote -= dt;
-      if (this.jumpBuf > 0 && this.coyote > 0 && !inLiq && !this.ladder && !this.fly) { this.vy = (deer ? 11.7 : 8.35) * (slow < .5 ? .86 : 1); this.coyote = 0; this.jumpBuf = 0; this.ground = false; g.sfx('jump', { vol: .5 }); if (sprint) { this.vx += dx * 1.1; this.vz += dz * 1.1; } g.hunger(.012); }
+      // trappe à ressort : douze blocs, et la réception ne fait pas mal
+      if (this.ground && !this.ride && !sneak && w.get(Math.floor(this.x), Math.floor(this.y - .1), Math.floor(this.z)) === B.trap) { this.vy = 26 * (slow < .5 ? .7 : 1); this.soft = true; this.ground = false; this.coyote = 0; this.jumpBuf = 0; this.dip = .2; g.sfx('spring'); g.dust(this.x, this.y, this.z, B.trap); }
+      if (this.jumpBuf > 0 && this.coyote > 0 && !inLiq && !this.ladder && !this.fly) { this.vy = (deer ? 11.7 : g.sealA('ressort') ? 10.7 : 8.35) * (slow < .5 ? .86 : 1); this.coyote = 0; this.jumpBuf = 0; this.ground = false; g.sfx('jump', { vol: .5 }); if (sprint) { this.vx += dx * 1.1; this.vz += dz * 1.1; } g.hunger(.012); }
       if (inp.jump && this.ground && this.jumpBuf <= 0 && !inp.touch) this.jumpBuf = .01;
     }
     // bord : accroupi, on ne tombe pas
@@ -45,7 +47,7 @@ export class Player {
     if (this.fly || inLiq || this.ladder || this.boat) this.topY = this.y; else if (!this.ground) this.topY = Math.max(this.topY, this.y);
     if (this.ground && !wasG) {
       const f = (this.topY - this.y) * (slow < .5 ? .4 : 1) - (deer ? 5 : 0), id = w.get(Math.floor(this.x), Math.floor(this.y - .1), Math.floor(this.z)), soft = blocks[id].extra === 'leaves' || blocks[id].key === 'hay' || blocks[id].shape === 'low'; if (f > 1.15) { this.dip = Math.min(.34, f * .05 + .04); g.sfx('land', { vol: Math.min(1, .2 + f * .08) }); } if (f > 1.5) g.dust(this.x, this.y, this.z, id);
-      if (f > 3.6 && !cre && !soft && !g.nofall()) g.hurt(Math.floor((f - 3) * 1.05), 'fall');
+      if (f > 3.6 && !cre && !soft && !this.soft && !g.nofall(f)) g.hurt(Math.floor((f - 3) * 1.05), 'fall'); this.soft = false;
     } if (this.ground) this.topY = this.y; this.dip += (0 - this.dip) * damp(9, dt);
     if (this.inWater && !this.wasW && vy0 < -4) { g.sfx('splash'); g.splash(this.x, this.y + .5, this.z); } this.wasW = this.inWater;
     // pas et balancement

@@ -20,7 +20,7 @@ export class Engine {
       uSunDir: { value: new T.Vector3(.4, .8, .3) }, uSunCol: { value: new T.Vector3(1, 1, 1) }, uAmb: { value: new T.Vector3() }, uGnd: { value: new T.Vector3() }, uHor: { value: new T.Vector3() }, uZen: { value: new T.Vector3() }, uGlow: { value: new T.Vector3() }, uMin: { value: new T.Vector3(.02, .02, .03) },
       uFogP: { value: new T.Vector4(60, 110, 0, 0) }, uCam: { value: new T.Vector3() }, uTime: { value: 0 }, uTime2: { value: 0 }, uWind: { value: 1 }, uFold: { value: new T.Vector4() }, uFoldT: { value: 0 },
       uShadow: { value: null }, uShadowM: { value: new T.Matrix4() }, uShadowOn: { value: 0 }, uCrease: { value: 0 }, uBand: { value: new T.Vector4() }, uSeamX: { value: [new T.Vector4(1e6, 1e6, 1e6, 1e6), new T.Vector4(1e6, 1e6, 1e6, 1e6)] }, uSeamZ: { value: [new T.Vector4(1e6, 1e6, 1e6, 1e6), new T.Vector4(1e6, 1e6, 1e6, 1e6)] }, uSeamP: { value: .55 },
-      uTex: { value: null }, uWater: { value: lin([.24, .62, .68]) }, uNight: { value: 0 }, uDim: { value: 0 }, uMount: { value: 1 }, uMoonDir: { value: new T.Vector3(0, 1, 0) }, uDisc: { value: new T.Vector3(0, 1, 0) }, uItemL: { value: new T.Vector3(1, 0, 0) }, uTorch: { value: 0 }, uMask: { value: null }, uMat: { value: null }, uNoise: { value: null }, uPost: { value: 0 }, uMist: { value: 0 }, uWet: { value: 0 }, uCloudS: { value: 0 }, uAur: { value: 0 }, uScene: { value: null }, uDepth: { value: null }, uRes: { value: new T.Vector2(1, 1) }, uVP: { value: new T.Matrix4() },
+      uTex: { value: null }, uWater: { value: lin([.24, .62, .68]) }, uNight: { value: 0 }, uDim: { value: 0 }, uMount: { value: 1 }, uMoonDir: { value: new T.Vector3(0, 1, 0) }, uDisc: { value: new T.Vector3(0, 1, 0) }, uItemL: { value: new T.Vector3(1, 0, 0) }, uTorch: { value: 0 }, uHalo: { value: new T.Vector4(0, 0, 0, 0) }, uMask: { value: null }, uMat: { value: null }, uNoise: { value: null }, uPost: { value: 0 }, uMist: { value: 0 }, uWet: { value: 0 }, uCloudS: { value: 0 }, uAur: { value: 0 }, uScene: { value: null }, uDepth: { value: null }, uRes: { value: new T.Vector2(1, 1) }, uVP: { value: new T.Matrix4() },
     };
     // textures
     const { size: TEX, col: px, mat } = opts.tex; this.avg = TP.texList.map((_, k) => { let r = 0, g = 0, b = 0, n = 0; for (let i = k * TEX * TEX * 4; i < (k + 1) * TEX * TEX * 4; i += 4) if (px[i + 3] > 90) { r += px[i]; g += px[i + 1]; b += px[i + 2]; n++; } n = n || 1; return [r / n, g / n, b / n].map(v => Math.pow(v / 255, 2.2)); });
@@ -35,7 +35,7 @@ export class Engine {
     this.mSky = mk(SKY_V, SKY_F, { side: T.DoubleSide, depthWrite: false, depthFunc: T.LessEqualDepth });
     { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); this.sky = new T.Mesh(g, this.mSky); } this.sky.frustumCulled = false; this.scSky.add(this.sky);
     // ombres
-    const D_V = `in vec4 aPos,aDat; ${FOLD} void main(){ vec3 w=(modelMatrix*vec4(aPos.xyz/128.,1.)).xyz; w=foldPos(w); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`;
+    const D_V = `in vec4 aPos,aDat,aCol; ${FOLD} uniform vec4 uHalo; void main(){ vec3 w=(modelMatrix*vec4(aPos.xyz/128.,1.)).xyz; if(aCol.a>239.5&&aCol.a<247.5){ float a=aCol.a-240., b=a-step(3.5,a)*4., ph=mod(b,2.), lit=step(1.5,b); if(a>3.5||abs(ph-lit)>.5) w.y=-900.; } w=foldPos(w); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`;
     this.mDepth = mk(D_V, `precision highp float; out vec4 o; void main(){ o=vec4(1.); }`, { side: T.DoubleSide, colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 2 });
     this.mDepthE = mk(ENT_V, `precision highp float; out vec4 o; void main(){ o=vec4(1.); }`, { uniforms: this.EU, vertexColors: true, side: T.DoubleSide, colorWrite: false });
     const SM = 2048; this.shRT = new T.WebGLRenderTarget(SM, SM, { depthBuffer: true, generateMipmaps: false, minFilter: T.NearestFilter, magFilter: T.NearestFilter });
@@ -160,7 +160,7 @@ export class Engine {
     const c = { cx: 0, cz: 0, data: new Uint8Array(TP.VOL), light: new Uint8Array(TP.VOL).fill(240), tint: new Uint8Array(768).fill(0), nb: [null, null, null, null] }; for (let i = 0; i < 256; i++) { c.tint[i * 3] = 142; c.tint[i * 3 + 1] = 190; c.tint[i * 3 + 2] = 92; }
     c.data[64 << 8 | 8 << 4 | 8] = id; const m = TP.mesh(c, true), src = m.solid || m.cut || m.wat; if (!src) return null;
     const parts = [m.solid, m.cut, m.wat].filter(Boolean), n = parts.reduce((a, p) => a + p.n, 0), out = { n, pos: new Int16Array(n * 4), dat: new Uint8Array(n * 4), lit: new Uint8Array(n * 4), col: new Uint8Array(n * 4) }; let k = 0; for (const p of parts) { for (const q of ['pos', 'dat', 'lit', 'col']) out[q].set(p[q], k * 4); k += p.n; }
-    for (let i = 0; i < n; i++) { out.pos[i * 4] -= 1088; out.pos[i * 4 + 1] -= 64 * 128 + 64; out.pos[i * 4 + 2] -= 1088; out.dat[i * 4 + 3] &= 252; } g = this.geo(out); g.boundingSphere = new T.Sphere(new T.Vector3(), 2); this.bm.set(id, g); return g;
+    for (let i = 0; i < n; i++) { out.pos[i * 4] -= 1088; out.pos[i * 4 + 1] -= 64 * 128 + 64; out.pos[i * 4 + 2] -= 1088; out.dat[i * 4 + 3] &= 252; if (TP.blocks[id].phase && out.col[i * 4 + 3] >= 240) out.col[i * 4 + 3] = 255; } g = this.geo(out); g.boundingSphere = new T.Sphere(new T.Vector3(), 2); this.bm.set(id, g); return g;
   }
 }
 export { T };

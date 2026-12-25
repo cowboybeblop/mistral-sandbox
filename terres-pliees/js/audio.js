@@ -363,12 +363,29 @@ def('portal', 2, .1, 1, (s) => {
     .tone({ d: 1.8, a: .35, f: [98, 147, 196, 147], e: 'bell', c: 1.2, vib: [5, .3] }).tone({ d: 1.8, a: .22, f: [197, 296, 394, 295], e: 'bell', c: 1.2 }).crackle({ d: 1.7, n: 170, a: .55, e: 'bell', c: 1.5 });
 });
 
+/* --- Entracte : lumière, scène, sceau, photo --- */
+def('glow_on', .7, .06, 2, (s) => { s.noise({ d: .05, a: .7, f: 1500, q: .8, at: .001, c: 5 }).noise({ t: .02, d: .5, a: .4, f: [900, 3200], q: 1, e: 'bell', c: 1.5 }); s.modes([[523, .4, .5], [784, .3, .45], [1318, .12, .3]], { t: .05, at: .02 }); });
+def('glow_off', .5, .05, 2, (s) => { s.noise({ d: .03, a: .8, f: 1100, q: .8, at: .001, c: 5 }).noise({ t: .01, d: .4, a: .5, f: [2400, 500], q: .9, at: .01, c: 2.5 }); s.modes([[392, .3, .3], [262, .3, .3]], { t: .02, at: .01 }); });
+def('proj_on', .9, .12, 2, (s) => { MAT.metal.body(s, .001, .8); s.thump({ d: .12, a: .7, f0: 210, f1: 80 }).noise({ t: .06, d: .75, a: .35, f: [400, 1300, 900], q: 1.2, e: 'bell', c: 1.4 }); s.tone({ t: .06, d: .7, a: .2, f: [98, 104], e: 'bell', c: 1.3, vib: [9, .1] }); });
+def('blow_out', 1.4, .15, 2, (s) => { s.noise({ d: 1.1, a: 1.2, f: [500, 1700, 380], q: .8, e: 'bell', c: 1.2, am: (t) => .7 + .3 * Math.sin(TAU * 13 * t) }).crackle({ d: .9, n: 90, a: .4, f0: 1200, f1: 5200, e: 'bell' }).thump({ t: .4, d: .3, a: .6, f0: 120, f1: 46 }); });
+def('spring', .55, .12, 3, (s) => { MAT.wood.body(s, .001, .9); s.tone({ d: .42, a: .5, f: [150, 420, 330, 360], w: 'tri', at: .003, c: 3, vib: [26, .9] }).noise({ t: .01, d: .2, a: .6, f: [700, 2400], q: 1.2, at: .01, c: 3 }); });
+def('seal', .7, .15, 2, (s) => { s.crackle({ d: .16, n: 26, a: .4, f0: 700, f1: 2400 }); s.thump({ t: .12, d: .2, a: 1.2, f0: 190, f1: 58 }).noise({ t: .12, d: .04, a: 1.2, f: 900, q: .7, at: .001, c: 5 }); MAT.wood.body(s, .12, .7); s.noise({ t: .2, d: .35, a: .35, f: [2600, 700], q: .8, at: .02, c: 2 }); });
+def('photo_on', .5, .06, 1, (s) => { MAT.wood.body(s, .001, .5); s.crackle({ t: .05, d: .25, n: 34, a: .7, f0: 1500, f1: 5200 }); MAT.metal.body(s, .24, .3); });
+def('photo', .5, .12, 2, (s) => { for (const [t, k] of [[.001, 1], [.11, .7]]) { s.noise({ t, d: .018, a: 1.5 * k, f: 3200, q: .8, at: .0006, c: 5 }).modes([[740, .4, .03], [1900, .3, .02]], { t, a: k }); MAT.wood.body(s, t, .35 * k); } s.crackle({ t: .16, d: .3, n: 30, a: .5, f0: 1800, f1: 6000 }); });
+def('coups', 1.7, .2, 1, (s) => { for (const t of [.001, .5, 1]) { MAT.wood.body(s, t, 1.3); s.thump({ t, d: .24, a: 1.4, f0: 150, f1: 52 }).noise({ t, d: .02, a: 1, f: 1000, q: .8, at: .001, c: 5 }); } });
+def('bravo', 3.6, .11, 1, (s) => { s.noise({ d: 3.4, a: .35, f: [1500, 1900, 1400], q: .5, e: 'bell', c: 1.1 }); for (let i = 0; i < 260; i++) { const x = s.r(), t = .05 + x * 3.2, k = Math.sin(Math.PI * Math.min(1, x * .9 + .12)); s.noise({ t, d: .022, a: s.rnd(.3, 1) * k, f: s.rnd(900, 2300), q: 1.2, at: .0008, c: 5 }); } });
+
 /* --- eau --- */
 const bub = (s, t, f, a = .5, d = .07) => s.tone({ t, d, a, f: [f, f * 1.25, f * 1.9], c: 3, at: .004 });
 def('splash', .75, .13, 3, (s) => {
   s.noise({ d: .5, a: 1, f: [1100, 2300, 1100], q: .6, at: .008, c: 4 }).thump({ d: .16, a: .7, f0: 220, f1: 90 }).crackle({ t: .02, d: .4, n: 60, a: .5, f0: 1200, f1: 4500, tone: .7 });
   for (let i = 0; i < 8; i++) bub(s, .06 + s.r() * .5, s.rnd(420, 1250), s.rnd(.1, .4));
 });
+def('cast', .6, .08, 2, (s) => { s.noise({ d: .3, a: 1, f: [600, 2600, 1200], q: 1.6, e: 'bell', c: 1.6 }); for (let i = 0; i < 9; i++) MAT.wood.tex(s, .12 + i * .045, .3 - i * .02, .012); });
+def('plop', .32, .09, 4, (s) => { bub(s, .002, s.rnd(300, 420), .9, .12); s.noise({ d: .06, a: .5, f: 1500, q: .7, at: .002, c: 4 }); bub(s, .09, s.rnd(520, 760), .4, .07); }, 26);
+def('bite', .5, .13, 3, (s) => { s.noise({ d: .12, a: .8, f: [900, 1900], q: .7, at: .004, c: 4 }); for (let i = 0; i < 4; i++) bub(s, .01 + i * .07, s.rnd(260, 520), .8, .08); s.modes([[659, .5, .22], [988, .35, .2]], { t: .02, at: .004 }); }, 34);
+def('reel', .16, .06, 4, (s) => { for (let i = 0; i < 3; i++) { MAT.wood.body(s, .002 + i * .045, .4); s.noise({ t: .002 + i * .045, d: .006, a: .7, f: 2600, q: 1, at: .0006, c: 5 }); } }, 24);
+def('snap', .4, .14, 2, (s) => { s.noise({ d: .02, a: 1.6, f: 3000, q: .8, at: .0006, c: 5 }).tone({ d: .22, a: .6, f: [900, 240], w: 'tri', at: .001, c: 4 }).noise({ t: .02, d: .25, a: .4, f: [2200, 700], q: 1, at: .01, c: 3 }); });
 def('swim', .55, .07, 4, (s) => { s.noise({ d: .5, f: [450, 1150, 600], q: .8, e: 'bell', c: 1.5 }); for (let i = 0; i < 4; i++) bub(s, .1 + s.r() * .3, s.rnd(350, 850), .25); }, 24);
 def('bubble', .36, .07, 4, (s) => { for (let i = 0; i < 5; i++) bub(s, .002 + i * .05 + s.r() * .03, s.rnd(320, 980), s.rnd(.3, .8), .075); }, 24);
 def('boat', .8, .08, 3, (s) => { s.noise({ d: .65, f: [380, 900, 500], q: .8, e: 'bell', c: 1.3 }); MAT.wood.body(s, .03, .35); for (let i = 0; i < 5; i++) bub(s, .2 + s.r() * .45, s.rnd(380, 900), .22); }, 30);
@@ -510,6 +527,7 @@ const LAND = {
   reverse: { day: [{ ink: .45, cave: .3 }, { _ink: 9, _groan: 2 }], night: [{ ink: .5, cave: .4 }, { _ink: 7, _groan: 3 }] },
   library: { day: [{ blank: .7, high: .12 }, { _leaf: 9, _pencil: 3, _creak: 2.5 }], night: [{ blank: .7, high: .12 }, { _leaf: 8, _creak: 3 }] },
 };
+LAND.theatre = { day: [{ blank: .5, cave: .22 }, { _creak: 5, _leaf: 2.5, _tap: 1.4 }], night: [{ blank: .5, cave: .3 }, { _creak: 4, _leaf: 2, _tap: .8 }] };
 LAND.water = LAND.beach = LAND.ocean;
 
 // Fond très discret : gammes en demi-tons autour de 220 Hz, écart entre notes, silence entre phrases (s)
@@ -519,6 +537,7 @@ const MOODS = {
   night: { n: '_note', scale: [-12, -9, -5, 0, 3], count: [1, 3], gap: [4, 6], rest: [80, 160], v: .6, first: 20 },
   city: { n: '_note', scale: [-5, -3, 0, 4, 7], count: [2, 4], gap: [2.4, 4], rest: [60, 120], v: .6, first: 15 },
   draft: { n: '_note', scale: [0, 2, 6, 7, 11], count: [1, 2], gap: [4, 7], rest: [55, 110], v: .5, first: 12 },
+  theatre: { n: '_note', scale: [-9, -5, -2, 3, 7], count: [3, 3], gap: [1.1, 1.3], rest: [40, 85], v: .55, first: 10 },
   reverse: { n: '_dread', scale: [-17, -12, -10, -5], count: [1, 2], gap: [4, 6], rest: [45, 90], v: .6, first: 10 },
   boss: { n: '_dread', scale: [-17, -16, -12, -11], count: [3, 5], gap: [1.6, 2.6], rest: [5, 9], v: 1, first: .5 },
 };

@@ -6,7 +6,7 @@
   'use strict';
   const TP = g.TP, { H, blocks, B, OP, LQ, hash, tex, texIdx, fenceLink, STAIR, DOOR, VOL } = TP;
   const T_LTOP = tex('lamp_top'), T_GOLD = tex('gold_trim'), T_LAN = tex('lantern'), T_BRICK = tex('stonebricks'), T_W = tex('washi');
-  const P = 18, PA = P * P, PB = new Uint8Array(PA * (H + 2)), PL = new Uint8Array(PA * (H + 2));
+  const LIT = TP.LIT, P = 18, PA = P * P, PB = new Uint8Array(PA * (H + 2)), PL = new Uint8Array(PA * (H + 2));
   const U = 8;                                    // 1/16 de bloc -> 1/128
   TP.UNIT = 16 * U;
 
@@ -20,6 +20,7 @@
     if (/^(stair_)?tile_(red|blue)\d?$/.test(b.key)) TILE[b.id] = /blue/.test(b.key) ? 2 : 1;
   }
   soft(/^(grass|dirt|moss|env_grass|env_dirt|sk_grass|sk_dirt|clay|mud)$/, .74, .085); soft(/^(sand|snow)$/, .92, .06); soft(/^(stone|redrock|redband|env_stone|sk_stone|bedrock|ore_.*)$/, .62, .13); soft(/^(path|farmland)$/, .4, .03);
+  soft(/^card_(black|grey)$/, .5, .07); soft(/^ore_sequin$/, .5, .07);
   soft(/leaves/, 1, .17, 2); soft(/^(log_|env_log|sk_log)/, .34, .05, 0);
   for (const b of blocks) if (b && ST[b.id] === 2) VO[b.id] = 1;
   for (const k of ['grass', 'env_grass', 'sk_grass']) HERBE[B[k]] = 1;
@@ -86,9 +87,9 @@
     for (let i = 0; i < VOL; i++) {
       const id = data[i]; if (!id) continue; const x = i & 15, z = (i >> 4) & 15, y = i >> 8, p = (y + 1) * PA + (z + 1) * P + x + 1, b = blocks[id];
       if (b.shape !== 'cube') { shape(c, b, x, y, z, p, tint); continue; }
-      const cl = !b.opaque && !VO[id]; let vis = 0; for (let f = 0; f < 6; f++) { const nid = PB[p + F[f].d]; if (VO[nid] || cl && nid === id) continue; vis |= 1 << f; }
+      const cl = !b.opaque && !VO[id], ph = b.phase; let vis = 0, inn = 0; for (let f = 0; f < 6; f++) { const nid = PB[p + F[f].d]; if (VO[nid]) continue; if (cl && nid === id) { if (!ph) continue; if ((PL[p + F[f].d] & 15) >= LIT === (PL[p] & 15) >= LIT) inn |= 1 << f; } vis |= 1 << f; }
       if (!vis) continue; if (TILE[id] && vis & 4 && hip(b, x, y, z, p)) continue;
-      const h = hash(3, X0 + x, (Z0 + z) * 131 + y), sf = KL[id] === 2, st = ST[id], sh = sf ? 246 + (h & 7) : 243 + (h & 11), rn = (h >> 9 & 127) << 8, wv = (st === 2 ? 0 : b.wave) + st * 4, em = b.light ? b.light * 12 : 0, mr = MIR[id];
+      const h = hash(3, X0 + x, (Z0 + z) * 131 + y), sf = KL[id] === 2, st = ST[id], sh = sf ? 246 + (h & 7) : 243 + (h & 11), rn = (h >> 9 & 127) << 8, wv = (st === 2 ? 0 : b.wave) + st * 4, em = b.light ? b.light * 12 : ph === 2 ? 70 : 0, mr = MIR[id], pa = ph ? 240 + (ph - 1) + ((PL[p] & 15) >= LIT ? 2 : 0) : 255;
       for (let f = 0; f < 6; f++) {
         if (!(vis >> f & 1)) continue; const fc = F[f], np = p + fc.d; let maxS = 0;
         for (let k = 0; k < 4; k++) { const s = fc.s[k], i1 = PB[p + s[0]], i2 = PB[p + s[1]], i3 = PB[p + s[2]], v1 = VO[i1], v2 = VO[i2], o1 = OP[i1], o2 = OP[i2], o3 = OP[i3] || (o1 && o2); let S = PL[np] >> 4, L = PL[np] & 15, n = 1; if (!o1) { S += PL[p + s[0]] >> 4; L += PL[p + s[0]] & 15; n++; } if (!o2) { S += PL[p + s[1]] >> 4; L += PL[p + s[1]] & 15; n++; } if (!o3) { S += PL[p + s[2]] >> 4; L += PL[p + s[2]] & 15; n++; } const v = V[k]; v.s = S * 17 / n; v.b = L * 17 / n; v.a = v1 && v2 ? 0 : 3 - v1 - v2 - (VO[i3] ? 1 : 0); if (S > maxS) maxS = S; }
@@ -100,7 +101,7 @@
         const mu = mr && (h >> 5 + f & 1), mv = (mr === 2 || mr && f === 2) && (h >> 12 + f & 1), buf = b.cutout && st !== 2 || cl ? (b.blend ? wat : cut) : maxS ? solid : dark; buf.room();
         const d0 = V[0].a + V[2].a, d1 = V[1].a + V[3].a, rot = d0 === d1 ? (h >> 18 + f) & 1 : d0 < d1 ? 1 : 0; let e2 = ed; if (mu) e2 = e2 & 5 | (e2 & 2) << 2 | (e2 & 8) >> 2; if (mv) e2 = e2 & 10 | (e2 & 1) << 2 | (e2 & 4) >> 2; const dn = f | e2 << 3 | ((rot ^ (mu ? 1 : 0) ^ (mv ? 1 : 0)) << 7);
         for (let k = 0; k < 4; k++) { const cc = fc.c[k]; let ax = (x + cc[0]) * 16, ay = (y + cc[1]) * 16, az = (z + cc[2]) * 16; if (sf) { const o = disp(x + cc[0], y + cc[1], z + cc[2]); ax += VD[o]; ay += VD[o + 1]; az += VD[o + 2]; } QX[k * 3] = ax; QX[k * 3 + 1] = ay; QX[k * 3 + 2] = az; }
-        for (let q = 0; q < 4; q++) { const k = (q + rot) & 3, v = V[k]; buf.v(QX[k * 3], QX[k * 3 + 1], QX[k * 3 + 2], layer | rn, mu ? 16 - UV[k][0] : UV[k][0], mv ? 16 - UV[k][1] : UV[k][1], dn, wv, v.s, v.b, AO[v.a], em, r, gg, bl, 255); }
+        for (let q = 0; q < 4; q++) { const k = (q + rot) & 3, v = V[k]; buf.v(QX[k * 3], QX[k * 3 + 1], QX[k * 3 + 2], layer | rn, mu ? 16 - UV[k][0] : UV[k][0], mv ? 16 - UV[k][1] : UV[k][1], dn, wv, v.s, v.b, AO[v.a], em, r, gg, bl, inn >> f & 1 ? pa + 4 : pa); }
         // au bord des falaises, la feuille d'herbe se rabat en languettes
         if (side && HERBE[id] && !fallen && !VO[PB[p + PA]]) languettes(buf, b, x, z, f, h, tint, sh, em);
       }
@@ -129,7 +130,7 @@
   // fuseau à n pans (deux pointes) : bourgeons, baies, flammes
   function fuseau(buf, x, y, z, r, up, dn, n, a0, la, col, l, wv, em = 0, col2 = col) { for (let i = 0; i < n; i++) { const a = a0 + i / n * 6.2832, b = a0 + (i + 1) / n * 6.2832, A = [x + Math.cos(a) * r, y, z + Math.sin(a) * r], C = [x + Math.cos(b) * r, y, z + Math.sin(b) * r]; kite(buf, A, [x, y - dn, z], C, [x, y + up, z], la, i & 1 ? col2 : col, l, [wv, wv, wv, wv], em, 255); } }
   function tube(buf, x, z, y0, y1, r0, r1, n, a0, la, col, l, wv, em = 0) { for (let i = 0; i < n; i++) { const a = a0 + i / n * 6.2832, b = a0 + (i + 1) / n * 6.2832, k = 1 - (i & 1) * .08; buf.room(); const q = [[a, y0, r0], [b, y0, r0], [b, y1, r1], [a, y1, r1]]; for (let j = 3; j >= 0; j--) { const v = q[j]; buf.v(x + Math.cos(v[0]) * v[2], v[1], z + Math.sin(v[0]) * v[2], la, UV[j][0], UV[j][1], 2, 12 + wv, l[0], l[1], 245, em, col[0] * k, col[1] * k, col[2] * k, 254); } } }
-  const LE = { leaves_oak: [[126, 172, 92], 3], leaves_cherry: [[250, 214, 224], 4], leaves_pine: [[86, 146, 132], 3], leaves_maple: [[232, 134, 66], 4], env_leaves: [[150, 126, 240], 3], sk_leaves: [[214, 212, 206], 2] };
+  const LE = { leaves_oak: [[126, 172, 92], 3], leaves_cherry: [[250, 214, 224], 4], leaves_pine: [[86, 146, 132], 3], leaves_maple: [[232, 134, 66], 4], env_leaves: [[150, 126, 240], 3], sk_leaves: [[214, 212, 206], 2], leaves_shadow: [[92, 76, 116], 3] };
   // feuilles qui dépassent de la cime
   function feuillage(b, x, y, z, p, h) {
     const E = LE[b.key]; if (!E) return; const l = lightAt(p), em = b.light * 12; let k = 0;
@@ -157,6 +158,12 @@
     flame(x, y, z, l) { fuseau(cut, x, y + 5, z, 3.2, 9, 5, 5, 0, T_W, [255, 150, 50], l, 1, 235, [255, 122, 40]); fuseau(cut, x, y + 4.4, z, 2, 5.4, 3, 4, .4, T_W, [255, 232, 130], l, 1, 255); },
     bamboo(x, y, z, l, h) { const r = 1.75; tube(cut, x, z, y, y + 16, r, r * .92, 5, 0, T_W, [146, 187, 93], l, 0); tube(cut, x, z, y + 7.4, y + 8.4, r * 1.22, r * 1.22, 5, .2, T_W, [208, 218, 140], l, 0); const n = (h & 1) + (h >> 1 & 1); for (let i = 0; i < n; i++) { const q = hash(i, h, 23), a = (q & 63) / 10, Y = y + 8 + (q >> 6 & 1) * 6, c = Math.cos(a), s = Math.sin(a), len = 8.5; for (const d of [-.45, .1, .6]) { const C = Math.cos(a + d), S = Math.sin(a + d); kite(cut, [x + C * len, Y + 1 - Math.abs(d) * 3, z + S * len], [x + C * len * .45 - S * 1.15, Y + 1.8, z + S * len * .45 + C * 1.15], [x + c * r, Y, z + s * r], [x + C * len * .45 + S * 1.15, Y + 1.8, z + S * len * .45 - C * 1.15], T_W, i & 1 ? [128, 178, 82] : [150, 198, 98], l, [2, 1, 0, 1]); } } },
   };
+  // étoile pliée à cinq branches, bombée des deux côtés, tournée d'un angle a
+  function astre(x, y, z, r, a, c1, c2, l, em) { const ca = Math.cos(a), sa = Math.sin(a), pt = (i) => { const t = i * .62832 + 1.5708, R = i & 1 ? r * .44 : r; return [x + Math.cos(t) * R * ca, y + Math.sin(t) * R, z + Math.cos(t) * R * sa]; }; for (const e of [-1, 1]) { const O = [x - sa * e * r * .3, y, z + ca * e * r * .3]; for (let i = 0; i < 10; i += 2) { kite(cut, pt(i), pt(i + 9), O, pt(i + 1), T_W, i % 4 ? c1 : c2, l, [0, 0, 0, 0], em, 255); } } }
+  let RP = 0; PLANTE.cutgrass = (x, y, z, l, h) => { const t = [84, 70, 106]; for (let i = 0; i < 6; i++) { const q = hash(i, h, 7), a = i * 1.05 + (q & 7) * .1, r = 1 + (q >> 3 & 7) * .55, k = 1.25 + (q >> 6 & 7) * .10; brin(cut, x + Math.cos(a * 2.3) * r * .9, y, z + Math.sin(a * 2.3) * r * .9, a, 2.2 + (q >> 9 & 7) * .5, 6.5 + (q >> 12 & 7), .85, T_W, [t[0] * k, t[1] * k, t[2] * k], l); } };
+  PLANTE.cutflower = (x, y, z, l, h) => { const V1 = [92, 74, 116], V2 = [72, 58, 94]; brin(cut, x, y, z, 0, .1, 17, .55, T_W, V2, l); brin(cut, x, y, z, 1.57, .1, 17, .55, T_W, V2, l); const a = (h & 63) / 10; brin(cut, x, y, z, a, 5, 5, 1.5, T_W, V1, l); brin(cut, x, y, z, a + 2.6, 4.4, 4, 1.3, T_W, V2, l); corolle(x, y + 8.4, z, 6, 4.8, 2.4, 1.9, h & 7, [255, 200, 92], [246, 170, 62], l, 165); fuseau(cut, x, y + 9.6, z, 1.1, 1.5, .8, 5, 0, T_W, [255, 246, 204], l, 1, 235); };
+  PLANTE.star_hang = (x, y, z, l, h) => { const a = (h & 63) / 10; brin(cut, x, y + 12, z, 0, .05, 8, .22, T_W, [226, 206, 160], l, 0); brin(cut, x, y + 12, z, 1.57, .05, 8, .22, T_W, [226, 206, 160], l, 0); astre(x, y + 7, z, 6.6, a, [255, 206, 84], [255, 226, 130], l, 215); };
+  PLANTE.rope = (x, y, z, l, h) => { tube(cut, x, z, y, y + 16, .95, .95, 5, 0, T_W, [214, 184, 128], l, 0); for (const e of [2, 7.3, 12.6]) tube(cut, x, z, y + e, y + e + 1.5, 1.2, 1.2, 5, .5, T_W, [170, 134, 80], l, 0); if (!PB[RP - PA]) { tube(cut, x, z, y - .4, y + 2.6, 1.7, 1.5, 6, 0, T_W, [196, 70, 58], l, 0); } };
   const ble = (n, hg, col, col2, ear) => (x, y, z, l, h) => { for (let i = 0; i < n; i++) { const q = hash(i, h, 29), a = i / n * 6.28, X = x + ((i % 3) - 1) * 4.6 + (q & 3) * .5 - .7, Z = z + ((i / 3 | 0) - 1) * 4.6 + (q >> 2 & 3) * .5 - .7; brin(cut, X, y - .8, Z, a + (q >> 4 & 7), 1.2, hg + (q >> 7 & 3), .62, T_W, i & 1 ? col : col2, l); if (ear) fuseau(cut, X, y + hg - 1.4, Z, 1, 3.4, 2, 4, a, T_W, [244, 206, 100], l, 1, 0, [226, 180, 74]); } };
   PLANTE.wheat0 = ble(9, 4, [150, 196, 92], [132, 178, 80]); PLANTE.wheat1 = ble(9, 9, [176, 200, 92], [156, 184, 80]); PLANTE.wheat2 = ble(9, 11, [226, 190, 92], [208, 170, 76], true);
 
@@ -222,8 +229,8 @@
     const nb = (dx, dy, dz) => PB[p + dx + dz * P + dy * PA], t = b.ti, l = b.shape === 'cross' || b.shape === 'liquid' ? [(PL[p] >> 4) * 17, (PL[p] & 15) * 17] : lightAt(p), em = b.light * 12;
     switch (b.shape) {
       case 'cross': {
-        const T = (z << 4 | x) * 3, on = b.tint, h = hash(9, X0 + x, Z0 + z), dy = lift(x, y, z), f = PLANTE[b.key];
-        if (f) { const jit = b.key !== 'bamboo' && !b.key.startsWith('wheat'); f(x * 16 + 8 + (jit ? (h & 7) - 3.5 : 0) * .8, y * 16 + dy - .4, z * 16 + 8 + (jit ? (h >> 3 & 7) - 3.5 : 0) * .8, l, h >> 6, on ? [tint[T], tint[T + 1], tint[T + 2]] : null); }
+        const T = (z << 4 | x) * 3, on = b.tint, h = hash(9, X0 + x, Z0 + z), pend = b.climb || b.id === B.star_hang, dy = pend ? 0 : lift(x, y, z), f = PLANTE[b.key];
+        if (f) { const jit = b.key !== 'bamboo' && !pend && !b.key.startsWith('wheat'); RP = p; f(x * 16 + 8 + (jit ? (h & 7) - 3.5 : 0) * .8, y * 16 + dy - (pend ? 0 : .4), z * 16 + 8 + (jit ? (h >> 3 & 7) - 3.5 : 0) * .8, l, h >> 6, on ? [tint[T], tint[T + 1], tint[T + 2]] : null); }
         else { cross(cut, x, y, z, t[0], l, on ? tint[T] : 255, on ? tint[T + 1] : 255, on ? tint[T + 2] : 255, b.wave, true, dy); if (b.light) for (let i = cut.n - 16; i < cut.n; i++) cut.lit[i * 4 + 3] = 150; } break;
       }
       case 'liquid': {

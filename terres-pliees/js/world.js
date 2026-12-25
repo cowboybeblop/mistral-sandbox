@@ -10,7 +10,7 @@ async function makeWorker(base) {
 }
 
 export class World {
-  constructor(engine) { this.e = engine; this.chunks = new Map(); this.dmap = new Map(); this.folds = new TP.Folds(); this.epoch = 0; this.dim = 'over'; this.edits = {}; this.fold = null; this.on = {}; this.last = null; this.lastK = -1; this.queue = []; this.ready = false; }
+  constructor(engine) { this.e = engine; this.chunks = new Map(); this.dmap = new Map(); this.folds = new TP.Folds(); this.epoch = 0; this.dim = 'over'; this.edits = {}; this.fold = null; this.on = {}; this.last = null; this.lastK = -1; this.queue = []; this.ready = false; this.halo = { x: 0, y: 0, z: 0, r: 0 }; this.thru = new Set(); }
   async init() { const w = await makeWorker(import.meta.url); w.onmessage = (e) => this.msg(e.data); w.onerror = (e) => console.error('worker', e.message); this.w = w; this.quiet = 0; this.asked = false; }
   /* Le navigateur peut tuer le worker (mémoire, arrière-plan) sans prévenir : s'il ne répond plus, on en relance un. */
   pulse(dt) {
@@ -62,14 +62,21 @@ export class World {
   wx(x) { return this.folds.posW('x', x); } wz(z) { return this.folds.posW('z', z); }
   dpos(x, z) { const X = this.folds.posD('x', x), Z = this.folds.posD('z', z); return X === null || Z === null ? null : [X, Z]; }
 
-  boxes(x, y, z) { const id = this.get(x, y, z); if (!id) return null; const b = blocks[id]; if (!b.solid) return null; return TP.colBoxes(id, b.shape === 'fence' ? (a, c, d) => this.get(x + a, y + c, z + d) : null); }
+  /* blocs à phase : l'ombre n'existe que dans le noir, la lueur qu'à la lumière (lampe voisine, ou lanterne du montreur) */
+  lit(x, y, z) { const h = this.halo; if (h.r > 0) { const a = x + .5 - h.x, b = y + .5 - h.y, c = z + .5 - h.z; if (a * a + b * b + c * c < h.r * h.r) return true; } const c = this.at(x >> 4, z >> 4); return !!(c && c.light) && (c.light[y << 8 | (z & 15) << 4 | x & 15] & 15) >= TP.LIT; }
+  here(ph, x, y, z) { return this.lit(x, y, z) === (ph === 2); }
+  /* un corps pris dans un bloc qui revient peut en sortir : la case reste ouverte tant qu'il y est */
+  slip(b) {
+    const r = b.w / 2 + .02, T = this.thru, keep = new Set(); for (let y = Math.floor(b.y + .02); y <= Math.floor(b.y + b.h); y++) for (let z = Math.floor(b.z - r); z <= Math.floor(b.z + r); z++) for (let x = Math.floor(b.x - r); x <= Math.floor(b.x + r); x++) { const q = blocks[this.get(x, y, z)]; if (!q.phase) continue; const k = x + ',' + y + ',' + z; if (T.has(k) || !this.here(q.phase, x, y, z)) keep.add(k); } this.thru = keep;
+  }
+  boxes(x, y, z) { const id = this.get(x, y, z); if (!id) return null; const b = blocks[id]; if (!b.solid) return null; if (b.phase && (!this.here(b.phase, x, y, z) || this.thru.size && this.thru.has(x + ',' + y + ',' + z))) return null; return TP.colBoxes(id, b.shape === 'fence' ? (a, c, d) => this.get(x + a, y + c, z + d) : null); }
   /* rayon : premier bloc touché, avec sa face */
   ray(o, d, max, liquids) {
     let x = Math.floor(o.x), y = Math.floor(o.y), z = Math.floor(o.z); const sx = Math.sign(d.x) || 1, sy = Math.sign(d.y) || 1, sz = Math.sign(d.z) || 1; const ix = Math.abs(1 / d.x), iy = Math.abs(1 / d.y), iz = Math.abs(1 / d.z);
     let tx = (sx > 0 ? x + 1 - o.x : o.x - x) * ix, ty = (sy > 0 ? y + 1 - o.y : o.y - y) * iy, tz = (sz > 0 ? z + 1 - o.z : o.z - z) * iz, t = 0;
     for (let n = 0; n < 400 && t <= max; n++) {
       const id = this.get(x, y, z);
-      if (id) { const b = blocks[id]; let bx = null; if (b.shape === 'liquid') { if (liquids) bx = [[0, 0, 0, 16, 14, 16]]; } else bx = TP.selBoxes(id, (p, q, r) => this.get(x + p, y + q, z + r)); if (bx) { let best = null; for (const q of bx) { const h = rayBox(o, d, x + q[0] / 16, y + q[1] / 16, z + q[2] / 16, x + q[3] / 16, y + q[4] / 16, z + q[5] / 16); if (h && h.t <= max && (!best || h.t < best.t)) best = h; } if (best) { let lo = [16, 16, 16], hi = [0, 0, 0]; for (const q of bx) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], q[k]); hi[k] = Math.max(hi[k], q[k + 3]); } return { x, y, z, id, n: best.n, t: best.t, px: o.x + d.x * best.t, py: o.y + d.y * best.t, pz: o.z + d.z * best.t, lo, hi }; } } }
+      if (id && !(blocks[id].phase && !this.here(blocks[id].phase, x, y, z))) { const b = blocks[id]; let bx = null; if (b.shape === 'liquid') { if (liquids) bx = [[0, 0, 0, 16, 14, 16]]; } else bx = TP.selBoxes(id, (p, q, r) => this.get(x + p, y + q, z + r)); if (bx) { let best = null; for (const q of bx) { const h = rayBox(o, d, x + q[0] / 16, y + q[1] / 16, z + q[2] / 16, x + q[3] / 16, y + q[4] / 16, z + q[5] / 16); if (h && h.t <= max && (!best || h.t < best.t)) best = h; } if (best) { let lo = [16, 16, 16], hi = [0, 0, 0]; for (const q of bx) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], q[k]); hi[k] = Math.max(hi[k], q[k + 3]); } return { x, y, z, id, n: best.n, t: best.t, px: o.x + d.x * best.t, py: o.y + d.y * best.t, pz: o.z + d.z * best.t, lo, hi }; } } }
       if (tx < ty && tx < tz) { x += sx; t = tx; tx += ix; } else if (ty < tz) { y += sy; t = ty; ty += iy; } else { z += sz; t = tz; tz += iz; }
     } return null;
   }

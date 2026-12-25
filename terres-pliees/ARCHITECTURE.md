@@ -28,6 +28,8 @@ Monde `reverse` (l'Envers : dos de la Feuille, îles flottantes, encre lumineuse
 
 Monde `library` (la Grande Bibliothèque, acte 6) : `lib_landing` le Seuil, `lib_hall` la Salle de lecture (Hulotte, Errata, Alinéa), `lib_atlas` l'Atlas, `lib_bindery` l'Atelier du Relieur (arène). On y entre par la porte-livre que le joueur pose lui-même avec `seal_library` (`game.openGate`, position dans `save.libGate`, coordonnées feuille).
 
+Monde `theatre` (le Théâtre d'Ombres) : `th_landing` les Coulisses (la Souffleuse), `th_forest`, `th_moon`, `th_sea` (un autel et une réplique chacun), `th_stage` la grande scène (arène). On y entre par le rideau rouge posé avec `theatre_ticket` (position dans `save.thGate`, coordonnées feuille).
+
 ## Mise à jour « Les Bâtisseurs »
 
 - `js/compagnons.js` (`g.pals`, `save.pals`) : renard, tortue-coffre, cerf de selle, grande grue. Un compagnon se plie en objet et se déplie en créature ; `g.p.ride` contient la monture.
@@ -37,6 +39,17 @@ Monde `library` (la Grande Bibliothèque, acte 6) : `lib_landing` le Seuil, `lib
 - Étapes de quête ajoutées : `pal` {item, made?}, `ride` {item}, `dig`, `haut`, `bourg`, `folk` n, `order` n, `lvl` n, `raid` n, `metier` {job}, `gate`, `wish`, `tempete`, `tuer` n. Celles qui se lisent dans l'état du monde passent par `game.stateDone`.
 - `game.lead()` : quand aucune quête n'est suivie, désigne le personnage qui lance la suite de l'histoire (boussole et encart).
 - Une vieille sauvegarde n'a aucune de ces clés : chaque module crée la sienne à la première lecture.
+
+## Mise à jour « Entracte »
+
+- **Règle ombre et lumière** : un bloc porte `phase`. `phase: 1` (`shade`) n'existe que dans le noir, `phase: 2` (`glow`) que dans la lumière. Est éclairé ce qui reçoit une lumière de bloc ≥ `TP.LIT` (8) ou se trouve dans `world.halo` (lanterne du montreur). Collisions, visée et shader lisent la même règle ; ne pas la recopier ailleurs.
+- `js/entracte.js` : `Scene` (projecteurs, duel contre l'Ombre, programme des rejeux), `Peche`, `Presse` (sceaux), `Album` et `Photo`. Instances : `g.scene`, `g.peche`, `g.presse`, `g.photo`.
+- `js/entracte_histoire.js` : personnages, quêtes et textes ajoutés, fusionnés par `story.js`.
+- **Sceaux** : rangés dans les décimales de la durabilité restante, `d = reste + sceau / 100`. Toujours passer par `TP.sealOf(d)` et `TP.wearOf(d)`. Une sauvegarde sans décimales n'a simplement pas de sceau.
+- **Pêche** : table `TP.fish`, prises dans `save.fish` ({n, max}). États : `fly`, `wait`, `bite`, `fight`.
+- **Album** : IndexedDB `terres-pliees-album`, 60 photos au plus, sur l'appareil seulement. L'enregistrement d'un fichier passe par la capacité `downloads` de l'artifact ; sans elle, le bouton n'apparaît pas.
+- Événements de quête ajoutés : `fish`, `photo` (lieu ou nuit), `especes`, `scene`, `seal`, `altar`.
+- La génération de `over` n'a pas bougé : c'est ce qui garde les anciens mondes intacts. Les nouvelles recettes vont à la fin de la liste.
 
 ## Refonte papier (direction artistique)
 

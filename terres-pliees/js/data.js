@@ -29,6 +29,7 @@
       cutout: !!o.cutout, dir: o.dir ?? 0, base: o.base || key, replace: !!o.replace,
       hidden: !!o.hidden, extra: o.extra || null, wave: o.wave || 0, aqua: o.aqua || 0, blend: !!o.blend, half: o.half || 0, open: !!o.open,
       use: o.use || null, burn: o.burn || 0,
+      phase: o.phase || 0, climb: !!o.climb,   // phase : 1 n'existe que dans le noir, 2 n'existe qu'à la lumière
     };
     blocks[id] = b; byKey[key] = b;
     return b;
@@ -156,6 +157,27 @@
   plant(181, 'quill', 'Plume plantée', 'quill', { drop: 'feather', light: 4 });
   B(182, 'ore_leaf', 'Dorure prise dans les pages', 'ore_leaf', { hard: 2.4, tool: 'axe', drop: 'gold_leaf', dropN: 2, snd: 'paper', light: 5 });
   B(183, 'candle', 'Bougie', 'wax', { shape: 'candle', hard: .1, light: 14, snd: 'snow', opaque: false, solid: false });
+  /* --- mise à jour « Entracte » : le Théâtre d'Ombres (identifiants à la suite) --- */
+  B(184, 'shade', "Bloc d'ombre", 'shade', { hard: .5, snd: 'paper', opaque: false, phase: 1 });
+  B(185, 'glow', 'Bloc de lueur', 'glow', { hard: .5, snd: 'paper', opaque: false, phase: 2 });
+  B(186, 'proj', 'Projecteur', ['proj_top', 'proj_on', 'proj_top'], { hard: 1.2, tool: 'axe', snd: 'wood', light: 15, use: 'proj' });
+  B(187, 'proj_off', 'Projecteur éteint', ['proj_top', 'proj_off', 'proj_top'], { hard: 1.2, tool: 'axe', snd: 'wood', drop: 'proj', hidden: true, use: 'proj' });
+  B(188, 'curtain', 'Rideau de scène', ['curtain_top', 'curtain', 'curtain_top'], { hard: .6, snd: 'grass', burn: 8 });
+  B(189, 'stage', 'Planches de scène', 'stage', { hard: 1.8, tool: 'axe', snd: 'wood', burn: 12 });
+  B(190, 'card_black', 'Carton noir', ['card_top', 'card_black', 'card_black'], { hard: .8, tool: 'shovel', snd: 'paper' });
+  B(191, 'card_grey', 'Carton-pâte', 'card_grey', { hard: 2.2, tool: 'pick', snd: 'paper' });
+  B(192, 'screen', 'Écran de toile', 'screen', { hard: .7, snd: 'paper', light: 7 });
+  [['red', 'rouge'], ['blue', 'bleu'], ['green', 'vert'], ['gold', 'ambre']].forEach(([k, n], i) => B(193 + i, 'calque_' + k, 'Calque ' + n, 'calque_' + k, { hard: .3, snd: 'glass', opaque: false, blend: true }));
+  B(197, 'log_shadow', 'Tronc découpé', ['log_shadow_top', 'log_shadow', 'log_shadow_top'], { hard: 1.6, tool: 'axe', snd: 'wood', burn: 12 });
+  B(198, 'leaves_shadow', 'Feuillage découpé', 'leaves_shadow', { hard: .2, snd: 'grass', opaque: false, cutout: true, drop: null, extra: 'leaves', wave: 1 });
+  plant(199, 'cutgrass', 'Herbe découpée', 'cutgrass', { replace: true, drop: null });
+  plant(200, 'cutflower', "Fleur d'entracte", 'cutflower', { light: 6 });
+  B(201, 'star_hang', 'Étoile pendue', 'star_hang', { shape: 'cross', hard: .1, snd: 'paper', cutout: true, light: 13 });
+  B(202, 'trap', 'Trappe à ressort', ['trap', 'stage', 'stage'], { hard: 1.6, tool: 'axe', snd: 'wood' });
+  B(203, 'press', 'Presse à sceaux', ['press_top', 'press', 'shelf_wood'], { hard: 2.4, tool: 'pick', snd: 'wood', use: 'press' });
+  B(204, 'ore_sequin', 'Paillettes prises dans le carton', 'ore_sequin', { hard: 2.6, tool: 'pick', drop: 'sequin', dropN: 2, snd: 'paper', light: 4 });
+  B(205, 'moon_block', 'Lune de carton', 'moon_block', { hard: 1, tool: 'axe', snd: 'paper', light: 11 });
+  B(206, 'rope', 'Corde de coulisse', 'rope', { shape: 'cross', hard: .3, snd: 'grass', cutout: true, climb: true });
   TP.blocks = blocks; TP.B = {};
   for (const k in byKey) TP.B[k] = byKey[k].id;
   TP.blockByKey = byKey;
@@ -227,6 +249,53 @@
   I('binder_thread', 'Fil du Relieur', 'quest', { stack: 1 });
   I('fan_storm', 'Éventail des tempêtes', 'fan', { stack: 1, legend: true, desc: 'Légendaire. Une bourrasque repousse les Froissés ; en plein vol, elle te relance.' });
 
+  // « Entracte » : le théâtre, la pêche, les sceaux
+  I('theatre_ticket', 'Billet de théâtre', 'quest', { stack: 1, gate: 'theatre', desc: 'Déchire-le au sol : un rideau rouge s’ouvre vers le Théâtre d’Ombres.' });
+  I('lantern_show', 'Lanterne du montreur', 'tool', { tool: 'lamp', tier: 1, speed: 1, dur: 0, stack: 1, dmg: 2, glow: 1, halo: 1, desc: 'Tenue en main, elle efface les blocs d’ombre et fait tenir les blocs de lueur, à quatre pas autour de toi.' });
+  I('sequin', 'Paillette', 'mat', { desc: 'Monnaie du théâtre et encre des sceaux.' });
+  I('replique', 'Réplique oubliée', 'quest', { stack: 16, desc: 'Un bout de texte. Quelqu’un devait le dire, un soir.' });
+  I('pal_shadow', 'Ombre de poche', 'pal', { stack: 1, pal: 'shadow', desc: 'À déplier au sol. Elle se bat à tes côtés, et la lanterne ne lui fait plus peur.' });
+  I('rod', 'Canne à pêche', 'rod', { stack: 1, dur: 140, desc: 'Vise l’eau et lance. Quand ça mord, ferre ; puis tire sans casser le fil.' });
+  // poissons : A dos, B ventre, C nageoires ; cm : taille ; force : combat ; where : biomes, night : 1 nuit, -1 jour ; rare : poids
+  const F = TP.fish = {
+    gardon: { name: 'Gardon quadrillé', cm: [12, 30], force: .7, rare: 10, food: 3, text: 'Petit, vif, imprimé à carreaux. Les écoliers le reconnaissent.' },
+    carpe: { name: 'Carpe de vélin', cm: [35, 85], force: 1.1, rare: 6, food: 5, text: 'Elle a l’air de penser. Elle ne pense pas.' },
+    truite: { name: 'Truite buvard', cm: [25, 60], force: 1.2, rare: 5, food: 5, where: ['peaks', 'autumn', 'plains'], text: 'Boit l’encre des rivières et la garde en petits points.' },
+    perche: { name: 'Perche rayée', cm: [18, 45], force: 1, rare: 6, food: 4, where: ['plains', 'cherry', 'bamboo'], text: 'Toujours en pyjama.' },
+    petale: { name: 'Poisson-pétale', cm: [8, 18], force: .6, rare: 5, food: 3, where: ['cherry'], text: 'Tombé d’un cerisier, paraît-il, et tombé à l’eau.' },
+    silure: { name: 'Silure d’encre', cm: [70, 190], force: 1.9, rare: 3, food: 7, where: ['marsh'], text: 'Vit au fond, écrit des lettres, ne les envoie jamais.' },
+    feuille: { name: 'Poisson-feuille', cm: [10, 24], force: .8, rare: 5, food: 3, where: ['autumn', 'bamboo'], text: 'Se cache parmi les feuilles. Ou l’inverse.' },
+    sardine: { name: 'Sardine en éventail', cm: [10, 22], force: .7, rare: 9, food: 3, where: ['ocean', 'desert', 'cliffs'], text: 'Se plie en douze pour tenir dans la boîte.' },
+    dorade: { name: 'Dorade dorée', cm: [25, 60], force: 1.3, rare: 5, food: 6, where: ['ocean', 'desert', 'cliffs'], text: 'Une vraie dorure, posée à la main.' },
+    thon: { name: 'Thon de kraft', cm: [90, 220], force: 2.1, rare: 3, food: 9, where: ['ocean'], text: 'Tire comme un colis en retard.' },
+    lune: { name: 'Poisson-lune', cm: [40, 120], force: 1.5, rare: 3, food: 6, night: 1, where: ['ocean', 'peaks', 'marsh'], text: 'Ne remonte que la nuit, pour comparer.' },
+    luciole: { name: 'Poisson-lanterne', cm: [15, 40], force: 1.1, rare: 3, food: 5, night: 1, text: 'Il a une petite lampe. Personne ne sait qui la lui change.' },
+    aiguille: { name: 'Orphie-aiguille', cm: [40, 95], force: 1.6, rare: 3, food: 5, where: ['ocean', 'cliffs'], night: -1, text: 'Coud les vagues entre elles.' },
+    dragon: { name: 'Carpe-dragon', cm: [110, 260], force: 2.6, rare: .7, food: 12, text: 'Elle remonte les cascades depuis toujours. Tu viens de l’interrompre.' },
+  };
+  for (const k in F) I('fish_' + k, F[k].name, 'food', { food: F[k].food, fish: k, desc: F[k].text });
+  I('fish_stew', 'Bouillabaisse de papier', 'food', { food: 12, heal: 10, stack: 16, desc: 'Trois poissons différents n’auraient jamais dû se rencontrer.' });
+  I('relic_boot', 'Botte de carton', 'mat', { desc: 'Pointure inconnue. Déjà mouillée.' });
+
+  // Sceaux : un par objet, rangé dans la décimale de l'usure (d = usure + numéro / 100) : tout ce qui copie une pile le garde.
+  TP.seals = [null,
+    { id: 1, key: 'vif', name: 'Sceau vif', on: ['pick', 'axe', 'shovel'], text: 'Creuse et coupe 40 % plus vite.', cost: { wax: 1, sequin: 3, feather: 2 }, col: '#e2553d' },
+    { id: 2, key: 'coriace', name: 'Sceau coriace', on: ['pick', 'axe', 'shovel', 'sword', 'hoe', 'rod', 'armor'], text: 'S’use trois fois moins vite.', cost: { wax: 1, sequin: 3, iron_ingot: 2 }, col: '#8d96a8' },
+    { id: 3, key: 'ample', name: 'Sceau ample', on: ['pick', 'shovel'], text: 'Creuse trois blocs sur trois. Accroupi : un seul.', cost: { wax: 2, sequin: 8, jade: 2 }, col: '#4fae8c' },
+    { id: 4, key: 'chance', name: 'Sceau de chance', on: ['pick', 'axe', 'rod'], text: 'Une fois sur trois, la récolte double. Sur une canne : prises plus rares.', cost: { wax: 1, sequin: 6, gold_ingot: 2 }, col: '#f0b83c' },
+    { id: 5, key: 'aimant', name: 'Sceau aimanté', on: ['pick', 'axe', 'shovel', 'sword'], text: 'Tant que tu le tiens, les objets à terre viennent à toi.', cost: { wax: 1, sequin: 4, iron_ingot: 4 }, col: '#5b7fd0' },
+    { id: 6, key: 'tranchant', name: 'Sceau tranchant', on: ['sword', 'axe'], text: 'Quatre points de dégâts en plus.', cost: { wax: 1, sequin: 5, iron_ingot: 3 }, col: '#c43f4e' },
+    { id: 7, key: 'soif', name: 'Sceau buvard', on: ['sword', 'axe'], text: 'Chaque Froissé vaincu te rend un cœur.', cost: { wax: 2, sequin: 6, ink_sac: 4 }, col: '#6a49a8' },
+    { id: 8, key: 'souffle', name: 'Sceau du souffle', on: ['sword'], text: 'Un coup en plein saut envoie une lame d’air.', cost: { wax: 2, sequin: 8, feather: 6 }, col: '#79c4de' },
+    { id: 9, key: 'plume', name: 'Sceau plume', on: ['armor'], text: 'Tu tombes sans te faire mal, jusqu’à douze mètres.', cost: { wax: 1, sequin: 5, feather: 8 }, col: '#eef2f7' },
+    { id: 10, key: 'ressort', name: 'Sceau ressort', on: ['armor'], text: 'Tu sautes deux blocs de haut.', cost: { wax: 2, sequin: 6, string: 8 }, col: '#ee8a3a' },
+    { id: 11, key: 'braise', name: 'Sceau de braise', on: ['armor'], text: 'Tu éclaires autour de toi. La nuit ne te froisse plus.', cost: { wax: 2, sequin: 6, graphite: 8 }, col: '#ff9a3c' },
+    { id: 12, key: 'epines', name: 'Sceau d’épines', on: ['armor'], text: 'Qui te touche se coupe.', cost: { wax: 1, sequin: 5, cactus: 6 }, col: '#7fa64a' },
+    { id: 13, key: 'pas', name: 'Sceau du pas', on: ['armor'], text: 'Tu marches et cours 15 % plus vite.', cost: { wax: 1, sequin: 6, leather: 4 }, col: '#c78b52' },
+  ];
+  TP.sealOf = (d) => typeof d === 'number' ? TP.seals[Math.round((d - Math.floor(d + 1e-6)) * 100)] || null : null;
+  TP.wearOf = (d) => typeof d === 'number' ? Math.floor(d + 1e-6) : undefined;
+
   /* ------------------------------------------------------------------ */
   /* RECETTES                                                            */
   /* ------------------------------------------------------------------ */
@@ -236,6 +305,7 @@
     '#stone': { name: 'Galets', keys: ['cobble', 'redrock', 'env_stone', 'sk_stone', 'ancient'] },
     '#flower': { name: 'Fleur', keys: ['flower_red', 'flower_blue', 'flower_white', 'sk_flower', 'env_plant'] },
     '#fibre': { name: 'Fibre', keys: ['reed', 'bamboo', 'wheat'] },
+    '#prise': { name: 'Poisson pêché', keys: Object.keys(TP.fish).map(k => 'fish_' + k).concat('fish_raw') },
   };
   const R = TP.recipes = [];
   const r = (out, n, inp, at = 'hand', cat = 'base') => R.push({ id: R.length, out, n, in: inp, at, cat });
@@ -294,6 +364,19 @@
   for (const [k, d] of [['red', 'flower_red'], ['blue', 'flower_blue'], ['green', 'cactus'], ['gold', 'wheat']]) r('book_' + k, 2, { paper: 4, leather: 1, [d]: 1 }, 'table', 'bloc');
   r('pages', 2, { paper: 6 }, 'table', 'bloc'); r('gold_trim', 4, { '#planks': 4, gold_leaf: 2 }, 'table', 'bloc'); r('gold_ingot', 1, { gold_leaf: 3 }, 'furnace', 'four');
 
+  // « Entracte » (toujours à la suite)
+  r('theatre_ticket', 1, { paper_red: 1, paper_black: 1, gold_ingot: 1 }, 'table', 'voyage');
+  r('lantern_show', 1, { lantern: 1, iron_ingot: 2, paper_black: 2, sequin: 2 }, 'table', 'equip'); r('rod', 1, { stick: 3, string: 3 }, 'table', 'equip');
+  r('press', 1, { '#planks': 4, iron_ingot: 3, wax: 1 }, 'table', 'equip');
+  r('wax', 1, { berries: 3, '#flower': 1, graphite: 1 }, 'table');
+  r('shade', 4, { paper_black: 2, ink_sac: 1 }, 'table', 'bloc'); r('glow', 4, { paper_white: 2, torch: 2 }, 'table', 'bloc');
+  r('proj', 1, { iron_ingot: 1, glass: 1, torch: 2 }, 'table', 'bloc'); r('curtain', 4, { paper_red: 3, string: 3 }, 'table', 'bloc'); r('stage', 4, { '#planks': 4 }, 'table', 'bloc');
+  r('screen', 2, { paper_white: 2, torch: 1, stick: 2 }, 'table', 'bloc'); r('trap', 1, { stage: 1, iron_ingot: 1, string: 2 }, 'table', 'bloc'); r('rope', 6, { string: 3 }, 'hand', 'bloc');
+  r('star_hang', 2, { paper_yellow: 1, string: 1, torch: 1 }, 'hand', 'bloc'); r('moon_block', 2, { paper_yellow: 2, torch: 1 }, 'table', 'bloc');
+  for (const [k, d] of [['red', 'paper_red'], ['blue', 'paper_blue'], ['green', 'paper_green'], ['gold', 'paper_yellow']]) r('calque_' + k, 4, { glass: 2, [d]: 1 }, 'table', 'bloc');
+  r('card_black', 4, { paper: 2, graphite: 1 }, 'table', 'bloc'); r('sequin', 3, { gold_leaf: 1 }, 'hand'); r('sequin', 4, { gold_ingot: 1 }, 'table');
+  r('fish', 1, { '#prise': 1 }, 'furnace', 'four'); r('fish_stew', 1, { '#prise': 3, berries: 1, mushroom: 1 }, 'table', 'cuisine');
+
   /* ------------------------------------------------------------------ */
   /* CRÉATURES — model = nom du fichier dans models/                      */
   /* ------------------------------------------------------------------ */
@@ -328,6 +411,14 @@
     inkpot: { name: 'Encrier à pattes', hp: 22, w: .9, h: 1, speed: 2.4, ai: 'ranged', dmg: 4, hostile: true, drops: [['ink_sac', 1, 3]] },
     binder: { name: 'Le Relieur', hp: 760, w: 2.2, h: 5, speed: 2.7, ai: 'boss', dmg: 9, hostile: true, boss: true, drops: [['binder_thread', 1, 1]] },
     owl: { name: 'Chouette libraire', hp: 40, w: .8, h: 1.7, speed: 1.1, ai: 'npc' },
+    // le Théâtre d'Ombres — shy : la lumière lui fait mal
+    cutout: { name: 'Figurant', hp: 24, w: .7, h: 1.8, speed: 3.3, ai: 'melee', dmg: 4, hostile: true, shy: 1, drops: [['sequin', 1, 2], ['paper', 0, 2]] },
+    moth: { name: 'Phalène', hp: 14, w: .7, h: .6, speed: 4.6, ai: 'flyer', dmg: 3, hostile: true, drops: [['sequin', 0, 1], ['feather', 0, 1]] },
+    marionette: { name: 'Pantin', hp: 30, w: .7, h: 1.6, speed: 3.6, ai: 'leaper', dmg: 5, hostile: true, drops: [['string', 1, 3], ['sequin', 0, 2]] },
+    shadow: { name: 'Ton Ombre', hp: 560, w: 1.1, h: 2.9, speed: 3.6, ai: 'boss', dmg: 8, hostile: true, boss: true, scale: 1.6, drops: [['sequin', 14, 20]] },
+    prompter: { name: 'La Souffleuse', hp: 40, w: .8, h: 1.6, speed: 1, ai: 'npc' },
+    showman: { name: 'Séraphin', hp: 40, w: .7, h: 1.9, speed: 1.2, ai: 'npc' },
+    pal_shadow: { name: 'Ombre', hp: 60, w: .6, h: 1.8, speed: 6.8, ai: 'pal', dmg: 8, model: 'shadow' },
   };
 
   /* ------------------------------------------------------------------ */
@@ -346,8 +437,11 @@
     reverse: { name: "L'Envers", grass: [80, 60, 120], fog: [34, 22, 58] },
     draft: { name: 'Le Brouillon', grass: [255, 255, 255], fog: [246, 243, 234] },
     library: { name: 'La Grande Bibliothèque', grass: [196, 178, 120], fog: [92, 60, 38] },
+    theatre: { name: 'Théâtre d’Ombres, acte du Couchant', grass: [70, 58, 74], fog: [250, 176, 92] },
+    theatre_night: { name: 'Théâtre d’Ombres, acte de la Nuit', grass: [58, 60, 86], fog: [112, 150, 214] },
+    theatre_dawn: { name: 'Théâtre d’Ombres, acte de l’Aube', grass: [78, 58, 78], fog: [246, 164, 178] },
   };
   TP.biomeKeys = Object.keys(TP.biomes);
-  TP.dims = { over: { name: 'La Feuille' }, draft: { name: 'Le Brouillon' }, reverse: { name: "L'Envers" }, library: { name: 'La Grande Bibliothèque' } };
-  TP.dimSeed = { over: 0, draft: 7, reverse: 13, library: 29 };   // décalage de graine de chaque monde
+  TP.dims = { over: { name: 'La Feuille' }, draft: { name: 'Le Brouillon' }, reverse: { name: "L'Envers" }, library: { name: 'La Grande Bibliothèque' }, theatre: { name: 'Le Théâtre d’Ombres' } };
+  TP.dimSeed = { over: 0, draft: 7, reverse: 13, library: 29, theatre: 43 };   // décalage de graine de chaque monde
 })(typeof self !== 'undefined' ? self : globalThis);
