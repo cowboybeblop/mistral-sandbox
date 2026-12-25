@@ -2,6 +2,7 @@
 
     python mesurer_banc.py poids  final.pt eleve.pt devin.pt v4.pt fr2.bin DOSSIER   # prépare les poids
     python mesurer_banc.py lire   sortie.txt [sortie2.txt ...]                       # classement et marges
+    python mesurer_banc.py tablees sortie.txt                                        # par groupe de quatre bots
     python mesurer_banc.py page   sortie.txt "texte"                                 # écrit page/reference.json
 
 Une donne est rejouée quatre fois, les bots tournant d'une place : le score d'un bot pour une
@@ -17,12 +18,14 @@ import numpy as np
 NOMS = ["Notre IA", "FR 2", "V4", "Le Prof", "Règles"]
 
 
-def lire(chemins):
+def lire(chemins, repos=None):
     """Par donne et par bot : score moyen (vide si le bot se repose), prises, prises réussies."""
     points, prises, faites = [], np.zeros(5, int), np.zeros(5, int)
     for c in chemins:
         for ligne in open(c):
             t = [json.loads("[" + re.sub(r"\] ", "],", x) + "]") for x in ligne.split("|")[1:]]
+            if repos is not None and any(repos in x[0] for x in t):
+                continue
             s, n = np.zeros(5), np.zeros(5)
             for bots, scores, preneur in t:
                 np.add.at(s, bots, scores)
@@ -39,8 +42,9 @@ def moyenne(x):
     return x.mean(), 1.96 * x.std(ddof=1) / len(x) ** 0.5, len(x)
 
 
-def classer(chemins):
-    p, prises, faites = lire(chemins)
+def classer(chemins, repos=None):
+    """Classement ; avec `repos`, seulement les tables où ce bot ne joue pas."""
+    p, prises, faites = lire(chemins, repos)
     l = []
     for b in range(5):
         if (~np.isnan(p[:, b])).sum() > 1:
@@ -79,4 +83,8 @@ if __name__ == "__main__":
     elif quoi == "page":
         _, l = classer(a[:1])
         f = pathlib.Path(__file__).resolve().parent.parent / "page" / "reference.json"
-        f.write_text(json.dumps(dict(texte=a[1], lignes=l), ensure_ascii=False, indent=1))
+        t = [classer(a[:1], b)[1] for b in range(5)]
+        f.write_text(json.dumps(dict(texte=a[1], lignes=l, tablees=t), ensure_ascii=False))
+    elif quoi == "tablees":
+        for b in range(5):
+            print("sans", NOMS[b], ":", ", ".join(f"{NOMS[x['bot']]} {x['points']:+.1f} ± {x['marge']:.1f}" for x in classer(a, b)[1]))

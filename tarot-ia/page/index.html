@@ -77,9 +77,10 @@ p{margin:0 0 8px;max-width:68ch}
 <div><h2>Tes adversaires</h2><div id="bots"></div><p>Ils changent de place à chaque donne ; la marque suit le bot, pas la chaise.</p></div></div></section>
 <div id="banc" hidden>
 <div class="commandes"><button id="b-lancer" class="fort">Lancer 100 parties</button><button id="b-pause" class="vide" disabled>Pause</button>
+<label>À table <select id="b-repos"><option value="-1">4 bots sur 5, à tour de rôle</option></select></label>
 <label>Notre IA <select id="b-plis"><option value="0">joue d'instinct (rapide)</option><option value="9">réfléchit sur 9 plis</option><option value="12" selected>réfléchit sur 12 plis</option><option value="18">réfléchit toute la donne (lent)</option></select></label>
 <label>Table suivie <select id="b-rythme"><option value="0">à pleine vitesse</option><option value="1000" selected>un coup par seconde</option><option value="3000">un coup toutes les 3 s</option></select></label>
-<label><input type="checkbox" id="b-suite"> Enchaîner les séries</label><p id="b-etat" class="doux" role="status">Cinq bots, quatre par table : chacun se repose à son tour.</p></div>
+<label><input type="checkbox" id="b-suite"> Enchaîner les séries</label><p id="b-etat" class="doux" role="status">Toujours quatre joueurs par table. Tu peux choisir les quatre bots qui jouent.</p></div>
 <div class="deux"><section><div class="titre"><h2>Classement</h2></div><table id="b-rang"></table><p style="margin-top:10px"><button id="b-zero" class="vide">Remettre à zéro</button></p></section>
 <section><div class="titre"><h2>Les 100 tables</h2><p class="doux">Par groupe de quatre : la même donne, les bots tournent d'une place. Clique sur une table pour la suivre.</p></div><div id="b-grille"></div><p class="doux" style="margin-top:8px">En cours : le numéro du pli, et la couleur du bot qui réfléchit. Finie : la couleur et le score du gagnant.</p></section></div>
 <section id="b-suivie"><div class="titre"><h2>La table suivie</h2><p id="b-ou" class="doux">Lance les parties pour voir une table, toutes mains ouvertes.</p></div>

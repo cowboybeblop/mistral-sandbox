@@ -25,7 +25,7 @@ const tourneur=(M,poster)=>{let file=[],suivie=-1,rythme=0,pause=false,tour=0,al
  return{lancer(l,r){R=r;file=l;tour=0;for(const x of l)poster({v:r.v,t:x.t,mains:M.bancDonner(x.t,x.h,x.b,x.donneur)});armer()},
   pauser(p){pause=p;armer()},suivre(t,r){suivie=t;rythme=r;const s=file.find(x=>x.t===t);if(s)s.pret=0;armer()}}};
 
-let ouvriers=null,tables=[],vague=0,enCours=false,pause=false,suivie=0,vueE=-1,direct=true,aRendre=true,coups=[],stats,courbe,groupes;
+let repos=-1,ouvriers=null,tables=[],vague=0,enCours=false,pause=false,suivie=0,vueE=-1,direct=true,aRendre=true,coups=[],stats,courbe,groupes;
 const zero=()=>{stats=BOTS.map(()=>({total:0,parties:0,prises:0,faites:0,ms:0,coups:0}));courbe=[];groupes=[]};zero();
 
 async function embaucher(){const poids=[P.moteur,P.acteur,null,P.eleve,P.devin,P.v4,P.fr2].map(x=>x&&octets(x)),init=M=>M.init(poids[0],...poids.slice(1)).then(()=>M.reglerEleve(P.plis_eleve));
@@ -40,8 +40,9 @@ async function embaucher(){const poids=[P.moteur,P.acteur,null,P.eleve,P.devin,P
 // Les six ordres possibles de quatre bots autour d'une table.
 const TOURS=[[0,1,2,3],[0,1,3,2],[0,2,1,3],[0,2,3,1],[0,3,1,2],[0,3,2,1]];
 async function lancer(){$('b-lancer').disabled=true;if(!ouvriers){etat('Installation des cinq bots…');await new Promise(r=>setTimeout(r,30));try{ouvriers=await embaucher()}catch(x){etat("Le banc d'essai n'a pas pu démarrer dans ce navigateur : "+x.message);$('b-lancer').disabled=false;return}}
+ const r0=+$('b-repos').value;if(r0!==repos){repos=r0;zero();survol=-1;legende()}
  const h=crypto.getRandomValues(new Uint32Array(N/2)),l=[];vague++;tables=[];
- for(let t=0;t<N;t++){const d=t>>2,presents=[0,1,2,3,4].filter(b=>b!==(d+vague)%5),o=TOURS[(Math.floor(d/5)+vague)%6].map(i=>presents[i]),bots=[0,1,2,3].map(s=>o[(s+t)%4]),donneur=d%4;
+ for(let t=0;t<N;t++){const d=t>>2,presents=[0,1,2,3,4].filter(b=>b!==(repos<0?(d+vague)%5:repos)),o=TOURS[((repos<0?Math.floor(d/5):d)+vague)%6].map(i=>presents[i]),bots=[0,1,2,3].map(s=>o[(s+t)%4]),donneur=d%4;
   tables.push({t,bots,donneur,ev:[],fin:null,mains:null});l.push({t,h:h[2*d],b:h[2*d+1],donneur,bots,tour:(donneur+1)%4})}
  pause=false;enCours=true;direct=true;vueE=-1;const r={v:vague,plis:+$('b-plis').value,mondes:MONDES};
  // Les quatre places d'une même donne vont à des travailleurs différents : tout avance de front.
@@ -60,7 +61,7 @@ const etat=x=>{$('b-etat').textContent=x};
 function boutons(){$('b-lancer').disabled=enCours;$('b-lancer').textContent=vague?'Lancer 100 nouvelles parties':'Lancer 100 parties';$('b-pause').disabled=!enCours;$('b-pause').textContent=pause?'Reprendre':'Pause'}
 const marge=b=>{const l=groupes.map(g=>g[b]).filter(x=>x!=null),n=l.length;if(n<5)return null;const m=l.reduce((a,x)=>a+x,0)/n;return 1.96*Math.sqrt(l.reduce((a,x)=>a+(x-m)**2,0)/(n-1)/n)};
 
-function classement(){const l=BOTS.map((b,i)=>({...stats[i],i,m:stats[i].parties?stats[i].total/stats[i].parties:0})).sort((a,b)=>b.m-a.m||a.i-b.i),h=Math.max(1,...l.map(x=>Math.abs(x.m)));
+function classement(){const l=BOTS.map((b,i)=>({...stats[i],i,m:stats[i].parties?stats[i].total/stats[i].parties:0})).filter(x=>x.i!==repos).sort((a,b)=>b.m-a.m||a.i-b.i),h=Math.max(1,...l.map(x=>Math.abs(x.m)));
  $('b-rang').innerHTML=`<thead><tr><th>Bot</th><th class="large"></th><th>Points par donne</th><th>Prises réussies</th><th class="large">Temps par coup</th></tr></thead><tbody>`+l.map(x=>{const ic=marge(x.i);return`<tr><td>${puce(x.i)}${BOTS[x.i].nom}<small>${x.parties} partie${x.parties>1?'s':''}</small></td><td class="large"><span class="axe" style="--c:var(--c${x.i})"><i class="${x.m<0?'m':'p'}" style="width:${Math.abs(x.m)/h*50}%"></i></span></td><td>${x.parties?f1(x.m):'–'}<small>${ic?'± '+ic.toLocaleString('fr-FR',{maximumFractionDigits:1}):'marge à venir'}</small></td><td>${x.prises?`${x.faites} sur ${x.prises}<small>${pc(x.faites/x.prises)}</small>`:'–'}</td><td class="large">${x.coups?Math.max(1,Math.round(x.ms/x.coups)).toLocaleString('fr-FR')+' ms':'–'}</td></tr>`}).join('')+'</tbody>'}
 
 function grille(){let h='';for(let g=0;g<N/4;g++)h+=`<div class="groupe">${[0,1,2,3].map(i=>`<button data-t="${4*g+i}"></button>`).join('')}</div>`;$('b-grille').innerHTML=h}
@@ -143,9 +144,12 @@ $('b-frise').oninput=e=>aller(+e.target.value);$('b-avant').onclick=()=>aller(vu
 $('b-direct').onclick=()=>{direct=true;vueE=tables[suivie]?tables[suivie].ev.length-1:-1;suivre();aRendre=true};
 $('b-plis-joues').onclick=e=>{const r=e.target.closest('tr[data-e]');if(r)aller(+r.dataset.e)};
 $('b-courbe').onpointermove=e=>{const s=$('b-courbe');if(s.viser){survol=s.viser(e.clientX-s.getBoundingClientRect().left);tracer(survol)}};$('b-courbe').onpointerleave=()=>{survol=-1;tracer()};
-$('b-legende').innerHTML=BOTS.map((b,k)=>`<span style="--c:var(--c${k})"><i></i>${b.nom}</span>`).join('');
+function legende(){$('b-legende').innerHTML=BOTS.map((b,k)=>k===repos?'':`<span style="--c:var(--c${k})"><i></i>${b.nom}</span>`).join('')}legende();
 $('b-fiches').innerHTML=BOTS.map((b,k)=>`<div><b>${puce(k)}${b.nom}</b><p class="doux">${b.note}</p></div>`).join('');
-if(P.reference){const R=P.reference;$('b-ref').hidden=false;$('b-ref').innerHTML=`<div class="titre"><h2>Mesure de référence</h2><p class="doux">${R.texte}</p></div><table class="ref"><thead><tr><th>Bot</th><th>Points par donne</th><th>Prises réussies</th><th class="large">Donnes</th></tr></thead><tbody>${R.lignes.map(l=>`<tr><td>${puce(l.bot)}${BOTS[l.bot].nom}</td><td>${f1(l.points)} ± ${l.marge.toLocaleString('fr-FR',{maximumFractionDigits:1})}</td><td>${pc(l.reussite)} de ${l.prises.toLocaleString('fr-FR')}</td><td class="large">${l.donnes.toLocaleString('fr-FR')}</td></tr>`).join('')}</tbody></table>`}
+// La mesure de référence suit le choix des bots à table.
+function reference(){const R=P.reference,q=+$('b-repos').value;if(!R)return;const L=q<0?R.lignes:R.tablees[q];$('b-ref').hidden=false;$('b-ref').innerHTML=`<div class="titre"><h2>Mesure de référence</h2><p class="doux">${R.texte} ${q<0?'Quatre bots sur cinq à chaque table.':`Seulement les tables ${sans(q)}.`}</p></div><table class="ref"><thead><tr><th>Bot</th><th>Points par donne</th><th>Prises réussies</th><th class="large">Donnes</th></tr></thead><tbody>${L.map(l=>`<tr><td>${puce(l.bot)}${BOTS[l.bot].nom}</td><td>${f1(l.points)} ± ${l.marge.toLocaleString('fr-FR',{maximumFractionDigits:1})}</td><td>${pc(l.reussite)} de ${l.prises.toLocaleString('fr-FR')}</td><td class="large">${l.donnes.toLocaleString('fr-FR')}</td></tr>`).join('')}</tbody></table>`}
+const sans=k=>k?`sans ${k===3?'le Prof':k===4?'le bot à règles':BOTS[k].nom}`:'sans notre IA';
+$('b-repos').insertAdjacentHTML('beforeend',[4,2,1,3,0].map(k=>`<option value="${k}">4 bots, ${sans(k)}</option>`).join(''));$('b-repos').onchange=reference;reference();
 addEventListener('resize',()=>{aRendre=true});
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>{const v=b.dataset.vue==='banc';$('banc').hidden=!v;for(const e of document.querySelectorAll('.jeu-seul'))e.hidden=v;for(const x of document.querySelectorAll('nav button'))x.setAttribute('aria-pressed',x===b);aRendre=true;scrollTo(0,0)};
 grille();classement();cases();tracer();boutons();requestAnimationFrame(boucler);
