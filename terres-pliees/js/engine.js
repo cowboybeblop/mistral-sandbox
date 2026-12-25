@@ -204,7 +204,9 @@ void main(){ vec3 d=normalize(vD); vec3 c=skyCol(d); float az=atan(d.z,d.x)+3.14
   // horizon en papier découpé
   if(uMount>0.&&d.y<.34){ for(int i=0;i<3;i++){ float fi=float(i); float r=ridge(az+fi*1.7,fi+1.,3.+fi*2.); float H=(.20-.055*fi)*r+.035-.012*fi; if(d.y<H){ float lay=(1.-fi*.3); vec3 m=mix(uHor,uZen*.8+uAmb*.10,.42-.1*fi+.0); float e=smoothstep(H-.006,H,d.y); m+=e*.05*uAmb; float mist=smoothstep(H*.95,-.02,d.y); c=mix(m,uHor,clamp(mist*1.1,0.,1.)); } } }
   if(d.y<0.) c=mix(c,uHor,smoothstep(0.,-.05,d.y));
-  if(uDim>1.5){ vec2 g=abs(fract(vec2(az*8.,d.y*12.))-.5); float l=smoothstep(.47,.5,max(g.x,g.y)); c=mix(c,vec3(.62,.72,.88),l*.28*smoothstep(.02,.2,abs(d.y))); }
+  if(uDim>2.5&&d.y>.015){ // rayonnages sans fin, bougies au loin
+    float R=26., Y=1.-exp(-d.y*2.1); vec2 q=vec2(az/6.2831853*R*3.,Y*13.), i=floor(q), f=fract(q); float w=h2(i), n=floor(f.x*9.), t=h2(vec2(n+i.x*9.,i.y)); float plank=step(.88,f.y)+step(.965,f.x), H=.62+.3*t; vec3 b=mix(vec3(.30,.09,.06),mix(vec3(.08,.13,.22),vec3(.30,.20,.07),step(.6,t)),step(.33,t))*(.6+.6*h2(vec2(t,n))); vec3 m=mix(b*step(f.y,H),vec3(.13,.07,.04),clamp(plank,0.,1.)); m*=.55+.75*smoothstep(0.,.25,f.y)*step(f.y,H); m=m*(uHor*1.1+.12); if(w>.90){ float c2=max(0.,1.-length((f-vec2(.5,.3))*vec2(1.,.8))*2.1); m+=vec3(1.5,.75,.24)*c2*c2*(.8+.2*sin(uTime*3.+w*60.)); } c=mix(c,m,smoothstep(.012,.07,d.y)*mix(.80,.10,smoothstep(.12,.85,d.y))); }
+  if(uDim>1.5&&uDim<2.5){ vec2 g=abs(fract(vec2(az*8.,d.y*12.))-.5); float l=smoothstep(.47,.5,max(g.x,g.y)); c=mix(c,vec3(.62,.72,.88),l*.28*smoothstep(.02,.2,abs(d.y))); }
   o=vec4(tone(c),1.); }
 `;
 

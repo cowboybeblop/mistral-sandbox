@@ -25,13 +25,13 @@ export class Entities {
     if (y < TP.SEA || id && blocks[id].solid) return; const p = Object.keys(mobs).filter(k => mobs[k].biomes && (mobs[k].biomes.includes(b) || b !== 'ocean' && mobs[k].biomes.includes('beach') && y <= TP.SEA + 1)); if (!p.length) return; const k = p[R() * p.length | 0], cnt = mobs[k].ai === 'herd' ? 2 + R() * 3 | 0 : 1 + R() * 2 | 0; for (let q = 0; q < cnt; q++) { const X = x + rr(-3, 3), Z = z + rr(-3, 3); if (!w.loaded(Math.floor(X), Math.floor(Z))) continue; const Y = w.surface(Math.floor(X), Math.floor(Z)) + 1; if (Math.abs(Y - y) < 5 && !w.hits(X, Y, Z, mobs[k].w, mobs[k].h)) this.add(k, X, Y, Z); }
   }
   spawnHostile() {
-    const { g } = this, w = g.world, p = g.p; const hunt = g.peace ? g.hunt() : null; if (g.peace && !hunt || g.mode === 'creative') return; const n = this.list.filter(e => e.d.hostile && !e.d.boss).length, night = g.night, cap = hunt ? 3 : Math.round(this.max.hostile * (g.dim === 'over' ? .55 + .5 * Math.min(1, g.day / 4) : .8)); if (n >= cap) return;
+    const { g } = this, w = g.world, p = g.p; const hunt = g.peace ? g.hunt() : null; if (g.peace && !hunt || g.mode === 'creative') return; const n = this.list.filter(e => e.d.hostile && !e.d.boss).length, night = g.night, cap = hunt ? 3 : Math.round(this.max.hostile * (g.dim === 'over' ? .55 + .5 * Math.min(1, g.day / 4) : .8)); if (g.fete || n >= cap * (1 + .7 * g.nuits.k)) return;
     for (let tr = 0; tr < 8; tr++) {
       const a = R() * 6.28, d = rr(20, 40), x = Math.floor(p.x + Math.cos(a) * d), z = Math.floor(p.z + Math.sin(a) * d); if (!w.loaded(x, z)) continue; if (g.safeZone(x, z)) continue;
       let y; if (g.dim === 'over' && (night < .5 || R() < .3)) { y = Math.floor(p.y + rr(-10, 8)); if (y < 3 || y > 120) continue; let k = 0; while (k < 10 && !w.get(x, y - 1, z)) { y--; k++; } if (w.light(x, y, z)[0] > .2) continue; } else y = w.surface(x, z) + 1;
       const id = w.get(x, y, z), up = w.get(x, y + 1, z), dn = w.get(x, y - 1, z); if (blocks[id].solid || blocks[up].solid || !blocks[dn].solid || blocks[id].shape === 'liquid' || dn === B.bedrock) continue; const L = w.light(x, y, z); if (L[1] > .36) continue; if (g.dim === 'over' && L[0] * (1 - night) > .25) continue; if (Math.hypot(x - p.x, y - p.y, z - p.z) < 16) continue;
-      const cave = L[0] < .3, dd = g.day, q = R(); let k = 'crumpler'; if (g.dim === 'draft') k = q < .75 ? 'eraser' : 'bat'; else if (g.dim === 'reverse') k = q < .35 ? 'crumpler' : q < .6 ? 'spitter' : q < .8 ? 'scissor' : 'bat'; else if (cave) k = q < .4 ? 'scissor' : q < .75 ? 'crumpler' : 'bat'; else k = q < .62 ? 'crumpler' : q < .74 && dd > 1 ? 'spitter' : q < .88 && dd > 2 ? 'scissor' : dd > 1 && q > .9 ? 'bat' : 'crumpler';
-      if (hunt) k = hunt; this.add(k, x + .5, y + (k === 'bat' ? 3 : 0), z + .5, { surf: !cave }); return;
+      const cave = L[0] < .3, dd = g.day, q = R(); let k = 'crumpler'; if (g.dim === 'draft') k = q < .75 ? 'eraser' : 'bat'; else if (g.dim === 'reverse') k = q < .35 ? 'crumpler' : q < .6 ? 'spitter' : q < .8 ? 'scissor' : 'bat'; else if (g.dim === 'library') k = q < .36 ? 'bookworm' : q < .66 ? 'glyph' : q < .9 ? 'inkpot' : 'crumpler'; else if (cave) k = q < .4 ? 'scissor' : q < .75 ? 'crumpler' : 'bat'; else k = q < .62 ? 'crumpler' : q < .74 && dd > 1 ? 'spitter' : q < .88 && dd > 2 ? 'scissor' : dd > 1 && q > .9 ? 'bat' : 'crumpler';
+      if (hunt) k = hunt; this.add(k, x + .5, y + (mobs[k].ai === 'flyer' ? 3 : 0), z + .5, { surf: !cave }); return;
     }
   }
   // PNJ du lieu, statues de grues : gérés selon la distance
@@ -44,9 +44,9 @@ export class Entities {
       const P = w.dpos(q.x, q.z); if (!P || !w.loaded(Math.floor(P[0]), Math.floor(P[1]))) continue; const e = this.add(n.model, P[0], q.y + .02, P[1], { npc: id, name: n.name, home: [P[0], P[1]], stand: mer.includes(id) }); const c = new T.Color(n.color || '#cccccc'); e.tint.set(c.r, c.g, c.b); this.npcs.set(id, e);
     }
     // passants : la ville vit le jour, se vide la nuit
-    for (const k of ['origa', 'velin', 'kirigami', 'rev_camp']) {
-      const s = w.gen.sites[k]; if (!s || s.dim !== g.dim) continue; const D = w.dpos(s.x, s.z), near = D && Math.hypot(D[0] - p.x, D[1] - p.z) < 90, nb = g.e.quality.radius < 5 ? 3 : k === 'rev_camp' ? 2 : 6;
-      for (let i = 0; i < nb; i++) { const id = 'pas:' + k + ':' + i, here = this.npcs.get(id), home = g.night > .6 && g.dim === 'over'; if (here) { if (!near || home && Math.hypot(here.x - p.x, here.z - p.z) > 14) { this.remove(here); this.npcs.delete(id); } continue; } if (!near || home) continue;
+    for (const k of ['origa', 'velin', 'kirigami', 'rev_camp', 'lib_hall']) {
+      const s = w.gen.sites[k]; if (!s || s.dim !== g.dim) continue; const D = w.dpos(s.x, s.z), near = D && Math.hypot(D[0] - p.x, D[1] - p.z) < 90, nb = g.e.quality.radius < 5 ? 3 : k === 'rev_camp' ? 2 : k === 'lib_hall' ? 4 : 6;
+      for (let i = 0; i < nb; i++) { const id = 'pas:' + k + ':' + i, here = this.npcs.get(id), home = g.night > .6 && g.dim === 'over' && !g.fete; if (here) { if (!near || home && Math.hypot(here.x - p.x, here.z - p.z) > 14) { this.remove(here); this.npcs.delete(id); } continue; } if (!near || home) continue;
         for (let t = 0; t < 5; t++) { const a = R() * 6.28, d = rr(7, s.r * .62), X = Math.floor(D[0] + Math.cos(a) * d), Z = Math.floor(D[1] + Math.sin(a) * d), Y = s.y + 1; if (!w.loaded(X, Z) || !blocks[w.get(X, Y - 1, Z)].solid || w.get(X, Y, Z) || w.get(X, Y + 1, Z) || w.light(X, Y, Z)[0] < .7 || Math.hypot(X - p.x, Z - p.z) < 9) continue; const f = (i + k.length) & 1, e = this.add(f ? 'villager_a' : 'villager_b', X + .5, Y + .02, Z + .5, { npc: id, name: f ? 'un passant' : 'une passante', home: [X + .5, Z + .5] }), c = new T.Color(['#8fb0a0', '#c98f6a', '#7f94c0', '#d0b25e', '#b57a92', '#7a9a62'][i % 6]); e.tint.set(c.r, c.g, c.b); this.npcs.set(id, e); break; } }
     }
     for (const k in w.gen.sites) { const s = w.gen.sites[k]; if (!s.crane) continue; let st = this.statues.find(q => q.k === k); const D = w.dpos(s.x, s.z), near = D && Math.hypot(D[0] - p.x, D[1] - p.z) < 90 && !g.save.cranes[k]; if (!near) { if (st) { g.e.scEnt.remove(st.o); this.statues.splice(this.statues.indexOf(st), 1); } continue; } const y = w.gen.heightAt(s.x, s.z) + 1; if (!st) { const o = g.models.items.get('crane_statue'); if (!o) continue; st = { k, o: o.clone(), y }; g.e.scEnt.add(st.o); this.statues.push(st); } st.o.position.set(Math.floor(D[0]) + .5, y + .02, Math.floor(D[1]) + .5); }
@@ -58,7 +58,7 @@ export class Entities {
   }
 
   update(dt) {
-    const g = this.g, w = g.world, p = g.p; this.spawnT -= dt; if (this.spawnT < 0) { this.spawnT = g.dim === 'over' ? (g.night > .5 ? 1.6 : 3) : 3.2; this.spawnHostile(); this.sites(); }
+    const g = this.g, w = g.world, p = g.p; this.spawnT -= dt; if (this.spawnT < 0) { this.spawnT = g.dim === 'over' ? (g.night > .5 ? 1.6 - .7 * g.nuits.k : 3) : 3.2; this.spawnHostile(); this.sites(); }
     for (const e of this.list) {
       let dx = p.x - e.x, dz = p.z - e.z, dy = p.y - e.y, dist = Math.hypot(dx, dz), far = Math.hypot(dx, dz, dy);
       if (e.dead) { e.dead += dt; e.o.tick(dt); e.o.g.scale.setScalar(Math.max(.01, e.d.boss ? 1 - Math.max(0, e.dead - 2) * 2 : 1 - e.dead * 3)); if (e.dead > (e.d.boss ? 2.5 : .33)) this.remove(e); continue; }
@@ -132,7 +132,7 @@ export class Entities {
   }
   kill(e, silent) {
     if (e.dead) return; const g = this.g; e.dead = .001; e.hp = 0; if (e.d.boss) { e.o.play('death', { once: true, hold: true, or: 'idle' }); g.shake(1.4); g.boss = null; } for (let i = 0; i < (e.d.boss ? 90 : 18); i++) g.e.particle(e.x + rr(-.5, .5) * e.w, e.y + R() * e.h, e.z + rr(-.5, .5) * e.w, rr(-4, 4), rr(1, 6), rr(-4, 4), R() < .5 ? [.95, .92, .85] : e.d.hostile ? [.3, .26, .36] : [.9, .7, .5], rr(.1, .22), rr(.6, 1.6)); g.sfx(e.d.hostile ? 'crumple_die' : 'break_paper', { x: e.x, y: e.y, z: e.z });
-    if (!silent) { for (const [k, a, b] of e.d.drops || []) { const n = a + (R() * (b - a + 1) | 0); if (n) this.drop(k, n, e.x, e.y + .5, e.z); } g.onKill(e.type); }
+    if (!silent) { for (const [k, a, b] of e.d.drops || []) { const n = a + (R() * (b - a + 1) | 0); if (n) this.drop(k, n, e.x, e.y + .5, e.z); } g.onKill(e.type); g.nuits.kill(e); }
   }
   aim(o, d, max) { let best = null; for (const e of this.list) { if (e.dead || e.ridden) continue; const r = e.w / 2 + .12, h = rayBox(o, d, e.x - r, e.y - .05, e.z - r, e.x + r, e.y + e.h + .1, e.z + r); if (h && h.t < max && (!best || h.t < best.t)) best = { e, t: h.t }; } return best; }
   occupies(x, y, z, sb) { return this.list.some(e => !e.dead && !e.ridden && e.x + e.w / 2 > x && e.x - e.w / 2 < x + 1 && e.y + e.h > y && e.y < y + 1 && e.z + e.w / 2 > z && e.z - e.w / 2 < z + 1); }

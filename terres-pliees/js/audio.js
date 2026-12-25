@@ -508,6 +508,7 @@ const LAND = {
   ocean: { day: [{ sea: 1, wind: .25 }, { _gull: 4 }], night: [{ sea: .85, wind: .3 }, { _groan: .4 }] },
   draft: { day: [{ blank: 1 }, { _pencil: 9, _eraser: 2.5, _leaf: 2 }], night: [{ blank: .8, high: .15 }, { _pencil: 6, _eraser: 3, _groan: .7 }] },
   reverse: { day: [{ ink: .45, cave: .3 }, { _ink: 9, _groan: 2 }], night: [{ ink: .5, cave: .4 }, { _ink: 7, _groan: 3 }] },
+  library: { day: [{ blank: .7, high: .12 }, { _leaf: 9, _pencil: 3, _creak: 2.5 }], night: [{ blank: .7, high: .12 }, { _leaf: 8, _creak: 3 }] },
 };
 LAND.water = LAND.beach = LAND.ocean;
 
@@ -790,7 +791,7 @@ export class Sound {
     if (!e) return { loops, ev, under: 0, cave: 0 };
     const lv = (v) => (v ? clamp(num(v, 1), 0, 1) : 0);
     const under = lv(e.underwater), cave = lv(e.cave), rain = lv(e.rain), night = lv(e.night), city = lv(e.city);
-    const key = e.dim === 'draft' || e.dim === 'reverse' ? e.dim : e.biome, L = LAND[key] || LAND.plains;
+    const key = LAND[e.dim] ? e.dim : e.biome, L = LAND[key] || LAND.plains;
     const open = (1 - cave * .92) * (1 - under), add = (o, k, v) => { if (v > 0) o[k] = (o[k] || 0) + v; };
     for (const [part, w] of [[L.day, 1 - night], [L.night, night]]) {
       for (const k in part[0]) add(loops, k, part[0][k] * w * open * (1 - rain * .3));

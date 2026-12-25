@@ -3,6 +3,7 @@
 // `side: true` marque les quêtes secondaires de ville (elles ne font pas avancer l'acte).
 // byAct[6] : répliques d'après l'épilogue.
 
+import * as suite from './suite.js';
 const L = (who, text) => ({ who, text });
 const N = (text) => ({ who: 'narrateur', text });
 
@@ -1490,5 +1491,10 @@ const passants = [
   'Je reviens du marché. J’y retourne. C’est tout près, maintenant.',
 ];
 
-export const STORY = { npcs, quests, pages, tips, deaths, places, biomes, prologue, epilogue, passants };
+// la suite (mise à jour « Les Bâtisseurs ») vient s'ajouter au récit
+for (const k of ['npcs', 'quests', 'deaths', 'places', 'biomes']) Object.assign({ npcs, quests, deaths, places, biomes }[k], suite[k]);
+pages.push(...suite.pages); tips.push(...suite.tips); passants.push(...suite.passants);
+const epilogue2 = suite.epilogue2;
+
+export const STORY = { npcs, quests, pages, tips, deaths, places, biomes, prologue, epilogue, epilogue2, passants };
 export default STORY;

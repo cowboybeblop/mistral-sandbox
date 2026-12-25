@@ -317,6 +317,50 @@
     for (let a = 0; a < 6.28; a += .04) { st.set(Math.round(x + Math.cos(a) * 18), y - 1, Math.round(z + Math.sin(a) * 18), B.ancient_rune); st.set(Math.round(x + Math.cos(a) * 9), y - 1, Math.round(z + Math.sin(a) * 9), B.gold_trim); }
     altar(st, x, y, z, B.gold_block);
   };
+  /* ---------- la Grande Bibliothèque ---------- */
+  const LIV = [B.book_red, B.book_blue, B.book_green, B.book_gold];
+  // rayonnage : planche tous les cinq rangs
+  const rayon = (st, x, y, z, h, seed = 0) => { for (let k = 0; k < h; k++) st.set(x, y + k, z, k % 5 === 4 || k === h - 1 ? B.shelf_wood : (TP.hash(Math.floor((x + z) / 4), Math.floor(k / 5), seed) & 7) < 6 ? B.shelf : LIV[TP.hash(x + z >> 2, k / 5 | 0, 5) & 3]); };
+  const cierge = (st, x, y, z, h, r = 0) => { if (r) st.disc(x, y, z, r + .3, B.wax, y + h - 1); st.fill(x, y, z, x, y + h, z, B.wax); st.set(x, y + h + 1, z, B.flame); };
+  // livre ouvert géant posé à plat : couverture, deux blocs de pages bombés, marque-page ; rend la hauteur des pages
+  const livre = (st, x, y, z, W, D, cov) => { st.fill(x - W - 1, y, z - D - 1, x + W + 1, y, z + D + 1, cov); const top = (a) => y + 1 + Math.round(2.4 * Math.sin(Math.min(1, Math.abs(a) / W * 1.15) * 2.4)); for (let a = -W; a <= W; a++) if (a) st.fill(x + a, y + 1, z - D, x + a, top(a), z + D, B.pages); st.fill(x, y + 1, z - D, x, y + 1, z + D, B.pages); return top; };
+  const lignes = (st, x0, x1, z0, z1, x, top, r) => { for (let b = z0; b <= z1; b += 2) for (let a = x0; a <= x1; a++) if (r() < .82) st.set(x + a, top(a), b, B.paper_black); };
+  // paysage miniature qui sort des pages
+  const paysage = (st, x, z, a0, a1, b0, b1, top, r, big) => {
+    const ca = (a0 + a1) / 2, cb = (b0 + b1) / 2, H0 = big ? 13 : 5, pa = a0 + (a1 - a0) * .32, pb = b0 + (b1 - b0) * .34, rl = (a1 - a0) * .34; for (let a = a0; a <= a1; a++) for (let b = b0; b <= b1; b++) {
+      const y = top(a), d = Math.hypot(a - pa, b - pb) / rl, h = Math.max(0, Math.round(H0 * (1 - d) + (TP.hash(a, b, 4) % 3 - 1) * .5)), mer = (a - ca) / (a1 - a0) * 2 + (b - cb) / (b1 - b0) * 2 > .62; if (h > 0) { st.fill(x + a, y, z + b, x + a, y + h, z + b, B.stone); if (h > H0 * .6) st.fill(x + a, y + Math.ceil(H0 * .6), z + b, x + a, y + h, z + b, B.snow); else if (h < 3) st.set(x + a, y + h, z + b, B.grass); } else if (mer && a < a1 && b < b1 && a > a0 && b > b0) { st.set(x + a, y, z + b, B.water); st.set(x + a, y - 1, z + b, B.sand); } else { st.set(x + a, y, z + b, mer ? B.sand : B.grass); const q = r(); if (!mer && q < (big ? .07 : .1)) { const t = q < .04 ? [B.log_cherry, B.leaves_cherry] : [B.log_pine, B.leaves_pine]; st.set(x + a, y + 1, z + b, t[0]); st.fill(x + a, y + 2, z + b, x + a, y + (big ? 4 : 3), z + b, t[1]); if (big) for (const [u, v] of DIR) if (a + u > a0 && a + u < a1 && b + v > b0 && b + v < b1) st.set(x + a + u, y + 3, z + b + v, t[1]); } else if (!mer && q > .97) { st.set(x + a, y + 1, z + b, B.whitewall); st.set(x + a, y + 2, z + b, B.tile_red); } else if (!mer && q > .8) st.set(x + a, y + 1, z + b, q > .9 ? B.flower_red : B.tallgrass); }
+    }
+  };
+  S.lib_landing = (st, gen, s) => {
+    const { x, z } = s, y = s.y + 1; st.disc(x, y - 1, z, 11, B.parquet); st.disc(x, y, z, 11, 0, y + 16); for (let a = 0; a < 6.28; a += .06) { st.set(Math.round(x + Math.cos(a) * 9), y - 1, Math.round(z + Math.sin(a) * 9), B.letter_tile); st.set(Math.round(x + Math.cos(a) * 10.4), y - 1, Math.round(z + Math.sin(a) * 10.4), B.gold_trim); }
+    st.fill(x - 1, y - 1, z + 2, x + 1, y - 1, z + 11, B.carpet); arch(st, x, y, z, true, true); for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * 6.283; if (Math.abs(Math.sin(a) - 1) < .1) continue; cierge(st, Math.round(x + Math.cos(a) * 9.6), y, Math.round(z + Math.sin(a) * 9.6), 2 + (i * 3) % 4); }
+    for (const q of [-1, 1]) for (let k = 0; k < 6; k++) for (let b = -5; b <= -3; b++) rayon(st, x + q * (4 + k), y, z + b - 2, 9 - k, 2);
+  };
+  S.lib_hall = (st, gen, s) => {
+    const { x, z } = s, y = s.y + 1, r = TP.rng(s.seed); st.disc(x, y - 1, z, 26, B.parquet); st.disc(x, y, z, 26, 0, y + 34); st.disc(x, y - 1, z, 9, B.carpet); for (const q of [0, 1, 2, 3]) { const d = DIR[q]; for (let k = 9; k <= 26; k++) for (let u = -1; u <= 1; u++) st.set(x + d[0] * k + d[1] * u, y - 1, z + d[1] * k + d[0] * u, B.carpet); }
+    for (let a = 0; a < 6.283; a += .035) for (const [R, id] of [[9.6, B.gold_trim], [17, B.letter_tile]]) st.set(Math.round(x + Math.cos(a) * R), y - 1, Math.round(z + Math.sin(a) * R), id);
+    // couronne de rayonnages, ouverte aux quatre vents
+    for (let a = -26; a <= 26; a++) for (let b = -26; b <= 26; b++) { const d = Math.hypot(a, b); if (d < 22.4 || d > 25.6 || Math.min(Math.abs(a), Math.abs(b)) < 4) continue; rayon(st, x + a, y, z + b, 15 + (TP.hash(Math.floor((a + 40) / 6), Math.floor((b + 40) / 6), 3) % 3) * 5, 1); }
+    // piliers et arceaux de la coupole
+    for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * 6.283, cx = Math.cos(a), cz = Math.sin(a), px = Math.round(x + cx * 19), pz = Math.round(z + cz * 19); st.fill(px, y, pz, px, y + 13, pz, B.shelf_wood); st.set(px, y, pz, B.gold_trim); st.set(px, y + 13, pz, B.gold_trim); for (let k = 0; k <= 30; k++) { const t = k / 30 * 1.5708, R = 19 * Math.cos(t), Y = y + 13 + Math.round(15 * Math.sin(t)); st.set(Math.round(x + cx * R), Y, Math.round(z + cz * R), k % 6 === 5 ? B.gold_trim : B.shelf_wood); } for (const [u, w] of DIR) if (TP.hash(i, u, w) & 1) st.set(px + u, y + 4, pz + w, B.lantern); }
+    st.disc(x, y + 28, z, 2.4, B.gold_trim); st.fill(x, y + 17, z, x, y + 27, z, B.fence); st.disc(x, y + 16, z, 3.2, B.shelf_wood); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; st.set(Math.round(x + Math.cos(a) * 3), y + 17, Math.round(z + Math.sin(a) * 3), B.candle); }
+    // tables de lecture et piles
+    for (const [a, b] of [[-13, -7], [13, -7], [-13, 7], [13, 7]]) { for (let u = -3; u <= 3; u++) for (let v = 0; v < 2; v++) st.set(x + a + u, y, z + b + v, B.slab_oak); st.set(x + a, y + 1, z + b, B.candle); st.set(x + a - 2, y, z + b, B.book_blue); st.set(x + a + 3, y, z + b + 1, B.book_red); st.spots.push({ x: x + a + .5, y, z: z + b + 3.5 }); }
+    altar(st, x, y, z, B.gold_block); st.set(x + 5, y, z + 5, B.relay); st.marks.relay = { x: x + 5, y, z: z + 5 }; st.set(x - 5, y, z + 5, B.table); for (const [a, b] of [[-6, -3], [6, -3]]) { st.fill(x + a, y, z + b, x + a, y + 1, z + b, B.shelf); st.set(x + a, y + 2, z + b, B.lantern); } void r;
+  };
+  S.lib_atlas = (st, gen, s) => {
+    const { x, z } = s, y = s.y + 1, r = TP.rng(s.seed); st.disc(x, y - 1, z, 23, B.parquet); st.disc(x, y, z, 23, 0, y + 24); const top = livre(st, x, y, z, 15, 11, B.book_blue); paysage(st, x, z, -14, -2, -10, 10, top, r, true); lignes(st, 3, 13, z - 9, z - 1, x, top, r); paysage(st, x, z, 2, 14, 1, 10, top, r, false);
+    st.fill(x, y + 2, z - 11, x, y + 2, z + 11, B.paper_red); st.set(x, y + 1, z + 12, B.paper_red); st.set(x, y, z + 13, B.paper_red); st.set(x + 1, y + 2, z, B.altar); st.marks.altar = { x: x + 1, y: y + 2, z }; for (const [a, b] of [[-19, 0], [19, 0], [0, -18], [0, 18]]) cierge(st, x + a, y, z + b, 7, 1); for (const q of [-1, 1]) for (let k = 0; k < 4; k++) st.fill(x + q * (17 - 0), y, z - 2 + k, x + q * 17, y + k, z - 2 + k, B.parquet); st.set(x + 12, top(12) + 1, z - 10, B.chest);
+  };
+  S.lib_bindery = (st, gen, s) => {
+    const { x, z } = s, y = s.y + 1; st.disc(x, y - 2, z, 30, B.shelf_wood); st.disc(x, y - 1, z, 30, B.parquet); st.disc(x, y, z, 30, 0, y + 30); for (let a = 0; a < 6.283; a += .025) for (const [R, id] of [[10, B.gold_trim], [18, B.letter_tile], [24, B.carpet], [24.8, B.carpet]]) st.set(Math.round(x + Math.cos(a) * R), y - 1, Math.round(z + Math.sin(a) * R), id);
+    for (let a = -30; a <= 30; a++) for (let b = -30; b <= 30; b++) { const d = Math.hypot(a, b); if (d < 27 || d > 30 || Math.abs(a) < 4 && b > 0) continue; rayon(st, x + a, y, z + b, 14 + (TP.hash(Math.floor((a + 60) / 8), Math.floor((b + 60) / 8), 3) % 3) * 5, 1); }
+    // presse à relier : deux mâchoires au nord, fils tendus d'un mur à l'autre
+    for (const q of [-1, 1]) { st.fill(x + q * 7 - 1, y, z - 25, x + q * 7 + 1, y + 15, z - 23, B.shelf_wood); st.fill(x + q * 7, y, z - 22, x + q * 7, y + 15, z - 22, B.iron_block); } st.fill(x - 9, y + 16, z - 25, x + 9, y + 18, z - 23, B.shelf_wood); st.fill(x - 5, y + 9, z - 25, x + 5, y + 11, z - 23, B.iron_block); st.fill(x, y + 12, z - 24, x, y + 15, z - 24, B.gold_block); for (let i = 0; i < 4; i++) st.fill(x - 4, y + i, z - 25, x + 4, y + i, z - 23, i === 3 || i === 0 ? B.book_red : B.pages);
+    for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + .2, b = a + 2.2 + (i % 3) * .3; for (let k = 0; k <= 60; k++) { const t = k / 60, X = lerpN(Math.cos(a), Math.cos(b), t) * 27, Z = lerpN(Math.sin(a), Math.sin(b), t) * 27; st.set(Math.round(x + X), y + 17 + (i % 4) * 2 - Math.round(Math.sin(t * 3.14) * 3), Math.round(z + Z), i % 2 ? B.gold_trim : B.paper_red); } }
+    for (const [a, b] of [[-20, -8], [20, -8], [-20, 10], [20, 10]]) cierge(st, x + a, y, z + b, 6, 1); altar(st, x, y, z, B.gold_block);
+  };
+  function lerpN(a, b, t) { return a + (b - a) * t; }
   S.origa = (st, gen, s) => city(st, gen, s, 'origa');
   S.velin = (st, gen, s) => city(st, gen, s, 'velin');
   S.kirigami = (st, gen, s) => city(st, gen, s, 'kiri');
@@ -351,6 +395,11 @@
   ];
   RU.draft = [(st, gen, x, y, z, r) => { st.disc(x, y - 1, z, 4, B.sk_bricks); for (const [a, b] of [[-3, 0], [3, 0]]) st.fill(x + a, y, z + b, x + a, y + 6, z + b, B.paper_yellow); st.set(x, y, z, B.chest); st.set(x + 1, y, z + 1, B.lantern); },
     (st, gen, x, y, z, r) => { st.disc(x, y - 1, z, 4, B.sk_stone); st.set(x, y, z, B.nest); for (let i = 0; i < 8; i++) st.fill(x + (i % 3) * 3 - 3, y, z + (i / 3 | 0) * 3 - 3, x + (i % 3) * 3 - 3, y + (r() * 3 | 0), z + (i / 3 | 0) * 3 - 3, B.paper_pink); st.set(x, y, z, B.nest); }];
+  RU.library = [
+    (st, gen, x, y, z, r) => { const W = 7, D = 5; legs(st, gen, x - W - 1, z - D - 1, x + W + 1, z + D + 1, y - 1, B.shelf_wood, 4); st.fill(x - W - 1, y, z - D - 1, x + W + 1, y + 9, z + D + 1, 0); const top = livre(st, x, y - 1, z, W, D, LIV[r() * 4 | 0]); paysage(st, x, z, -W, -1, -D, D, top, r, false); lignes(st, 1, W - 1, z - D + 1, z + D - 1, x, top, r); st.set(x + W - 1, top(W - 1) + 1, z + D - 1, B.chest); },
+    (st, gen, x, y, z, r) => { const h = 9; for (const [a, b] of [[-5, -3], [5, -3], [-5, 3], [5, 3]]) { legs(st, gen, x + a, z + b, x + a, z + b, y - 1, B.shelf_wood); st.fill(x + a, y, z + b, x + a, y + h, z + b, B.shelf_wood); } st.fill(x - 7, y + h + 1, z - 5, x + 7, y + h + 1, z + 5, B.parquet); for (let k = 0; k <= h + 1; k++) st.set(x + 5, y + k, z + 4, B.ladder); st.set(x + 5, y + h + 1, z + 4, B.ladder); cierge(st, x - 5, y + h + 2, z, 4, 1); st.fill(x, y + h + 2, z - 3, x + 3, y + h + 2, z - 1, B.book_green); st.fill(x + 1, y + h + 3, z - 3, x + 4, y + h + 3, z - 1, B.book_gold); st.set(x - 1, y + h + 2, z + 3, B.nest); st.set(x + 1, y + h + 2, z + 3, B.chest); },
+    (st, gen, x, y, z, r) => { legs(st, gen, x - 3, z - 3, x + 3, z + 3, y - 1, B.shelf_wood); const h = 10 + (r() * 3 | 0) * 5; for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) { const e = Math.max(Math.abs(a), Math.abs(b)) === 3; if (e) rayon(st, x + a, y, z + b, h, 4); else { st.fill(x + a, y, z + b, x + a, y + h, z + b, 0); st.set(x + a, y + h - 1, z + b, B.parquet); } } st.fill(x, y, z + 3, x, y + 2, z + 3, 0); st.fill(x + 2, y, z, x + 2, y + h - 1, z, B.ladder); st.set(x, y, z - 1, B.nest); st.set(x - 2, y, z - 2, B.chest); st.set(x, y + h, z, B.chest); st.set(x + 1, y + h, z + 1, B.lantern); },
+  ];
   RU.reverse = [(st, gen, x, y, z, r) => { st.disc(x, y - 1, z, 4, B.env_bricks); for (const [a, b] of [[-3, -3], [3, 3], [-3, 3], [3, -3]]) { st.fill(x + a, y, z + b, x + a, y + 4, z + b, B.env_bricks); st.set(x + a, y + 5, z + b, B.env_crystal); } st.set(x, y, z, B.chest); },
     (st, gen, x, y, z, r) => { st.disc(x, y - 1, z, 5, B.mud); for (let i = 0; i < 14; i++) { const a = r() * 6.283, q = 2 + r() * 3; st.fill(Math.round(x + Math.cos(a) * q), y, Math.round(z + Math.sin(a) * q), Math.round(x + Math.cos(a) * q), y + (r() * 5 | 0), Math.round(z + Math.sin(a) * q), B.paper_black); } st.set(x, y, z, B.nest); st.set(x + 1, y, z, B.chest); }];
 

@@ -61,7 +61,7 @@
     constructor(seed, dim = 'over') {
       this.seed = seed | 0; this.dim = dim; this.nA = new Noise(seed + 11); this.nB = new Noise(seed + 23); this.nC = new Noise(seed + 37); this.nT = new Noise(seed + 41); this.nM = new Noise(seed + 53); this.nK = new Noise(seed + 67); this.nR = new Noise(seed + 71);
       this.cols = new Map(); this.flats = []; this.sites = {}; this.structs = []; this.ruins = new Map(); this.strip = null; this.chasm = null; this.o = { h: 0, b: 0, r: 0, g: 0, bl: 0 };
-      if (dim === 'over') this.planOver(); else if (dim === 'draft') this.planDraft(); else this.planReverse();
+      if (dim === 'over') this.planOver(); else if (dim === 'draft') this.planDraft(); else if (dim === 'library') this.planLibrary(); else this.planReverse();
     }
     /* climat + hauteur brute du monde principal */
     raw(x, z, o) {
@@ -143,6 +143,18 @@
     planDraft() { this.site('draft_landing', 0, 0, 60, 10); const r = TP.rng(this.seed ^ 77), a = r() * 6.28; this.site('draft_workshop', Math.round(Math.cos(a) * 300), Math.round(Math.sin(a) * 300), 62, 26); }
     planReverse() { this.site('rev_landing', 0, 0, 62, 10, { island: 34 }); const r = TP.rng(this.seed ^ 99), a = r() * 6.28; this.site('rev_camp', Math.round(Math.cos(a) * 150), Math.round(Math.sin(a) * 150), 62, 16, { island: 40 }); const b = a + .5; this.site('rev_heart', Math.round(Math.cos(b) * 330), Math.round(Math.sin(b) * 330), 64, 29, { island: 60 }); }
 
+    /* la Grande Bibliothèque : terrasses de rayonnages, murs de livres, fossés d'encre */
+    planLibrary() {
+      this.site('lib_landing', 0, 0, 57, 11, { blend: 16 }); const r = TP.rng(this.seed ^ 55), a = r() * 6.28, sg = r() < .5 ? 1 : -1, at = (q, d) => [Math.round(Math.cos(a + q * sg) * d), Math.round(Math.sin(a + q * sg) * d)];
+      let p = at(0, 150); this.site('lib_hall', p[0], p[1], 57, 27, { blend: 18 }); p = at(.95, 250); this.site('lib_atlas', p[0], p[1], 57, 24, { blend: 18 }); p = at(-.8, 330); this.site('lib_bindery', p[0], p[1], 52, 31, { blend: 20 });
+    }
+    libColumn(x, z, o) {
+      const a = this.nA.fbm(x / 135, z / 135, 2), b = this.nB.n2(x / 38, z / 38), v = clamp((a * 1.7 + .42 + b * .12) * 4, -.9, 5.4), fl = Math.floor(v), fr = v - fl, soft = ss(-.12, .16, this.nC.n2(x / 70, z / 70));
+      let h = 48 + 9 * (fl + lerp(ss(.47, .53, fr), ss(.06, .94, fr), soft)), near = 0; const ri = Math.abs(this.nR.fbm(x / 200, z / 200, 2)); if (ri < .034) h = Math.min(h, lerp(37, h, ss(.018, .034, ri)));
+      for (const f of this.flats) { const k = 1 - ss(f.r, f.r + f.e, Math.hypot(x - f.x, z - f.z)); if (k > 0) { h = lerp(h, f.y, k); near = Math.max(near, k); } }
+      o.lo = h; const m = Math.abs(this.nM.n2(x / 78, z / 78)); if (near < .02 && h > 44 && m < .062 && this.nT.n2(x / 44 + 9, z / 44) > -.2) h += 20 + 5 * Math.round(3 * (this.nT.n2(Math.floor(x / 12) * .31, Math.floor(z / 12) * .31) + .6));
+      const q = this.nT.fbm(x / 88 + 31, z / 88, 2); o.zone = near > .4 ? 0 : q > .1 ? 1 : q < -.17 ? 2 : 0; o.h = Math.min(h, H - 14); o.b = bi.library; const G = TP.biomes.library.grass; o.r = G[0]; o.g = G[1]; o.bl = G[2]; o.h2 = o.zone; o.lo2 = 0;
+    }
     column(x, z, o) {
       if (this.dim === 'over') {
         this.raw(x, z, o);
@@ -155,6 +167,7 @@
         }
         const c = this.chasm;
         if (c && x >= c.x0 - 1 && x <= c.x1 && z >= c.z0 && z <= c.z1) { const e = Math.min(1, Math.min(z - c.z0, c.z1 - z) / 22), rag = this.nC.n2(x / 5, z / 5) * 1.6; const w = Math.min(x - c.x0 + 1, c.x1 - x) + rag; if (w > 0) o.h = lerp(o.h, SEA - 9, Math.min(1, e * 1.2) * Math.min(1, w)); }
+      } else if (this.dim === 'library') { this.libColumn(x, z, o);
       } else if (this.dim === 'draft') {
         const a = this.nA.n2(x / 120, z / 120), b = this.nB.n2(x / 40, z / 40), c = this.nC.n2(x / 13, z / 13);
         o.h = 60 + 10 * a + 5 * b + c + 14 * ss(.25, .32, this.nM.n2(x / 90, z / 90)); o.b = bi.draft; o.r = o.g = o.bl = 255;
@@ -172,7 +185,7 @@
     columns(cx, cz) {
       const k = ckey(cx, cz); let c = this.cols.get(k); if (c) return c;
       if (this.cols.size > 1500) { let n = 0; for (const q of this.cols.keys()) { this.cols.delete(q); if (++n > 500) break; } }
-      const rv = this.dim === 'reverse'; c = { h: new Int16Array(AREA), b: new Uint8Array(AREA), t: new Uint8Array(AREA * 3), trees: null, lo: rv ? new Int16Array(AREA) : null, h2: rv ? new Int16Array(AREA) : null, lo2: rv ? new Int16Array(AREA) : null };
+      const rv = this.dim === 'reverse' || this.dim === 'library'; c = { h: new Int16Array(AREA), b: new Uint8Array(AREA), t: new Uint8Array(AREA * 3), trees: null, lo: rv ? new Int16Array(AREA) : null, h2: rv ? new Int16Array(AREA) : null, lo2: rv ? new Int16Array(AREA) : null };
       const o = this.o;
       for (let z = 0; z < 16; z++) for (let x = 0; x < 16; x++) { const i = z << 4 | x; this.column(cx * 16 + x, cz * 16 + z, o); c.h[i] = Math.floor(o.h); c.b[i] = o.b; c.t[i * 3] = o.r; c.t[i * 3 + 1] = o.g; c.t[i * 3 + 2] = o.bl; if (rv) { c.lo[i] = Math.floor(o.lo); c.h2[i] = Math.floor(o.h2); c.lo2[i] = Math.floor(o.lo2); } }
       this.cols.set(k, c); return c;
@@ -184,15 +197,15 @@
     trees(cx, cz) {
       const c = this.columns(cx, cz); if (c.trees) return c.trees;
       const r = TP.rng(hash(this.seed ^ 0x7ee, cx, cz)), out = c.trees = []; const mb = BK[c.b[136]];
-      const N = { plains: 1.2, cherry: 3.6, desert: 1.4, cliffs: 1, bamboo: 15, marsh: 3.4, autumn: 5, peaks: 3.4, reverse: 3, draft: 2.4 }[mb] || 0;
+      const N = { plains: 1.2, cherry: 3.6, desert: 1.4, cliffs: 1, bamboo: 15, marsh: 3.4, autumn: 5, peaks: 3.4, reverse: 3, draft: 2.4, library: 2.6 }[mb] || 0;
       const n = Math.floor(N) + (r() < N % 1 ? 1 : 0);
       for (let i = 0; i < n; i++) {
         const x = r() * 16 | 0, z = r() * 16 | 0, j = z << 4 | x, h = c.h[j], b = BK[c.b[j]], q = r(), q2 = r();
         const X = cx * 16 + x, Z = cz * 16 + z; if (h < SEA + (b === 'marsh' ? -1 : 1) || h > H - 26) continue;
-        if (!this.clearOf(X, Z, 5)) continue;
+        if (!this.clearOf(X, Z, 5)) continue; if (b === 'library' && (h > c.lo[j] + 1 || h < 46)) continue;
         if (b === 'peaks' && h > 92) continue;
         const near = out.some(t => Math.abs(t.x - X) + Math.abs(t.z - Z) < (b === 'bamboo' ? 2 : 5)); if (near) continue;
-        let t = { plains: q < .7 ? 'oak' : 'cherry', cherry: q < .85 ? 'cherry' : 'oak', desert: 'cactus', cliffs: q < .5 ? 'cactus' : 'dead', bamboo: q < .9 ? 'bamboo' : 'oak', marsh: 'willow', autumn: q < .85 ? 'maple' : 'pine', peaks: 'pine', reverse: 'env', draft: q < .45 ? 'pencil' : 'scribble' }[b];
+        let t = { plains: q < .7 ? 'oak' : 'cherry', cherry: q < .85 ? 'cherry' : 'oak', desert: 'cactus', cliffs: q < .5 ? 'cactus' : 'dead', bamboo: q < .9 ? 'bamboo' : 'oak', marsh: 'willow', autumn: q < .85 ? 'maple' : 'pine', peaks: 'pine', reverse: 'env', draft: q < .45 ? 'pencil' : 'scribble', library: q < .42 ? 'cierge' : q < .8 ? 'pile' : 'plume' }[b];
         if (t) out.push({ x: X, z: Z, y: h, t, q: q2, s: r() });
       }
       return out;
@@ -211,6 +224,9 @@
         case 'dead': { const h = 3 + (q * 3 | 0); for (let k = 1; k <= h; k++) put(x, y + k, z, B.log_maple); put(x + 1, y + h, z, B.log_maple); put(x - 1, y + h - 1, z, B.log_maple); break; }
         case 'env': { const h = 5 + (q * 7 | 0); let X = x, Z = z; for (let k = 1; k <= h; k++) { put(X, y + k, Z, B.env_log); if (k % 3 === 0) { const d = TP.DIR[hash(x, k, z) & 3]; X += d[0]; Z += d[1]; put(X, y + k, Z, B.env_log); } } blob(B.env_leaves, X, y + h + 1, Z, 2.6 + s, 1.6); break; }
         case 'pencil': { const h = 6 + (q * 9 | 0), col = [B.paper_yellow, B.paper_red, B.paper_blue, B.paper_green, B.paper_orange][s * 5 | 0]; for (let k = 0; k <= h; k++) for (let a = 0; a < 2; a++) for (let c = 0; c < 2; c++) put(x + a, y + k, z + c, col); put(x, y + h + 1, z, B.sk_log); put(x + 1, y + h + 1, z, B.sk_log); put(x, y + h + 1, z + 1, B.sk_log); put(x + 1, y + h + 1, z + 1, B.sk_log); put(x, y + h + 2, z, col); break; }
+        case 'cierge': { const h = 4 + (s * 11 | 0), R = q < .2 ? 1 : 0; if (R) { for (let k = 0; k <= h; k++) for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) if (k < h || a * c === 0) put(x + a, y + k, z + c, B.wax); for (const [a, c] of TP.DIR) for (let k = 1 + (hash(x, a, c) & 3); k <= h - 2; k += 1) if (hash(k >> 1, a + x, c) & 1) put(x + a * 2, y + k, z + c * 2, B.wax); put(x, y + h + 1, z, B.wax); put(x, y + h + 2, z, B.flame); } else { const n = 1 + (h >> 2); for (let i = 0; i < n; i++) { const d = i ? TP.DIR[(i + x) & 3] : [0, 0], g = i ? h >> 1 : h - 1; for (let k = 0; k <= g; k++) put(x + d[0], y + k, z + d[1], B.wax); put(x + d[0], y + g + 1, z + d[1], B.flame); } } break; }
+        case 'pile': { const n = 2 + (s * 6 | 0), C = [B.book_red, B.book_blue, B.book_green, B.book_gold]; let X = x, Z = z; for (let i = 0; i < n; i++) { const w = hash(x, i, z) & 7, a = w & 1 ? 2 : 1, c = w & 1 ? 1 : 2, id = C[(w >> 1) + i & 3]; for (let u = -a; u <= a; u++) for (let v = -c; v <= c; v++) put(X + u, y + 1 + i, Z + v, id); if (w & 4) { X += (w & 2) - 1; } else Z += (w & 2) - 1; } if (s < .5) put(X, y + 1 + n, Z, B.candle); break; }
+        case 'plume': { const h = 11 + (s * 7 | 0), d = TP.DIR[hash(x, 3, z) & 3]; for (let k = 1; k <= h; k++) { const o = k * k / 60 | 0, X = x + d[0] * o, Z = z + d[1] * o; put(X, y + k, Z, k < 3 ? B.gold_block : k < 5 ? B.gold_trim : B.whitewall); if (k > 4) { const w = Math.min(2, Math.round((h - k) / 3 + .4)); for (let u = 1; u <= w; u++) for (const g of [-u, u]) if ((k + u) % 4 || k > h - 3) L(k % 5 === 2 ? B.paper_blue : B.paper_white, X + d[1] * g, y + k - (u > 1 ? 1 : 0), Z + d[0] * g); } } break; }
         case 'scribble': { const h = 4 + (q * 3 | 0); blob(B.sk_leaves, x, y + h + 1, z, 2.5 + s, 2.3); for (let k = 1; k <= h; k++) put(x, y + k, z, B.sk_log); }
       }
     }
@@ -253,6 +269,18 @@
           if (b === 'peaks' && y1 < SEA) out[SEA << 8 | i] = B.ice;
         }
         this.caves(out, cx, cz, h, top); this.ores(out, rnd, cx, cz, top);
+      } else if (dim === 'library') {
+        const BK4 = [B.book_red, B.book_blue, B.book_green, B.book_gold], TOP = [B.parquet, B.pages, B.carpet], INK = 42;
+        for (let i = 0; i < AREA; i++) {
+          const y1 = h[i], lo = c.lo[i], x = X0 + (i & 15), z = Z0 + (i >> 4), zn = c.h2[i], wall = y1 > lo + 1; 
+          for (let y = 0; y <= y1; y++) {
+            let id; const r = ((y - (wall && y > lo ? lo : 3)) % 5 + 5) % 5, sg = hash(Math.floor((x + z) / 6), Math.floor((y - r) / 5), wall ? 3 : 9) & 15;
+            if (y === 0) id = B.bedrock; else if (wall && y > lo) id = y === y1 || r === 0 ? B.shelf_wood : sg < 10 ? B.shelf : sg < 14 ? BK4[sg & 3] : (hash(x, y, z) & 3) ? B.shelf : 0;
+            else if (y === y1) id = y < INK ? B.pages : TOP[zn]; else if (y > y1 - 12) id = r === 0 ? B.shelf_wood : sg < 12 ? B.shelf : BK4[sg & 3]; else id = y % 9 === 4 ? B.paper_yellow : B.pages; out[y << 8 | i] = id;
+          }
+          for (let y = y1 + 1; y <= INK; y++) out[y << 8 | i] = B.ink;
+        }
+        this.caves(out, cx, cz, c.lo, top); for (let n = 0; n < 9; n++) { const x = rnd() * 16 | 0, z = rnd() * 16 | 0, y = 6 + rnd() * 42 | 0; this.vein(out, x, y, z, B.ore_leaf, B.pages, 6, rnd); }
       } else if (dim === 'draft') {
         for (let i = 0; i < AREA; i++) { const y1 = h[i]; if (y1 < 0) continue; for (let y = 0; y <= y1; y++) out[y << 8 | i] = y === 0 ? B.bedrock : y === y1 ? B.sk_grass : y > y1 - 3 ? B.sk_dirt : B.sk_stone; }
         for (let n = 0; n < 9; n++) { const x = rnd() * 16 | 0, z = rnd() * 16 | 0, y = 12 + rnd() * 46 | 0; this.vein(out, x, y, z, B.ore_pigment, B.sk_stone, 6, rnd); }
@@ -289,10 +317,11 @@
       go(13, B.ore_graphite, 8, Math.max(60, top), 11); go(10, B.ore_iron, 6, 62, 8); go(4, B.ore_gold, 4, 34, 7); go(2.4 + rnd() * 1.2, B.ore_jade, 3, 22, 5); go(3, B.clay, 34, 54, 12);
     }
     decor(out, c, cx, cz, rnd) {
-      const dim = this.dim, N = dim === 'over' ? 70 : 26;
+      const dim = this.dim, N = dim === 'over' ? 70 : dim === 'library' ? 60 : 26;
       for (let n = 0; n < N; n++) {
         const x = rnd() * 16 | 0, z = rnd() * 16 | 0, i = z << 4 | x, y = c.h[i], q = rnd(), q2 = rnd(); if (y < 3 || y > H - 4) continue; const j = y << 8 | i, up = (y + 1) << 8 | i, g = out[j];
         if (dim === 'draft') { if (g === B.sk_grass && !out[up]) out[up] = B.sk_flower; continue; }
+        if (dim === 'library') { if (out[up]) continue; if (g === B.pages && y > 42) out[up] = q < .72 ? B.wordgrass : q < .78 ? B.quill : 0; else if (g === B.parquet && q < .06) { out[up] = B.candle; } continue; }
         if (dim === 'reverse') { if (g === B.env_grass && !out[up] && q < .8) out[up] = B.env_plant; continue; }
         const b = BK[c.b[i]];
         if (out[up] === B.water) { if (y < SEA - 1 && (b === 'ocean' || b === 'marsh')) out[up] = q < .55 ? B.seagrass : q < .75 && y > SEA - 14 ? (q2 < .5 ? B.coral_red : B.coral_yellow) : B.water; continue; }
