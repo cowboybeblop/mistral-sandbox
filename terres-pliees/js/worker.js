@@ -81,6 +81,7 @@ if (typeof TP === 'undefined') importScripts('data.js', 'build.js', 'core.js');
         restart(); break;
       }
       case 'purge': purge(); break;
+      case 'ping': postMessage({ t: 'pong' }); break;
       
     }
   };

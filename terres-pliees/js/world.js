@@ -11,7 +11,15 @@ async function makeWorker(base) {
 
 export class World {
   constructor(engine) { this.e = engine; this.chunks = new Map(); this.dmap = new Map(); this.folds = new TP.Folds(); this.epoch = 0; this.dim = 'over'; this.edits = {}; this.fold = null; this.on = {}; this.last = null; this.lastK = -1; this.queue = []; this.ready = false; }
-  async init() { this.w = await makeWorker(import.meta.url); this.w.onmessage = (e) => this.msg(e.data); this.w.onerror = (e) => console.error('worker', e.message); }
+  async init() { const w = await makeWorker(import.meta.url); w.onmessage = (e) => this.msg(e.data); w.onerror = (e) => console.error('worker', e.message); this.w = w; this.quiet = 0; this.asked = false; }
+  /* Le navigateur peut tuer le worker (mémoire, arrière-plan) sans prévenir : s'il ne répond plus, on en relance un. */
+  pulse(dt) {
+    if (this.hiring) return; this.quiet += dt; if (this.quiet > 3 && !this.asked) { this.asked = true; this.w.postMessage({ t: 'ping' }); } if (this.quiet > 11 && !this.fold) this.revive();
+  }
+  async revive() {
+    this.hiring = true; try { this.w.terminate(); await this.init(); for (const c of this.chunks.values()) c.old = true; this.hello(); this.emit('revive', true); } catch (e) { console.error(e); this.quiet = -30; this.emit('revive', false); } this.hiring = false;
+  }
+  hello() { const ed = {}; for (const k in this.edits) { const a = []; for (const [i, id] of this.edits[k]) a.push(i, id); ed[k] = a; } this.idle = false; this.w.postMessage({ t: 'init', seed: this.seed, dim: this.dim, folds: this.foldList, edits: ed, center: this.center, radius: this.radius, bushy: this.bushy, epoch: this.epoch }); }
   genOf(seed, dim) { const k = dim + seed; this.gens = this.gens || new Map(); let g = this.gens.get(k); if (!g) { if (this.gens.size > 3) this.gens.delete(this.gens.keys().next().value); this.gens.set(k, g = new TP.Gen(seed, dim)); } return g; }
   emit(k, ...a) { if (this.on[k]) this.on[k](...a); }
 
@@ -19,18 +27,18 @@ export class World {
     this.e.clearChunks(); this.chunks.clear(); this.dmap.clear(); this.last = null; this.lastK = -1; this.fold = null; this.e.U.uFoldT.value = 0; this.queue = [];
     this.seed = seed; this.dim = dim; this.foldList = folds; this.folds = new TP.Folds(folds); this.edits = edits; this.radius = radius; this.bushy = bushy; this.center = center; this.epoch++; this.base = this.epoch; this.ready = false;
     this.gen = this.genOf(seed, dim);
-    const ed = {}; for (const k in edits) { const a = []; for (const [i, id] of edits[k]) a.push(i, id); ed[k] = a; }
-    this.w.postMessage({ t: 'init', seed, dim, folds, edits: ed, center, radius, bushy, epoch: this.epoch }); this.seams();
+    this.hello(); this.seams();
   }
   msg(m) {
+    this.quiet = 0; this.asked = false; if (m.t === 'pong') return;
     if (m.epoch !== undefined && m.epoch < this.base) return;   // reste d'un monde précédent
-    if (m.t === 'chunk') { if (m.dim === this.dim) this.chunk(m); } else if (m.t === 'drop') { if (m.dim === this.dim) { if (this.fold) this.queue.push(m); else this.drop(m); } } else if (m.t === 'idle') { if (m.epoch === this.epoch) this.idle = true; }
+    if (m.t === 'chunk') { if (m.dim === this.dim) this.chunk(m); } else if (m.t === 'drop') { if (m.dim === this.dim) { if (this.fold) this.queue.push(m); else this.drop(m); } } else if (m.t === 'idle') { if (m.epoch === this.epoch) { this.idle = true; const old = []; for (const c of this.chunks.values()) if (c.old) old.push(c.key); if (old.length) this.drop({ keys: old }); } }
   }
   drop(m) { for (const k of m.keys) { const c = this.chunks.get(k); if (!c) continue; this.chunks.delete(k); this.e.dropChunk(k); if (c.dk !== null && this.dmap.get(c.dk) === c) this.dmap.delete(c.dk); if (this.last === c) { this.last = null; this.lastK = -1; } this.emit('drop', c); } }
   chunk(m) {
     const key = ckey(m.cx, m.cz); let c = this.chunks.get(key); const fresh = !c;
     if (!c) { if (!m.data) return; c = { cx: m.cx, cz: m.cz, key, dk: null }; this.chunks.set(key, c); this.place(c); }
-    if (m.data) { c.data = m.data; c.bio = m.bio; c.top = m.top; }
+    if (m.data) { c.old = false; c.data = m.data; c.bio = m.bio; c.top = m.top; }
     const f = this.fold; if (f && f.kind === 'fold' && f.phase !== 'done' && m.epoch === f.epoch && !fresh && c.light) { f.pending.set(key, m); return; }
     c.light = m.light; const ec = this.e.setChunk(key, m.m); if (c.dx !== null) this.e.placeChunk(ec, c.dx, c.dz); if (fresh) this.emit('load', c); else this.emit('mesh', c);
   }

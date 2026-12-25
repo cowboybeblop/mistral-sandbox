@@ -16,7 +16,7 @@ export class Player {
     const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), dx = mx * cy + mz * sy, dz = -mx * sy + mz * cy;
     const feet = w.liquidAt(this.x, this.y + .35, this.z), body = w.liquidAt(this.x, this.y + 1, this.z), head = w.liquidAt(this.x, this.eyeY, this.z); this.inWater = !!(feet || body); this.under = head; const inLiq = this.inWater && !this.fly;
     const lad = blocks[w.get(Math.floor(this.x), Math.floor(this.y + .1), Math.floor(this.z))].shape === 'ladder' || blocks[w.get(Math.floor(this.x), Math.floor(this.y + 1), Math.floor(this.z))].shape === 'ladder'; this.ladder = lad && !this.fly;
-    const sneak = (inp.sneak || this.sneaking && this.ground && w.hits(this.x, this.y + .02, this.z, this.w, 1.78)) && !this.fly && !inLiq && !this.boat, sprint = inp.sprint && mz < -.2 && !sneak && (cre || this.food > 5); this.sprinting = sprint && ml > .3;
+    const sneak = (inp.sneak || this.sneaking && w.hits(this.x, this.y + .02, this.z, this.w, 1.78)) && !this.fly && !inLiq && !this.boat, sprint = inp.sprint && mz < -.2 && !sneak && (cre || this.food > 5); this.sprinting = sprint && ml > .3;
     const koi = g.has && g.has('mask_koi');
     let sp = sneak ? 1.75 : sprint ? 6.7 : 4.55; if (this.fly) sp = sprint ? 22 : 11; if (inLiq) sp = koi ? 7 : sprint ? 4.4 : 3; if (this.crumple > .6) sp *= .82;
     // planeur
