@@ -330,6 +330,7 @@
       case 'lantern': return [[4, 1, 4, 12, 13, 12]];
       case 'slantern': return [[3, 0, 3, 13, 16, 13]];
       case 'model': return [[2, 0, 2, 14, 14, 14]];
+      case 'banner': return [[6, 0, 6, 10, 16, 10]];
       default: return [[0, 0, 0, 16, 16, 16]];
     }
   };
@@ -337,7 +338,8 @@
     const b = blocks[id];
     switch (b.shape) {
       case 'cross': return [b.key === 'bamboo' ? [5, 0, 5, 11, 16, 11] : [3, 0, 3, 13, 12, 13]];
-      case 'torch': return [[5, 0, 5, 11, 12, 11]];
+      case 'torch': case 'candle': return [[5, 0, 5, 11, 12, 11]];
+      case 'banner': return [[1, 0, 5, 15, 16, 11]];
       case 'ladder': return [[[13, 0, 0, 16, 16, 16], [0, 0, 13, 16, 16, 16], [0, 0, 0, 3, 16, 16], [0, 0, 0, 16, 16, 3]][b.dir]];
       case 'liquid': case 'none': return null;
       case 'portal': return [[0, 0, 0, 16, 16, 16]];
@@ -493,6 +495,9 @@
       case 'lantern': { box(solid, x, y, z, p, [4, 2, 4, 12, 12, 12], T_LAN, l, 215); box(solid, x, y, z, p, [5, 12, 5, 11, 13, 11], T_LTOP, l, 0); box(solid, x, y, z, p, [5, 1, 5, 11, 2, 11], T_LTOP, l, 0); if (nb(0, 1, 0)) box(solid, x, y, z, p, [7, 13, 7, 9, 16, 9], T_LTOP, l, 0); break; }
       case 'slantern': { box(solid, x, y, z, p, [3, 0, 3, 13, 2, 13], T_BRICK, l, 0); box(solid, x, y, z, p, [6, 2, 6, 10, 7, 10], T_BRICK, l, 0); box(solid, x, y, z, p, [4, 7, 4, 12, 12, 12], T_LAN, l, 215); box(solid, x, y, z, p, [2, 12, 2, 14, 14, 14], T_BRICK, l, 0); box(solid, x, y, z, p, [6, 14, 6, 10, 16, 10], T_BRICK, l, 0); break; }
       case 'portal': { const ax = blocks[nb(1, 0, 0)].shape === 'portal' || nb(1, 0, 0) === B.foldstone; wat.room(); for (const back of [0, 1]) for (let q = 0; q < 4; q++) { const k = back ? 3 - q : q, R = k === 1 || k === 2, U = k > 1; wat.v(x * 16 + (ax ? (R ? 16 : 0) : 8), y * 16 + (U ? 16 : 0), z * 16 + (ax ? 8 : (R ? 16 : 0)), t[0], R ? 16 : 0, U ? 0 : 16, ax ? 4 : 0, 0, 255, 255, 255, 255, 255, 255, 255, 50); } break; }
+      case 'candle': { box(solid, x, y, z, p, [6, 0, 6, 10, 8, 10], t, l, 60); box(solid, x, y, z, p, [7, 8, 7, 9, 11, 9], T_LAN, l, 255); break; }
+      case 'banner': { box(solid, x, y, z, p, [5, 0, 5, 11, 2, 11], t[0], l, 0); box(solid, x, y, z, p, [7, 2, 7, 9, 46, 9], t[0], l, 0); box(solid, x, y, z, p, [1, 42, 6, 15, 44, 8], t[0], l, 0); box(solid, x, y, z, p, [6, 46, 6, 10, 49, 10], T_GOLD, l, 60);
+        cut.room(); for (const back of [0, 1]) for (let q = 0; q < 4; q++) { const k = back ? 3 - q : q, R = k === 1 || k === 2, U = k > 1; cut.v(x * 16 + (R ? 14 : 2), y * 16 + (U ? 43 : 11), z * 16 + (back ? 6 : 10), t[1], R !== !!back ? 16 : 0, U ? 0 : 16, 2, U ? 0 : 1, l[0], l[1], 255, 40, 255, 255, 255, 255); } break; }
       case 'model': break;
     }
   }

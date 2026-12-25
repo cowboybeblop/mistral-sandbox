@@ -140,6 +140,22 @@
     const id = 150 + h * 8 + o * 4 + d;
     B(id, 'door' + (id === 150 ? '' : id), 'Porte coulissante', h ? 'door_top' : 'door_bottom', { shape: 'door', dir: d, half: h, open: !!o, hard: 1.2, tool: 'axe', snd: 'wood', opaque: false, cutout: true, base: 'door', drop: h ? null : 'door', hidden: id !== 150, use: 'door' });
   }
+  /* --- mise à jour « Les Bâtisseurs » : le bourg et la Grande Bibliothèque (identifiants à la suite) --- */
+  B(166, 'banner', 'Bannière de bourg', ['shelf_wood', 'banner', 'shelf_wood'], { shape: 'banner', hard: 1.2, tool: 'axe', snd: 'wood', opaque: false, use: 'banner', light: 6 });
+  B(167, 'rack', 'Râtelier de garde', ['planks_oak', 'rack', 'planks_oak'], { hard: 2, tool: 'axe', snd: 'wood' });
+  B(168, 'shelf', 'Étagère de livres', ['shelf_wood', 'bookshelf', 'shelf_wood'], { hard: 1.8, tool: 'axe', snd: 'wood', burn: 14 });
+  [['red', 'grenat'], ['blue', 'bleue'], ['green', 'verte'], ['gold', 'ocre']].forEach(([k, n], i) => B(169 + i, 'book_' + k, 'Reliure ' + n, ['pages', 'spine_' + k, 'pages'], { hard: 1.4, tool: 'axe', snd: 'paper', burn: 10 }));
+  B(173, 'pages', 'Tranche de pages', 'pages', { hard: 1, tool: 'axe', snd: 'paper', burn: 8 });
+  B(174, 'parquet', 'Parquet ciré', 'parquet', { hard: 2, tool: 'axe', snd: 'wood', burn: 12 });
+  B(175, 'carpet', 'Tapis de lecture', ['carpet', 'carpet_side', 'carpet_side'], { hard: .6, snd: 'grass' });
+  B(176, 'shelf_wood', 'Bois de rayonnage', 'shelf_wood', { hard: 2.4, tool: 'axe', snd: 'wood', burn: 14 });
+  B(177, 'wax', 'Cire', 'wax', { hard: .8, tool: 'shovel', snd: 'snow' });
+  plant(178, 'flame', 'Flamme de bougie', 'flame', { light: 15, drop: null, hidden: true, wave: 1 });
+  B(179, 'letter_tile', 'Carreau à lettres', ['letter_tile', 'stonebricks', 'stonebricks'], { hard: 3, tool: 'pick', lvl: 1 });
+  plant(180, 'wordgrass', 'Herbe de mots', 'wordgrass', { replace: true, drop: null, extra: 'words' });
+  plant(181, 'quill', 'Plume plantée', 'quill', { drop: 'feather', light: 4 });
+  B(182, 'ore_leaf', 'Dorure prise dans les pages', 'ore_leaf', { hard: 2.4, tool: 'axe', drop: 'gold_leaf', dropN: 2, snd: 'paper', light: 5 });
+  B(183, 'candle', 'Bougie', 'wax', { shape: 'candle', hard: .1, light: 14, snd: 'snow', opaque: false, solid: false });
   TP.blocks = blocks; TP.B = {};
   for (const k in byKey) TP.B[k] = byKey[k].id;
   TP.blockByKey = byKey;
@@ -197,6 +213,19 @@
   I('guard_core', 'Sceau du Gardien', 'quest', { stack: 1 });
   I('pearl', 'Perle de marée', 'quest', { stack: 16 });
   I('night_antler', 'Bois de Minuit', 'quest', { stack: 1 });
+
+  // « Les Bâtisseurs » : compagnons à plier, trouvailles de la Bibliothèque
+  const pal = (k, n, d) => I('pal_' + k, n, 'pal', { stack: 1, pal: k, desc: d });
+  pal('fox', 'Renard de poche', 'À déplier au sol. Il te suit, mord les Froissés et flaire ce qui est caché.');
+  pal('turtle', 'Tortue-coffre de poche', 'À déplier au sol. Elle porte 27 cases sur son dos et te suit partout, même sur l’eau.');
+  pal('deer', 'Cerf de selle de poche', 'À déplier au sol. Il galope deux fois plus vite que toi et saute par-dessus les murs.');
+  pal('crane', 'Grande grue de poche', 'À déplier au grand air. Monte dessus et envole-toi, tant qu’il lui reste du souffle.');
+  I('sky_lantern', 'Lanterne céleste', 'sky', { stack: 16, desc: 'Lâche-la le soir. Pendant la Fête des lanternes, elle exauce les vœux.' });
+  I('gold_leaf', "Feuille d'or", 'mat', { desc: 'Prise entre les pages de la Grande Bibliothèque.' });
+  I('letter', 'Lettre de plomb', 'mat', { desc: 'Elle essaie encore de former un mot.' });
+  I('seal_library', 'Marque-page d’or', 'quest', { stack: 1, door: 1, desc: 'Pose-le au sol : une porte-livre s’ouvre vers la Grande Bibliothèque.' });
+  I('binder_thread', 'Fil du Relieur', 'quest', { stack: 1 });
+  I('fan_storm', 'Éventail des tempêtes', 'fan', { stack: 1, legend: true, desc: 'Légendaire. Une bourrasque repousse les Froissés ; en plein vol, elle te relance.' });
 
   /* ------------------------------------------------------------------ */
   /* RECETTES                                                            */
@@ -256,6 +285,15 @@
   r('glass', 1, { sand: 1 }, 'furnace', 'four'); r('bricks', 1, { clay: 1 }, 'furnace', 'four'); r('stone', 1, { cobble: 1 }, 'furnace', 'four');
   r('graphite', 1, { '#log': 2 }, 'furnace', 'four');
 
+  // « Les Bâtisseurs » : toujours à la suite, les fours enregistrent le numéro des recettes
+  r('pal_fox', 1, { paper_orange: 4, leather: 2, string: 3, paper: 6 }, 'table', 'pal'); r('pal_turtle', 1, { paper_green: 4, chest: 1, leather: 3, string: 3 }, 'table', 'pal');
+  r('pal_deer', 1, { paper_white: 6, leather: 4, stick: 6, string: 4, iron_ingot: 2 }, 'table', 'pal'); r('pal_crane', 1, { paper_white: 12, feather: 8, string: 8, gold_ingot: 3, jade: 2 }, 'table', 'pal');
+  r('banner', 1, { paper_red: 3, stick: 3, string: 2 }, 'table', 'bourg'); r('rack', 1, { '#planks': 4, iron_ingot: 1, stick: 2 }, 'table', 'bourg'); r('shelf', 1, { '#planks': 4, paper: 6 }, 'table', 'bourg');
+  r('sky_lantern', 2, { paper: 3, torch: 1, string: 1 }, 'hand', 'bourg'); r('candle', 2, { wax: 1, string: 1 }, 'hand', 'bloc');
+  r('parquet', 4, { planks_maple: 4 }, 'table', 'bloc'); r('carpet', 4, { paper_red: 2, string: 4 }, 'table', 'bloc'); r('letter_tile', 4, { stonebricks: 4, letter: 1 }, 'table', 'bloc'); r('shelf_wood', 4, { '#planks': 4, clay: 1 }, 'table', 'bloc');
+  for (const [k, d] of [['red', 'flower_red'], ['blue', 'flower_blue'], ['green', 'cactus'], ['gold', 'wheat']]) r('book_' + k, 2, { paper: 4, leather: 1, [d]: 1 }, 'table', 'bloc');
+  r('pages', 2, { paper: 6 }, 'table', 'bloc'); r('gold_trim', 4, { '#planks': 4, gold_leaf: 2 }, 'table', 'bloc'); r('gold_ingot', 1, { gold_leaf: 3 }, 'furnace', 'four');
+
   /* ------------------------------------------------------------------ */
   /* CRÉATURES — model = nom du fichier dans models/                      */
   /* ------------------------------------------------------------------ */
@@ -279,6 +317,17 @@
     villager_b: { name: 'Habitante', hp: 40, w: .7, h: 1.8, speed: 1.4, ai: 'npc' },
     elder: { name: 'Doyen', hp: 40, w: .7, h: 1.8, speed: 1, ai: 'npc' },
     guard: { name: 'Garde', hp: 60, w: .7, h: 1.9, speed: 1.4, ai: 'npc' },
+    // compagnons (model : fichier utilisé, scale : taille à l'écran)
+    pal_fox: { name: 'Renard', hp: 34, w: .6, h: .7, speed: 6.6, ai: 'pal', dmg: 5 },
+    pal_turtle: { name: 'Tortue-coffre', hp: 70, w: 1, h: 1, speed: 4.6, ai: 'pal' },
+    pal_deer: { name: 'Cerf de selle', hp: 60, w: .9, h: 1.7, speed: 8, ai: 'pal' },
+    pal_crane: { name: 'Grande grue', hp: 70, w: 1.5, h: 2, speed: 3, ai: 'pal', model: 'giant_crane', scale: .6 },
+    // la Grande Bibliothèque
+    bookworm: { name: 'Ver relieur', hp: 26, w: .9, h: .9, speed: 3.6, ai: 'melee', dmg: 4, hostile: true, drops: [['paper', 1, 4], ['string', 1, 2]] },
+    glyph: { name: 'Lettre volante', hp: 12, w: .7, h: .7, speed: 4.8, ai: 'flyer', dmg: 3, hostile: true, drops: [['letter', 1, 2]] },
+    inkpot: { name: 'Encrier à pattes', hp: 22, w: .9, h: 1, speed: 2.4, ai: 'ranged', dmg: 4, hostile: true, drops: [['ink_sac', 1, 3]] },
+    binder: { name: 'Le Relieur', hp: 760, w: 2.2, h: 5, speed: 2.7, ai: 'boss', dmg: 9, hostile: true, boss: true, drops: [['binder_thread', 1, 1]] },
+    owl: { name: 'Chouette libraire', hp: 40, w: .8, h: 1.7, speed: 1.1, ai: 'npc' },
   };
 
   /* ------------------------------------------------------------------ */
@@ -296,7 +345,9 @@
     ocean: { name: 'Mer Plissée', grass: [140, 186, 110], fog: [186, 216, 228] },
     reverse: { name: "L'Envers", grass: [80, 60, 120], fog: [34, 22, 58] },
     draft: { name: 'Le Brouillon', grass: [255, 255, 255], fog: [246, 243, 234] },
+    library: { name: 'La Grande Bibliothèque', grass: [196, 178, 120], fog: [92, 60, 38] },
   };
   TP.biomeKeys = Object.keys(TP.biomes);
-  TP.dims = { over: { name: 'La Feuille' }, draft: { name: 'Le Brouillon' }, reverse: { name: "L'Envers" } };
+  TP.dims = { over: { name: 'La Feuille' }, draft: { name: 'Le Brouillon' }, reverse: { name: "L'Envers" }, library: { name: 'La Grande Bibliothèque' } };
+  TP.dimSeed = { over: 0, draft: 7, reverse: 13, library: 29 };   // décalage de graine de chaque monde
 })(typeof self !== 'undefined' ? self : globalThis);

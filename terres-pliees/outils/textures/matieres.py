@@ -566,3 +566,94 @@ def _(t):
     frame(t, 12, '#8a6440', 2.6); t.paper(2, 10)
 @mat('whitewall')
 def _(t): t.col[:] = hexa('#f2ead9'); n = t.noise(1, 8, 1.3); t.h += n * .9; t.col += (n * 2.2)[..., None]; t.crumple(6, .07, 3, 4); t.paper(4, 130); L = [[(x, y), (x + t.u(14, 40), y + t.u(-4, 4))] for x, y in [(t.u(0, S), t.u(0, S)) for _ in range(12)]]; t.h += t.lines(L, 3) * .5
+
+
+# -- « Les Bâtisseurs » : la bannière du bourg et la Grande Bibliothèque ------------------------------
+def rayon(t, y0=0, y1=S):  # bois sombre et ciré des rayonnages
+    t.col[:] = hexa('#5a3420'); n = t.noise(2, 40, .9, ax=.25, ay=1.4); t.col += (n * 9)[..., None]; t.h += n * .5; t.gl[:] = .42
+    for y in (0, 43, 86): t.ink(t.rect(0, y, S, y + 2), '#2c170c', .85, -1.6); t.ink(t.rect(0, y + 2, S, y + 3.4), '#96603a', .55, .5)
+    for _ in range(4): x, y = t.u(8, 120), t.u(8, 120); t.ink(t.ring(x, y, t.u(3, 5), 1.2), '#3a1e10', .7, -.6)
+@mat('shelf_wood')
+def _(t): rayon(t); t.paper(3, 90)
+@mat('bookshelf')
+def _(t):
+    t.col[:] = hexa('#1d100a'); t.gl[:] = .15; C = ('#9c2f2a', '#2f4f86', '#3f7350', '#c08a35', '#6b3f72', '#b8562e', '#e3d3ae', '#29525e', '#7a2540')
+    for y0, y1 in ((8, 60), (70, 122)):
+        x = 4.
+        while x < 122:
+            w = t.u(8, 16); w = min(w, 124 - x); h = t.u(36, 49); c = t.pick(C); lean = t.u(-1, 1) if t.u() > .18 else t.u(3, 7); q = [(x + .6, y1), (x + w - .6, y1), (x + w - .6 + lean, y1 - h), (x + .6 + lean, y1 - h)]
+            if w > 4: t.sheet(t.poly(q, wrap=False), c, 2.2, sh=.6); g = '#f0cf7a' if c != '#e3d3ae' else '#a5762f'; b = lambda k0, k1: t.poly([(x + 1 + lean * k0, y1 - h * k0), (x + w - 1 + lean * k0, y1 - h * k0), (x + w - 1 + lean * k1, y1 - h * k1), (x + 1 + lean * k1, y1 - h * k1)], wrap=False); [t.ink(b(a, a + .05), g, .85, .5) for a in (.12, .2, .82)]; t.ink(b(.42, .62), g, .5 if t.u() > .5 else 0)
+            x += w + .4 + (4 if lean > 2 else 0)
+    for y in (0, 60, 122): t.sheet(t.rect(0, y, S, y + (8 if y < 100 else 6)), '#7a4a2c', 3, sh=.55, gl=.45)
+    t.paper(2.5, 90)
+def dos(n, a, b, g='#f0cf7a'):  # dos de livre géant, relié, nerfs et filets d'or
+    def f(t):
+        t.col[:] = hexa(a); n1 = t.noise(8, 60, .7); t.col += (n1 * 5)[..., None]; t.crumple(7, .07, 4, 6); x = (xx - 63.5) / 64; t.col *= (1 - .34 * np.abs(x) ** 2.6)[..., None]; t.gl[:] = .4
+        for y in (14, 78): t.sheet(t.rect(0, y, S, y + 9), b, 3.4, sh=.5, gl=.45); t.ink(t.rect(0, y - 4, S, y - 2.6) + t.rect(0, y + 11.6, S, y + 13), g, .95, .7)
+        c = t.poly([(64, 38), (80, 50.5), (64, 63), (48, 50.5)]); t.sheet(c, g, 1.2, sh=.4, gl=.9); t.ink(t.poly([(64, 43), (73, 50.5), (64, 58), (55, 50.5)]), a, .9)
+        for x0 in (22, 106): t.ink(t.line([(x0, 34), (x0, 67)], 1.6), g, .8, .4)
+        t.ink(t.lines([[(30, 104), (98, 104)], [(40, 112), (88, 112)]], 2.2), g, .75, .4); t.paper(2.5, 90)
+    P['spine_' + n] = f
+for _n, _a, _b in (('red', '#a3312b', '#7d211e'), ('blue', '#2f5490', '#203c6c'), ('green', '#3e7a55', '#2a573c'), ('gold', '#c58a32', '#96631d')): dos(_n, _a, _b, '#f0cf7a' if _n != 'gold' else '#fff0c4')
+@mat('pages')
+def _(t):
+    t.col[:] = hexa('#efe4c8'); n = t.noise(1, 5, 1.2); t.col += (n * 4)[..., None]; y = 0
+    while y < S: w = t.u(1.6, 3.6); m = t.rect(0, y, S, y + .9); t.ink(m, '#b79f72', t.u(.4, .85), -1); t.ink(t.rect(0, y + .9, S, y + 1.8), '#fffaf0', .5, .5); y += w
+    for _ in range(3): x, z = t.u(0, S), t.u(0, S); t.ink(t.rect(x, z, x + t.u(10, 30), z + 1.6), '#c9a24a', .35)
+    t.paper(3, 100)
+@mat('parquet')
+def _(t):
+    t.col[:] = hexa('#2c1a10'); k = 32
+    for j in range(4):
+        for i in range(4):
+            v = (i + j) % 2
+            for q in range(3):
+                c = mix('#a8703f', '#7c4c28', t.u()); o = q * k / 3; r = (i * k + .7, j * k + o + .5, i * k + k - .7, j * k + o + k / 3 - .5) if v else (i * k + o + .5, j * k + .7, i * k + o + k / 3 - .5, j * k + k - .7); t.sheet(t.rect(*r), c, 1.1, sh=.35, sr=1.1, gl=.62)
+    n = t.noise(6, 60, .7); t.col += (n * 6)[..., None]; t.h += n * .2; t.paper(2, 100)
+@mat('carpet')
+def _(t):
+    t.col[:] = hexa('#8e2c33'); n = t.noise(30, 64, .1); t.col += (n * 9)[..., None]; t.h += n * .8; t.gl[:] = .04
+    for r, c in ((50, '#d9a848'), (44, '#33285c'), (32, '#d9a848'), (28, '#8e2c33')): t.ink(t.poly([(64, 64 - r), (64 + r, 64), (64, 64 + r), (64 - r, 64)]), c, .92)
+    t.ink(t.disc(64, 64, 9), '#efd9a0', .9); t.ink(t.disc(64, 64, 4), '#33285c', .9)
+    for a, b in ((0, 0), (128, 0), (0, 128), (128, 128)): t.ink(t.disc(a, b, 13), '#33285c', .9); t.ink(t.disc(a, b, 7), '#d9a848', .9)
+    n = t.noise(24, 64, .2); t.col += (n * 7)[..., None]
+@mat('carpet_side')
+def _(t): t.col[:] = hexa('#6e2028'); n = t.noise(30, 64, .1); t.col += (n * 9)[..., None]; t.h += n; [t.ink(t.rect(x, 0, x + 3.4, 14), '#d9a848', .9) for x in range(2, S, 8)]; t.paper(3, 90)
+@mat('wax')
+def _(t):
+    t.col[:] = hexa('#f3e2bb'); n = t.noise(1, 7, 1.4); t.col += (n * 7)[..., None]; t.h += n * 1.4; t.gl[:] = .55; t.em[:] = .16
+    for _ in range(7): x, y, l = t.u(0, S), t.u(0, S), t.u(24, 70); m = np.maximum(t.line([(x, y), (x, y + l)], t.u(6, 11)), t.disc(x, y + l, t.u(5, 8))); t.sheet(blur(m, 1.2), '#fff1cf', 2.2, sh=.32, gl=.7, em=.18, rim=5)
+@mat('flame')
+def _(t):
+    for k, c, e in ((1, '#ff7a1c', .85), (.7, '#ffb93a', 1), (.42, '#fff2b8', 1)): t.sheet(t.poly([(64, 128 - 118 * k), (64 + 34 * k, 90), (64 + 26 * k, 122), (64, 128), (64 - 26 * k, 122), (64 - 34 * k, 90), (64 - 12 * k, 128 - 74 * k)]), c, 0, sh=0, em=e, rim=0)
+@mat('letter_tile')
+def _(t):
+    t.col[:] = hexa('#3b3340'); t.gl[:] = .3; G = {'A': [[(0, 4), (2, 0), (4, 4)], [(1, 2.6), (3, 2.6)]], 'E': [[(3.6, 0), (.4, 0), (.4, 4), (3.6, 4)], [(.4, 2), (3, 2)]], 'S': [[(3.6, .5), (2, 0), (.5, 1), (3.5, 3), (2, 4), (.4, 3.5)]], 'R': [[(.5, 4), (.5, 0), (3, 0), (3.4, 1), (3, 2), (.5, 2)], [(2, 2), (3.6, 4)]]}
+    for i, k in enumerate('AESR'):
+        x, y = i % 2 * 64, i // 2 * 64; t.sheet(t.rect(x + 3, y + 3, x + 61, y + 61), '#d9cbb0' if i in (0, 3) else '#c7b594', 2.4, sh=.6, gl=.35); t.ink(t.lines([[(x + 18 + a * 7, y + 17 + b * 7.4) for a, b in l] for l in G[k]], 5.4), '#4a2f24', .95, -1.8)
+    t.paper(4, 70)
+@mat('wordgrass')
+def _(t):  # des lignes d'écriture qui poussent
+    for k in range(13):
+        x, h, l = t.u(12, 116), t.u(44, 100), t.u(-13, 13); c = t.pick(('#3a3350', '#5b4a7a', '#8a5a2c', '#b5832f')); L = [(x + l * (q / 6) ** 1.6, 127 - h * q / 6) for q in range(7)]; t.sheet(t.line(L, 2.6, wrap=False), c, .8, sh=0, rim=8)
+        for q in range(2, 7): a, b = L[q]; s = 1 if (q + k) % 2 else -1; t.sheet(t.poly([(a, b), (a + s * 6, b - 6), (a + s * 10, b - 3), (a + s * 5, b + 2)], wrap=False), c, .8, sh=0, rim=8)
+@mat('quill')
+def _(t):
+    L = [(64 + 26 * (q / 12) ** 2, 127 - 118 * q / 12) for q in range(13)]
+    for q in range(3, 13):
+        a, b = L[q]; w = 22 * np.sin((q - 2) / 10.5 * 2.6) + 4
+        for s in (1, -1): t.sheet(t.poly([(a, b + 8), (a + s * w, b - 3), (a + s * w * .8, b - 12), (a, b - 4)], wrap=False), '#fbf4e2' if s > 0 else '#ddd0ee', .8, sh=0, rim=8, em=.25)
+    t.sheet(t.line(L, 3.2, wrap=False), '#c9974a', 1.4, sh=0); t.sheet(t.poly([(58, 104), (70, 104), (65, 128)], wrap=False), '#3a2f58', 1, sh=0)
+@mat('ore_leaf')
+def _(t): P['pages'](t); [t.sheet(t.poly([(x - w, y - 3), (x + w * .8, y - 5), (x + w, y + 4), (x - w * .7, y + 5)]), '#f2bf3f', 1.6, sh=.5, gl=.95, em=.42) for x, y, w in ((30, 24, 18), (92, 46, 21), (48, 78, 24), (104, 104, 15), (16, 112, 13))]
+@mat('banner')
+def _(t):
+    t.sheet(t.poly([(4, 0), (124, 0), (124, 112), (64, 126), (4, 112)], wrap=False), '#c43a2d', 1, sh=0); t.crumple(5, .09, 4, 6); m = t.poly([(4, 0), (124, 0), (124, 112), (64, 126), (4, 112)], wrap=False)
+    for y in (10, 100): t.ink(t.rect(4, y, 124, y + 4) * m, '#f2c14e', .95, .8)
+    t.sheet(t.poly([(28, 74), (64, 34), (100, 74)], wrap=False), '#fff4dc', 1.5, sh=.4); t.sheet(t.rect(38, 74, 90, 94, wrap=False), '#f0dcb4', 1.2, sh=.3); t.sheet(t.rect(57, 78, 71, 94, wrap=False), '#8a3a28', .8, sh=.3); t.sheet(t.poly([(64, 34), (100, 74), (64, 74)], wrap=False), '#ead6ae', .5, sh=0); t.a[:] = np.minimum(t.a, m); t.em[:] = .06
+@mat('rack')
+def _(t):
+    planks(t, 'oak'); t.sheet(t.rect(6, 6, 122, 122), '#4a2c1c', -1, sh=.4)
+    for y in (26, 92): t.sheet(t.rect(4, y, 124, y + 9), '#8a5a30', 3, sh=.6)
+    for x, c in ((26, '#c43a2d'), (64, '#2f4a9a'), (102, '#efb93f')): t.sheet(t.rect(x - 2.4, 22, x + 2.4, 118), '#c99a5c', 4, sh=.6); t.sheet(t.poly([(x, 4), (x + 8, 20), (x, 32), (x - 8, 20)]), '#dfe6ec', 4.6, sh=.5, gl=.9); t.sheet(t.poly([(x + 2, 34), (x + 15, 39), (x + 2, 46)]), c, 4.4, sh=.4)
+    frame(t, 6, '#6a4326', 3)
