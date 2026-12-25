@@ -6,4 +6,5 @@ modeles/*
 !modeles/v4.pt
 !modeles/fr2.bin
 !modeles/eleve18.pt
+!modeles/annonces.pt
 __pycache__/
