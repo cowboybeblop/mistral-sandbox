@@ -5,7 +5,7 @@ import numpy as np
 import torch
 
 
-ACTEUR, CRITIQUE, DEVIN = range(3)
+ACTEUR, CRITIQUE, DEVIN, V4 = range(4)
 
 
 def octets(cfg, etat, sorte):

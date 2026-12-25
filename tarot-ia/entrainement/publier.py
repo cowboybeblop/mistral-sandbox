@@ -11,7 +11,7 @@ import sys
 
 import torch
 
-from exporter import ACTEUR, CRITIQUE, octets, octets_eleve
+from exporter import ACTEUR, CRITIQUE, V4, octets, octets_eleve
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 env = dict(os.environ, RUSTFLAGS="-C target-feature=+simd128")
@@ -29,7 +29,7 @@ d = dict(
     eleve=b(octets_eleve(sys.argv[2])),
     plis_eleve=torch.load(sys.argv[2], map_location="cpu", weights_only=True).get("plis", 9),
     devin=b(octets_eleve(sys.argv[3])),
-    v4=b(octets(v4["cfg_acteur"], v4["acteur"], ACTEUR)),
+    v4=b(octets(v4["cfg_acteur"], v4["acteur"], V4)),
     fr2=b(pathlib.Path(sys.argv[5]).read_bytes()),
 )
 reference = RACINE / "page" / "reference.json"

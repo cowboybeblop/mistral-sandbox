@@ -278,6 +278,14 @@ pub unsafe extern "C" fn t_inferer(
     }
 }
 
+/// Entrées de V4 (`D_VUE` octets par partie), pour les comparer à celles de son moteur.
+#[no_mangle]
+pub unsafe extern "C" fn t_vue_v4(t: *const Tables, idx: *const i64, n: usize, o: *mut u8) {
+    for k in 0..n {
+        crate::vue::vue_v4(&(&(*t).jeux)[*idx.add(k) as usize], std::slice::from_raw_parts_mut(o.add(k * crate::vue::D_VUE), crate::vue::D_VUE));
+    }
+}
+
 /// État brut d'une partie, pour brancher un joueur extérieur. `o` reçoit 162 octets :
 /// 0..78 détenteur de chaque carte (0-3 main, 4 chien, 5 écart, 6 jouée), 78..150 cartes
 /// dans l'ordre joué, 150 leur nombre, 151 donneur, 152 preneur (4 = aucun), 153 contrat,

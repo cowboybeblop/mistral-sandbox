@@ -63,12 +63,12 @@ if __name__ == "__main__":
 
         import torch
 
-        from exporter import ACTEUR, octets, octets_eleve
+        from exporter import ACTEUR, V4, octets, octets_eleve
         d = pathlib.Path(a[5])
         d.mkdir(parents=True, exist_ok=True)
-        for nom, f in (("acteur", a[0]), ("v4", a[3])):
+        for nom, f, sorte in (("acteur", a[0], ACTEUR), ("v4", a[3], V4)):
             c = torch.load(f, map_location="cpu", weights_only=True)
-            (d / f"{nom}.bin").write_bytes(octets(c["cfg_acteur"], c["acteur"], ACTEUR))
+            (d / f"{nom}.bin").write_bytes(octets(c["cfg_acteur"], c["acteur"], sorte))
         (d / "eleve.bin").write_bytes(octets_eleve(a[1]))
         (d / "devin.bin").write_bytes(octets_eleve(a[2]))
         shutil.copy(a[4], d / "fr2.bin")

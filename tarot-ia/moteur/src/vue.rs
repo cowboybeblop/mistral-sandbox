@@ -164,6 +164,118 @@ pub fn vue(g: &Jeu, o: &mut [u8]) {
     debug_assert_eq!(w.i, D_VUE);
 }
 
+/// La même position dans le codage de V4. Ce bot part de notre premier instinct, mais il a été
+/// réentraîné ailleurs, avec un codage reconstitué : mêmes tailles, un sens parfois différent
+/// (qui a entamé, plis et points de *mon* camp, joueurs ayant parlé...).
+pub fn vue_v4(g: &Jeu, o: &mut [u8]) {
+    debug_assert_eq!(o.len(), D_VUE);
+    o.fill(0);
+    let moi = g.tour;
+    let r = |k: usize| (moi as usize + k) % 4;
+    let rel = |p: u8| ((p + 4 - moi) % 4) as usize;
+    let main = g.main[moi as usize];
+    let encheres = g.phase == Phase::Encheres;
+    let att = g.preneur == moi as i8 && !encheres;
+    let montre = !encheres && g.contrat <= 2;
+    let mut inc = TOUTES & !(main | g.joue.iter().fold(0, |x, y| x | y));
+    let (mut chien, mut ecart) = (0, 0);
+    if montre {
+        chien = g.chien;
+        if att {
+            ecart = g.ecart;
+            inc &= !ecart;
+        }
+    }
+    let mut au_pli = [0u128; 4];
+    for i in 0..g.n_pli {
+        au_pli[rel((g.entameur + i) % 4)] |= bit(g.pli[i as usize]);
+    }
+    let legales = match g.phase {
+        Phase::Jeu => g.jouables(),
+        Phase::Ecart => g.ecartables(),
+        _ => 0,
+    };
+    let plans: [Ens; PLANS] = [
+        main, g.joue[r(0)], g.joue[r(1)], g.joue[r(2)], g.joue[r(3)], au_pli[1], au_pli[2], au_pli[3], chien, ecart, inc,
+        g.entame[r(0)], g.entame[r(1)], g.entame[r(2)], g.entame[r(3)], legales,
+    ];
+    let demandee = g.pli[..g.n_pli as usize].iter().find(|&&c| c != EXCUSE).map(|&c| famille(c));
+    let entames = g.entame.iter().fold(0, |x, y| x | y);
+    for s in 0..4usize {
+        let mut w = Plume { o: &mut o[s * D_COULEUR..(s + 1) * D_COULEUR], i: 0 };
+        for p in plans {
+            w.bits(tranche(p, s), 14);
+        }
+        let (m, h) = (tranche(main, s), tranche(inc, s));
+        for k in 1..4 {
+            w.si(g.coupe[r(k)] & (1 << s) != 0 || h == 0);
+        }
+        w.si(demandee == Some(s as u8));
+        w.un((m.count_ones() as usize).min(7), 8);
+        w.un((h.count_ones() as usize).div_ceil(2).min(6), 7);
+        w.si(m >> 13 != 0); // le roi
+        w.un((tranche(entames, s).count_ones() as usize).min(3), 4);
+    }
+    let mut w = Plume { o: &mut o[4 * D_COULEUR..], i: 0 };
+    for p in plans {
+        w.bits(tranche(p, 4), 22);
+    }
+    w.i = 440;
+    let sec = |k: usize| g.coupe[r(k)] & 16 != 0 || inc & ATOUTS == 0;
+    for k in 1..4 {
+        w.si(sec(k));
+    }
+    for k in 1..4 {
+        w.un(if sec(k) { 0 } else { g.atout_max[r(k)] as usize }, 22);
+    }
+    w.un((tranche(main, 4).count_ones() as usize).min(18), 19);
+    w.un(tranche(inc, 4).count_ones() as usize, 23);
+    w.un(g.phase as usize, 5);
+    w.un(if encheres { 0 } else { g.contrat as usize }, 5);
+    if !encheres {
+        w.o[w.i + rel(g.preneur as u8)] = 1;
+    }
+    w.i += 4;
+    w.un(if encheres { g.encheres.iter().filter(|&&e| e >= 0).count() } else { 4 }, 5);
+    for k in 0..4 {
+        let e = g.encheres[r(k)];
+        w.un((if encheres { e } else { e.max(0) } + 1) as usize, 6);
+    }
+    let en_jeu = g.phase == Phase::Jeu;
+    w.un(if en_jeu { rel(g.entameur) } else { rel((g.donneur + 1) % 4) }, 4);
+    let maitre = if en_jeu { g.maitre().map(|k| (g.entameur + k as u8) % 4) } else { None };
+    w.un(maitre.map_or(4, rel), 5);
+    w.un(g.n_pli as usize, 4);
+    w.un((g.no_pli as usize).min(17), 18);
+    // Plis et points de mon camp ; jamais ce qu'il ne verrait pas (chien de garde sans ou contre).
+    let mien = att as usize;
+    w.un(if en_jeu { g.plis[mien] as usize } else { 0 }, 19);
+    let demi = match (en_jeu, att) {
+        (true, true) if g.contrat <= 2 => demi_points_ens(g.pile[1]) + g.echange,
+        (true, false) => demi_points_ens(g.pile[0] & !g.ecart & !(if montre { 0 } else { g.chien })) - g.echange,
+        _ => 0,
+    };
+    w.un((demi.max(0) as usize / 10).min(18), 19);
+    for b in [PETIT, VINGT_ET_UN, EXCUSE] {
+        let joue_par = (0..4u8).find(|&p| a(g.joue[p as usize], b));
+        let e = match joue_par {
+            _ if a(main, b) => 0,
+            None => 2,
+            Some(p) => {
+                let camp = if a(g.pile[1], b) { true } else if a(g.pile[0], b) { false } else { g.preneur == p as i8 };
+                (camp != att) as usize
+            }
+        };
+        w.un(e, 3);
+    }
+    w.o[w.i] = 1;
+    w.i += 6;
+    w.un(if encheres { 2 } else { att as usize }, 3);
+    for k in [0, 4, 8, 12, 16, 25] {
+        w.o[w.i + k] = 1;
+    }
+}
+
 pub fn secret(g: &Jeu, o: &mut [u8]) {
     debug_assert_eq!(o.len(), D_SECRET);
     o.fill(0);
@@ -198,10 +310,13 @@ mod tests {
             }
             while !g.fini() {
                 if rng.sous(5) == 0 {
-                    vue(&g, &mut u);
-                    vue(&tirer(&g, g.tour, &mut rng), &mut v);
-                    let i = (0..D_VUE).find(|&i| u[i] != v[i]);
-                    assert!(i.is_none(), "fuite à l'entrée {i:?}, phase {:?}, contrat {}, pli {}", g.phase, g.contrat, g.no_pli);
+                    let w = tirer(&g, g.tour, &mut rng);
+                    for (nom, f) in [("vue", vue as fn(&Jeu, &mut [u8])), ("vue_v4", vue_v4)] {
+                        f(&g, &mut u);
+                        f(&w, &mut v);
+                        let i = (0..D_VUE).find(|&i| u[i] != v[i]);
+                        assert!(i.is_none(), "{nom} : fuite à l'entrée {i:?}, phase {:?}, contrat {}, pli {}", g.phase, g.contrat, g.no_pli);
+                    }
                 }
                 g.agir(rng.au_hasard(g.legales()));
             }

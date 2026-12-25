@@ -1,11 +1,11 @@
 //! Inférence des réseaux entraînés sous PyTorch (mêmes calculs que `reseau.py`).
 //!
-//! Format du fichier : 4 entiers u32 (dc, dg, blocs, sorte : 0 acteur, 1 critique, 2 devin), puis les tenseurs en
+//! Format du fichier : 4 entiers u32 (dc, dg, blocs, sorte : 0 acteur, 1 critique, 2 devin, 3 V4), puis les tenseurs en
 //! f16, dans l'ordre d'écriture de `exporter.py`. Les poids des couches linéaires y
 //! sont rangés par entrée : une entrée nulle ne coûte rien, et les vues le sont à 90 %.
 
 use crate::cartes::{a, famille, Iter};
-use crate::jeu::{Jeu, N_ACTIONS};
+use crate::jeu::{Jeu, Phase, A_POIGNEE, N_ACTIONS};
 use crate::monde::{contraintes, Croyance};
 use crate::vue::*;
 
@@ -29,6 +29,8 @@ pub struct Reseau {
     dc: usize,
     dg: usize,
     secret: bool,
+    /// Codage et branchement de V4 : maximum des couleurs au lieu de leur somme.
+    v4: bool,
     pub(crate) ec: Lin,
     pub(crate) eg: Lin,
     pub(crate) blocs: Vec<Bloc>,
@@ -144,19 +146,23 @@ impl Reseau {
             .collect();
         let (nc, ng) = (l.norme(dc), l.norme(dg));
         let tetes = match sorte {
-            0 => vec![l.lin(dc, 14), l.lin(dg, 29)],
+            0 | 3 => vec![l.lin(dc, 14), l.lin(dg, 29)],
             1 => vec![l.lin(dg + dc, 5)],
             _ => vec![l.lin(dc, 14 * 4), l.lin(dg, 22 * 4)],
         };
         assert!(l.0.is_empty(), "fichier de poids inattendu");
-        Reseau { dc, dg, secret, ec, eg, blocs, nc, ng, tetes }
+        Reseau { dc, dg, secret, v4: sorte == 3, ec, eg, blocs, nc, ng, tetes }
     }
 
     /// Jetons finals : quatre couleurs à la suite, puis le jeton général.
     fn tronc(&self, g: &Jeu) -> (Vec<f32>, Vec<f32>) {
         let (dc, dg) = (self.dc, self.dg);
         let mut v = vec![0u8; D_VUE];
-        vue(g, &mut v);
+        if self.v4 {
+            vue_v4(g, &mut v);
+        } else {
+            vue(g, &mut v);
+        }
         let mut s = vec![0u8; if self.secret { D_SECRET } else { 0 }];
         if self.secret {
             secret(g, &mut s);
@@ -185,7 +191,12 @@ impl Reseau {
                 b.nc.appliquer(&c[k * dc..(k + 1) * dc], &mut nc[k * dc..(k + 1) * dc]);
             }
             b.ng.appliquer(&t, &mut ng);
-            let somme: Vec<f32> = (0..dc).map(|i| 0.5 * (0..4).map(|k| nc[k * dc + i]).sum::<f32>()).collect();
+            let quatre = |i: usize| (0..4).map(move |k| k * dc + i);
+            let somme: Vec<f32> = if self.v4 {
+                (0..dc).map(|i| quatre(i).map(|j| nc[j]).fold(f32::MIN, f32::max)).collect()
+            } else {
+                (0..dc).map(|i| 0.5 * quatre(i).map(|j| nc[j]).sum::<f32>()).collect()
+            };
             b.g1.debut(&mut h);
             b.g1.ajouter(0, &ng, &mut h);
             b.g1.ajouter(dg, &somme, &mut h);
@@ -215,6 +226,10 @@ impl Reseau {
 
     /// Acteur : probabilité de chaque action légale.
     pub fn politique(&self, g: &Jeu) -> [f32; N_ACTIONS] {
+        // V4 n'a jamais appris les poignées : comme dans son moteur, il n'en annonce pas.
+        if self.v4 && g.phase == Phase::Poignee {
+            return std::array::from_fn(|i| (i == A_POIGNEE as usize) as u8 as f32);
+        }
         let (c, t) = self.tronc(g);
         let mut o = [0.0f32; N_ACTIONS];
         for k in 0..4 {
