@@ -4,7 +4,7 @@ import { noiseData } from './textures.js';
 import { Post } from './post.js';
 const TP = globalThis.TP;
 
-const GRADE = `vec3 grade(vec3 c){ c*=1.13; c=c*(1.+c*.03)/(1.+c*(.36+c*.12)); c=pow(clamp(c,0.,1.),vec3(1./2.2)); float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.09); c=mix(c,c*c*(3.-2.*c),.20); return clamp(c+vec3(.016,.003,-.014)*(l-.42),0.,1.); }`;
+const GRADE = `vec3 grade(vec3 c){ c=min(c*1.13,vec3(4.)); c=c*(1.+c*.03)/(1.+c*(.36+c*.12)); c=pow(clamp(c,0.,1.),vec3(1./2.2)); float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.09); c=mix(c,c*c*(3.-2.*c),.20); return clamp(c+vec3(.016,.003,-.014)*(l-.42),0.,1.); }`;
 const COMMON = /* glsl */`
 uniform vec3 uSunDir, uSunCol, uAmb, uGnd, uHor, uZen, uGlow, uMin; uniform vec4 uFogP; uniform vec3 uCam; uniform float uTime, uTorch, uPost, uMist, uCloudS; uniform sampler2D uNoise;
 float torchAt(vec3 w, vec3 N){ if(uTorch<.01) return 0.; vec3 r=uCam-w; float d=length(r); return uTorch*1.3*max(0.,1.-d/14.)*(.62+.38*max(dot(N,r/max(d,.01)),0.)); }
