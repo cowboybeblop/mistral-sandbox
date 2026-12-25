@@ -93,7 +93,7 @@ export class World {
       }
     }
   }
-  liquidAt(x, y, z) { const id = this.get(Math.floor(x), Math.floor(y), Math.floor(z)); return id === B.water ? 1 : id === B.ink ? 2 : 0; }
+  liquidAt(x, y, z) { x = Math.floor(x); y = Math.floor(y); z = Math.floor(z); const id = this.get(x, y, z); if (id && blocks[id].aqua) { let k = y; while (k < y + 4 && blocks[this.get(x, k, z)].aqua) k++; return this.get(x, k, z) === B.water ? 1 : 0; } return id === B.water ? 1 : id === B.ink ? 2 : 0; }
 
   /* ---------------- le Pli ---------------- */
   // Prépare un pli sur l'axe ax entre les lignes a et b (en tronçons visibles)

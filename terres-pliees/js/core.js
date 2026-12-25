@@ -348,7 +348,10 @@
 
   /* ---------------- lumière ---------------- */
   const OP = new Uint8Array(256), EM = new Uint8Array(256), EXTRA = new Uint8Array(256), SOFT = new Uint8Array(256);
-  for (const b of blocks) if (b) { OP[b.id] = b.opaque ? 1 : 0; EM[b.id] = b.light; EXTRA[b.id] = b.extra === 'leaves' || b.key === 'env_leaves' || b.key === 'sk_leaves' ? 1 : b.shape === 'liquid' ? 2 : 0; SOFT[b.id] = b.shape === 'cube' && !b.opaque ? 1 : 0; }
+  // matières sans sens de lecture : retournées au hasard pour casser la répétition (2 : aussi de haut en bas)
+  const MIR = new Uint8Array(256); for (const b of blocks) if (b) MIR[b.id] = /leaves/.test(b.key) ? 2 : /^(grass|dirt|stone|snow|moss|redrock|clay|env_grass|env_dirt|env_stone|ancient|bedrock|ore_.*|env_crystal|sk_dirt|foldstone)$/.test(b.key) ? 1 : 0;
+  const LQ = new Uint8Array(256); for (const b of blocks) if (b && (b.shape === 'liquid' || b.aqua)) LQ[b.id] = 1; // eau et plantes qui y baignent
+  for (const b of blocks) if (b) { OP[b.id] = b.opaque ? 1 : 0; EM[b.id] = b.light; EXTRA[b.id] = b.extra === 'leaves' || b.key === 'env_leaves' || b.key === 'sk_leaves' ? 1 : LQ[b.id] ? 1 : 0; SOFT[b.id] = b.shape === 'cube' && !b.opaque ? 1 : 0; }
   TP.OP = OP;
   const QN = 1 << 20, QM = QN - 1, qc = new Array(QN), qi = new Int32Array(QN); let qh = 0, qt = 0;
   const push = (c, i) => { qc[qt] = c; qi[qt] = i; qt = (qt + 1) & QM; };
@@ -446,8 +449,8 @@
           if (!(vis >> f & 1)) continue; const fc = F[f], np = p + fc.d; let maxS = 0;
           for (let k = 0; k < 4; k++) { const s = fc.s[k], o1 = OP[PB[p + s[0]]], o2 = OP[PB[p + s[1]]], o3 = OP[PB[p + s[2]]] || (o1 && o2); let S = PL[np] >> 4, L = PL[np] & 15, n = 1; if (!o1) { S += PL[p + s[0]] >> 4; L += PL[p + s[0]] & 15; n++; } if (!o2) { S += PL[p + s[1]] >> 4; L += PL[p + s[1]] & 15; n++; } if (!o3) { S += PL[p + s[2]] >> 4; L += PL[p + s[2]] & 15; n++; } const v = V[k]; v.s = S * 17 / n; v.b = L * 17 / n; v.a = o1 && o2 ? 0 : 3 - o1 - o2 - o3; if (S > maxS) maxS = S; }
           const layer = b.ti[f === 2 ? 0 : f === 3 ? 2 : 1]; let r = sh, g = sh, bl = sh; if (b.tint) { const t = (z << 4 | x) * 3; if (f === 2) { r = tint[t] * sh / 255; g = tint[t + 1] * sh / 255; bl = tint[t + 2] * sh / 255; } else if (f !== 3) { r = tint[t]; g = tint[t + 1]; bl = tint[t + 2]; } }
-          const buf = b.cutout || soft ? (b.blend ? wat : cut) : maxS ? solid : dark; buf.room(); const em = b.light ? b.light * 12 : 0, fl = b.tint && f !== 2 ? 200 : 255; const rot = V[0].a + V[2].a < V[1].a + V[3].a ? 1 : 0;
-          for (let q = 0; q < 4; q++) { const k = (q + rot) & 3, cc = fc.c[k], v = V[k]; buf.v((x + cc[0]) * 16, (y + cc[1]) * 16, (z + cc[2]) * 16, layer, UV[k][0], UV[k][1], f, wv, v.s, v.b, AO[v.a], em, r, g, bl, fl); }
+          const mr = MIR[id], mu = mr && (h >> 5 + f & 1), mv = (mr === 2 || mr && f === 2) && (h >> 12 + f & 1); const buf = b.cutout || soft ? (b.blend ? wat : cut) : maxS ? solid : dark; buf.room(); const em = b.light ? b.light * 12 : 0, fl = b.tint && f !== 2 ? 200 : 255; const rot = V[0].a + V[2].a < V[1].a + V[3].a ? 1 : 0;
+          for (let q = 0; q < 4; q++) { const k = (q + rot) & 3, cc = fc.c[k], v = V[k]; buf.v((x + cc[0]) * 16, (y + cc[1]) * 16, (z + cc[2]) * 16, layer, mu ? 16 - UV[k][0] : UV[k][0], mv ? 16 - UV[k][1] : UV[k][1], f, wv, v.s, v.b, AO[v.a], em, r, g, bl, fl); }
         }
         if (bushy && b.extra === 'leaves') { const l = lightAt(p), m = b.ti[0]; let ex = 0; for (let f = 0; f < 6; f++) if (PB[p + F[f].d] === 0) ex++; if (ex) cross(cut, x, y, z, m, l, 255, 255, 255, 1, 5, 0); }
       } else shape(c, b, x, y, z, p, tint);
@@ -474,10 +477,10 @@
     switch (b.shape) {
       case 'cross': { const T = (z << 4 | x) * 3, on = b.tint; cross(cut, x, y, z, t[0], l, on ? tint[T] : 255, on ? tint[T + 1] : 255, on ? tint[T + 2] : 255, b.wave, 0, b.key !== 'bamboo' && !b.key.startsWith('wheat')); if (b.light) for (let i = cut.n - 16; i < cut.n; i++) cut.lit[i * 4 + 3] = 150; break; }
       case 'liquid': {
-        const up = nb(0, 1, 0), full = blocks[up].shape === 'liquid', top = full ? 16 : 14; const T = (z << 4 | x) * 3;
+        const up = nb(0, 1, 0), full = LQ[up], top = full ? 16 : 14, sea = b.id === B.water;
         for (let f = 0; f < 6; f++) {
-          const id = PB[p + F[f].d]; if (blocks[id].shape === 'liquid' || OP[id] && f !== 2) continue; if (f === 2 && full) continue; if (f === 3 && !id) { /* dessous visible */ }
-          wat.room(); const L = PL[p + F[f].d]; for (let k = 0; k < 4; k++) { const q = F[f].c[k]; wat.v((x + q[0]) * 16, y * 16 + (q[1] ? top : 0), (z + q[2]) * 16, t[0], UV[k][0], UV[k][1], f, q[1] && !full ? 3 : 0, Math.max(l[0], (L >> 4) * 17), Math.max(l[1], (L & 15) * 17), 255, em, 255, 255, 255, b.id === B.ink ? 100 : 255); }
+          const id = PB[p + F[f].d]; if (LQ[id] || OP[id] && f !== 2) continue; if (f === 2 && full) continue; if (f === 3 && !id) { /* dessous visible */ }
+          wat.room(); const L = PL[p + F[f].d]; for (let k = 0; k < 4; k++) { const q = F[f].c[k]; let dp = em, sr = 255; if (sea) { dp = 128; if (f === 2) { let n = 0, e = 0; for (let j = 0; j < 4; j++) { let i = p + q[0] - (j & 1) + (q[2] - (j >> 1)) * P; if (!LQ[PB[i]]) { if (OP[PB[i]]) e++; continue; } let d = 0; while (d < 8 && i >= 0 && LQ[PB[i]]) { d++; i -= PA; } n += d; } dp = Math.min(255, n * 8); sr = e ? 0 : 255; } } wat.v((x + q[0]) * 16, y * 16 + (q[1] ? top : 0), (z + q[2]) * 16, t[0], UV[k][0], UV[k][1], f, q[1] && !full ? 3 : 0, Math.max(l[0], (L >> 4) * 17), Math.max(l[1], (L & 15) * 17), 255, dp, sr, 255, 255, b.id === B.ink ? 100 : 255); }
         } break;
       }
       case 'slab': box(solid, x, y, z, p, [0, 0, 0, 16, 8, 16], t, l, 0); break;

@@ -27,7 +27,7 @@
       light: o.light || 0, snd: o.snd || 'stone', tint: o.tint || 0,
       opaque: o.opaque ?? cube, solid: o.solid ?? !['cross', 'torch', 'liquid', 'none', 'ladder', 'portal'].includes(shape),
       cutout: !!o.cutout, dir: o.dir ?? 0, base: o.base || key, replace: !!o.replace,
-      hidden: !!o.hidden, extra: o.extra || null, wave: o.wave || 0, blend: !!o.blend, half: o.half || 0, open: !!o.open,
+      hidden: !!o.hidden, extra: o.extra || null, wave: o.wave || 0, aqua: o.aqua || 0, blend: !!o.blend, half: o.half || 0, open: !!o.open,
       use: o.use || null, burn: o.burn || 0,
     };
     blocks[id] = b; byKey[key] = b;
@@ -110,9 +110,9 @@
   B(88, 'sk_leaves', 'Gribouillis', 'sk_leaves', { hard: .3, snd: 'grass', opaque: false, cutout: true, wave: 1 });
   plant(89, 'sk_flower', 'Fleur griffonnée', 'sk_flower');
   B(90, 'ore_pigment', 'Veine de pigment', 'ore_pigment', { hard: 4, tool: 'pick', lvl: 2, drop: 'pigment', dropN: 2, light: 5 });
-  plant(91, 'coral_red', 'Corail plissé', 'coral_red', { light: 3 });
-  plant(92, 'coral_yellow', 'Corail éventail', 'coral_yellow', { light: 3 });
-  plant(93, 'seagrass', 'Algues', 'seagrass', { drop: null });
+  plant(91, 'coral_red', 'Corail plissé', 'coral_red', { light: 3, aqua: 1 });
+  plant(92, 'coral_yellow', 'Corail éventail', 'coral_yellow', { light: 3, aqua: 1 });
+  plant(93, 'seagrass', 'Algues', 'seagrass', { drop: null, aqua: 1 });
   B(94, 'nest', 'Nid froissé', 'nest', { hard: 6, tool: 'pick', drop: 'crumple', dropN: 6, snd: 'paper', light: 4 });
   B(95, 'iron_block', 'Bloc de fer', 'iron_block', { hard: 6, tool: 'pick', lvl: 2, snd: 'metal' });
   B(96, 'gold_block', "Bloc d'or", 'gold_block', { hard: 5, tool: 'pick', lvl: 2, snd: 'metal' });
