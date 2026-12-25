@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-25 11:48 UTC** · démarré le 2026-12-13 16:00 UTC · 1069 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-25 12:03 UTC** · démarré le 2026-12-13 16:00 UTC · 1070 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -30,18 +30,18 @@ Bollinger 260 × 2.9 en 1h, sortie à la moyenne (160 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 051 $** | **13 $** | 10 038 $ | +0.5 % | 0.8 % | 1 | 0 % |
+| **10 037 $** | **12 $** | 10 026 $ | +0.4 % | 0.8 % | 2 | 50 % |
 
-**Positions ouvertes (1)**
+**Positions ouvertes (0)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| UNI | ACHAT | 2026-12-18 19:00 | 4.2370 | 4.0394 | 4.5890 | 159 b. | +1.73 R · 128 $ |
 
 **10 derniers trades terminés**
 
 | Crypto | Sens | Entrée | Sortie | Raison | R | Résultat |
 |---|---|---|---|---|---|---|
+| UNI | achat | 2026-12-18 19:00 | 2026-12-25 11:00 | durée (160 bougies) | +1.55 | 115 $ |
 | HYPE | achat | 2026-12-17 01:00 | 2026-12-17 23:00 | stop | -1.04 | −78 $ |
 
 ## Stratégie 1h expérimentale
@@ -78,13 +78,13 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **9 964 $** | **39 $** | 9 925 $ | -0.4 % | 1.2 % | 31 | 39 % |
+| **9 973 $** | **39 $** | 9 934 $ | -0.3 % | 1.2 % | 31 | 39 % |
 
 **Positions ouvertes (1)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| AAVE | ACHAT | 2026-12-25 10:15 | 98.3600 | 96.6108 | 98.4200 | 5 b. | -0.11 R · −3 $ |
+| AAVE | ACHAT | 2026-12-25 10:15 | 98.3600 | 96.6108 | 99.0900 | 6 b. | +0.27 R · 7 $ |
 
 **10 derniers trades terminés**
 
@@ -106,8 +106,8 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 | Variante | Total | Résultat | Pire baisse | Trades terminés | Ouvertes | À comparer avec |
 |---|---|---|---|---|---|---|
 | 4h foule | **9 872 $** | -1.3 % | 2.6 % | 4 | 0 | Stratégie 4h |
-| 1h foule | **10 067 $** | +0.7 % | 1.0 % | 1 | 1 | Stratégie 1h |
-| 4h + 1h fraîcheur | **9 893 $** | -1.1 % | 2.1 % | 5 | 1 | Stratégie 4h |
+| 1h foule | **10 049 $** | +0.5 % | 1.0 % | 2 | 0 | Stratégie 1h |
+| 4h + 1h fraîcheur | **9 887 $** | -1.1 % | 2.1 % | 6 | 0 | Stratégie 4h |
 
 ## Sans garde-fou (BTC)
 
@@ -115,11 +115,11 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 230 $** | -7.7 % | 10.4 % | 89 | 4 |
+| **9 226 $** | -7.7 % | 10.4 % | 90 | 3 |
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. HYPE · 8. DOGE · 9. ENA · 10. NEAR · 11. PEPE · 12. PUMP · 13. ADA · 14. UNI · 15. LTC · 16. SUI · 17. WLD · 18. TRX · 19. LINK · 20. XLM · 21. ZIL · 22. GALA · 23. TAO · 24. BABY · 25. SUPER · 26. ONDO · 27. AVAX · 28. INJ · 29. BMT · 30. AAVE
+1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. HYPE · 8. DOGE · 9. ENA · 10. NEAR · 11. PEPE · 12. PUMP · 13. ADA · 14. UNI · 15. SUI · 16. LTC · 17. WLD · 18. LINK · 19. TRX · 20. XLM · 21. GALA · 22. ZIL · 23. TAO · 24. BABY · 25. SUPER · 26. ONDO · 27. AVAX · 28. BMT · 29. AAVE · 30. PNUT
 
 
-Écartées : STRK (corrélation BTC 0.07), HOME (corrélation BTC 0.19), RWUSD (corrélation BTC 0.01).
+Écartées : STRK (corrélation BTC 0.06), HOME (corrélation BTC 0.19), RWUSD (corrélation BTC 0.01).

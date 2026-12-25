@@ -88,3 +88,4 @@ entree_utc,crypto,strategie,sens,motif,prix_entree,stop,sortie_utc,prix_sortie,r
 2026-12-24 10:00,ZECUSDT,"15m expérimental",achat,"BTC a cassé sa bande",763.8,725.856475,2026-12-25 06:15,815.7,"durée (81 bougies)",1.324,0.25,30.54
 2026-12-23 18:00,WLDUSDT,"1h expérimentale",achat,"signal du bot",0.265,0.252189,2026-12-25 10:00,0.262,"durée (40 bougies)",-0.288,0.25,-6.60
 2026-12-24 15:00,XRPUSDT,"15m expérimental",achat,"BTC a cassé sa bande",0.8115,0.785915,2026-12-25 11:15,0.8245,"durée (81 bougies)",0.438,0.25,10.12
+2026-12-18 20:00,UNIUSDT,"1h",achat,"signal du bot",4.237,4.039363,2026-12-25 12:00,4.554,"durée (160 bougies)",1.548,0.75,110.69
