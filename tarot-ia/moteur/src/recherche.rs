@@ -78,15 +78,20 @@ pub fn finale(acteur: &Reseau, s: &mut Solveur, g: &Jeu, mondes: usize, limite: 
 /// l'alpha-bêta pour les `plis` derniers plis) et deviner les mains.
 pub struct Tete<'a> {
     pub acteur: &'a Reseau,
+    /// Réseau formé pour les enchères, l'écart et la poignée ; à défaut, l'acteur s'en charge.
+    pub annonces: Option<&'a Reseau>,
     pub eleve: Option<&'a Reseau>,
     pub plis: u8,
     pub devin: Option<&'a Reseau>,
+    /// Oracle de la suite : s'il est là, il imagine les mondes à la place du devin.
+    pub suite: Option<&'a crate::suite::Suite>,
 }
 
 impl Tete<'_> {
     pub fn politique(&self, g: &Jeu) -> [f32; N_ACTIONS] {
         match self.eleve {
             Some(e) if g.phase == Phase::Jeu && 18 - g.no_pli <= self.plis => e.politique(g),
+            _ if g.phase != Phase::Jeu => self.annonces.unwrap_or(self.acteur).politique(g),
             _ => self.acteur.politique(g),
         }
     }
@@ -127,14 +132,15 @@ pub fn simuler(t: &Tete, g: &Jeu, mondes: usize, prudence: f32, a_priori: f32, r
     let p = t.politique(g);
     let mut coups: Vec<u8> = Iter(g.legales()).collect();
     coups.sort_by(|&x, &y| p[y as usize].total_cmp(&p[x as usize]));
-    let croyance = t.devin.map(|d| d.detenteurs(g));
+    let mut imagines = t.suite.map(|s| s.mondes(g, mondes, rng)).unwrap_or_default().into_iter();
+    let croyance = if t.suite.is_none() { t.devin.map(|d| d.detenteurs(g)) } else { None };
     // Des cartes équivalentes partagent une même simulation, celle de la première rencontrée.
     let eq = equivalents(g);
     let double: Vec<usize> = (0..coups.len()).map(|k| coups.iter().position(|&c| eq[c as usize] == eq[coups[k] as usize]).unwrap()).collect();
     // Scores par coup et par monde : les mêmes mondes pour tous les coups.
     let mut s = vec![vec![0f32; mondes]; coups.len()];
     for m in 0..mondes {
-        let w = tirer_selon(g, moi, croyance.as_ref(), rng);
+        let w = imagines.next().unwrap_or_else(|| tirer_selon(g, moi, croyance.as_ref(), rng));
         for (k, &c) in coups.iter().enumerate() {
             if double[k] != k {
                 s[k][m] = s[double[k]][m];
@@ -170,6 +176,18 @@ pub fn instinct(p: &[f32; N_ACTIONS], g: &Jeu) -> Vec<Avis> {
         .map(|c| Avis { action: c, instinct: p[c as usize], gain: f32::NAN, marge: f32::NAN })
         .collect();
     l.sort_by(|x, y| y.instinct.total_cmp(&x.instinct));
+    l
+}
+
+/// Points qu'une unité de sortie du réseau représente (`UNITE` dans `eleve.py`).
+const UNITE: f32 = 5.0;
+
+/// Avis sur les enchères : le réseau prédit les points que rapporte chacune par rapport à une
+/// passe, et ses probabilités n'en sont que la mise en forme. On revient ici aux points.
+pub fn encherir(p: &[f32; N_ACTIONS], g: &Jeu) -> Vec<Avis> {
+    let ln = |c: u8| p[c as usize].max(1e-30).ln();
+    let mut l = instinct(p, g);
+    l.iter_mut().for_each(|x| x.gain = UNITE * (ln(x.action) - ln(A_ENCHERE)));
     l
 }
 

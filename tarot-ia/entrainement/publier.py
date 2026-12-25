@@ -1,6 +1,6 @@
 """Fabrique `page/tarot.html`, un fichier unique et autonome.
 
-    python publier.py modeles/final.pt modeles/eleve.pt modeles/devin.pt modeles/v4.pt modeles/fr2.bin
+    python publier.py modeles/final.pt modeles/eleve.pt modeles/devin.pt modeles/v4.pt modeles/fr2.bin modeles/annonces.pt
 """
 import base64
 import json
@@ -20,6 +20,7 @@ subprocess.run(["cargo", "build", "--release", "--target", "wasm32-unknown-unkno
                cwd=RACINE / "moteur", env=env, check=True)
 ck = torch.load(sys.argv[1], map_location="cpu", weights_only=True)
 v4 = torch.load(sys.argv[4], map_location="cpu", weights_only=True)
+annonces = torch.load(sys.argv[6], map_location="cpu", weights_only=True)
 b = lambda o: base64.b64encode(o).decode()
 d = dict(
     a_priori=0.02,
@@ -30,6 +31,7 @@ d = dict(
     plis_eleve=torch.load(sys.argv[2], map_location="cpu", weights_only=True).get("plis", 9),
     devin=b(octets_eleve(sys.argv[3])),
     v4=b(octets(v4["cfg_acteur"], v4["acteur"], V4)),
+    annonces=b(octets(annonces["cfg_acteur"], annonces["acteur"], ACTEUR)),
     fr2=b(pathlib.Path(sys.argv[5]).read_bytes()),
 )
 reference = RACINE / "page" / "reference.json"

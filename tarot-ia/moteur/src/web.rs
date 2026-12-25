@@ -14,6 +14,7 @@ struct Etat {
     jeu: Jeu,
     rng: Rng,
     acteur: Option<Reseau>,
+    annonces: Option<Reseau>,
     critique: Option<Reseau>,
     eleve: Option<Reseau>,
     devin: Option<Reseau>,
@@ -31,6 +32,7 @@ thread_local! {
         jeu: Jeu::depuis([0; 4], 0, 0),
         rng: Rng::new(1),
         acteur: None,
+        annonces: None,
         critique: None,
         eleve: None,
         devin: None,
@@ -52,7 +54,7 @@ pub extern "C" fn reserver(n: usize) -> *mut u8 {
 }
 
 /// Charge des poids déposés par `reserver` (et libère le tampon) :
-/// 0 acteur, 1 critique, 2 élève, 3 devin, 4 V4, 5 FR2.
+/// 0 acteur, 1 critique, 2 élève, 3 devin, 4 V4, 5 FR2, 6 annonces de notre IA.
 #[no_mangle]
 pub unsafe extern "C" fn charger(p: *mut u8, n: usize, quoi: i32) {
     let v = Vec::from_raw_parts(p, n, n);
@@ -66,6 +68,7 @@ pub unsafe extern "C" fn charger(p: *mut u8, n: usize, quoi: i32) {
         1 => e.critique = r,
         2 => e.eleve = r,
         3 => e.devin = r,
+        6 => e.annonces = r,
         _ => e.v4 = r,
     });
 }
@@ -151,12 +154,13 @@ pub extern "C" fn avis(plis: u32, simules: u32, mondes: u32, reserve: u32, a_pri
         let mut rng = e.rng.clone();
         let acteur = e.acteur.as_ref().unwrap();
         let proche = e.jeu.phase == Phase::Jeu && 18 - e.jeu.no_pli as u32 <= plis;
-        let tete = Tete { acteur, eleve: e.eleve.as_ref(), plis: e.plis_eleve, devin: e.devin.as_ref() };
+        let tete = Tete { acteur, annonces: e.annonces.as_ref(), eleve: e.eleve.as_ref(), plis: e.plis_eleve, devin: e.devin.as_ref(), suite: None };
         let l = match (proche, simules) {
             (false, _) => None,
             (_, 0) => finale(acteur, &mut e.solveur, &e.jeu, 20, 1_000_000, &mut rng),
             (_, n) => simuler(&tete, &e.jeu, n as usize, 1.0, 0.5, &mut rng),
         }
+            .or_else(|| (e.jeu.phase == Phase::Encheres).then(|| encherir(&tete.politique(&e.jeu), &e.jeu)))
             .unwrap_or_else(|| analyser(&tete, e.critique.as_ref().unwrap(), &e.jeu, &r, &mut rng));
         e.rng = rng;
         let mut o = String::from("[");
@@ -245,6 +249,7 @@ fn lignes(o: &mut String, l: &[Avis]) {
 /// en résulte. `avis` : une ligne par choix, du préféré au moins bon, dont le sens dépend de
 /// `par` (la façon de décider) :
 /// - `instinct` : [action, vide, probabilité] ;
+/// - `annonce` : [enchère, points attendus par rapport à passer, probabilité] ;
 /// - `simulation`, `alphabeta` : [action, points attendus, probabilité d'instinct, marge] ;
 /// - `fr2` : [action, note totale, note du réseau, complément] ;
 /// - `prevision` : [enchère, points après marge de sécurité, chances de réussite, points bruts] ;
@@ -258,7 +263,7 @@ pub extern "C" fn banc_jouer(k: usize, bot: u32, plis: u32, mondes: u32) -> u64 
         let leg = g.legales();
         let reste = 18 - g.no_pli;
         let acteur = e.acteur.as_ref().unwrap();
-        let tete = Tete { acteur, eleve: e.eleve.as_ref(), plis: e.plis_eleve, devin: e.devin.as_ref() };
+        let tete = Tete { acteur, annonces: e.annonces.as_ref(), eleve: e.eleve.as_ref(), plis: e.plis_eleve, devin: e.devin.as_ref(), suite: None };
         let mut o = String::with_capacity(1024);
         let (mut par, action);
         o.push_str("\"avis\":[");
@@ -269,10 +274,15 @@ pub extern "C" fn banc_jouer(k: usize, bot: u32, plis: u32, mondes: u32) -> u64 
             let calcul = match bot {
                 NOUS if jeu && reste as u32 <= plis => simuler(&tete, &g, mondes as usize, 1.0, 0.5, &mut rng),
                 PROF if jeu && reste <= PLIS_PROF => finale(acteur, &mut e.solveur, &g, 20, 1_000_000, &mut rng),
+                NOUS | PROF if g.phase == Phase::Encheres => {
+                    let p = if bot == NOUS { tete.politique(&g) } else { acteur.politique(&g) };
+                    Some(encherir(&p, &g))
+                }
                 _ => None,
             };
             par = match (&calcul, bot) {
                 (None, _) => "instinct",
+                _ if g.phase == Phase::Encheres => "annonce",
                 (_, NOUS) => "simulation",
                 _ => "alphabeta",
             };

@@ -10,12 +10,12 @@ use crate::monde::{contraintes, Croyance};
 use crate::vue::*;
 
 pub(crate) struct Lin {
-    w: Vec<f32>,
-    b: Vec<f32>,
+    pub(crate) w: Vec<f32>,
+    pub(crate) b: Vec<f32>,
 }
 pub(crate) struct Norme {
-    w: Vec<f32>,
-    b: Vec<f32>,
+    pub(crate) w: Vec<f32>,
+    pub(crate) b: Vec<f32>,
 }
 pub(crate) struct Bloc {
     pub(crate) nc: Norme,
@@ -72,10 +72,10 @@ impl<'a> Lecteur<'a> {
         self.0 = b;
         a.chunks_exact(2).map(|x| f16(u16::from_le_bytes([x[0], x[1]]))).collect()
     }
-    fn lin(&mut self, i: usize, o: usize) -> Lin {
+    pub(crate) fn lin(&mut self, i: usize, o: usize) -> Lin {
         Lin { w: self.v(i * o), b: self.v(o) }
     }
-    fn norme(&mut self, n: usize) -> Norme {
+    pub(crate) fn norme(&mut self, n: usize) -> Norme {
         Norme { w: self.v(n), b: self.v(n) }
     }
 }
@@ -96,7 +96,7 @@ impl Lin {
             }
         }
     }
-    fn bits(&self, d: usize, x: &[u8], y: &mut [f32]) {
+    pub(crate) fn bits(&self, d: usize, x: &[u8], y: &mut [f32]) {
         let o = y.len();
         for (i, &v) in x.iter().enumerate() {
             if v != 0 {

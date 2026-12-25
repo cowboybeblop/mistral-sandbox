@@ -235,7 +235,7 @@ fn reloger(c: u8, perm: &[Ens; 5], place: &mut [i32; 5], lot: &mut [Ens; 5], rng
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     #[test]
@@ -292,7 +292,7 @@ mod tests {
         assert!(justes as f32 > 0.99 * total as f32, "{justes} / {total}");
     }
 
-    fn verifier(g: &Jeu, w: &Jeu, j: u8) {
+    pub(crate) fn verifier(g: &Jeu, w: &Jeu, j: u8) {
         assert_eq!(w.main[j as usize], g.main[j as usize]);
         let mut tot = 0;
         let mut somme = 0;

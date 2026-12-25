@@ -3,7 +3,8 @@
 //!     banc DOSSIER mixte PLIS DONNES GRAINE MINUTES
 //!     banc DOSSIER A:B   PLIS DONNES GRAINE MINUTES     (un A contre trois B, à chaque place)
 //!
-//! DOSSIER contient acteur.bin, eleve.bin, devin.bin, v4.bin, fr2.bin (voir `mesurer_banc.py`).
+//! DOSSIER contient acteur.bin, eleve.bin, devin.bin, v4.bin, fr2.bin,
+//! annonces.bin (voir `mesurer_banc.py`).
 //! Une ligne par donne : `donne bots scores preneur | ...`, une table par rotation des places.
 use std::fmt::Write;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -14,7 +15,7 @@ use tarot::web::*;
 const TOURS: [[usize; 4]; 6] = [[0, 1, 2, 3], [0, 1, 3, 2], [0, 2, 1, 3], [0, 2, 3, 1], [0, 3, 1, 2], [0, 3, 2, 1]];
 
 fn preparer(dossier: &str) {
-    for (nom, quoi) in [("acteur", 0), ("eleve", 2), ("devin", 3), ("v4", 4), ("fr2", 5)] {
+    for (nom, quoi) in [("acteur", 0), ("eleve", 2), ("devin", 3), ("v4", 4), ("fr2", 5), ("annonces", 6)] {
         let v = std::fs::read(format!("{dossier}/{nom}.bin")).expect(nom).into_boxed_slice();
         let n = v.len();
         // `charger` reprend la propriété de ces octets, comme pour ceux venus de `reserver`.

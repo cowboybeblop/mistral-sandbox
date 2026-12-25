@@ -1,6 +1,6 @@
 """Analyse les sorties du banc natif (`moteur/src/bin/banc.rs`).
 
-    python mesurer_banc.py poids  final.pt eleve.pt devin.pt v4.pt fr2.bin DOSSIER   # prépare les poids
+    python mesurer_banc.py poids  final.pt eleve.pt devin.pt v4.pt fr2.bin annonces.pt DOSSIER   # prépare les poids
     python mesurer_banc.py lire   sortie.txt [sortie2.txt ...]                       # classement et marges
     python mesurer_banc.py tablees sortie.txt                                        # par groupe de quatre bots
     python mesurer_banc.py page   sortie.txt "texte"                                 # écrit page/reference.json
@@ -64,9 +64,9 @@ if __name__ == "__main__":
         import torch
 
         from exporter import ACTEUR, V4, octets, octets_eleve
-        d = pathlib.Path(a[5])
+        d = pathlib.Path(a[6])
         d.mkdir(parents=True, exist_ok=True)
-        for nom, f, sorte in (("acteur", a[0], ACTEUR), ("v4", a[3], V4)):
+        for nom, f, sorte in (("acteur", a[0], ACTEUR), ("v4", a[3], V4), ("annonces", a[5], ACTEUR)):
             c = torch.load(f, map_location="cpu", weights_only=True)
             (d / f"{nom}.bin").write_bytes(octets(c["cfg_acteur"], c["acteur"], sorte))
         (d / "eleve.bin").write_bytes(octets_eleve(a[1]))

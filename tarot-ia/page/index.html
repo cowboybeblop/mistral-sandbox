@@ -157,7 +157,7 @@ function marque(){const t=[0,1,2,3].map(p=>marques.reduce((s,l)=>s+l[p],0)),f=x=
 const dessiner=()=>{sieges();tapis();main();actions()};
 const pts=x=>(x>0?'+':'')+Math.round(x);
 function montrerAvis(l){$('titre-avis').textContent="L'avis de l'IA";const v=l.filter(x=>x.gain!=null),t=(v.length?v:l).slice(0,6);
- $('avis').innerHTML=`<p>Points qu'elle attend de chaque ${S.phase===0?'enchère':'coup'}, à partir de ce que tu vois :</p>`+t.map(x=>`<div class="bar"><span>${nomAct(x.action)}</span><div><div style="width:${Math.round(x.instinct*100)}%"></div></div><span>${x.gain!=null?pts(x.gain):Math.round(x.instinct*100)+' %'}</span></div>`).join('')+'<p>La barre indique son envie immédiate de jouer ce coup.</p>'}
+ $('avis').innerHTML=`<p>Points qu'elle attend de chaque ${S.phase===0?'enchère':'coup'}, à partir de ce que tu vois${S.phase===0?', par rapport à passer':''} :</p>`+t.map(x=>`<div class="bar"><span>${nomAct(x.action)}</span><div><div style="width:${Math.round(x.instinct*100)}%"></div></div><span>${x.gain!=null?pts(x.gain):Math.round(x.instinct*100)+' %'}</span></div>`).join('')+'<p>La barre indique son envie immédiate de jouer ce coup.</p>'}
 function bilan(){if(S.preneur<0)return;$('titre-avis').textContent='Bilan de tes coups';const t=erreurs.filter(e=>e.perte>=2).sort((a,b)=>b.perte-a.perte).slice(0,4);
  $('avis').innerHTML=t.length?'<p>Tes choix les plus coûteux, d\'après l\'IA et sans voir les mains cachées :</p><table><thead><tr><th>Moment</th><th>Ton choix</th><th>Le sien</th><th>Coût</th></tr></thead><tbody>'+t.map(e=>`<tr><td>${e.ou}</td><td>${nomAct(e.toi)}</td><td>${nomAct(e.ia)}</td><td>${Math.round(e.perte)}</td></tr>`).join('')+'</tbody></table>':'<p>L\'IA ne te reproche aucun coup coûteux sur cette donne.</p>'}
 
@@ -188,7 +188,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(S.phase===1){const p=partie,l=[];b.disabled=true;const g=await W_('avis',0,0,0,1,0,0);b.disabled=false;if(p!==partie)return;montrerAvis(g);return}
   const p=partie,{s,l}=await analyse;if(p!==partie||s!==S)return;notes={};if(S.phase===3)l.forEach(x=>{if(x.gain!=null)notes[x.action]=pts(x.gain)});main();montrerAvis(l)}});
 let r;addEventListener('resize',()=>{clearTimeout(r);r=setTimeout(()=>S&&main(),120)});
-(async()=>{try{await demarrer(POIDS.moteur,POIDS.acteur,POIDS.critique,POIDS.eleve,POIDS.devin);await W_('reglerEleve',POIDS.plis_eleve);marque();$('bots').innerHTML=BOTS.map(b=>`<p><b>${b.nom}.</b> ${b.note}</p>`).join('');await donne();$('charge').remove()}
+(async()=>{try{await demarrer(POIDS.moteur,POIDS.acteur,POIDS.critique,POIDS.eleve,POIDS.devin,null,null,POIDS.annonces);await W_('reglerEleve',POIDS.plis_eleve);marque();$('bots').innerHTML=BOTS.map(b=>`<p><b>${b.nom}.</b> ${b.note}</p>`).join('');await donne();$('charge').remove()}
  catch(x){$('charge-t').textContent="L'IA n'a pas pu démarrer dans ce navigateur : "+x.message}})();
 }</script>
 <script src="banc.js"></script></body></html>

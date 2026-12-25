@@ -341,7 +341,8 @@ impl Jeu {
         self.montre[p] = m;
     }
 
-    fn jouer(&mut self, c: u8) {
+    /// Pose une carte ; l'oracle de la suite l'appelle sans passer par les coups légaux.
+    pub(crate) fn jouer(&mut self, c: u8) {
         let p = self.tour as usize;
         // Ce que cette carte apprend à la table.
         let f = famille(c);

@@ -28,7 +28,7 @@ const tourneur=(M,poster)=>{let file=[],suivie=-1,rythme=0,pause=false,tour=0,al
 let repos=-1,ouvriers=null,tables=[],vague=0,enCours=false,pause=false,suivie=0,vueE=-1,direct=true,aRendre=true,coups=[],stats,courbe,groupes;
 const zero=()=>{stats=BOTS.map(()=>({total:0,parties:0,prises:0,faites:0,ms:0,coups:0}));courbe=[];groupes=[]};zero();
 
-async function embaucher(){const poids=[P.moteur,P.acteur,null,P.eleve,P.devin,P.v4,P.fr2].map(x=>x&&octets(x)),init=M=>M.init(poids[0],...poids.slice(1)).then(()=>M.reglerEleve(P.plis_eleve));
+async function embaucher(){const poids=[P.moteur,P.acteur,null,P.eleve,P.devin,P.v4,P.fr2,P.annonces].map(x=>x&&octets(x)),init=M=>M.init(poids[0],...poids.slice(1)).then(()=>M.reglerEleve(P.plis_eleve));
  const n=Math.max(1,Math.min(matchMedia('(pointer:coarse)').matches?3:8,(navigator.hardwareConcurrency||4)-1)),l=[];
  try{const u=URL.createObjectURL(new Blob([`const M=(${moteur})(),T=(${tourneur})(M,m=>postMessage(m));onmessage=async({data:[o,...a]})=>{if(o==='init'){try{await M.init(...a[0]);M.reglerEleve(a[1]);postMessage({pret:1})}catch(x){postMessage({erreur:String(x)})}}else T[o](...a)}`],{type:'text/javascript'}));
   for(let i=0;i<n;i++){const w=new Worker(u);await new Promise((ok,non)=>{w.onerror=()=>non(Error('travailleur refusé'));w.onmessage=({data})=>data.pret?ok():non(Error(data.erreur));w.postMessage(['init',poids,P.plis_eleve])});
@@ -92,6 +92,7 @@ function table(){const T=tables[suivie];if(!T||!T.mains||!T.ev.length)return;con
 
 const DIT={seul:()=>'Un seul coup possible : rien à décider.',
  instinct:(e,b)=>e.f===3?`Joue d'instinct : son réseau donne une probabilité à chaque carte.${b===3?' Son alpha-bêta ne démarre qu\'aux 6 derniers plis.':''}`:"Décide d'instinct : son réseau donne une probabilité à chaque choix.",
+ annonce:()=>'Prévoit les points que rapporte chaque enchère par rapport à passer, et choisit la meilleure.',
  simulation:()=>`Simulation : ${MONDES} répartitions imaginées. Chaque carte est essayée dans chacune, puis la donne est finie sans que personne ne voie les autres mains.`,
  alphabeta:()=>'Alpha-bêta : 20 répartitions imaginées, chacune résolue exactement, comme si toutes les cartes étaient sur la table.',
  fr2:e=>e.f===2?'Annonce toujours sa poignée.':'Additionne deux notes : celle du grand réseau, et celle d\'un petit réseau spécialisé dans les cartes.',
@@ -106,6 +107,7 @@ function pensees(T,e){const b=T.bots[e.s],nom=BOTS[b].nom,verbe=e.f===0?(e.a===7
  if(e.par==='simulation'||e.par==='alphabeta'){const i=l.reduce((a,x)=>x[2]>a[2]?x:a,l[0]);if(i[0]!==e.a)h+=`<p>Le calcul a contredit son instinct, qui préférait : ${nomAct(i[0])}.</p>`;
   const m=l.reduce((a,x)=>x[1]>a[1]?x:a,l[0]);if(e.par==='simulation'&&m[0]!==e.a)h+=`<p>${nomAct(m[0])} a une meilleure moyenne, mais l'écart est trop petit face à l'incertitude : elle reste sur le choix le plus sûr.</p>`;
   h+=`<div class="choix">${L.map(x=>rang(x[0],f1(x[1])+' pts',part(x[1]),`instinct ${pc(x[2])}${x[3]?`, incertitude ± ${x[3].toLocaleString('fr-FR',{maximumFractionDigits:1})}`:''}`)).join('')}</div>`}
+ else if(e.par==='annonce')h+=`<div class="choix">${L.map(x=>rang(x[0],x[0]===78?'0':f1(x[1])+' pts',part(x[1]))).join('')}</div>`;
  else if(e.par==='instinct')h+=`<div class="choix">${L.map(x=>rang(x[0],pc(x[2]),x[2])).join('')}</div>`;
  else if(e.par==='fr2')h+=`<div class="choix">${L.map(x=>rang(x[0],x[3]>1e5?'imposée':f1(x[1]),x[3]>1e5?1:part(x[1]),x[3]>1e5?'garder l\'Excuse pour finir le chelem':`grand réseau ${f1(x[2])}, cartes ${f1(x[3])}`)).join('')}</div>`;
  else if(e.par==='prevision')h+=`<div class="choix">${l.map(x=>rang(x[0],pc(x[2]),x[2],`prévoit ${f0(x[3])} points, ${f0(x[1])} après sa marge`)).join('')}</div>`;

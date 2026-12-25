@@ -5,6 +5,7 @@ use crate::bots;
 use crate::cartes::*;
 use crate::jeu::*;
 use crate::monde;
+use crate::suite;
 use crate::vue::*;
 
 pub struct Tables {
@@ -417,6 +418,7 @@ pub unsafe extern "C" fn t_simuler(
     eleve: *const crate::reseau::Reseau,
     plis: u8,
     devin: *const crate::reseau::Reseau,
+    suite: *const crate::suite::Suite,
     mondes: usize,
     prudence: f32,
     a_priori: f32,
@@ -424,7 +426,7 @@ pub unsafe extern "C" fn t_simuler(
 ) {
     let t = &mut *t;
     let idx = std::slice::from_raw_parts(idx, n);
-    let tete = crate::recherche::Tete { acteur: &*acteur, eleve: eleve.as_ref(), plis, devin: devin.as_ref() };
+    let tete = crate::recherche::Tete { acteur: &*acteur, annonces: None, eleve: eleve.as_ref(), plis, devin: devin.as_ref(), suite: suite.as_ref() };
     let (jeux, rng, o) = (&t.jeux, P(t.rng.as_mut_ptr()), P(actions));
     par(n, 1, |k| {
         let (rng, o) = (&rng, &o);
@@ -433,6 +435,62 @@ pub unsafe extern "C" fn t_simuler(
             o.t(k, 1)[0] = l[0].action as i64;
         }
     });
+}
+
+/// Résume les parties finies en `D_PARTIE` octets (255 partout si tout le monde a passé).
+#[no_mangle]
+pub unsafe extern "C" fn t_parties(t: *const Tables, o: *mut u8) {
+    let (jeux, o) = (&(*t).jeux, P(o));
+    (0..jeux.len()).for_each(|k| {
+        suite::noter_partie(&jeux[k], o.t(k, suite::D_PARTIE));
+    });
+}
+
+/// Rejoue `n` parties notées, chacune vue par le joueur `sieges[k]`, couleurs renommées :
+/// ce qu'il sait au début (`D_DEBUT`) et avant chaque carte (72 × `D_PAS`), et les cartes posées.
+#[no_mangle]
+pub unsafe extern "C" fn t_rejouer(n: usize, parties: *const u8, sieges: *const u8, couleurs: *const u8, debut: *mut u8, pas: *mut u8, cartes: *mut u8) {
+    let (e, d, p, c) = (std::slice::from_raw_parts(parties, n * suite::D_PARTIE), P(debut), P(pas), P(cartes));
+    let (s, q) = (std::slice::from_raw_parts(sieges, n), std::slice::from_raw_parts(couleurs, 4 * n));
+    par(n, 4, |k| {
+        let (d, p, c) = (&d, &p, &c);
+        let (d, p, c) = (d.t(k, suite::D_DEBUT), p.t(k, 72 * suite::D_PAS), c.t(k, 72));
+        let g = suite::rejouer(&e[k * suite::D_PARTIE..(k + 1) * suite::D_PARTIE], q[4 * k..4 * k + 4].try_into().unwrap(), |g, i| {
+            if i == 0 {
+                suite::debut(g, s[k], d);
+            }
+            suite::pas(g, s[k], &mut p[i * suite::D_PAS..(i + 1) * suite::D_PAS]);
+        });
+        c.copy_from_slice(&g.ordre);
+    });
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn t_suite(o: *const u8, n: usize) -> *mut suite::Suite {
+    Box::into_raw(Box::new(suite::Suite::lire(std::slice::from_raw_parts(o, n))))
+}
+
+/// Notes de la prochaine carte à chaque instant (72 × 78), pour vérifier contre PyTorch.
+#[no_mangle]
+pub unsafe extern "C" fn t_suivre(s: *const suite::Suite, partie: *const u8, siege: u8, o: *mut f32) {
+    (*s).suivre(std::slice::from_raw_parts(partie, suite::D_PARTIE), siege, std::slice::from_raw_parts_mut(o, 72 * 78));
+}
+
+/// `mondes` copies de chaque partie, mains cachées imaginées par l'oracle de la suite.
+#[no_mangle]
+pub unsafe extern "C" fn t_imaginer(t: *mut Tables, idx: *const i64, n: usize, s: *const suite::Suite, mondes: usize) -> *mut Tables {
+    let t = &mut *t;
+    let idx = std::slice::from_raw_parts(idx, n);
+    let mut r: Vec<Vec<Jeu>> = vec![vec![]; n];
+    let (jeux, rng, o, s) = (&t.jeux, P(t.rng.as_mut_ptr()), P(r.as_mut_ptr()), &*s);
+    par(n, 1, |k| {
+        let (rng, o) = (&rng, &o);
+        let i = idx[k] as usize;
+        o.t(k, 1)[0] = s.mondes(&jeux[i], mondes, &mut rng.t(i, 1)[0]);
+    });
+    let jeux: Vec<Jeu> = r.into_iter().flatten().collect();
+    let rng = (0..jeux.len()).map(|k| Rng::new(k as u64)).collect();
+    Box::into_raw(Box::new(Tables { jeux, rng }))
 }
 
 /// Pour chaque partie, 78 octets : la plus basse carte équivalente à chaque carte jouable.

@@ -41,13 +41,20 @@ if hasattr(_l, "t_corriger"):
     _l.t_alphamu.argtypes = [_p, C.c_int64, _p, C.c_size_t, C.c_uint32, C.c_size_t, C.c_uint64, _p]
     _l.t_alphamu.restype = C.c_size_t
     _l.t_reseau.argtypes, _l.t_reseau.restype = [C.c_char_p, C.c_size_t], _p
-    _l.t_simuler.argtypes = [_p, _p, C.c_size_t, _p, _p, C.c_uint8, _p, C.c_size_t, C.c_float, C.c_float, _p]
+    _l.t_simuler.argtypes = [_p, _p, C.c_size_t, _p, _p, C.c_uint8, _p, _p, C.c_size_t, C.c_float, C.c_float, _p]
     _l.t_equivalents.argtypes = [_p, _p, C.c_size_t, _p]
     _l.t_fr2_lire.restype = _p
     _l.t_fr2_lire.argtypes = [C.c_char_p, C.c_size_t]
     _l.t_fr2.argtypes = [_p, _p, C.c_size_t, _p, _p, _p]
     _l.t_corriger.argtypes = [_p, _p, C.c_size_t, C.c_uint64, _p]
     _l.t_deviner.argtypes = [_p, _p, C.c_size_t, _p, _p, _p, _p]
+
+if hasattr(_l, "t_suite"):
+    _l.t_parties.argtypes = [_p, _p]
+    _l.t_rejouer.argtypes = [C.c_size_t] + [_p] * 6
+    _l.t_suite.argtypes, _l.t_suite.restype = [C.c_char_p, C.c_size_t], _p
+    _l.t_suivre.argtypes = [_p, _p, C.c_uint8, _p]
+    _l.t_imaginer.argtypes, _l.t_imaginer.restype = [_p, _p, C.c_size_t, _p, C.c_size_t], _p
 
 _d = np.zeros(8, np.int64)
 _l.t_dims(_d.ctypes.data)
@@ -179,12 +186,50 @@ class Tables:
         _l.t_deviner(self.ptr, idx.ctypes.data, len(idx), *(x.ctypes.data for x in o))
         return o
 
-    def simuler(self, idx, acteur, eleve=None, plis=0, devin=None, mondes=30, prudence=1.0, a_priori=0.5):
+    def simuler(self, idx, acteur, eleve=None, plis=0, devin=None, mondes=30, prudence=1.0, a_priori=0.5, suite=None):
         """Coup choisi par simulation, en Rust (réseaux chargés par `reseau`)."""
         idx = np.ascontiguousarray(idx, np.int64)
         act = np.full(len(idx), -1, np.int64)
-        _l.t_simuler(self.ptr, idx.ctypes.data, len(idx), acteur, eleve, plis, devin, mondes, prudence, a_priori, act.ctypes.data)
+        _l.t_simuler(self.ptr, idx.ctypes.data, len(idx), acteur, eleve, plis, devin, suite, mondes, prudence, a_priori, act.ctypes.data)
         return act
+
+
+    def parties(self):
+        """Résumé des parties finies, à relire avec `rejouer` ; 255 partout si personne n'a pris."""
+        o = np.empty((self.n, D_PARTIE), np.uint8)
+        _l.t_parties(self.ptr, o.ctypes.data)
+        return o
+
+    def imaginer(self, idx, suite, m):
+        """`m` mondes par partie, d'après l'oracle de la suite."""
+        idx = np.ascontiguousarray(idx, np.int64)
+        return Tables(_ptr=_l.t_imaginer(self.ptr, idx.ctypes.data, len(idx), suite, m), _n=len(idx) * m)
+
+
+# Oracle de la suite (`suite.rs`).
+D_PAS, D_DEBUT, D_PARTIE, MASQUE = 153 + 9 * 78, 4 * 78 + 33, 176, 153
+
+
+def rejouer(parties, sieges, couleurs=None):
+    """(début, instants, cartes posées) de parties notées, vues par les joueurs `sieges`."""
+    n = len(parties)
+    parties, sieges = np.ascontiguousarray(parties, np.uint8), np.ascontiguousarray(sieges, np.uint8)
+    q = np.ascontiguousarray(np.tile(np.arange(4), (n, 1)) if couleurs is None else couleurs, np.uint8)
+    d, p, c = np.empty((n, D_DEBUT), np.uint8), np.empty((n, 72, D_PAS), np.uint8), np.empty((n, 72), np.uint8)
+    _l.t_rejouer(n, *(x.ctypes.data for x in (parties, sieges, q, d, p, c)))
+    return d, p, c
+
+
+def suite(o):
+    """Charge l'oracle de la suite exporté (octets)."""
+    return _l.t_suite(o, len(o))
+
+
+def suivre(s, partie, siege):
+    """Notes de l'oracle (en Rust) avant chacune des 72 cartes."""
+    partie, o = np.ascontiguousarray(partie, np.uint8), np.empty((72, 78), np.float32)
+    _l.t_suivre(s, partie.ctypes.data, int(siege), o.ctypes.data)
+    return o
 
 
 def reseau(o):

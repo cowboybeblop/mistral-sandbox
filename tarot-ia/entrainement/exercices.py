@@ -97,6 +97,19 @@ def mains(acteur, graines):
     return dict(zip(("vue", "permis", "verite", "ordre", "qui", "pli", "donne", "siege"), map(np.concatenate, zip(*r))))
 
 
+def mains_variees(pop, graines, rng):
+    """Comme `mains`, dans des parties jouées par une population : décisions de tous les sièges."""
+    t = M.Tables(graines, 0.2)
+    qui, a, r = pop.asseoir(t.n, rng, 0.5), np.arange(t.n), []
+    while len(a):
+        v, _, l, inf = t.voir(a)
+        k = (inf[:, M.PHASE] == M.JEU) & (l.sum(1) > 1)
+        if k.any():
+            r.append((np.packbits(v[k], 1), *t.deviner(a[k]), inf[k, M.PLI], a[k].astype(np.int32), inf[k, M.JOUEUR]))
+        a = a[~t.agir(a, pop.coups([t], [a], [qui]))]
+    return dict(zip(("vue", "permis", "verite", "ordre", "qui", "pli", "donne", "siege"), map(np.concatenate, zip(*r))))
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("sorte", choices=["fins", "mains"])
@@ -108,15 +121,24 @@ if __name__ == "__main__":
     p.add_argument("--copies", type=int, default=3)
     p.add_argument("--graine", type=int, default=5 * 10**10)
     p.add_argument("--fils", type=int, default=4)
+    p.add_argument("--population", action="store_true", help="mains : adversaires variés (`population.py`)")
     x = p.parse_args()
     torch.set_num_threads(x.fils)
     np.random.seed(x.graine % 2**32)
-    a = arene.charger_acteur(x.modele)
+    if x.population:
+        from boucle import Rapide
+        from population import Population
+        pop, rng = Population(Rapide("modeles/eleve18.pt", 18)), np.random.default_rng(x.graine)
+    else:
+        a = arene.charger_acteur(x.modele)
     x.dossier.mkdir(parents=True, exist_ok=True)
     debut, n = time.time(), 0
     for k in range(0, x.donnes, x.lot):
         g = (np.arange(x.lot) + x.graine + k).astype(np.uint64)
-        d = fins(a, g, x.plis, x.copies) if x.sorte == "fins" else mains(a, g)
+        if x.population:
+            d = mains_variees(pop, g, rng)
+        else:
+            d = fins(a, g, x.plis, x.copies) if x.sorte == "fins" else mains(a, g)
         np.savez(x.dossier / f"{x.graine + k}.npz", **d)
         n += len(d["pli"])
     print(f"{n} positions, {x.donnes} donnes, {time.time() - debut:.0f} s", flush=True)

@@ -3,11 +3,12 @@
     python annonces.py DOSSIER --heures 1 --eleve modeles/eleve18.pt
 
 `boucle.py` ne forme que le jeu de la carte. Ici, à chaque annonce, tous les choix permis sont
-essayés dans la vraie donne, finie ensuite à l'instinct (les autres enchérissent et jouent comme
-nous). Le réseau, qui ne voit que sa main, en apprend la moyenne : il prédit les points que
+essayés dans la vraie donne, finie ensuite par une population de bots variés (`population.py`).
+Le réseau, qui ne voit que sa main, en apprend la moyenne : il prédit les points que
 rapporte chaque enchère par rapport à une passe, et choisit la meilleure.
 
-Une nouvelle version n'est gardée que si elle bat la précédente en duel.
+Une nouvelle version n'est gardée que si elle fait mieux que la précédente contre cette population,
+et pas seulement contre elle-même.
 """
 import argparse
 import json
@@ -26,18 +27,20 @@ import reseau as R
 from arene import autocast
 from boucle import Rapide, duel
 from eleve import UNITE
+from population import AUTRES, Population, progres
 
 VIDE = -32768
 # Un gros contrat multiplie les points, donc le bruit : on ramène chacun à l'échelle d'une petite.
 POIDS = torch.tensor([0.0, 1.0, 0.5, 0.25, 1 / 6])
 
 
-def exercer(instinct, graines, rng):
-    t = M.Tables(graines, 0.1)
+def exercer(pop, graines, part, rng):
+    t, instinct = M.Tables(graines, 0.1), pop.bots[0]
+    qui = pop.asseoir(t.n, rng, part)
     # Une donne sur deux avec des enchères hésitantes, pour voir d'autres situations.
     temp = np.where(rng.random(t.n) < 0.5, 0.0, 3.0)
     rang_ecart, faits = rng.integers(0, 6, t.n), np.zeros(t.n, int)
-    actifs, r, restes = np.arange(t.n), [], []
+    actifs, r, restes, quis = np.arange(t.n), [], [], []
     while len(actifs):
         v, _, l, inf = t.voir(actifs)
         ph = inf[:, M.PHASE]
@@ -45,9 +48,12 @@ def exercer(instinct, graines, rng):
         actifs, v, l, inf, ph = actifs[garder], v[garder], l[garder], inf[garder], ph[garder]
         if not len(actifs):
             break
-        o = instinct.noter(v, l, inf)
+        nous, coup = qui[actifs, inf[:, M.JOUEUR]] == 0, np.empty(len(actifs), np.int64)
+        if not nous.all():
+            a = np.flatnonzero(~nous)
+            coup[a] = pop.coups([t], [actifs[a]], [qui])
         ecart = ph == 1
-        k = np.flatnonzero((l.sum(1) > 1) & (~ecart | (faits[actifs] == rang_ecart[actifs])))
+        k = np.flatnonzero(nous & (l.sum(1) > 1) & (~ecart | (faits[actifs] == rang_ecart[actifs])))
         faits[actifs[ecart]] += 1
         if len(k):
             i, permis = actifs[k], l[k] > 0
@@ -57,10 +63,14 @@ def exercer(instinct, graines, rng):
             c = t.copier(i[pos])
             restes.append(np.flatnonzero(~c.agir(np.arange(c.n), act)))
             r.append((c, v[k], permis, eq, pos, act, inf[k]))
-        bruit = -np.log(-np.log(rng.random(o.shape).clip(1e-12, 1 - 1e-12)))
-        coup = (o + bruit * (temp[actifs] * (ph == M.ENCHERES))[:, None]).argmax(1)
+            quis.append(qui[i[pos]])
+        a = np.flatnonzero(nous)
+        if len(a):
+            o = instinct.noter(v[a], l[a], inf[a])
+            bruit = -np.log(-np.log(rng.random(o.shape).clip(1e-12, 1 - 1e-12)))
+            coup[a] = (o + bruit * (temp[actifs[a]] * (ph[a] == M.ENCHERES))[:, None]).argmax(1)
         actifs = actifs[~t.agir(actifs, coup)]
-    instinct.finir([x[0] for x in r], restes)
+    pop.finir([x[0] for x in r], restes, quis)
     s = []
     for c, v, permis, eq, pos, act, inf in r:
         j = inf[:, M.JOUEUR]
@@ -74,9 +84,9 @@ def exercer(instinct, graines, rng):
 
 def fabriquer(x):
     torch.set_num_threads(1)
-    rng, i, debut, n, k = np.random.default_rng(x.graine), Rapide(x.eleve, 18, x.annonces), time.time(), 0, 0
+    rng, i, debut, n, k = np.random.default_rng(x.graine), Population(Rapide(x.eleve, 18, x.annonces)), time.time(), 0, 0
     while time.time() - debut < x.exercer:
-        d = exercer(i, (np.arange(x.lot) + x.graine + k * x.lot).astype(np.uint64), rng)
+        d = exercer(i, (np.arange(x.lot) + x.graine + k * x.lot).astype(np.uint64), x.part, rng)
         tmp = x.dossier / f".{x.graine}_{k}.npz"
         np.savez(tmp, **d)
         tmp.rename(x.dossier / f"{x.graine}_{k}.npz")
@@ -181,11 +191,11 @@ def boucler(x):
         torch.save(dict(cfg_acteur=m.cfg, acteur=m.state_dict()), neuf)
         t2 = time.time()
         a, b, g = Rapide(x.eleve, 18, neuf), Rapide(x.eleve, 18, etat["annonces"]), 10**13 + 10**12 + tour * 10**8
-        progres = duel(a, b, x.duels, g)
-        contre = progres if etat["annonces"] == x.annonces else duel(a, depart, x.duels, g + 10**7)
-        garde = progres[0] > 0
-        l = dict(tour=tour, exercices=len(d["phase"]), erreur=erreur, controle=bilan, contre_depart=contre,
-                 contre_precedent=progres, garde=garde, secondes=[round(t1 - debut), round(t2 - t1), round(time.time() - t2)])
+        avance = progres(a, b, AUTRES, x.duels, g)
+        contre = avance if etat["annonces"] == x.annonces else progres(a, depart, AUTRES, x.duels, g + 10**7)
+        garde = avance[0] > 0
+        l = dict(tour=tour, exercices=len(d["phase"]), erreur=erreur, controle=bilan, mieux_que_depart=contre,
+                 mieux_que_precedent=avance, duel_precedent=duel(a, b, x.duels, g + 2 * 10**7), garde=garde, secondes=[round(t1 - debut), round(t2 - t1), round(time.time() - t2)])
         etat["tour"] = tour
         if garde:
             etat["annonces"] = neuf
@@ -205,6 +215,7 @@ if __name__ == "__main__":
     p.add_argument("--lr", type=float, default=5e-4)
     p.add_argument("--duels", type=int, default=6000)
     p.add_argument("--fils", type=int, default=4)
+    p.add_argument("--part", type=float, default=0.5, help="chance que chaque place soit tenue par nous")
     p.add_argument("--eleve", default="modeles/eleve18.pt")
     p.add_argument("--annonces", default="modeles/final.pt")
     p.add_argument("--exercer", type=float)
