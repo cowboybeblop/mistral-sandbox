@@ -36,8 +36,8 @@
   B(0, 'air', 'Air', 'stone', { shape: 'none', opaque: false, solid: false, drop: null, replace: true, hidden: true });
   B(1, 'grass', 'Herbe de washi', ['grass_top', 'grass_side', 'dirt'], { hard: .7, tool: 'shovel', drop: 'dirt', snd: 'grass', tint: 1 });
   B(2, 'dirt', 'Terre de pulpe', 'dirt', { hard: .6, tool: 'shovel', snd: 'grass' });
-  B(3, 'stone', 'Pierre pressée', 'stone', { hard: 4, tool: 'pick', lvl: 1, drop: 'cobble' });
-  B(4, 'cobble', 'Galets pressés', 'cobble', { hard: 4, tool: 'pick', lvl: 1 });
+  B(3, 'stone', 'Pierre pressée', 'stone', { hard: 2.8, tool: 'pick', lvl: 1, drop: 'cobble' });
+  B(4, 'cobble', 'Galets pressés', 'cobble', { hard: 2.8, tool: 'pick', lvl: 1 });
   B(5, 'sand', 'Sable kraft', 'sand', { hard: .6, tool: 'shovel', snd: 'sand' });
   B(6, 'sandstone', 'Grès kraft', ['sandstone_top', 'sandstone', 'sandstone_top'], { hard: 2.5, tool: 'pick', lvl: 1 });
   B(7, 'clay', 'Argile bleue', 'clay', { hard: .8, tool: 'shovel', snd: 'sand' });
@@ -267,14 +267,14 @@
     koi: { name: 'Carpe koï', hp: 4, w: .6, h: .4, speed: 2.4, ai: 'fish', drops: [['fish_raw', 1, 1]], biomes: ['water'] },
     turtle: { name: 'Tortue cartonnée', hp: 22, w: 1, h: .6, speed: .9, ai: 'slow', drops: [['jade', 0, 1]], biomes: ['beach', 'desert'] },
     fox: { name: 'Renard origami', hp: 10, w: .6, h: .7, speed: 4.6, ai: 'curious', drops: [['leather', 0, 1]], biomes: ['autumn', 'peaks', 'cherry'] },
-    crumpler: { name: 'Froissé', hp: 18, w: .7, h: 1.7, speed: 2.7, ai: 'melee', dmg: 3, hostile: true, drops: [['crumple', 1, 2], ['paper', 0, 2]] },
+    crumpler: { name: 'Froissé', hp: 18, w: .7, h: 1.7, speed: 3.5, ai: 'melee', dmg: 3, hostile: true, drops: [['crumple', 1, 2], ['paper', 0, 2]] },
     spitter: { name: "Cracheur d'encre", hp: 14, w: .9, h: .9, speed: 2, ai: 'ranged', dmg: 3, hostile: true, drops: [['ink_sac', 1, 2]] },
     scissor: { name: 'Araignée-ciseaux', hp: 16, w: 1.1, h: .8, speed: 3.8, ai: 'leaper', dmg: 4, hostile: true, drops: [['string', 1, 3], ['iron_raw', 0, 1]] },
     bat: { name: 'Pliure noire', hp: 8, w: .6, h: .5, speed: 4.4, ai: 'flyer', dmg: 2, hostile: true, drops: [['feather', 0, 1], ['crumple', 0, 1]] },
-    guardian: { name: 'Gardien de Kirigami', hp: 180, w: 2.2, h: 4, speed: 2.2, ai: 'boss', dmg: 7, hostile: true, boss: true, drops: [['guard_core', 1, 1], ['jade', 4, 6]] },
+    guardian: { name: 'Gardien de Kirigami', hp: 260, w: 2.2, h: 4, speed: 2.2, ai: 'boss', dmg: 7, hostile: true, boss: true, drops: [['guard_core', 1, 1], ['jade', 4, 6]] },
     eraser: { name: 'Gommeur', hp: 24, w: 1, h: 1.2, speed: 2.4, ai: 'melee', dmg: 4, hostile: true, drops: [['pigment', 1, 2]] },
-    boss: { name: 'Le Froisseur', hp: 420, w: 3, h: 5.2, speed: 2.6, ai: 'boss', dmg: 9, hostile: true, boss: true, drops: [['heart', 1, 1]] },
-    midnight: { name: 'Cerf de Minuit', hp: 90, w: 1.3, h: 2.3, speed: 6.5, ai: 'boss', dmg: 6, hostile: true, boss: true, drops: [['night_antler', 1, 1]] },
+    boss: { name: 'Le Froisseur', hp: 620, w: 3, h: 5.2, speed: 2.6, ai: 'boss', dmg: 9, hostile: true, boss: true, drops: [['heart', 1, 1]] },
+    midnight: { name: 'Cerf de Minuit', hp: 140, w: 1.3, h: 2.3, speed: 6.5, ai: 'boss', dmg: 6, hostile: true, boss: true, drops: [['night_antler', 1, 1]] },
     villager_a: { name: 'Habitant', hp: 40, w: .7, h: 1.8, speed: 1.4, ai: 'npc' },
     villager_b: { name: 'Habitante', hp: 40, w: .7, h: 1.8, speed: 1.4, ai: 'npc' },
     elder: { name: 'Doyen', hp: 40, w: .7, h: 1.8, speed: 1, ai: 'npc' },

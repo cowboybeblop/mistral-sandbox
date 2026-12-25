@@ -426,7 +426,7 @@ const quests = {
       N('Le vide s’est refermé comme un livre, puis il s’est rouvert, l’air de rien.'),
       N('Retiens bien ceci : loin et près, ici, c’est une question de pli.'),
     ],
-    rewards: { stakes: 1, bread: 2 },
+    rewards: { stakes: 1, bread: 2, bed: 1 },
   },
 
   a1_abri: {
@@ -441,7 +441,8 @@ const quests = {
       { type: 'collect', item: '#stone', n: 5, text: 'Creuse et ramasse 5 galets avec ta pioche' },
       { type: 'craft', item: 'pick_stone', n: 1, text: 'À la table : une pioche en pierre' },
       { type: 'place', block: 'torch', n: 1, text: 'Pose une torche dans ton abri' },
-      { type: 'night', n: 1, text: 'Ferme tout et tiens jusqu’au matin' },
+      { type: 'place', block: 'bed', n: 1, text: 'Pose ton futon sous le toit' },
+      { type: 'night', n: 1, text: 'Ferme tout. Au couchant, dors sur ton futon' },
     ],
     outro: [
       N('Le matin glisse sous ta porte comme une lettre. Les Froissés sont partis en grommelant.'),
@@ -1471,5 +1472,23 @@ const epilogue = [
   'Et tes mains, maintenant, savent quoi en faire.',
 ];
 
-export const STORY = { npcs, quests, pages, tips, deaths, places, biomes, prologue, epilogue };
+/* passants : une phrase en l'air, jamais utile, toujours polie */
+const passants = [
+  'Belle journée pour rester à plat.',
+  'Je cherche mon chat. Il est très mince, de profil on le perd.',
+  'On m’a dit de tourner à gauche au troisième pli. Il n’y en a que deux.',
+  'Ma maison a encore pris un faux pli cette nuit.',
+  'Vous avez une tête à avoir une Aiguille, vous.',
+  'Si le vent se lève, tenez votre chapeau. Et tenez-vous, aussi.',
+  'La soupe est à midi. Ou hier, selon le pli.',
+  'Avant, la mer était à trois rues d’ici. Quelqu’un l’a dépliée.',
+  'Mon grand-père était en carton. Un homme solide.',
+  'Ne marchez pas sur les bords, c’est là que ça coupe.',
+  'J’ai vu une grue sur le toit. Elle m’a vu aussi.',
+  'Le soir, je ferme les volets. Les Froissés, ça gratte.',
+  'On s’est déjà croisés ? Ou alors c’était de l’autre côté de la page.',
+  'Je reviens du marché. J’y retourne. C’est tout près, maintenant.',
+];
+
+export const STORY = { npcs, quests, pages, tips, deaths, places, biomes, prologue, epilogue, passants };
 export default STORY;

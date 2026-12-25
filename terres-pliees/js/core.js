@@ -126,11 +126,11 @@
       const D4 = [[1, 0], [0, 1], [-1, 0], [0, -1]];
       let vdir = [0, 1];
       const v = this.find('', 330, 760, 0x7e11, (q, x, z) => { if (q.b === bi.ocean || q.h < SEA + 1 || q.h > SEA + 9) return -50; let s = 0; for (const d of D4) { const t = {}; this.raw(x + d[0] * 46, z + d[1] * 46, t); const h1 = t.h; this.raw(x + d[0] * 95, z + d[1] * 95, t); if (h1 < SEA - 4 && t.h < SEA - 7 && !this.inStrip(x + d[0] * 90, 40)) { vdir = d; s = 100; break; } } return s; });
-      { const t = {}; let bh = 999; for (const d of D4) { this.raw(v.x + d[0] * 60, v.z + d[1] * 60, t); if (t.h < bh) { bh = t.h; vdir = d; } } }
+      { const t = {}; let bh = 999; for (const d of D4) { if (this.inStrip(v.x + d[0] * 150, 40)) continue; this.raw(v.x + d[0] * 60, v.z + d[1] * 60, t); if (t.h < bh) { bh = t.h; vdir = d; } } }
       const V = this.site('velin', v.x, v.z, SEA + 2, 46, { city: true, sea: true, dir: vdir, pad: 40, blend: 30 });
       const dx = V.x + vdir[0] * 150, dz = V.z + vdir[1] * 150; this.site('drowned', dx, dz, SEA - 24, 14, { blend: 40 });
       const O = this.sites.origa;
-      const w = this.find('', 200, 420, 0x3a1, (q, x, z) => q.b === bi.ocean ? -99 : 60 + (q.h - 50) - Math.hypot(x - (O.x + V.x) / 2, z - (O.z + V.z) / 2) * .25); this.site('watch_tower', w.x, w.z, w.h, 7, { blend: 14 });
+      const w = this.find('', 200, 420, 0x3a1, (q, x, z) => q.b === bi.ocean ? -99 : 60 + (q.h - 50) - Math.hypot(x - (O.x + V.x) / 2, z - (O.z + V.z) / 2) * .25); this.site('watch_tower', w.x, w.z, Math.min(w.h, 88), 7, { blend: 14 });
       const p = this.find('', 380, 980, 0x99d, (q) => q.h > 100 ? 100 : q.h); this.site('arch_reverse', p.x, p.z, clamp(p.h, 60, H - 24), 9, { blend: 16 });
       const m = this.find('', 260, 700, 0x1f7, (q) => q.b === bi.autumn && q.h > SEA + 5 && q.h < 72 ? 100 : q.b === bi.cherry ? 40 : q.b === bi.ocean ? -99 : 0); this.site('midnight_grove', m.x, m.z, m.h, 16, { blend: 18 });
       const n = this.find('', 280, 760, 0x2c9, (q) => (q.b === bi.cliffs || q.b === bi.peaks) && q.h > 58 ? 100 : q.h > 56 && q.b !== bi.ocean ? 30 : -99); this.site('giant_mine', n.x, n.z, clamp(n.h, 54, 90), 15, { blend: 14 });
@@ -352,7 +352,7 @@
   TP.OP = OP;
   const QN = 1 << 20, QM = QN - 1, qc = new Array(QN), qi = new Int32Array(QN); let qh = 0, qt = 0;
   const push = (c, i) => { qc[qt] = c; qi[qt] = i; qt = (qt + 1) & QM; };
-  const mark = (c, i) => { c.dirty = true; const x = i & 15, z = (i >> 4) & 15, n = c.nb; if (x === 0 && n[2]) { n[2].dirty = true; } else if (x === 15 && n[0]) n[0].dirty = true; if (z === 0 && n[3]) { n[3].dirty = true; } else if (z === 15 && n[1]) n[1].dirty = true; };
+  const mark = (c, i) => { c.dirty = true; const x = i & 15, z = (i >> 4) & 15, n = c.nb, a = x === 0 ? n[2] : x === 15 ? n[0] : null, b = z === 0 ? n[3] : z === 15 ? n[1] : null; if (a) a.dirty = true; if (b) b.dirty = true; if (a && b) { const q = a.nb[z === 0 ? 3 : 1]; if (q) q.dirty = true; } };
   // parcours des 6 voisins : renvoie [tronçon, index] via variables globales
   let nc = null, ni = 0;
   const step = (c, i, d) => {

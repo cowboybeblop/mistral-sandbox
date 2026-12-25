@@ -107,3 +107,8 @@ kbd { font: 600 14px "Klee One", sans-serif; background: var(--ink); color: #fff
 @media (max-height: 460px) and (min-width: 641px) { .duo { flex-direction: row; } .duo > * { flex: 1; } }
 @media (max-height: 460px) and (min-width: 760px) { .ch { --s: clamp(30px, min(10.4vh, (100vw - var(--sl) - var(--sr) - 150px) / 18), 46px); flex-direction: row; align-items: flex-start; gap: 16px; } }
 @media (max-height: 460px) and (max-width: 760px) { .fold { gap: 6px; } .fold .sq { width: 38px; } .fold strong { min-width: 50px; font-size: 18px; } .fw { max-width: 76px; font-size: 13px; line-height: 1.15; } }
+.fold { flex-wrap: wrap; justify-content: center; } .fg { flex: 1 0 100%; text-align: center; font-weight: 700; font-size: 16px; color: var(--redt); margin-bottom: -4px; }
+body:not(.touch) .cap { bottom: calc(var(--s) * 1.5 + 58px + var(--sb)); } body:not(.touch) .hud:has(.fold.on) ~ .cap { bottom: calc(var(--s) * 1.5 + 172px + var(--sb)); }
+@media (max-height: 460px) { .touch .fg { font-size: 14px; margin-bottom: -6px; } }
+@media (min-width: 1000px) and (min-height: 560px) { .fw { max-width: 340px; } }
+@media (max-width: 640px) { .touch .hud:has(.fold.on) ~ .cap { top: calc(336px + var(--st)); } }

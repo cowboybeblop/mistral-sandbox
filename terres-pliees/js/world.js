@@ -12,12 +12,13 @@ async function makeWorker(base) {
 export class World {
   constructor(engine) { this.e = engine; this.chunks = new Map(); this.dmap = new Map(); this.folds = new TP.Folds(); this.epoch = 0; this.dim = 'over'; this.edits = {}; this.fold = null; this.on = {}; this.last = null; this.lastK = -1; this.queue = []; this.ready = false; }
   async init() { this.w = await makeWorker(import.meta.url); this.w.onmessage = (e) => this.msg(e.data); this.w.onerror = (e) => console.error('worker', e.message); }
+  genOf(seed, dim) { const k = dim + seed; this.gens = this.gens || new Map(); let g = this.gens.get(k); if (!g) { if (this.gens.size > 3) this.gens.delete(this.gens.keys().next().value); this.gens.set(k, g = new TP.Gen(seed, dim)); } return g; }
   emit(k, ...a) { if (this.on[k]) this.on[k](...a); }
 
   open({ seed, dim, folds, edits, center, radius, bushy }) {
     this.e.clearChunks(); this.chunks.clear(); this.dmap.clear(); this.last = null; this.lastK = -1; this.fold = null; this.e.U.uFoldT.value = 0; this.queue = [];
     this.seed = seed; this.dim = dim; this.foldList = folds; this.folds = new TP.Folds(folds); this.edits = edits; this.radius = radius; this.bushy = bushy; this.center = center; this.epoch++; this.base = this.epoch; this.ready = false;
-    this.gen = new TP.Gen(seed, dim);
+    this.gen = this.genOf(seed, dim);
     const ed = {}; for (const k in edits) { const a = []; for (const [i, id] of edits[k]) a.push(i, id); ed[k] = a; }
     this.w.postMessage({ t: 'init', seed, dim, folds, edits: ed, center, radius, bushy, epoch: this.epoch }); this.seams();
   }
@@ -106,7 +107,7 @@ export class World {
   tickFold(dt) {
     const o = this.fold, U = this.e.U; if (!o) return 0; o.t += dt;
     if (o.phase === 'prep') { if (o.t > .55 && (this.foldReady(o) || o.t > 5)) { o.phase = 'anim'; o.t = 0; U.uFold.value.set(o.ax === 'x' ? 0 : 1, o.da, o.db, 0); if (o.kind === 'unfold') this.commit(o); this.emit('foldAnim', o); } else return 0; }
-    const D = 1.6, k = Math.min(1, o.t / D), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    const D = 1.9, k = Math.min(1, o.t / D), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
     if (o.kind === 'fold') { U.uFoldT.value = Math.max(.0001, e); if (k >= 1) { this.commit(o); U.uFoldT.value = 0; this.finish(o); return 0; } return o.right ? -o.len * e : 0; }
     U.uFoldT.value = Math.max(.0001, 1 - e); if (k >= 1) { U.uFoldT.value = 0; this.finish(o); return 0; } return o.right ? -o.len * (1 - e) : 0;
   }
@@ -115,7 +116,11 @@ export class World {
 }
 
 export function rayBox(o, d, x0, y0, z0, x1, y1, z1) {
-  let t0 = -1e9, t1 = 1e9, n = [0, 0, 0];
-  for (const [p, q, a, b, i] of [[o.x, d.x, x0, x1, 0], [o.y, d.y, y0, y1, 1], [o.z, d.z, z0, z1, 2]]) { if (Math.abs(q) < 1e-9) { if (p < a || p > b) return null; continue; } let u = (a - p) / q, v = (b - p) / q, s = -1; if (u > v) { const t = u; u = v; v = t; s = 1; } if (u > t0) { t0 = u; n = [0, 0, 0]; n[i] = s; } if (v < t1) t1 = v; if (t0 > t1) return null; }
-  return t1 < 0 ? null : { t: Math.max(0, t0), n };
+  // sans allocation tant que rien n'est touché : appelée des milliers de fois par seconde
+  let t0 = -1e9, t1 = 1e9, ax = 0, sg = 0;
+  for (let i = 0; i < 3; i++) {
+    const p = i ? i > 1 ? o.z : o.y : o.x, q = i ? i > 1 ? d.z : d.y : d.x, a = i ? i > 1 ? z0 : y0 : x0, b = i ? i > 1 ? z1 : y1 : x1;
+    if (Math.abs(q) < 1e-9) { if (p < a || p > b) return null; continue; } let u = (a - p) / q, v = (b - p) / q, s = -1; if (u > v) { const t = u; u = v; v = t; s = 1; } if (u > t0) { t0 = u; ax = i; sg = s; } if (v < t1) t1 = v; if (t0 > t1) return null;
+  }
+  return t1 < 0 ? null : { t: Math.max(0, t0), n: [ax === 0 ? sg : 0, ax === 1 ? sg : 0, ax === 2 ? sg : 0] };
 }
