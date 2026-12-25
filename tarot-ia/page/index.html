@@ -75,23 +75,23 @@ p{margin:0 0 8px;max-width:68ch}
 <div id="actions"></div><div id="main"></div></main>
 <section class="bas jeu-seul"><div><div><h2>Marque</h2><div id="marque"></div></div><div><h2 id="titre-avis">L'avis de l'IA</h2><div id="avis"><p>Demande « Que ferait l'IA ? » à ton tour. Elle ne voit que tes cartes et ce qui a été joué. Le bilan de tes coups s'affiche ici en fin de donne.</p></div></div>
 <div><h2>Tes adversaires</h2><div id="bots"></div><p>Ils changent de place à chaque donne ; la marque suit le bot, pas la chaise.</p></div></div></section>
-<div id="banc" hidden>
-<div class="commandes"><button id="b-lancer" class="fort">Lancer 100 parties</button><button id="b-pause" class="vide" disabled>Pause</button>
+<div id="banc" data-volet="tables" hidden>
+<div class="volets" role="group" aria-label="Partie de la page"><button data-volet="partie" aria-pressed="false">Partie</button><button data-volet="tables" aria-pressed="true">Tables</button><button data-volet="rang" aria-pressed="false">Classement</button></div>
+<div class="commandes" data-dans="tables"><button id="b-lancer" class="fort">Lancer 100 parties</button><button id="b-pause" class="vide" disabled>Pause</button>
 <label>À table <select id="b-repos"><option value="-1">4 bots sur 5, à tour de rôle</option></select></label>
 <label>Notre IA <select id="b-plis"><option value="0">joue d'instinct (rapide)</option><option value="9">réfléchit sur 9 plis</option><option value="12" selected>réfléchit sur 12 plis</option><option value="18">réfléchit toute la donne (lent)</option></select></label>
 <label>Table suivie <select id="b-rythme"><option value="0">à pleine vitesse</option><option value="1000" selected>un coup par seconde</option><option value="3000">un coup toutes les 3 s</option></select></label>
 <label><input type="checkbox" id="b-suite"> Enchaîner les séries</label><p id="b-etat" class="doux" role="status">Toujours quatre joueurs par table. Tu peux choisir les quatre bots qui jouent.</p></div>
-<div class="deux"><section><div class="titre"><h2>Classement</h2></div><table id="b-rang"></table><p style="margin-top:10px"><button id="b-zero" class="vide">Remettre à zéro</button></p></section>
-<section><div class="titre"><h2>Les 100 tables</h2><p class="doux">Par groupe de quatre : la même donne, les bots tournent d'une place. Clique sur une table pour la suivre.</p></div><div id="b-grille"></div><p class="doux" style="margin-top:8px">En cours : le numéro du pli, et la couleur du bot qui réfléchit. Finie : la couleur et le score du gagnant.</p></section></div>
-<section id="b-suivie"><div class="titre"><h2>La table suivie</h2><p id="b-ou" class="doux">Lance les parties pour voir une table, toutes mains ouvertes.</p></div>
-<div class="suivie"><div><div class="tapis"><div class="place" id="b2"></div><div class="place" id="b3"></div><div class="centre" id="b-centre"><p>Les bots ne voient que leur propre main. Toi, tu vois tout.</p></div><div class="place" id="b1"></div><div class="place" id="b0"></div></div>
-<div class="frise"><button id="b-pli-avant" class="vide" aria-label="Pli précédent">« Pli</button><button id="b-avant" class="vide" aria-label="Coup précédent">‹</button><input id="b-frise" type="range" min="0" max="0" value="0" aria-label="Coup affiché"><button id="b-apres" class="vide" aria-label="Coup suivant">›</button><button id="b-pli-apres" class="vide" aria-label="Pli suivant">Pli »</button></div>
-<p style="margin-top:8px"><button id="b-direct" class="fort" disabled>Revenir au direct</button></p></div>
-<div class="pense" id="b-pense"><h3>Ce que pense le bot</h3><p class="doux">Pour chaque coup : sa méthode, les cartes comparées et leurs notes.</p></div></div></section>
-<div class="deux"><section><div class="titre"><h2>Les plis de cette table</h2><p class="doux">Clique sur un pli pour y revenir.</p></div><div class="defile"><table class="plis" id="b-plis-joues"></table></div></section>
-<section><div class="titre"><h2>Points par donne au fil des parties</h2></div><div class="legende" id="b-legende"></div><div class="cadre"><svg id="b-courbe" role="img" aria-label="Moyenne des points par donne de chaque bot, au fil des parties finies. Les valeurs actuelles sont dans le classement."></svg><div id="b-bulle" hidden></div></div></section></div>
-<section id="b-ref" hidden></section>
-<section><div class="titre"><h2>Les cinq bots</h2></div><div class="fiches" id="b-fiches"></div></section>
+<div class="deux"><section data-dans="rang"><div class="titre"><h2>Classement</h2></div><table id="b-rang"></table><p style="margin-top:10px"><button id="b-zero" class="vide">Remettre à zéro</button></p></section>
+<section data-dans="tables"><div class="titre"><h2>Les 100 tables</h2><p class="doux">Par groupe de quatre : la même donne, les bots tournent d'une place. Choisis une table pour la suivre.</p></div><div id="b-grille"></div><p class="doux" style="margin-top:8px">En cours : le numéro du pli, et la couleur du bot qui réfléchit. Finie : la couleur et le score du gagnant.</p></section></div>
+<section id="b-suivie" data-dans="partie"><div class="titre"><h2>La table suivie</h2><p id="b-ou" class="doux">Lance les parties pour voir une table, toutes mains ouvertes.</p></div>
+<div class="suivie"><div class="jeu-ouvert"><div id="b-tel"></div><div class="tapis"><div class="place" id="b2"></div><div class="place" id="b3"></div><div class="centre" id="b-centre"><p>Les bots ne voient que leur propre main. Toi, tu vois tout.</p></div><div class="place" id="b1"></div><div class="place" id="b0"></div></div>
+<div class="frise"><button id="b-pli-avant" class="vide" aria-label="Pli précédent">« Pli</button><button id="b-avant" class="vide" aria-label="Coup précédent">‹</button><button id="b-lire" class="fort" aria-label="Lire la suite">▶</button><input id="b-frise" type="range" min="0" max="0" value="0" aria-label="Coup affiché"><button id="b-apres" class="vide" aria-label="Coup suivant">›</button><button id="b-pli-apres" class="vide" aria-label="Pli suivant">Pli »</button><button id="b-direct" class="vide" disabled>Direct</button></div></div>
+<div class="pense" id="b-pense"><h3>Ce que pense le bot</h3><p class="doux">Pour chaque coup : sa méthode, les cartes comparées et leurs notes.</p></div></div><div id="b-restes"></div></section>
+<div class="deux"><section data-dans="partie"><div class="titre"><h2>Les plis de cette table</h2><p class="doux">Choisis un pli pour y revenir.</p></div><div class="defile"><table class="plis" id="b-plis-joues"></table></div></section>
+<section data-dans="rang"><div class="titre"><h2>Points par donne au fil des parties</h2></div><div class="legende" id="b-legende"></div><div class="cadre"><svg id="b-courbe" role="img" aria-label="Moyenne des points par donne de chaque bot, au fil des parties finies. Les valeurs actuelles sont dans le classement."></svg><div id="b-bulle" hidden></div></div></section></div>
+<section id="b-ref" data-dans="rang" hidden></section>
+<section data-dans="rang"><div class="titre"><h2>Les cinq bots</h2></div><div class="fiches" id="b-fiches"></div></section>
 </div>
 <script src="poids.js"></script>
 <script>{
@@ -111,7 +111,7 @@ const dessin=(c,k='',t='div',x='')=>{const d=carte(c);return`<${t} class="carte 
 const moteur=()=>{let e;const lire=r=>{r=BigInt.asUintN(64,r);const p=Number(r>>32n),n=Number(r&0xffffffffn);return JSON.parse(new TextDecoder().decode(new Uint8Array(e.memory.buffer,p,n)))};
  const oct=b=>typeof b==='string'?Uint8Array.from(atob(b),c=>c.charCodeAt(0)):b;
  return{async init(w,...r){e=(await WebAssembly.instantiate(oct(w),{})).instance.exports;r.forEach((x,k)=>{if(!x)return;const o=oct(x),p=e.reserver(o.length);new Uint8Array(e.memory.buffer).set(o,p);e.charger(p,o.length,k)})},
-  reglerEleve:n=>e.regler_eleve(n),bancDonner:(k,h,b,d)=>lire(e.banc_donner(k,h,b,d)),bancJouer:(k,b,p,m)=>lire(e.banc_jouer(k,b,p,m)),
+  reglerEleve:n=>e.regler_eleve(n),bancDonner:(k,h,b,d)=>lire(e.banc_donner(k,h,b,d)),bancJouer:(k,b,p,m)=>lire(e.banc_jouer(k,b,p,m)),bancAgir:(k,a)=>e.banc_agir(k,a),bancCopier:(a,b)=>e.banc_copier(a,b),
   nouvelle:(h,b,d)=>e.nouvelle(h,b,d),agir:a=>e.agir(a),etat:()=>lire(e.etat()),avis:(l,n,m,r,p,s)=>lire(e.avis(l,n,m,r,p,s)),bot:(q,m)=>e.bot(q,m)}};
 let W_;
 self.TAROT={carte,nomAct,ordre:c=>ordre(c),moteur,octets:b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0))};

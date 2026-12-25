@@ -13,7 +13,7 @@ const court=c=>{const d=carte(c);return`<span${d.k==='r'?' class="rouge"':''}>${
 const puce=b=>`<i class="puce" style="--c:var(--c${b})"></i>`;
 
 // Fait avancer une liste de tables, une décision à la fois. Tourne dans chaque travailleur.
-const tourneur=(M,poster)=>{let file=[],suivie=-1,rythme=0,pause=false,tour=0,alterne=false,arme=false,R={};
+const tourneur=(M,poster)=>{let file=[],suivie=-1,rythme=0,pause=false,tour=0,alterne=false,arme=false,R={};const ESSAI=100;
  const canal=new MessageChannel(),armer=()=>{if(!arme&&!pause&&file.length){arme=true;canal.port2.postMessage(0)}};
  canal.port1.onmessage=()=>{arme=false;if(pause||!file.length)return;
   const s=file.find(x=>x.t===suivie),libre=x=>x!==s||performance.now()>=(s.pret||0);let x=null;alterne=!alterne;
@@ -23,9 +23,12 @@ const tourneur=(M,poster)=>{let file=[],suivie=-1,rythme=0,pause=false,tour=0,al
   if(x===s)x.pret=performance.now()+rythme*(e.par==='seul'||e.f===1?.35:1);
   if(e.phase===4)file=file.filter(y=>y!==x);poster({v:R.v,t:x.t,e});armer()};
  return{lancer(l,r){R=r;file=l;tour=0;for(const x of l)poster({v:r.v,t:x.t,mains:M.bancDonner(x.t,x.h,x.b,x.donneur)});armer()},
-  pauser(p){pause=p;armer()},suivre(t,r){suivie=t;rythme=r;const s=file.find(x=>x.t===t);if(s)s.pret=0;armer()}}};
+  pauser(p){pause=p;armer()},suivre(t,r){suivie=t;rythme=r;const s=file.find(x=>x.t===t);if(s)s.pret=0;armer()},
+  // Ce que d'autres bots auraient joué à la place de celui-ci, dans la même position.
+  demander(q){M.bancDonner(ESSAI,q.h,q.b,q.donneur);for(const a of q.actes)M.bancAgir(ESSAI,a);for(const b of q.bots){M.bancCopier(ESSAI,ESSAI+1);poster({v:q.v,t:q.t,n:q.n,b,autre:M.bancJouer(ESSAI+1,b,q.plis,q.mondes)})}}}};
 
-let repos=-1,ouvriers=null,tables=[],vague=0,enCours=false,pause=false,suivie=0,vueE=-1,direct=true,aRendre=true,coups=[],stats,courbe,groupes;
+const TEL=matchMedia('(max-width:700px)');
+let lecture=0,repos=-1,ouvriers=null,tables=[],vague=0,enCours=false,pause=false,suivie=0,vueE=-1,direct=true,aRendre=true,coups=[],stats,courbe,groupes;
 const zero=()=>{stats=BOTS.map(()=>({total:0,parties:0,prises:0,faites:0,ms:0,coups:0}));courbe=[];groupes=[]};zero();
 
 async function embaucher(){const poids=[P.moteur,P.acteur,null,P.eleve,P.devin,P.v4,P.fr2,P.annonces].map(x=>x&&octets(x)),init=M=>M.init(poids[0],...poids.slice(1)).then(()=>M.reglerEleve(P.plis_eleve));
@@ -43,13 +46,14 @@ async function lancer(){$('b-lancer').disabled=true;if(!ouvriers){etat('Installa
  const r0=+$('b-repos').value;if(r0!==repos){repos=r0;zero();survol=-1;legende()}
  const h=crypto.getRandomValues(new Uint32Array(N/2)),l=[];vague++;tables=[];
  for(let t=0;t<N;t++){const d=t>>2,presents=[0,1,2,3,4].filter(b=>b!==(repos<0?(d+vague)%5:repos)),o=TOURS[((repos<0?Math.floor(d/5):d)+vague)%6].map(i=>presents[i]),bots=[0,1,2,3].map(s=>o[(s+t)%4]),donneur=d%4;
-  tables.push({t,bots,donneur,ev:[],fin:null,mains:null});l.push({t,h:h[2*d],b:h[2*d+1],donneur,bots,tour:(donneur+1)%4})}
- pause=false;enCours=true;direct=true;vueE=-1;const r={v:vague,plis:+$('b-plis').value,mondes:MONDES};
+  tables.push({t,bots,donneur,h:h[2*d],b:h[2*d+1],ev:[],fin:null,mains:null,autres:{}});l.push({t,h:h[2*d],b:h[2*d+1],donneur,bots,tour:(donneur+1)%4})}
+ pause=false;enCours=true;direct=true;lire(false);vueE=-1;const r={v:vague,plis:+$('b-plis').value,mondes:MONDES};
  // Les quatre places d'une même donne vont à des travailleurs différents : tout avance de front.
  ouvriers.forEach((w,i)=>{w.faire('pauser',false);w.faire('suivre',suivie,+$('b-rythme').value);w.faire('lancer',l.filter(x=>x.t%ouvriers.length===i),r)});
- boutons();grille();aRendre=true}
+ boutons();grille();if(TEL.matches)volet('partie');aRendre=true}
 
 function recevoir(m){if(m.v!==vague)return;const T=tables[m.t];if(m.mains){Object.assign(T,m.mains);return}
+ if(m.autre){(T.autres[m.n]=T.autres[m.n]||{})[m.b]=m.autre;aRendre=true;return}
  const e=m.e,b=T.bots[e.s];T.ev.push(e);coups.push(performance.now());if(e.par!=='seul'){stats[b].ms+=e.ms;stats[b].coups++}
  if(e.fin){T.fin=e.fin;T.preneur=e.preneur;T.bots.forEach((b,s)=>{const x=stats[b];x.total+=e.fin.scores[s];x.parties++;if(s===e.preneur){x.prises++;if(e.fin.scores[s]>0)x.faites++}});
   const g=tables.slice(T.t&~3,(T.t&~3)+4);if(g.every(x=>x.fin)){const l=BOTS.map(()=>null);for(const x of g)x.bots.forEach((b,s)=>l[b]=(l[b]||0)+x.fin.scores[s]/4);groupes.push(l)}
@@ -79,16 +83,33 @@ function position(T,n){const m=T.mains.map(x=>new Set(x)),z={mains:m,encheres:[n
   if(!pris&&e.phase>0&&e.phase<4&&e.preneur>=0){pris=true;if(e.contrat<3){z.vu=true;T.chien.forEach(c=>m[e.preneur].add(c))}}}
  return z}
 
+const roles=(T,z,s)=>{const e=z.e,l=[];if(z.preneur===s&&e.phase>0)l.push('preneur, '+CONTRATS[z.contrat].toLowerCase());else if(e.phase===0||z.preneur<0)l.push(z.encheres[s]==null?(T.donneur===s?'donneur':''):CONTRATS[z.encheres[s]]);else l.push('défense');if(z.montre[s])l.push('poignée');if(e.fin)l.push(`<b>${f0(e.fin.scores[s])}</b>`);return l.filter(Boolean).join(' · ')};
+const rangee=m=>[...m].sort((x,y)=>ordre(x)-ordre(y));
+function verdict(T,z){const e=z.e,fini=e.fin;if(fini)return z.preneur<0?'Tout le monde passe':`${BOTS[T.bots[z.preneur]].nom} ${fini.points>=CIBLE[fini.bouts]?'réussit':'chute'} : ${fini.points} points pour ${CIBLE[fini.bouts]}`;
+ if(e.f<3||e.phase<3)return e.phase===0?'Enchères':e.phase===1?'Écart':'Le jeu commence';
+ return`Pli ${Math.max(1,z.plis.length+(z.pli.length<4?1:0))} · attaque ${(e.demi/2).toLocaleString('fr-FR')} points sur ${CIBLE[e.bouts]}`}
+
+// Sur téléphone : une ligne par joueur, sa carte posée à gauche, sa main serrée à droite.
+function tableTel(T,z){const e=z.e;$('b-tel').innerHTML=`<div class="t-tete"><button class="vide" data-saut="-1" aria-label="Table précédente">‹</button><p><b>Table ${suivie+1}</b><span>${verdict(T,z)}</span></p><button class="vide" data-saut="1" aria-label="Table suivante">›</button></div>`+
+ [0,1,2,3].map(s=>{const b=T.bots[s],x=z.pli.find(p=>p.s===s),m=rangee(z.mains[s]);return`<div class="t-rang${e.s===s?' trait':''}" style="--c:var(--c${b})"><div class="t-pose">${x?mini(x.c,z.gagnant===s?'prend':''):'<span class="vide"></span>'}</div><div><header><b>${BOTS[b].nom}</b><span>${roles(T,z,s)}${x&&x===z.pli[0]?' · entame':''}</span></header><div class="t-main${m.length>18?' large':''}">${m.map(c=>`<span>${mini(c)}</span>`).join('')}</div></div></div>`}).join('')}
+
 function table(){const T=tables[suivie];if(!T||!T.mains||!T.ev.length)return;const n=Math.max(0,Math.min(vueE,T.ev.length-1)),z=position(T,n),e=z.e;
- for(let s=0;s<4;s++){const b=T.bots[s],l=[];if(z.preneur===s&&e.phase>0)l.push('preneur, '+CONTRATS[z.contrat].toLowerCase());else if(e.phase===0||z.preneur<0)l.push(z.encheres[s]==null?(T.donneur===s?'donneur':''):CONTRATS[z.encheres[s]]);else l.push('défense');if(z.montre[s])l.push('poignée');if(e.fin)l.push(`<b>${f0(e.fin.scores[s])}</b>`);
-  $('b'+s).className='place'+(e.s===s?' trait':'');$('b'+s).innerHTML=`<header><b>${puce(b)}${BOTS[b].nom}</b><span>${l.filter(Boolean).join(' · ')}</span></header><div class="minis">${[...z.mains[s]].sort((x,y)=>ordre(x)-ordre(y)).map(c=>mini(c)).join('')}</div>`}
+ if(TEL.matches)tableTel(T,z);else tapis(T,z);
+ const R=$('b-frise');R.max=T.ev.length-1;R.value=n;$('b-ou').textContent=`Table ${suivie+1}, coup ${n+1} sur ${T.ev.length}${T.fin?', partie finie':''}. ${direct&&!T.fin?'Tu regardes en direct.':direct?'':'Tu revois la partie.'}`;$('b-direct').disabled=direct||!!T.fin;
+ const va=lecture||direct&&!T.fin;$('b-lire').textContent=va?'❚❚':'▶';$('b-lire').setAttribute('aria-label',va?'Arrêter ici':'Lire la suite');
+ pensees(T,e,n);plis(T,z);restes(T,z)}
+
+function tapis(T,z){const e=z.e;
+ for(let s=0;s<4;s++){const b=T.bots[s];
+  $('b'+s).className='place'+(e.s===s?' trait':'');$('b'+s).innerHTML=`<header><b>${puce(b)}${BOTS[b].nom}</b><span>${roles(T,z,s)}</span></header><div class="minis">${rangee(z.mains[s]).map(c=>mini(c)).join('')}</div>`}
  const fini=e.fin,but=CIBLE[e.bouts];let c=`<div class="croix">${[0,1,2,3].map(s=>{const x=z.pli.find(p=>p.s===s);return x?mini(x.c,`s${s}${z.gagnant===s?' prend':''}`):`<span class="vide s${s}"></span>`}).join('')}</div>`;
  if(fini)c+=z.preneur<0?'<p>Tout le monde passe.</p>':`<p><b>${BOTS[T.bots[z.preneur]].nom} ${fini.points>=CIBLE[fini.bouts]?'réussit':'chute'}</b><br>${fini.points} points pour ${CIBLE[fini.bouts]}${fini.petit?', Petit au bout':''}</p>`;
  else if(e.f===3)c+=`<p>Pli ${Math.max(1,z.plis.length+(z.pli.length<4?1:0))} · attaque ${e.plis[1]}, défense ${e.plis[0]}<br>Attaque : ${(e.demi/2).toLocaleString('fr-FR')} points sur ${but}</p>`;
  if(e.phase>0&&z.preneur>=0)c+=`<div><span class="doux">${z.vu?'Chien':'Chien, jamais montré'}</span><div class="minis">${T.chien.map(x=>mini(x)).join('')}</div></div>`+(z.ecart.length?`<div><span class="doux">Écart</span><div class="minis">${z.ecart.map(x=>mini(x)).join('')}</div></div>`:'');
- $('b-centre').innerHTML=c;
- const R=$('b-frise');R.max=T.ev.length-1;R.value=n;$('b-ou').textContent=`Table ${suivie+1}, coup ${n+1} sur ${T.ev.length}${T.fin?', partie finie':''}. ${direct&&!T.fin?'Tu regardes en direct.':direct?'':'Tu revois la partie.'}`;$('b-direct').disabled=direct;
- pensees(T,e);plis(T,z)}
+ $('b-centre').innerHTML=c}
+
+// Chien et écart, sous la réflexion sur téléphone (au centre du tapis sinon).
+function restes(T,z){$('b-restes').innerHTML=TEL.matches&&z.preneur>=0&&z.e.phase>0?`<div><b>${z.vu?'Chien':'Chien, jamais montré'}</b><div class="minis">${T.chien.map(x=>mini(x)).join('')}</div></div>`+(z.ecart.length?`<div><b>Écart</b><div class="minis">${z.ecart.map(x=>mini(x)).join('')}</div></div>`:''):''}
 
 const DIT={seul:()=>'Un seul coup possible : rien à décider.',
  instinct:(e,b)=>e.f===3?`Joue d'instinct : son réseau donne une probabilité à chaque carte.${b===3?' Son alpha-bêta ne démarre qu\'aux 6 derniers plis.':''}`:"Décide d'instinct : son réseau donne une probabilité à chaque choix.",
@@ -100,9 +121,18 @@ const DIT={seul:()=>'Un seul coup possible : rien à décider.',
  ecart:()=>'Compare jusqu\'à 31 écarts et garde ces six cartes.',
  regles:e=>e.f===2?'Annonce toujours sa poignée.':'Additionne les points de chaque principe et joue le plus haut total.',
  force:e=>`Compte la force de sa main. Il faut atteindre le seuil d'un contrat pour le demander.`};
-function pensees(T,e){const b=T.bots[e.s],nom=BOTS[b].nom,verbe=e.f===0?(e.a===78?'passe':'annonce'):e.f===1?'écarte':e.f===2?(e.a===84?'montre sa poignée':'tait sa poignée'):'joue';
+// En une ligne, ce qui a fait choisir un bot.
+const raison=e=>{const x=e.avis.find(x=>x[0]===e.a);if(!x)return'';if(e.par==='simulation'||e.par==='alphabeta')return f1(x[1])+' pts attendus';if(e.par==='annonce')return x[0]===78?'mieux que prendre':f1(x[1])+' pts de mieux que passer';
+ if(e.par==='instinct')return pc(x[2])+' d\'instinct';if(e.par==='fr2')return x[3]>1e5?'imposée':'note '+f1(x[1]);if(e.par==='prevision')return pc(x[2])+' de réussite';if(e.par==='regles')return x[2].filter(r=>r[1]).sort((p,q)=>Math.abs(q[1])-Math.abs(p[1])).slice(0,1).map(r=>r[0]).join('');return''};
+const choisie=a=>a<78?mini(a)+`<span>${nomAct(a)}</span>`:`<span>${nomAct(a)}</span>`;
+function autresAvis(T,e,n){if(e.par==='seul'||e.f===1)return'';const A=T.autres[n],l=BOTS.map((_,b)=>b).filter(b=>b!==T.bots[e.s]);
+ if(!A)return`<button class="vide" id="b-autres">Et les autres, ils joueraient quoi ?</button>`;
+ return`<div class="autres"><p><b>Les autres, avec cette même main</b></p>${l.map(b=>{const x=A[b];return`<div><span>${puce(b)}${BOTS[b].nom}</span>${x?`<span class="coup">${choisie(x.a)}</span><small>${x.a===e.a?'même choix':'autre choix'}${raison(x)?', '+raison(x):''}</small>`:'<span class="doux">réfléchit…</span>'}</div>`}).join('')}</div>`}
+function demander(){const T=tables[suivie];if(!T||!ouvriers)return;const n=Math.max(0,Math.min(vueE,T.ev.length-1)),e=T.ev[n];lire(false);if(direct){vueE=n;direct=false;suivre()}T.autres[n]={};
+ ouvriers[suivie%ouvriers.length].faire('demander',{v:vague,t:T.t,n,h:T.h,b:T.b,donneur:T.donneur,actes:T.ev.slice(0,n).map(x=>x.a),bots:BOTS.map((_,b)=>b).filter(b=>b!==T.bots[e.s]),plis:+$('b-plis').value,mondes:MONDES});table()}
+function pensees(T,e,n){const b=T.bots[e.s],nom=BOTS[b].nom,verbe=e.f===0?(e.a===78?'passe':'annonce'):e.f===1?'écarte':e.f===2?(e.a===84?'montre sa poignée':'tait sa poignée'):'joue';
  let h=`<h3>${puce(b)}${nom} ${verbe}${e.f===2||e.a===78?'':' : '+nomAct(e.a)}</h3><p class="doux">${DIT[e.par](e,b)}</p>`;const l=e.avis,L=l.slice(0,7);
- const rang=(a,v,part,d)=>`<div class="${a===e.a?'pris':''}" style="--c:var(--c${b})"><span>${nomAct(a)}</span><span>${v}</span><div class="rail"><i style="width:${Math.max(0,Math.min(1,part))*100}%"></i></div>${d?`<small>${d}</small>`:''}</div>`;
+ const rang=(a,v,part,d)=>`<div class="${a===e.a?'pris':''}" style="--c:var(--c${b})"><span class="coup">${choisie(a)}</span><span>${v}</span><div class="rail"><i style="width:${Math.max(0,Math.min(1,part))*100}%"></i></div>${d?`<small>${d}</small>`:''}</div>`;
  const v=l.map(x=>x[1]).filter(x=>x!=null&&Math.abs(x)<1e5),bas=Math.min(...v),haut=Math.max(...v),part=x=>haut>bas?.06+.94*(x-bas)/(haut-bas):1;
  if(e.par==='simulation'||e.par==='alphabeta'){const i=l.reduce((a,x)=>x[2]>a[2]?x:a,l[0]);if(i[0]!==e.a)h+=`<p>Le calcul a contredit son instinct, qui préférait : ${nomAct(i[0])}.</p>`;
   const m=l.reduce((a,x)=>x[1]>a[1]?x:a,l[0]);if(e.par==='simulation'&&m[0]!==e.a)h+=`<p>${nomAct(m[0])} a une meilleure moyenne, mais l'écart est trop petit face à l'incertitude : elle reste sur le choix le plus sûr.</p>`;
@@ -116,7 +146,7 @@ function pensees(T,e){const b=T.bots[e.s],nom=BOTS[b].nom,verbe=e.f===0?(e.a===7
  else if(e.par==='regles')h+=`<div class="choix">${L.map(x=>rang(x[0],f0(x[1]),x[1]>1e4?1:part(x[1]),x[2].filter(r=>r[1]).sort((p,q)=>Math.abs(q[1])-Math.abs(p[1])).slice(0,3).map(r=>`${r[0]} ${f0(r[1])}`).join(', '))).join('')}</div>`;
  if(l.length>L.length&&!['prevision','force','ecart'].includes(e.par))h+=`<p class="doux">Et ${l.length-L.length} autre${l.length-L.length>1?'s':''} carte${l.length-L.length>1?'s':''} moins bien notée${l.length-L.length>1?'s':''}.</p>`;
  if(e.croit&&e.croit.length){const S=[1,2,3].map(k=>(e.s+k)%4);h+=`<div><p><b>Où elle croit que sont les grosses cartes</b></p><p class="doux">Le cadre doré montre la vérité, qu'elle ne connaît pas.</p><div class="defile"><table class="croit"><thead><tr><th></th>${S.map(s=>`<th>${BOTS[T.bots[s]].nom}</th>`).join('')}<th>${e.contrat<3?'Écart':'Chien'}</th></tr></thead><tbody>${e.croit.map(x=>`<tr><th>${court(x[0])}</th>${[...S,4].map(s=>`<td class="${x[1]===s?'vrai':''}" style="--p:${x[2+s]}">${pc(x[2+s])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`}
- $('b-pense').innerHTML=h}
+ $('b-pense').innerHTML=h+autresAvis(T,e,n);const q=$('b-autres');if(q)q.onclick=demander}
 
 function plis(T,z){$('b-plis-joues').innerHTML=z.plis.length?`<thead><tr><th>Pli</th>${T.bots.map(b=>`<th>${BOTS[b].nom}</th>`).join('')}</tr></thead><tbody>${z.plis.map((p,i)=>`<tr data-e="${p.c[3].i}"><th>${i+1}</th>${[0,1,2,3].map(s=>{const x=p.c.findIndex(q=>q.s===s);return`<td class="${p.g===s?'prend ':''}${x===0?'entame':''}">${court(p.c[x].c)}</td>`}).join('')}</tr>`).join('')}</tbody>`:'<tbody><tr><td>Aucun pli joué pour le moment.</td></tr></tbody>'}
 
@@ -132,18 +162,26 @@ function tracer(i=-1){const s=$('b-courbe'),W=s.clientWidth,H=270,g=44,d=12,h=10
 
 let dernier=0,survol=-1;function boucler(t){requestAnimationFrame(boucler);if($('banc').hidden)return;
  if(enCours&&!pause&&t-dernier>400){const l=performance.now()-3000;coups=coups.filter(x=>x>l);const n=tables.filter(x=>x.fin).length;etat(`${n} partie${n>1?'s':''} finie${n>1?'s':''} sur ${N}, ${Math.round(coups.length/3)} coup${coups.length>=4.5?'s':''} par seconde${ouvriers[0].seul?'. Ton lecteur interdit le calcul en arrière-plan : la page peut saccader':` sur ${ouvriers.length} cœur${ouvriers.length>1?'s':''}`}`)}
- if(aRendre&&t-dernier>120){dernier=t;aRendre=false;classement();cases();table();tracer(survol);if(!enCours&&vague)etat(`Les 100 parties sont finies. Clique sur une table pour la revoir coup par coup.`)}}
+ if(aRendre&&t-dernier>120){dernier=t;aRendre=false;classement();cases();table();tracer(survol);if(!enCours&&vague)etat(`Les 100 parties sont finies. Choisis une table pour la revoir coup par coup.`)}}
 
 const suivre=()=>ouvriers&&ouvriers.forEach(w=>w.faire('suivre',direct?suivie:-1,+$('b-rythme').value));
-function aller(n){const T=tables[suivie];if(!T||!T.ev.length)return;vueE=Math.max(0,Math.min(n,T.ev.length-1));direct=false;suivre();table()}
+function aller(n){const T=tables[suivie];if(!T||!T.ev.length)return;lire(false);vueE=Math.max(0,Math.min(n,T.ev.length-1));direct=false;suivre();table()}
+// Lecture automatique d'une partie déjà jouée, au rythme choisi ; rejoint le direct si elle n'est pas finie.
+function lire(oui){clearInterval(lecture);lecture=0;if(!oui)return;lecture=setInterval(()=>{const T=tables[suivie];if(!T||$('banc').hidden)return;if(vueE<T.ev.length-1){vueE++;table()}else{lire(false);if(!T.fin){direct=true;suivre()}table()}},Math.max(450,+$('b-rythme').value))}
+function choisir(t){suivie=(t+N)%N;const T=tables[suivie];lire(false);direct=!T.fin;vueE=T.fin?0:T.ev.length-1;suivre();aRendre=true;cases();table()}
+function volet(v){$('banc').dataset.volet=v;for(const b of document.querySelectorAll('.volets button'))b.setAttribute('aria-pressed',b.dataset.volet===v);aRendre=true;scrollTo(0,0)}
 // Début du pli (ou de l'étape) précédent ou suivant.
 function sauter(d){const T=tables[suivie];if(!T)return;let i=vueE+d;const debut=k=>k<=0||k>=T.ev.length-1||T.ev[k-1].g>=0||T.ev[k].f!==T.ev[k-1].f;while(!debut(i))i+=d;aller(i)}
 $('b-lancer').onclick=lancer;
 $('b-pause').onclick=()=>{pause=!pause;ouvriers.forEach(w=>w.faire('pauser',pause));boutons();if(pause)etat('En pause. Tu peux revoir les coups déjà joués.')};
-$('b-rythme').onchange=suivre;$('b-zero').onclick=()=>{zero();aRendre=true};
-$('b-grille').onclick=e=>{const c=e.target.closest('button');if(!c||!tables.length)return;suivie=+c.dataset.t;direct=true;vueE=tables[suivie].ev.length-1;if(tables[suivie].fin){direct=false;vueE=0}suivre();aRendre=true;$('b-suivie').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
+$('b-rythme').onchange=()=>{suivre();if(lecture)lire(true)};$('b-zero').onclick=()=>{zero();aRendre=true};
+$('b-grille').onclick=e=>{const c=e.target.closest('button');if(!c||!tables.length)return;choisir(+c.dataset.t);if(TEL.matches)volet('partie');else $('b-suivie').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
 $('b-frise').oninput=e=>aller(+e.target.value);$('b-avant').onclick=()=>aller(vueE-1);$('b-apres').onclick=()=>aller(vueE+1);$('b-pli-avant').onclick=()=>sauter(-1);$('b-pli-apres').onclick=()=>sauter(1);
-$('b-direct').onclick=()=>{direct=true;vueE=tables[suivie]?tables[suivie].ev.length-1:-1;suivre();aRendre=true};
+$('b-lire').onclick=()=>{const T=tables[suivie];if(!T||!T.ev.length)return;if(lecture)lire(false);else if(direct&&!T.fin){direct=false;suivre()}else{direct=false;if(vueE>=T.ev.length-1)vueE=T.fin?0:vueE;suivre();lire(true)}table()};
+$('b-tel').onclick=e=>{const b=e.target.closest('[data-saut]');if(b)choisir(suivie+ +b.dataset.saut)};
+for(const b of document.querySelectorAll('.volets button'))b.onclick=()=>volet(b.dataset.volet);
+TEL.addEventListener('change',()=>{aRendre=true});
+$('b-direct').onclick=()=>{lire(false);direct=true;vueE=tables[suivie]?tables[suivie].ev.length-1:-1;suivre();aRendre=true};
 $('b-plis-joues').onclick=e=>{const r=e.target.closest('tr[data-e]');if(r)aller(+r.dataset.e)};
 $('b-courbe').onpointermove=e=>{const s=$('b-courbe');if(s.viser){survol=s.viser(e.clientX-s.getBoundingClientRect().left);tracer(survol)}};$('b-courbe').onpointerleave=()=>{survol=-1;tracer()};
 function legende(){$('b-legende').innerHTML=BOTS.map((b,k)=>k===repos?'':`<span style="--c:var(--c${k})"><i></i>${b.nom}</span>`).join('')}legende();
@@ -153,7 +191,7 @@ function reference(){const R=P.reference,q=+$('b-repos').value;if(!R)return;cons
 const sans=k=>k?`sans ${k===3?'le Prof':k===4?'le bot à règles':BOTS[k].nom}`:'sans notre IA';
 $('b-repos').insertAdjacentHTML('beforeend',[4,2,1,3,0].map(k=>`<option value="${k}">4 bots, ${sans(k)}</option>`).join(''));$('b-repos').onchange=reference;reference();
 addEventListener('resize',()=>{aRendre=true});
-for(const b of document.querySelectorAll('nav button'))b.onclick=()=>{const v=b.dataset.vue==='banc';$('banc').hidden=!v;for(const e of document.querySelectorAll('.jeu-seul'))e.hidden=v;for(const x of document.querySelectorAll('nav button'))x.setAttribute('aria-pressed',x===b);aRendre=true;scrollTo(0,0)};
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>{const v=b.dataset.vue==='banc';$('banc').hidden=!v;document.body.classList.toggle('au-banc',v);for(const e of document.querySelectorAll('.jeu-seul'))e.hidden=v;for(const x of document.querySelectorAll('nav button'))x.setAttribute('aria-pressed',x===b);aRendre=true;scrollTo(0,0)};
 grille();classement();cases();tracer();boutons();requestAnimationFrame(boucler);
 self.BANC={get tables(){return tables},get stats(){return stats},get enCours(){return enCours}};
 }

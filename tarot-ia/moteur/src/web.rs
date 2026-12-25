@@ -229,6 +229,32 @@ pub extern "C" fn banc_donner(k: usize, graine_h: u32, graine_b: u32, donneur: u
     })
 }
 
+/// Joue `action` dans la partie `k` sans rien calculer, pour revenir à une position connue.
+/// 1 si elle est légale, 0 sinon.
+#[no_mangle]
+pub extern "C" fn banc_agir(k: usize, action: u32) -> u32 {
+    E.with_borrow_mut(|e| {
+        let g = &mut e.banc[k].0;
+        if action >= N_ACTIONS as u32 || !a(g.legales(), action as u8) {
+            return 0;
+        }
+        g.agir(action as u8);
+        1
+    })
+}
+
+/// Recopie la partie `de` dans `vers` : chaque bot peut alors donner son avis sur la même position.
+#[no_mangle]
+pub extern "C" fn banc_copier(de: usize, vers: usize) {
+    E.with_borrow_mut(|e| {
+        let x = e.banc[de].clone();
+        while e.banc.len() <= vers {
+            e.banc.push(x.clone());
+        }
+        e.banc[vers] = x;
+    });
+}
+
 /// La partie `k` du banc, pour le banc natif (`bin/banc.rs`), qui joue avec ce même code.
 pub fn banc_partie(k: usize) -> Jeu {
     E.with_borrow(|e| e.banc[k].0.clone())
