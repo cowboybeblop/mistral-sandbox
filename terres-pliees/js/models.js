@@ -7,8 +7,11 @@ export class Models {
   constructor(engine) { this.e = engine; this.m = new Map(); this.items = new Map(); this.icons = new Map(); }
   async load(onStep) {
     const names = [...Object.keys(TP.mobs), 'giant_crane', 'items'], L = new GLTFLoader(); let n = 0;
+    // paquet unique quand il existe (page publiée), sinon un fichier par modèle
+    let pack = null; try { const r = await fetch(new URL('../models/pack.json', import.meta.url)); if (r.ok) pack = await r.json(); } catch (e) { /* pas de paquet */ }
+    const bytes = async (k) => { if (pack && pack[k]) { const s = atob(pack[k]), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; } return (await fetch(new URL('../models/' + k + '.glb', import.meta.url))).arrayBuffer(); };
     await Promise.all(names.map(async (k) => {
-      try { const buf = await (await fetch(new URL('../models/' + k + '.glb', import.meta.url))).arrayBuffer(); const g = await L.parseAsync(buf, ''); g.scene.traverse(o => { if (o.isMesh) { o.material = this.e.mEnt; o.frustumCulled = false; } }); if (k === 'items') { for (const o of [...g.scene.children]) { o.position.set(0, 0, 0); this.items.set(o.name, o); } } else this.m.set(k, { scene: g.scene, clips: g.animations }); } catch (err) { console.warn('modèle absent', k, err.message); }
+      try { const buf = await bytes(k); const g = await L.parseAsync(buf, ''); g.scene.traverse(o => { if (o.isMesh) { o.material = this.e.mEnt; o.frustumCulled = false; } }); if (k === 'items') { for (const o of [...g.scene.children]) { o.position.set(0, 0, 0); this.items.set(o.name, o); } } else this.m.set(k, { scene: g.scene, clips: g.animations }); } catch (err) { console.warn('modèle absent', k, err.message); }
       onStep(++n / names.length);
     }));
   }
