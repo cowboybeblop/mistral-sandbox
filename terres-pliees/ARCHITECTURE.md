@@ -1,0 +1,60 @@
+# Terres Pliées — fiche technique commune
+
+Jeu de survie et de construction en voxels, à la première personne, PC et mobile, dans le navigateur (WebGL2, Three.js vendu dans `lib/`).
+
+## Univers
+Le monde est une immense **feuille de papier**. Tout y est plié, découpé, encré. Depuis le **Grand Froissement**, la nuit fait surgir les **Froissés** (créatures de papier chiffonné).
+La mécanique centrale est **le Pli** : avec une *Aiguille de pli* et une *paire de piquets*, le joueur choisit une ligne de pliure (le monde est quadrillé de plis tous les 16 blocs) et une largeur ; toute la bande de terrain située entre les deux lignes se replie et disparaît, les deux bords se touchent. On peut déplier à tout moment. Usages : franchir une mer ou un ravin, rapprocher deux lieux, bâtir à cheval sur deux terres, engloutir des ennemis ou un nid, révéler ce qui dort dans un pli ancien.
+
+Identité : papier washi, origami à facettes, encre, cartonnage, sceaux vermillon, or. Jamais de musique comme thème. Aucun nom, visuel ou texte repris d'un jeu existant.
+
+## Fichiers
+- `js/data.js` : tables (blocs, objets, recettes, créatures, biomes), script classique -> `TP` global. **Référence des identifiants.**
+- `js/core.js`, `js/worker.js` : génération, lumière, maillage (worker).
+- `js/story.js` : histoire, PNJ, quêtes (module ES).
+- `js/audio.js` : sons synthétisés (module ES).
+- `models/*.glb` : modèles faits dans Blender (`outils/blender/*.py`).
+- reste de `js/` : moteur, joueur, entités, interface.
+
+## Lieux (clé -> nom)
+Monde principal `over` :
+`start_shrine` Sanctuaire du Premier Pli (à ~50 m du départ, coffre avec l'Aiguille de pli et des piquets, au bord d'une entaille) · `origa` Origa, ville-village fortifiée des plaines (à ~200 m) · `watch_tower` Tour du Guetteur · `velin` Port-Vélin, ville portuaire sur pilotis avec phare · `drowned` Temple englouti (sous la mer, près de Port-Vélin) · `kirigami` Kirigami, grande cité d'or cachée dans un **pli ancien** (invisible tant que ce pli n'est pas ouvert avec l'Aiguille royale) · `arch_draft` Arche du Brouillon (dans Kirigami) · `arch_reverse` Arche de l'Envers (au sommet d'une montagne) · `midnight_grove` Clairière de Minuit · `giant_mine` Mine du Géant · `koi_pond` Étang de la Carpe dorée · 10 `crane_0`…`crane_9` grues cachées.
+Monde `draft` (le Brouillon : page blanche esquissée au crayon, gravité faible, failles gommées) : `draft_landing`, `draft_workshop` L'Atelier.
+Monde `reverse` (l'Envers : dos de la Feuille, îles flottantes, encre lumineuse) : `rev_landing`, `rev_camp` Camp des Oubliés, `rev_heart` le Cœur froissé (arène finale).
+
+## Contrat `js/story.js`
+```js
+export const STORY = {
+  npcs: { id: { name, role, model:'villager_a|villager_b|elder|guard', color:'#rrggbb', site:'origa', 
+                idle:[ '…', … ],                      // phrases d'ambiance
+                byAct:{ 2:['…'], 4:['…'] },           // phrases selon l'acte en cours (facultatif)
+                trades:[ {give:{item:n}, get:{item:n}} ] } },  // marchands seulement
+  quests: { id: { act:1..5 | 0 pour légende, legend:true?, title, summary, giver:'npcId'|null, after:['questId'] /* prérequis */, auto:true? /* démarre seule */,
+                intro:[ {who:'npcId'|'narrateur', text} ], steps:[ step… ], outro:[ {who,text} ], rewards:{item:n} } },
+  pages: [ {id, title, text} ],          // 12 feuillets trouvés dans les coffres des ruines
+  tips: [ '…' ], deaths: { default:[…], crumpler:[…], fall:[…], drown:[…], hunger:[…], ink:[…], night:[…] },
+  places: { siteKey: { name, line } },   // texte court affiché en arrivant
+  biomes: { biomeKey: '…' }, prologue: [ '…' ], epilogue: [ '…' ]
+};
+```
+Types d'étapes gérés par le moteur (`text` = consigne courte affichée au joueur, toujours obligatoire) :
+`{type:'collect',item,n}` `{type:'craft',item,n}` `{type:'place',block,n}` `{type:'eat',n}` `{type:'talk',npc,lines:[{who,text}]}` `{type:'give',npc,item,n,lines:[…]}` `{type:'reach',site}` `{type:'kill',mob,n}` `{type:'fold',n}` `{type:'unfold',n}` `{type:'unfold_ancient'}` `{type:'night',n}` (survivre à n nuits) `{type:'sleep',n}` `{type:'dim',dim}` `{type:'altar',site}` `{type:'cranes',n}`.
+`item` et `block` peuvent être un groupe (`#planks`, `#log`…). Chaque étape peut porter `site` pour afficher un repère sur la boussole.
+
+## Contrat `js/audio.js`
+```js
+export class Sound {
+  constructor();                 // ne crée PAS l'AudioContext
+  unlock();                      // à appeler dans un geste utilisateur, sans effet si déjà fait
+  setVolumes({master, sfx, amb, music});     // 0..1
+  listener(x,y,z, yaw);          // position de la caméra, à chaque image
+  sfx(name, {x,y,z, vol=1, pitch=1});  // position facultative ; atténuation + panoramique
+  ambience({biome, night, cave, underwater, rain, height, dim, city}); // appelée ~4 fois/s, transitions douces
+  mood(name);                    // fond très discret : 'title','day','night','city','boss','draft','reverse','none'
+  suspend(); resume();
+}
+```
+Noms de sons : `step_grass step_stone step_wood step_sand step_paper step_glass step_snow step_plant step_metal`, `dig_*` et `break_*` et `place_*` pour les mêmes matières, `jump land hurt eat pickup craft click open close door swing hit crit throw splash swim bubble torch furnace chest sleep levelup quest quest_done page discover fold_ready fold_start fold_end unfold crumple_idle crumple_hurt crumple_die spit scissor flap hare deer crane fox boar boss_roar boss_hit glide boat portal relay death night_fall dawn error`.
+
+## Contrat des modèles
+glTF 2.0 binaire, axe Y vers le haut, **la créature regarde vers +Z**, pieds à y=0, centrée en x/z, 1 unité = 1 bloc. Couleurs par sommet (`COLOR_0`), aucune texture, facettes nettes (style origami). Un seul maillage skinné par créature (armature, poids rigides), un seul matériau.
