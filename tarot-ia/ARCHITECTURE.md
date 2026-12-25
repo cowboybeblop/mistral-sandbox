@@ -1,6 +1,6 @@
 # Architecture de l'IA « instinct » (Tarot à 4)
 
-Valable pour l'original, la v2 et la v3 : seuls les nombres dans les poids changent.
+Valable pour l'original et les v2, v3, v4 : seuls les nombres dans les poids changent.
 Total : **917 419 paramètres**, stockés en float16 (1,7 Mo).
 
 ## Schéma
@@ -91,7 +91,7 @@ Joueurs notés vus de celui qui joue : 0 = moi, 1 = le suivant, 2, 3.
 - Tailles, noms et nombre de paramètres : lus dans le fichier.
 - Entrées : déduites des poids et de l'unique position d'exemple, puis vérifiées en faisant jouer l'IA.
 - ReLU, maximum des 4 couleurs, ordre des calculs : choisis parce que l'original joue le mieux ainsi. Des variantes
-  (GELU, moyenne) étaient presque aussi bonnes. Les v2 et v3 ont été entraînées avec ce branchement-ci. Si le programme
+  (GELU, moyenne) étaient presque aussi bonnes. Les v2, v3 et v4 ont été entraînées avec ce branchement-ci. Si le programme
   d'origine est branché autrement, elles y perdront une partie de leur force.
 
 ## Décision
