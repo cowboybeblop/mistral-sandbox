@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Terres Pliées</title>
+<meta name="claude:search" content="Jeu d’aventure, de survie et de construction en blocs dans un monde de papier, en vue à la première personne, sur ordinateur et téléphone. On récolte, fabrique, bâtit un abri, combat la nuit, suit une histoire et replie le terrain pour rapprocher deux lieux. Style origami, jeu bac à sable en voxels, survie et mode créatif.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d2a52">
+<link rel="stylesheet" href="css/ui.css">
+</head>
+<body>
+<canvas id="cv" tabindex="-1" aria-label="Terres Pliées, vue du jeu"></canvas>
+<div id="ui"></div>
+<div id="boot" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#1d2a52;color:#fff;text-align:center;padding:24px">
+  <div style="width:min(420px,100%)">
+    <h1 style="font-size:clamp(44px,11vw,76px)">Terres Pliées</h1>
+    <div style="height:12px;background:#ffffff28;margin:24px 0 12px"><i id="bar" style="display:block;height:100%;width:2%;background:#f2b63c;transition:width .2s"></i></div>
+    <p id="step">Ouverture de l’enveloppe…</p>
+  </div>
+</div>
+<script src="js/data.js"></script>
+<script src="js/build.js"></script>
+<script src="js/core.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
