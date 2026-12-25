@@ -8,6 +8,7 @@ import { Entities } from './entities.js';
 import { Sound } from './audio.js';
 import { STORY } from './story.js';
 import { Save } from './save.js';
+import { Cloud } from './cloud.js';
 import { UI } from './ui.js';
 const TP = globalThis.TP, { blocks, B, items, mobs, H } = TP;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, ss = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
@@ -27,7 +28,7 @@ export const HOLD = {
 
 export class Game {
   constructor(cv) {
-    this.cv = cv; this.story = STORY; this.opt = Object.assign({ q: null, sens: 1, vol: .8, amb: .7, music: .35, fov: 74, autojump: true, tap: true, bob: true, inv: false, dyn: true }, this.loadOpt()); this.p = new Player(); this.t = 0; this.time = .08; this.day = 1; this.night = 0; this.dim = 'over'; this.mode = 'survival'; this.state = 'boot'; this.inv = new Array(36).fill(null); this.armor = null; this.sel = 0; this.brk = null; this.useCd = 0; this.atkCd = 0; this.swing = 0; this.rain = 0; this.rainT = 300; this.foldN = 1; this.flow = []; this.decay = []; this.boss = null; this.talking = null; this.frame = 0; this.fps = 60; this.acc = 0; this.vol = 0; this.seenHit = this.seenUse = 0; this.sky = { z: [0, 0, 0], h: [0, 0, 0] };
+    this.cv = cv; this.story = STORY; this.opt = Object.assign({ q: null, sens: 1, vol: .8, amb: .7, music: .35, fov: 74, autojump: true, tap: true, bob: true, inv: false, dyn: true, cloud: true }, this.loadOpt()); this.p = new Player(); this.t = 0; this.time = .08; this.day = 1; this.night = 0; this.dim = 'over'; this.mode = 'survival'; this.state = 'boot'; this.inv = new Array(36).fill(null); this.armor = null; this.sel = 0; this.brk = null; this.useCd = 0; this.atkCd = 0; this.swing = 0; this.rain = 0; this.rainT = 300; this.foldN = 1; this.flow = []; this.decay = []; this.boss = null; this.talking = null; this.frame = 0; this.fps = 60; this.acc = 0; this.vol = 0; this.seenHit = this.seenUse = 0; this.sky = { z: [0, 0, 0], h: [0, 0, 0] };
   }
   loadOpt() { try { return JSON.parse(localStorage.getItem('tp-opt') || '{}'); } catch (e) { return {}; } }
   saveOpt() { try { localStorage.setItem('tp-opt', JSON.stringify(this.opt)); } catch (e) { /* navigation privée */ } }
@@ -37,7 +38,7 @@ export class Game {
     this.inp = new Input(this.cv, { unlocked: () => { if (this.state === 'play' && !this.ui.open) this.ui.pause(); }, stick: (s, x, y) => this.ui.stick(s, x, y), touchMode: () => this.ui.touchMode() }); this.inp.keyFn = (c, e) => this.key(c, e);
     onStep(.05, 'Découpage des feuilles…'); await this.world.init(); onStep(.2, 'Pliage des créatures…'); await this.models.load(f => onStep(.2 + f * .65, 'Pliage des créatures…')); this.models.bakeIcons(); this.ui.iconsReady(); onStep(1, 'Prêt');
     const w = this.world; w.on = { load: (c) => { if (this.state !== 'title') this.ents.chunkLoaded(c); this.explore(c); }, block: (x, y, z, id, old) => this.onBlock(x, y, z, id, old), foldPrep: (o) => { this.sfx('fold_start'); this.p.vx = this.p.vz = 0; void o; }, foldAnim: () => { this.sfx(w.fold.kind === 'fold' ? 'fold_start' : 'unfold'); this.shake(.9); }, foldCommit: (o) => this.foldCommit(o), foldEnd: (o) => this.foldEnd(o) };
-    this.quality(); this.audioVol(); addEventListener('resize', () => { this.e.resize(); }); addEventListener('orientationchange', () => setTimeout(() => this.e.resize(), 250)); document.addEventListener('visibilitychange', () => { if (document.hidden) { this.sound.suspend(); if (this.state === 'play') { this.save_(); if (!this.ui.open) this.ui.pause(); } } else this.sound.resume(); }); addEventListener('pagehide', () => { if (this.state === 'play') this.save_(); });
+    this.quality(); this.audioVol(); addEventListener('resize', () => { this.e.resize(); }); addEventListener('orientationchange', () => setTimeout(() => this.e.resize(), 250)); document.addEventListener('visibilitychange', () => { if (document.hidden) { this.sound.suspend(); if (this.state === 'play') { this.save_(true); if (!this.ui.open) this.ui.pause(); } } else this.sound.resume(); }); addEventListener('pagehide', () => { if (this.state === 'play') this.save_(); });
     const un = () => this.sound.unlock(); for (const k of ['pointerdown', 'touchend', 'keydown', 'click']) addEventListener(k, un);
     await this.titleScene(); this.last = performance.now(); requestAnimationFrame((n) => this.loop(n));
   }
@@ -58,7 +59,7 @@ export class Game {
     const p = this.p = Object.assign(new Player(), d.player || {}); p.noBob = !this.opt.bob; p.alive = true; p.boat = p.glide = false; if (p.hp <= 0) p.hp = 20; this.inv = d.inv || new Array(36).fill(null); while (this.inv.length < 36) this.inv.push(null); this.armor = d.armor || null; this.sel = d.sel || 0; this.time = d.time ?? .06; this.day = d.day || 1; this.dim = d.dim || 'over';
     if (d.fresh) { const y = gen.heightAt(0, 0); let sx = 0, sz = 0; for (let r = 0; r < 40; r++) { const x = Math.round(Math.cos(r * 2.4) * r), z = Math.round(Math.sin(r * 2.4) * r), h = gen.heightAt(x, z); if (h > TP.SEA + 2 && !gen.trees(x >> 4, z >> 4).some(t => Math.hypot(t.x - x, t.z - z) < 4)) { sx = x; sz = z; break; } } void y; p.x = sx + .5; p.z = sz + .5; p.y = gen.heightAt(sx, sz) + 1.05; const q = gen.sites.start_shrine; p.yaw = Math.atan2(-(q.x - p.x), -(q.z - p.z)) + .5; p.spawn = [p.x, p.y, p.z, 'over']; p.wx = p.x; p.wz = p.z; if (this.mode === 'creative') { ['planks_oak', 'whitewall', 'tile_red', 'glass', 'lantern', 'torch', 'needle_royal', 'glider', 'pick_jade'].forEach((k, i) => this.inv[i] = { k, n: k === 'stakes' ? 16 : items[k].stack > 1 ? 64 : 1 }); this.inv[9] = { k: 'stakes', n: 16 }; } }
     p.spawn = p.spawn || [p.x, p.y, p.z, 'over']; await this.enter(this.dim, d.fresh ? p.x : p.wx, p.y, d.fresh ? p.z : p.wz, d.fresh);
-    this.ui.hud(true); this.state = 'play'; this.ui.close(); this.lastSave = this.t; if (d.fresh) this.ui.prologue(STORY.prologue, () => this.checkQuests()); else this.checkQuests(); this.ui.refresh(); this.save_();
+    this.ui.hud(true); this.state = 'play'; this.ui.close(); this.lastSave = this.lastCloud = this.t; if (d.fresh) this.ui.prologue(STORY.prologue, () => this.checkQuests()); else this.checkQuests(); this.ui.refresh(); this.save_();
   }
   async enter(dim, wx, y, wz, exact) {
     this.dim = dim; this.ents.clear(); const f = new TP.Folds(this.folds[dim]); let X = f.posD('x', wx), Z = f.posD('z', wz); if (X === null) X = (f.toD('x', Math.floor(wx / 16) - 40) ?? 0) * 16; if (Z === null) Z = 0; const q = this.e.quality;
@@ -71,8 +72,8 @@ export class Game {
     const pl = {}; for (const k of ['y', 'yaw', 'pitch', 'hp', 'food', 'sat', 'air', 'crumple', 'fly', 'spawn']) pl[k] = p[k]; pl.wx = wx; pl.wz = wz; pl.x = p.x; pl.z = p.z;
     return { meta: Object.assign(this.meta, { last: Date.now(), day: this.day, act: this.act(), dim: this.dim }), data: { id: this.meta.id, seed: this.seed, player: pl, inv: this.inv, armor: this.armor, sel: this.sel, time: this.time, day: this.day, dim: this.dim, folds: this.folds, edits, save: this.save } };
   }
-  async save_() { if (!this.meta || this.world.fold || this.flight || this.state !== 'play') return false; this.lastSave = this.t; try { const s = structuredClone(this.snapshot()); await Save.put(s.meta, s.data); this.ui.saved(true); return true; } catch (e) { console.warn('sauvegarde', e); this.ui.saved(false); return false; } }
-  async quit() { await this.save_(); this.ui.hud(false); this.inp.active = false; this.inp.unlock(); this.ents.clear(); this.meta = null; await this.titleScene(); }
+  async save_(now) { if (!this.meta || this.world.fold || this.flight || this.state !== 'play') return false; this.lastSave = this.t; try { const s = structuredClone(this.snapshot()); await Save.put(s.meta, s.data); this.ui.saved(true); if (this.opt.cloud && Cloud.on && (now || this.t - this.lastCloud > 150)) { this.lastCloud = this.t; const live = this.meta; Cloud.push(s.meta, s.data).then(v => { if (typeof v === 'number') live.sync = v; else if (Cloud.clash.has(live.id) && !live.told) { live.told = 1; this.toast('Ce monde avance aussi sur un autre appareil : synchronisation en pause.'); } }); } return true; } catch (e) { console.warn('sauvegarde', e); this.ui.saved(false); return false; } }
+  async quit() { await this.save_(true); this.ui.hud(false); this.inp.active = false; this.inp.unlock(); this.ents.clear(); this.meta = null; await this.titleScene(); }
 
   /* ------------------------------ boucle ------------------------------ */
   loop(now) {
