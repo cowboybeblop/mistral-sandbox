@@ -8,7 +8,11 @@ exact. En partie, elle devine les mains cachées et simule la suite de la donne.
 
 Ouvrir `page/tarot.html` dans un navigateur (fichier autonome, à fabriquer ainsi) :
 
-    cd entrainement && python publier.py modeles/final.pt modeles/eleve.pt modeles/devin.pt
+    cd entrainement
+    python publier.py modeles/final.pt modeles/eleve18.pt modeles/devin.pt modeles/v4.pt modeles/fr2.bin
+
+L'onglet « Banc d'essai » fait jouer les bots à 100 tables en parallèle : quatre mains
+ouvertes, réflexion de chaque bot, parties rejouables coup par coup.
 
 ## Comment ça marche
 
@@ -33,7 +37,56 @@ Ouvrir `page/tarot.html` dans un navigateur (fichier autonome, à fabriquer ains
   coup joué dans chacune, puis la donne finie à l'instinct. Chacun n'y voit que sa propre
   main. L'instinct n'est contredit que si l'écart dépasse une erreur type.
 
+- **Boucle** (`boucle.py`) : chaque coup possible est joué dans la vraie donne, finie ensuite à
+  l'instinct ; un nouvel élève, qui ne voit que sa main, en apprend la moyenne sur les 18 plis
+  (`modeles/eleve18.pt`, celui de la page). Et on recommence avec lui.
+
 ## Résultats
+
+### Banc d'essai
+
+Cinq bots, quatre par table, le même code que la page (`moteur/src/bin/banc.rs`). FR 2 et V4 sont
+deux bots reçus, dérivés de notre premier instinct ; FR 2 a été porté en Rust (3 234 décisions
+comparées à son code d'origine, aucune différente). « Le Prof » : premier instinct et alpha-bêta
+sur 6 plis. Points par donne ; 7 500 donnes, chacune jouée quatre fois.
+
+| Bot | Points | Prises réussies | Sans le bot à règles |
+|---|---|---|---|
+| Notre IA, sans réfléchir (tour 3) | +12,75 ± 0,78 | 81 % | +8,6 ± 1,6 |
+| Le Prof | +8,16 ± 0,79 | 76 % | +3,8 ± 1,7 |
+| V4 | +3,14 ± 1,04 | 65 % | −5,2 ± 2,2 |
+| FR 2 | +1,07 ± 0,98 | 63 % | −7,2 ± 2,0 |
+| Règles | −25,11 ± 0,89 | 36 % | |
+
+Duels, un seul contre trois, 2 500 donnes, avec le tour 5 :
+
+| Seul | Contre trois | Points |
+|---|---|---|
+| Notre IA, sans réfléchir | FR 2 | +14,36 ± 1,40 |
+| Notre IA, sans réfléchir | V4 | +8,02 ± 1,48 |
+| Notre IA, sans réfléchir | Le Prof | +4,24 ± 1,05 |
+| FR 2 | Notre IA | −15,35 ± 1,63 |
+| V4 | Notre IA | −14,20 ± 1,75 |
+
+Réfléchir sur 12 plis, sur les mêmes donnes : +1,50 ± 1,64 en tournoi (tour 3, 924 donnes),
++1,06 ± 2,08 contre FR 2 et +1,73 ± 1,95 contre V4 (tour 5). Toujours positif, jamais
+significatif seul.
+
+### Boucle
+
+| Tour | Contre l'instinct de départ | Contre le tour précédent |
+|---|---|---|
+| 1 | +5,97 ± 0,65 | +5,06 ± 0,68 |
+| 2 | +6,55 ± 0,69 | +1,82 ± 0,60 |
+| 3 | +6,78 ± 0,67 | +0,12 ± 0,61 |
+| 4 | +7,07 ± 0,70 | +0,62 ± 0,58 |
+| 5 | +6,03 ± 0,67 | +0,98 ± 0,60 |
+
+Plafond atteint au tour 3 : au banc d'essai, sur les mêmes donnes, le tour 5 ne fait pas mieux
+que lui (+0,13 ± 0,70). Le tour 3 est donc resté. Un lot du tour 3 a été perdu sur un coup
+illégal, jamais reproduit et resté inexpliqué.
+
+### Première version : alpha-bêta
 
 Même donne rejouée aux quatre places ; points par donne, intervalle à 95 %.
 
@@ -91,3 +144,7 @@ perdue, sauf chelem.
     python penser.py --help                           # alpha-bêta, αμ ou simulation en duel
     python match_alphatarot.py DOSSIER modeles/final.pt+6 IA_2
     python verifier.py modeles/final.pt               # moteur Rust contre PyTorch
+    python boucle.py DOSSIER                          # la boucle, reprend où elle en était
+    python mesurer_banc.py                            # prépare et lit le banc (voir son en-tête)
+    ../moteur/target/release/banc POIDS mixte 0 7500 7000000000000 15   # tournoi
+    python exporter_fr2.py DOSSIER modeles/fr2.bin    # et verifier_fr2.py pour le comparer

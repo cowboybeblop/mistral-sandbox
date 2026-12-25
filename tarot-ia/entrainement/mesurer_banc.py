@@ -55,6 +55,8 @@ def classer(chemins, repos=None):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) < 3:
+        sys.exit(__doc__)
     quoi, *a = sys.argv[1:]
     if quoi == "poids":
         import shutil
