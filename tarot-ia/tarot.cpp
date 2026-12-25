@@ -262,6 +262,39 @@ int64_t generer(const float *w, const float *we, int N, uint64_t graine, int T, 
         for (int a = 0; a < c; a++) partie[f + a] = i; f += c; }
     return f;
 }
+// Pour chaque donne et chaque joueur : marque obtenue s'il prend une garde, une garde sans ou une garde contre.
+void table_prises(const float *w, int N, uint64_t graine, int T, float *tab) {
+    Net A; A.lire(w); Joueur J{2, &A};
+    paralleliser(N, T, [&](int i, int) { Rng r(graine * 1000003ULL + i); Partie d; d.donne(r);
+        for (int p = 0; p < 4; p++) for (int c = 1; c < 4; c++) { Partie s = d; s.prendre(p, c);
+            while (!s.finie()) { bool ec = s.phase == ECART; int k = jouer(J, s, ec ? s.ecartables() : s.legales(), 0, r); if (ec) s.ecarter(k); else s.poser(k); }
+            tab[i * 12 + p * 3 + c - 1] = s.marque(); } });
+}
+// K encheres tirees au sort par donne (memes donnes que table_prises). gain : 4 joueurs, multiplicateurs FFT 1/2/4/6.
+// temp <= 0 : encheres sans hasard. prise : joueur * 4 + contrat, ou -1 si tout le monde passe.
+void encheres(const float *w, const float *tab, int N, int K, uint64_t graine, uint64_t tirage, int T, float temp, uint8_t *X, uint8_t *act, uint8_t *plancher, float *logp, float *gain, int *prise) {
+    Net A; A.lire(w); static const int MUL[4] = {1, 2, 4, 6};
+    paralleliser(N, T, [&](int i, int) { Rng r(graine * 1000003ULL + i); Partie d; d.donne(r); Rng r2(tirage * 7919ULL + i);
+        for (int a = 0; a < K; a++) { Partie s = d; int best = -1, bp = -1; size_t q0 = ((size_t)i * K + a) * 4; int qui[4];
+            for (int e = 0; e < 4; e++) { int p = s.j, o[400]; float l[85]; int n = s.coder(0, o); A.voir(o, n, l); size_t q = q0 + e;
+                bits(o, n, X + q * OX, OX); plancher[q] = best + 1; M leg = 1; for (int c = best + 1; c < 4; c++) leg |= b(c + 1);
+                float lp; int k = choisir(l + 78, leg, temp, r2, &lp); act[q] = k; logp[q] = lp; qui[e] = p;
+                if (k) { best = k - 1; bp = p; } s.ench[p] = k + 1; s.nench++; s.j = (p + 1) % 4; }
+            prise[(size_t)i * K + a] = bp < 0 ? -1 : bp * 4 + best;
+            float m = bp < 0 ? 0 : MUL[best] * tab[i * 12 + bp * 3 + std::max(best, 1) - 1];
+            for (int e = 0; e < 4; e++) gain[q0 + e] = bp < 0 ? 0 : qui[e] == bp ? 3 * m : -m; } });
+}
+// Gain de chaque joueur p quand lui seul enchérit avec wn, les trois autres avec wo (encheres sans hasard).
+void duel_encheres(const float *wn, const float *wo, const float *tab, int N, uint64_t graine, int T, float *gain, int *prise) {
+    Net A, B; A.lire(wn); B.lire(wo); static const int MUL[4] = {1, 2, 4, 6};
+    paralleliser(N, T, [&](int i, int) { Rng r(graine * 1000003ULL + i); Partie d; d.donne(r);
+        for (int moi = 0; moi < 4; moi++) { Partie s = d; int best = -1, bp = -1;
+            for (int e = 0; e < 4; e++) { int p = s.j, o[400]; float l[85]; int n = s.coder(0, o); (p == moi ? A : B).voir(o, n, l);
+                M leg = 1; for (int c = best + 1; c < 4; c++) leg |= b(c + 1);
+                int k = choisir(l + 78, leg, 0, r, nullptr); if (k) { best = k - 1; bp = p; } s.ench[p] = k + 1; s.nench++; s.j = (p + 1) % 4; }
+            float m = bp < 0 ? 0 : MUL[best] * tab[i * 12 + bp * 3 + std::max(best, 1) - 1];
+            gain[i * 4 + moi] = bp < 0 ? 0 : bp == moi ? 3 * m : -m; prise[i * 4 + moi] = bp == moi ? best : -1; } });
+}
 // Rejoue une donne imposee avec le bot simple (controle croise des regles). trace : 72 cartes jouees.
 void rejouer(const int *perm, int preneur, int premier, int *trace, float *res) {
     Rng r(1); Partie s; s.donne(r); for (int i = 0; i < 4; i++) s.h[i] = 0; s.chien = 0;

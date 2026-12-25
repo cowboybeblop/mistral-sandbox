@@ -42,5 +42,24 @@ def generer(w, we, N, graine, temp=1.0, T=4):
     return X[:k], C[:k], a[:k], lp[:k], camp[:k], g[:k], m, XE
 
 
+def table_prises(w, N, graine, T=4):
+    """Marque si chaque joueur prenait (garde, garde sans, garde contre) : tableau (N, 4, 3)."""
+    t = np.zeros((N, 4, 3), np.float32); L.table_prises(fp(w), N, ct.c_uint64(graine), T, fp(t)); return t
+
+
+def encheres(w, tab, K, graine, tirage, temp=1.0, T=4):
+    N = len(tab); n = N * K * 4
+    X, a, pl = np.empty((n, 214), np.uint8), np.empty(n, np.uint8), np.empty(n, np.uint8)
+    lp, g, pr = np.empty(n, np.float32), np.empty(n, np.float32), np.empty(N * K, np.int32)
+    L.encheres(fp(w), fp(tab), N, K, ct.c_uint64(graine), ct.c_uint64(tirage), T, ct.c_float(temp), u8(X), u8(a), u8(pl), fp(lp), fp(g), pr.ctypes.data_as(ct.POINTER(ct.c_int)))
+    return X, a, pl, lp, g, pr
+
+
+def duel_encheres(wn, wo, tab, graine, T=4):
+    """Gain de chaque joueur quand lui seul enchérit avec wn (les autres avec wo), et le contrat qu'il prend (-1 : aucun)."""
+    N = len(tab); g, p = np.zeros((N, 4), np.float32), np.zeros((N, 4), np.int32)
+    L.duel_encheres(fp(wn), fp(wo), fp(tab), N, ct.c_uint64(graine), T, fp(g), p.ctypes.data_as(ct.POINTER(ct.c_int))); return g, p
+
+
 def sorties(w, x):
     o = np.zeros(85, np.float32); x = np.ascontiguousarray(x, np.uint8); L.sorties(fp(w), u8(x), fp(o)); return o
