@@ -1,7 +1,8 @@
-//! Pont vers la page web : une partie, quatre réseaux, des échanges en JSON.
+//! Pont vers la page web : la partie du joueur, le banc d'essai des bots, des échanges en JSON.
 
 use crate::bots;
 use crate::cartes::*;
+use crate::fr2::Fr2;
 use crate::jeu::*;
 use crate::recherche::*;
 use crate::reseau::Reseau;
@@ -16,6 +17,12 @@ struct Etat {
     critique: Option<Reseau>,
     eleve: Option<Reseau>,
     devin: Option<Reseau>,
+    v4: Option<Reseau>,
+    fr2: Option<Fr2>,
+    /// Plis de la fin où l'élève remplace l'acteur : ceux sur lesquels il a été formé.
+    plis_eleve: u8,
+    /// Les parties du banc d'essai, chacune avec son hasard.
+    banc: Vec<(Jeu, Rng)>,
     solveur: Solveur,
     texte: String,
 }
@@ -27,6 +34,10 @@ thread_local! {
         critique: None,
         eleve: None,
         devin: None,
+        v4: None,
+        fr2: None,
+        plis_eleve: 9,
+        banc: Vec::new(),
         solveur: Solveur::new(18),
         texte: String::new(),
     });
@@ -41,17 +52,27 @@ pub extern "C" fn reserver(n: usize) -> *mut u8 {
 }
 
 /// Charge des poids déposés par `reserver` (et libère le tampon) :
-/// 0 acteur, 1 critique, 2 élève, 3 devin.
+/// 0 acteur, 1 critique, 2 élève, 3 devin, 4 V4, 5 FR2.
 #[no_mangle]
 pub unsafe extern "C" fn charger(p: *mut u8, n: usize, quoi: i32) {
     let v = Vec::from_raw_parts(p, n, n);
+    if quoi == 5 {
+        let r = Some(Fr2::lire(&v));
+        return E.with_borrow_mut(|e| e.fr2 = r);
+    }
     let r = Some(Reseau::lire(&v));
     E.with_borrow_mut(|e| match quoi {
         0 => e.acteur = r,
         1 => e.critique = r,
         2 => e.eleve = r,
-        _ => e.devin = r,
+        3 => e.devin = r,
+        _ => e.v4 = r,
     });
+}
+
+#[no_mangle]
+pub extern "C" fn regler_eleve(plis: u32) {
+    E.with_borrow_mut(|e| e.plis_eleve = plis as u8);
 }
 
 #[no_mangle]
@@ -119,9 +140,6 @@ pub extern "C" fn etat() -> u64 {
     })
 }
 
-/// Plis de la fin où l'élève remplace l'acteur : ceux sur lesquels il a été formé.
-const PLIS_ELEVE: u8 = 9;
-
 /// Avis de l'IA pour le joueur au trait, du meilleur coup au moins bon. S'il reste au plus
 /// `plis` plis : simulation sur `simules` mondes, ou alpha-bêta si `simules` vaut 0.
 /// Sinon réseau (et critique si `mondes` > 0).
@@ -133,13 +151,13 @@ pub extern "C" fn avis(plis: u32, simules: u32, mondes: u32, reserve: u32, a_pri
         let mut rng = e.rng.clone();
         let acteur = e.acteur.as_ref().unwrap();
         let proche = e.jeu.phase == Phase::Jeu && 18 - e.jeu.no_pli as u32 <= plis;
-        let tete = Tete { acteur, eleve: e.eleve.as_ref(), plis: PLIS_ELEVE, devin: e.devin.as_ref() };
+        let tete = Tete { acteur, eleve: e.eleve.as_ref(), plis: e.plis_eleve, devin: e.devin.as_ref() };
         let l = match (proche, simules) {
             (false, _) => None,
             (_, 0) => finale(acteur, &mut e.solveur, &e.jeu, 20, 1_000_000, &mut rng),
             (_, n) => simuler(&tete, &e.jeu, n as usize, 1.0, 0.5, &mut rng),
         }
-            .unwrap_or_else(|| analyser(acteur, e.critique.as_ref().unwrap(), &e.jeu, &r, &mut rng));
+            .unwrap_or_else(|| analyser(&tete, e.critique.as_ref().unwrap(), &e.jeu, &r, &mut rng));
         e.rng = rng;
         let mut o = String::from("[");
         for (i, x) in l.iter().enumerate() {
@@ -164,5 +182,199 @@ pub extern "C" fn bot(quoi: u32, mondes: u32) -> u32 {
         let c = if quoi == 2 { bots::monte_carlo(&e.jeu, mondes, &mut rng) } else { bots::regles(&e.jeu) };
         e.rng = rng;
         c as u32
+    })
+}
+
+/// Les bots du banc d'essai, dans l'ordre de la page.
+const NOUS: u32 = 0;
+const FR2: u32 = 1;
+const V4: u32 = 2;
+const PROF: u32 = 3;
+/// Le Prof : alpha-bêta sur les 6 derniers plis, 20 répartitions.
+const PLIS_PROF: u8 = 6;
+
+/// Donne la partie `k` du banc ; rend les quatre mains et le chien.
+#[no_mangle]
+pub extern "C" fn banc_donner(k: usize, graine_h: u32, graine_b: u32, donneur: u32) -> u64 {
+    E.with_borrow_mut(|e| {
+        let mut rng = Rng::new((graine_h as u64) << 32 | graine_b as u64);
+        let g = Jeu::donner(&mut rng, donneur as u8 % 4);
+        let mut o = String::from("{\"mains\":[");
+        for p in 0..4 {
+            if p > 0 {
+                o.push(',');
+            }
+            liste(&mut o, g.main[p]);
+        }
+        o.push_str("],\"chien\":");
+        liste(&mut o, g.chien);
+        o.push('}');
+        while e.banc.len() <= k {
+            e.banc.push((g.clone(), Rng::new(0)));
+        }
+        e.banc[k] = (g, rng);
+        e.texte = o;
+        rendre(e)
+    })
+}
+
+/// La partie `k` du banc, pour le banc natif (`bin/banc.rs`), qui joue avec ce même code.
+pub fn banc_partie(k: usize) -> Jeu {
+    E.with_borrow(|e| e.banc[k].0.clone())
+}
+
+/// Un nombre en JSON, `null` s'il manque.
+fn nombre(o: &mut String, x: f32) {
+    let _ = if x.is_finite() { write!(o, "{x:.3}") } else { write!(o, "null") };
+}
+
+fn lignes(o: &mut String, l: &[Avis]) {
+    for (i, x) in l.iter().enumerate() {
+        let _ = write!(o, "{}[{},", if i > 0 { "," } else { "" }, x.action);
+        for (k, v) in [x.gain, x.instinct, x.marge].into_iter().enumerate() {
+            if k > 0 {
+                o.push(',');
+            }
+            nombre(o, v);
+        }
+        o.push(']');
+    }
+}
+
+/// Fait jouer une décision à `bot` dans la partie `k` et rend le coup, ses raisons et ce qu'il
+/// en résulte. `avis` : une ligne par choix, du préféré au moins bon, dont le sens dépend de
+/// `par` (la façon de décider) :
+/// - `instinct` : [action, vide, probabilité] ;
+/// - `simulation`, `alphabeta` : [action, points attendus, probabilité d'instinct, marge] ;
+/// - `fr2` : [action, note totale, note du réseau, complément] ;
+/// - `prevision` : [enchère, points après marge de sécurité, chances de réussite, points bruts] ;
+/// - `regles` : [action, note, [[principe, points], ...]] ;
+/// - `force` : [enchère, force de la main, seuil] ;
+/// - `seul` : un seul coup possible ; `ecart` : les six cartes choisies d'un bloc.
+#[no_mangle]
+pub extern "C" fn banc_jouer(k: usize, bot: u32, plis: u32, mondes: u32) -> u64 {
+    E.with_borrow_mut(|e| {
+        let (g, mut rng) = (e.banc[k].0.clone(), e.banc[k].1.clone());
+        let leg = g.legales();
+        let reste = 18 - g.no_pli;
+        let acteur = e.acteur.as_ref().unwrap();
+        let tete = Tete { acteur, eleve: e.eleve.as_ref(), plis: e.plis_eleve, devin: e.devin.as_ref() };
+        let mut o = String::with_capacity(1024);
+        let (mut par, action);
+        o.push_str("\"avis\":[");
+        if nb(leg) == 1 {
+            (par, action) = ("seul", plus_basse(leg));
+        } else if bot == NOUS || bot == PROF || bot == V4 {
+            let jeu = g.phase == Phase::Jeu;
+            let calcul = match bot {
+                NOUS if jeu && reste as u32 <= plis => simuler(&tete, &g, mondes as usize, 1.0, 0.5, &mut rng),
+                PROF if jeu && reste <= PLIS_PROF => finale(acteur, &mut e.solveur, &g, 20, 1_000_000, &mut rng),
+                _ => None,
+            };
+            par = match (&calcul, bot) {
+                (None, _) => "instinct",
+                (_, NOUS) => "simulation",
+                _ => "alphabeta",
+            };
+            let l = calcul.unwrap_or_else(|| {
+                let p = match bot {
+                    NOUS => tete.politique(&g),
+                    V4 => e.v4.as_ref().unwrap().politique(&g),
+                    _ => acteur.politique(&g),
+                };
+                instinct(&p, &g)
+            });
+            lignes(&mut o, &l);
+            action = l[0].action;
+        } else if bot == FR2 {
+            let f = e.fr2.as_ref().unwrap();
+            action = f.choisir(&g);
+            par = "fr2";
+            match g.phase {
+                Phase::Encheres => {
+                    par = "prevision";
+                    let (m, p) = f.prevoir(g.main[g.tour as usize], ((g.tour + 3 - g.donneur) % 4) as usize);
+                    for i in 0..4 {
+                        let _ = write!(o, "{}[{},{:.1},{:.3},{:.1}]", if i > 0 { "," } else { "" }, 79 + i, m[i] - crate::fr2::RESERVE[i], p[i], m[i]);
+                    }
+                }
+                Phase::Ecart => {
+                    par = "ecart";
+                    for (i, c) in Iter(f.ecarter(g.main[g.tour as usize] | g.ecart)).enumerate() {
+                        let _ = write!(o, "{}[{c}]", if i > 0 { "," } else { "" });
+                    }
+                }
+                Phase::Jeu => {
+                    let mut l = f.noter(&g);
+                    l.sort_by(|x, y| y.total().total_cmp(&x.total()));
+                    for (i, x) in l.iter().enumerate() {
+                        let _ = write!(o, "{}[{},{:.3},{:.3},{:.3}]", if i > 0 { "," } else { "" }, x.carte, x.total(), x.reseau, x.complement);
+                    }
+                }
+                _ => {}
+            }
+        } else {
+            let mut r: Vec<bots::Raison> = Vec::new();
+            action = bots::regles_expliquees(&g, &mut |x| r.push(x));
+            par = "regles";
+            if g.phase == Phase::Encheres {
+                par = "force";
+                let (avec, sans) = bots::forces(g.main[g.tour as usize]);
+                for (i, s) in bots::SEUILS.iter().enumerate() {
+                    let _ = write!(o, "{}[{},{},{}]", if i > 0 { "," } else { "" }, 79 + i, if i < 2 { avec } else { sans }, s);
+                }
+            }
+            let mut l: Vec<(u8, i32)> = Iter(leg).filter(|_| !r.is_empty()).map(|c| (c, r.iter().filter(|x| x.0 == c).map(|x| x.2).sum())).collect();
+            l.sort_by_key(|x| (x.0 != action, -x.1));
+            for (i, (c, v)) in l.iter().enumerate() {
+                let _ = write!(o, "{}[{c},{v},[", if i > 0 { "," } else { "" });
+                for (j, x) in r.iter().filter(|x| x.0 == *c).enumerate() {
+                    let _ = write!(o, "{}[\"{}\",{}]", if j > 0 { "," } else { "" }, x.1, x.2);
+                }
+                o.push_str("]]");
+            }
+        }
+        o.push(']');
+        // Où notre IA croit que sont les bouts et les rois cachés, à côté de la vérité.
+        if bot == NOUS && g.phase == Phase::Jeu && par != "seul" {
+            if let Some(d) = tete.devin {
+                let b = d.detenteurs(&g);
+                o.push_str(",\"croit\":[");
+                let mut n = 0;
+                for c in Iter(g.invisibles(g.tour) & (BOUTS | ROIS)) {
+                    let vrai = (0..4).find(|&p| a(g.main[p], c)).unwrap_or(4);
+                    let _ = write!(o, "{}[{c},{vrai}", if n > 0 { "," } else { "" });
+                    for p in 0..5 {
+                        let _ = write!(o, ",{:.2}", b[c as usize][p]);
+                    }
+                    o.push(']');
+                    n += 1;
+                }
+                o.push(']');
+            }
+        }
+        let mut h = g.clone();
+        h.agir(action);
+        let gagnant = if g.phase == Phase::Jeu && g.n_pli == 3 { h.entameur as i8 } else { -1 };
+        let demi = demi_points_ens(h.pile[1]) + h.echange;
+        let _ = write!(
+            o,
+            ",\"s\":{},\"f\":{},\"a\":{action},\"par\":\"{par}\",\"g\":{gagnant},\"tour\":{},\"phase\":{},\"preneur\":{},\"contrat\":{},\"plis\":{:?},\"demi\":{demi},\"bouts\":{}",
+            g.tour, g.phase as u8, h.tour, h.phase as u8, h.preneur, h.contrat, h.plis, nb(h.pile[1] & BOUTS),
+        );
+        if g.phase == Phase::Poignee {
+            o.push_str(",\"montre\":");
+            liste(&mut o, h.montre[g.tour as usize]);
+        }
+        if h.fini() {
+            let _ = write!(
+                o,
+                ",\"fin\":{{\"scores\":{:?},\"points\":{},\"bouts\":{},\"petit\":{}}}",
+                [h.score(0), h.score(1), h.score(2), h.score(3)], h.points_att, h.bouts_att, h.petit_bout,
+            );
+        }
+        e.banc[k] = (h, rng);
+        e.texte = format!("{{{o}}}");
+        rendre(e)
     })
 }

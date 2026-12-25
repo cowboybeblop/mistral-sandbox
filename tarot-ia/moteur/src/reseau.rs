@@ -9,32 +9,32 @@ use crate::jeu::{Jeu, N_ACTIONS};
 use crate::monde::{contraintes, Croyance};
 use crate::vue::*;
 
-struct Lin {
+pub(crate) struct Lin {
     w: Vec<f32>,
     b: Vec<f32>,
 }
-struct Norme {
+pub(crate) struct Norme {
     w: Vec<f32>,
     b: Vec<f32>,
 }
-struct Bloc {
-    nc: Norme,
-    ng: Norme,
-    g1: Lin,
-    g2: Lin,
-    c1: Lin,
-    c2: Lin,
+pub(crate) struct Bloc {
+    pub(crate) nc: Norme,
+    pub(crate) ng: Norme,
+    pub(crate) g1: Lin,
+    pub(crate) g2: Lin,
+    pub(crate) c1: Lin,
+    pub(crate) c2: Lin,
 }
 pub struct Reseau {
     dc: usize,
     dg: usize,
     secret: bool,
-    ec: Lin,
-    eg: Lin,
-    blocs: Vec<Bloc>,
-    nc: Norme,
-    ng: Norme,
-    tetes: Vec<Lin>,
+    pub(crate) ec: Lin,
+    pub(crate) eg: Lin,
+    pub(crate) blocs: Vec<Bloc>,
+    pub(crate) nc: Norme,
+    pub(crate) ng: Norme,
+    pub(crate) tetes: Vec<Lin>,
 }
 
 fn f16(h: u16) -> f32 {
@@ -46,9 +46,21 @@ fn f16(h: u16) -> f32 {
     f32::from_bits(s | ((e as u32 + 112) << 23) | (m << 13))
 }
 
-struct Lecteur<'a>(&'a [u8]);
-impl Lecteur<'_> {
-    fn u(&mut self) -> usize {
+pub(crate) struct Lecteur<'a>(pub(crate) &'a [u8]);
+impl<'a> Lecteur<'a> {
+    pub(crate) fn octets(&mut self, n: usize) -> &'a [u8] {
+        let (a, b) = self.0.split_at(n);
+        self.0 = b;
+        a
+    }
+    /// Nombres et couche en f32 (fichier FR2).
+    pub(crate) fn v32(&mut self, n: usize) -> Vec<f32> {
+        self.octets(4 * n).chunks_exact(4).map(|x| f32::from_le_bytes(x.try_into().unwrap())).collect()
+    }
+    pub(crate) fn lin32(&mut self, i: usize, o: usize) -> Lin {
+        Lin { w: self.v32(i * o), b: self.v32(o) }
+    }
+    pub(crate) fn u(&mut self) -> usize {
         let (a, b) = self.0.split_at(4);
         self.0 = b;
         u32::from_le_bytes(a.try_into().unwrap()) as usize
@@ -67,11 +79,11 @@ impl Lecteur<'_> {
 }
 
 impl Lin {
-    fn debut(&self, y: &mut [f32]) {
+    pub(crate) fn debut(&self, y: &mut [f32]) {
         y.copy_from_slice(&self.b);
     }
     /// y += x · W pour les entrées `x`, la première ayant le rang `d`.
-    fn ajouter(&self, d: usize, x: &[f32], y: &mut [f32]) {
+    pub(crate) fn ajouter(&self, d: usize, x: &[f32], y: &mut [f32]) {
         let o = y.len();
         for (i, &v) in x.iter().enumerate() {
             if v != 0.0 {
@@ -95,7 +107,7 @@ impl Lin {
 }
 
 impl Norme {
-    fn appliquer(&self, x: &[f32], y: &mut [f32]) {
+    pub(crate) fn appliquer(&self, x: &[f32], y: &mut [f32]) {
         let n = x.len() as f32;
         let m = x.iter().sum::<f32>() / n;
         let var = x.iter().map(|v| (v - m) * (v - m)).sum::<f32>() / n;

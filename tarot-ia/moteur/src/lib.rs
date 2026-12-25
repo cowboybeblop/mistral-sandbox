@@ -1,6 +1,7 @@
 //! Moteur de tarot : règles, tirage des mains cachées, bots, réseaux et recherche.
 pub mod bots;
 pub mod cartes;
+pub mod fr2;
 pub mod jeu;
 pub mod monde;
 pub mod recherche;
@@ -9,5 +10,4 @@ pub mod solveur;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod table;
 pub mod vue;
-#[cfg(target_arch = "wasm32")]
 pub mod web;

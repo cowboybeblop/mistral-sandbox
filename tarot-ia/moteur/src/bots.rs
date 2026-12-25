@@ -72,16 +72,23 @@ fn courtes(main: Ens) -> i32 {
         .sum()
 }
 
-fn enchere(g: &Jeu, main: Ens) -> u8 {
+/// Force de la main avec le chien (petite, garde), puis sans lui (garde sans, garde contre),
+/// et les seuils des quatre contrats.
+pub fn forces(main: Ens) -> (i32, i32) {
     let f = force(main);
-    let g0 = f + courtes(main);
-    let e = if g0 >= 81 {
+    (f, f + courtes(main))
+}
+pub const SEUILS: [i32; 4] = [40, 56, 71, 81];
+
+fn enchere(g: &Jeu, main: Ens) -> u8 {
+    let (f, g0) = forces(main);
+    let e = if g0 >= SEUILS[3] {
         GARDE_CONTRE
-    } else if g0 >= 71 {
+    } else if g0 >= SEUILS[2] {
         GARDE_SANS
-    } else if f >= 56 {
+    } else if f >= SEUILS[1] {
         GARDE
-    } else if f >= 40 {
+    } else if f >= SEUILS[0] {
         PETITE
     } else {
         PASSE
@@ -93,7 +100,10 @@ fn enchere(g: &Jeu, main: Ens) -> u8 {
     }
 }
 
-fn ecarter(g: &Jeu) -> u8 {
+/// Raison d'une note, pour l'affichage : (carte, principe appliqué, points).
+pub type Raison = (u8, &'static str, i32);
+
+fn ecarter(g: &Jeu, dire: &mut impl FnMut(Raison)) -> u8 {
     let main = g.main[g.tour as usize];
     let libres = g.ecartables();
     if libres & ATOUTS != 0 {
@@ -107,16 +117,18 @@ fn ecarter(g: &Jeu) -> u8 {
         let n = nb(m) as i32;
         let roi = a(m, s * 14 + 13);
         // Faire une coupe franche si elle tient dans l'écart, mettre les points à l'abri.
-        let mut v = demi_points(c) * 4;
+        let mut v = 0;
+        let mut plus = |quoi, x: i32| {
+            v += x;
+            dire((c, quoi, x));
+        };
+        plus("mettre ses points à l'abri", demi_points(c) * 4);
         if !roi && n <= reste {
-            v += 60 - 6 * n;
+            plus("se créer une coupe", 60 - 6 * n);
         } else if roi {
-            v -= 14;
-            if n >= 5 {
-                v -= 10;
-            }
+            plus("garder des cartes sous le roi", if n >= 5 { -24 } else { -14 });
         } else {
-            v -= 3 * n;
+            plus("couleur trop longue à vider", -3 * n);
         }
         if v > mieux.0 {
             mieux = (v, c);
@@ -162,7 +174,7 @@ fn risque(g: &Jeu, j: u8, c: u8, demandee: u8, inv: Ens) -> i32 {
     100 - sauf
 }
 
-fn carte(g: &Jeu) -> u8 {
+fn carte(g: &Jeu, dire: &mut impl FnMut(Raison)) -> u8 {
     let leg = g.jouables();
     if leg & (leg - 1) == 0 {
         return plus_basse(leg);
@@ -181,17 +193,17 @@ fn carte(g: &Jeu) -> u8 {
     let mut mieux = (i32::MIN, 0u8);
     for c in Iter(leg) {
         let f = famille(c);
-        let v;
         if c == EXCUSE {
             // À jouer avant le dernier pli ; utile pour sauver une grosse carte.
-            v = if g.no_pli >= 16 {
-                100_000
+            let (quoi, v) = if g.no_pli >= 16 {
+                ("la jouer avant de la perdre", 100_000)
             } else if maitre.is_some() {
                 let ami = g.camp((g.entameur + maitre.unwrap() as u8) % 4) == camp;
-                -if ami { 260 } else { 420 } + 12 * g.no_pli as i32
+                ("garder l'Excuse pour plus tard", -if ami { 260 } else { 420 } + 12 * g.no_pli as i32)
             } else {
-                -900
+                ("ne pas entamer de l'Excuse", -900)
             };
+            dire((c, quoi, v));
             if v > mieux.0 {
                 mieux = (v, c);
             }
@@ -214,49 +226,53 @@ fn carte(g: &Jeu) -> u8 {
             }
         };
         let enjeu = table + demi_points(c) + 2 * (3 - g.n_pli as i32);
-        let mut x = (2 * p_camp - 100) * enjeu;
+        let mut x = 0;
+        let mut plus = |quoi, y: i32| {
+            x += y;
+            if y != 0 {
+                dire((c, quoi, y));
+            }
+        };
+        plus("gagner les points du pli", (2 * p_camp - 100) * enjeu);
         if f == 4 {
             // Un gros atout se garde, le Petit se protège.
             let rang = c as i32 - 55;
-            x -= rang * rang / 2;
+            plus("garder ses gros atouts", -(rang * rang / 2));
             if c == PETIT {
-                x -= (100 - p_camp) * 14;
-                if g.no_pli < 16 && mes_atouts > 7 {
-                    x -= 500;
-                }
+                plus("protéger le Petit", -(100 - p_camp) * 14 - if g.no_pli < 16 && mes_atouts > 7 { 500 } else { 0 });
             }
             if g.n_pli == 0 && camp == 1 {
                 // Le preneur long à l'atout fait tomber ceux de la défense.
-                x += (mes_atouts - 6) * 90;
+                plus("faire tomber les atouts adverses", (mes_atouts - 6) * 90);
             }
             if g.n_pli == 0 && camp == 0 {
-                x -= 700;
+                plus("la défense n'entame pas atout", -700);
             }
         } else {
             let m = main & masque(f);
             if g.n_pli == 0 {
                 let n = nb(m) as i32;
                 if camp == 1 {
-                    x += 50 * n;
+                    plus("jouer sa couleur longue", 50 * n);
                 } else {
                     let q = g.preneur as usize;
                     if g.coupe[q] & (1 << f) != 0 {
-                        x += 450; // faire couper le preneur
+                        plus("faire couper le preneur", 450);
                     }
                     let deja = (0..4).any(|p| {
                         p as i8 != g.preneur && g.entame[p as usize] & masque(f) != 0
                     });
                     if deja {
-                        x += 200;
+                        plus("rejouer la couleur du partenaire", 200);
                     }
                     let pris = g.entame[q] & masque(f) != 0;
                     if pris {
-                        x -= 350;
+                        plus("éviter la couleur du preneur", -350);
                     }
                 }
             }
             if !gagne && maitre.is_some() {
-                x -= (c % 14) as i32; // à valeur égale, la plus petite
+                plus("donner la plus petite", -((c % 14) as i32));
             }
         }
         if x > mieux.0 {
@@ -267,11 +283,16 @@ fn carte(g: &Jeu) -> u8 {
 }
 
 pub fn regles(g: &Jeu) -> u8 {
+    regles_expliquees(g, &mut |_| {})
+}
+
+/// Comme `regles`, en disant pour chaque carte les principes appliqués et leurs points.
+pub fn regles_expliquees(g: &Jeu, dire: &mut impl FnMut(Raison)) -> u8 {
     match g.phase {
         Phase::Encheres => A_ENCHERE + enchere(g, g.main[g.tour as usize]),
-        Phase::Ecart => ecarter(g),
+        Phase::Ecart => ecarter(g, dire),
         Phase::Poignee => A_POIGNEE + 1,
-        Phase::Jeu => carte(g),
+        Phase::Jeu => carte(g, dire),
         Phase::Fin => 0,
     }
 }

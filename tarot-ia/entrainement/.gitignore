@@ -3,4 +3,7 @@ modeles/*
 !modeles/final.pt
 !modeles/eleve.pt
 !modeles/devin.pt
+!modeles/v4.pt
+!modeles/fr2.bin
+!modeles/eleve18.pt
 __pycache__/

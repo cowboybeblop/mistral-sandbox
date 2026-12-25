@@ -43,6 +43,9 @@ if hasattr(_l, "t_corriger"):
     _l.t_reseau.argtypes, _l.t_reseau.restype = [C.c_char_p, C.c_size_t], _p
     _l.t_simuler.argtypes = [_p, _p, C.c_size_t, _p, _p, C.c_uint8, _p, C.c_size_t, C.c_float, C.c_float, _p]
     _l.t_equivalents.argtypes = [_p, _p, C.c_size_t, _p]
+    _l.t_fr2_lire.restype = _p
+    _l.t_fr2_lire.argtypes = [C.c_char_p, C.c_size_t]
+    _l.t_fr2.argtypes = [_p, _p, C.c_size_t, _p, _p, _p]
     _l.t_corriger.argtypes = [_p, _p, C.c_size_t, C.c_uint64, _p]
     _l.t_deviner.argtypes = [_p, _p, C.c_size_t, _p, _p, _p, _p]
 
@@ -154,6 +157,14 @@ class Tables:
         _l.t_equivalents(self.ptr, idx.ctypes.data, len(idx), o.ctypes.data)
         return o
 
+    def fr2(self, idx, bot, notes=False):
+        """Coups du bot FR2 (chargé par `fr2`), avec au besoin ses notes : voir `t_fr2`."""
+        idx = np.ascontiguousarray(idx, np.int64)
+        act = np.empty(len(idx), np.int64)
+        o = np.empty((len(idx), 78), np.float32) if notes else None
+        _l.t_fr2(self.ptr, idx.ctypes.data, len(idx), bot, act.ctypes.data, o.ctypes.data if notes else None)
+        return (act, o) if notes else act
+
     def corriger(self, idx, limite=3 * 10**6):
         """Corrigé à cartes ouvertes des vraies donnes : (n, 78) gains, NaN si non jouable."""
         idx = np.ascontiguousarray(idx, np.int64)
@@ -179,3 +190,8 @@ class Tables:
 def reseau(o):
     """Charge un réseau exporté (octets) dans le moteur."""
     return _l.t_reseau(o, len(o))
+
+
+def fr2(o):
+    """Charge le bot FR2 écrit par `exporter_fr2.py`."""
+    return _l.t_fr2_lire(o, len(o))

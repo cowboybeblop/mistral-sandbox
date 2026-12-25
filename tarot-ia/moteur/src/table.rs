@@ -435,3 +435,34 @@ pub unsafe extern "C" fn t_equivalents(t: *const Tables, idx: *const i64, n: usi
         std::slice::from_raw_parts_mut(o.add(78 * k), 78).copy_from_slice(&crate::recherche::equivalents(&jeux[*idx.add(k) as usize]));
     }
 }
+
+/// Charge le bot FR2 (voir `exporter_fr2.py`) ; il reste en mémoire jusqu'à la fin.
+#[no_mangle]
+pub unsafe extern "C" fn t_fr2_lire(o: *const u8, n: usize) -> *mut crate::fr2::Fr2 {
+    Box::into_raw(Box::new(crate::fr2::Fr2::lire(std::slice::from_raw_parts(o, n))))
+}
+
+/// Coups de FR2. `notes`, s'il n'est pas nul, reçoit 78 notes par partie (NaN si non jouable) en
+/// phase de jeu, et à l'enchère les 4 marques puis les 4 chances de réussite.
+#[no_mangle]
+pub unsafe extern "C" fn t_fr2(t: *const Tables, idx: *const i64, n: usize, bot: *const crate::fr2::Fr2, actions: *mut i64, notes: *mut f32) {
+    let (jeux, bot) = (&(*t).jeux, &*bot);
+    let idx = std::slice::from_raw_parts(idx, n);
+    let (o, s) = (P(actions), P(notes));
+    par(n, 4, |k| {
+        let (o, s) = (&o, &s);
+        let g = &jeux[idx[k] as usize];
+        o.t(k, 1)[0] = bot.choisir(g) as i64;
+        if !s.0.is_null() {
+            let l = s.t(k, 78);
+            l.fill(f32::NAN);
+            if g.phase == Phase::Jeu {
+                bot.noter(g).iter().for_each(|x| l[x.carte as usize] = x.total());
+            } else if g.phase == Phase::Encheres {
+                let (m, p) = bot.prevoir(g.main[g.tour as usize], ((g.tour + 3 - g.donneur) % 4) as usize);
+                l[..4].copy_from_slice(&m);
+                l[4..8].copy_from_slice(&p);
+            }
+        }
+    });
+}

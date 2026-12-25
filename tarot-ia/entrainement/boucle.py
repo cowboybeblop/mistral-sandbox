@@ -108,8 +108,18 @@ def fabriquer(x):
     """Un processus fabricant : des lots de donnes jusqu'à la fin du temps imparti."""
     torch.set_num_threads(1)
     rng, i, debut, n, k = np.random.default_rng(x.graine), Rapide(x.eleve, x.plis), time.time(), 0, 0
+    perdus = 0
     while time.time() - debut < x.exercer:
-        d = exercer(i, (np.arange(x.lot) + x.graine + k * x.lot).astype(np.uint64), x.part, rng)
+        try:
+            d = exercer(i, (np.arange(x.lot) + x.graine + k * x.lot).astype(np.uint64), x.part, rng)
+        except ValueError as e:
+            # Vu une fois, jamais reproduit avec les mêmes graines : le lot est jeté, et compté.
+            perdus, k = perdus + 1, k + 1
+            (x.dossier / f"perdu_{x.graine}_{k}").write_text(str(e))
+            print(f"LOT PERDU ({e})", flush=True)
+            if perdus > 2:
+                raise
+            continue
         tmp = x.dossier / f".{x.graine}_{k}.npz"
         np.savez(tmp, **d)
         tmp.rename(x.dossier / f"{x.graine}_{k}.npz")
@@ -153,7 +163,9 @@ def boucler(x):
         debut, tour = time.time(), etat["tour"] + 1
         lots = x.dossier / f"lots_{tour}"
         lots.mkdir(exist_ok=True)
-        p = [subprocess.Popen([sys.executable, __file__, str(lots), "--exercer", str(60 * x.minutes), "--eleve", etat["eleve"],
+        # Un tour interrompu après l'essentiel de la fabrication reprend à l'apprentissage.
+        assez = len(list(lots.glob("[0-9]*.npz"))) >= 6 * x.minutes
+        p = [] if assez else [subprocess.Popen([sys.executable, __file__, str(lots), "--exercer", str(60 * x.minutes), "--eleve", etat["eleve"],
                                "--plis", str(etat["plis"]), "--part", str(x.part), "--graine", str(10**11 * (1 + tour) + 10**9 * k)])
              for k in range(x.fils)]
         assert not any(q.wait() for q in p), "un fabricant a échoué"
@@ -181,7 +193,7 @@ def boucler(x):
         n = len(d["pli"])
         del d
         l = dict(tour=tour, exercices=n, erreur=round(ea, 3), erreur_neuf=round(en, 3), contre_depart=contre, contre_precedent=progres,
-                 garde=garde, secondes=[round(t1 - debut), round(t2 - t1), round(time.time() - t2)])
+                 garde=garde, lots_perdus=len(list(lots.glob("perdu_*"))), secondes=[round(t1 - debut), round(t2 - t1), round(time.time() - t2)])
         etat["tour"] = tour
         if garde:
             etat.update(eleve=neuf, plis=18)

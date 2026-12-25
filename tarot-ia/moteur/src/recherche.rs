@@ -46,6 +46,8 @@ pub struct Avis {
     pub instinct: f32,
     /// Score moyen attendu, en points, pour le joueur au trait.
     pub gain: f32,
+    /// Incertitude de ce score par rapport au coup d'instinct (simulation seulement).
+    pub marge: f32,
 }
 
 pub struct Reglages {
@@ -64,7 +66,7 @@ pub fn finale(acteur: &Reseau, s: &mut Solveur, g: &Jeu, mondes: usize, limite: 
     }
     let p = acteur.politique(g);
     let mut avis: Vec<Avis> = Iter(g.legales())
-        .map(|c| Avis { action: c, instinct: p[c as usize], gain: gains[c as usize] })
+        .map(|c| Avis { action: c, instinct: p[c as usize], gain: gains[c as usize], marge: f32::NAN })
         .collect();
     // L'instinct ne sert qu'à départager les coups presque égaux.
     let note = |x: &Avis| x.gain + 0.5 * x.instinct.max(1e-9).ln();
@@ -154,28 +156,35 @@ pub fn simuler(t: &Tete, g: &Jeu, mondes: usize, prudence: f32, a_priori: f32, r
         let ecart = |m: usize| v[m] - s[0][m];
         let e = (0..mondes).map(ecart).sum::<f32>() / n;
         let var = (0..mondes).map(|m| (ecart(m) - e).powi(2)).sum::<f32>() / n;
-        let note = gain - prudence * (var / n).sqrt() + a_priori * p[c as usize].max(1e-30).ln();
-        (note, Avis { action: c, instinct: p[c as usize], gain })
+        let marge = (var / n).sqrt();
+        let note = gain - prudence * marge + a_priori * p[c as usize].max(1e-30).ln();
+        (note, Avis { action: c, instinct: p[c as usize], gain, marge })
     }).collect();
     avis.sort_by(|x, y| y.0.total_cmp(&x.0));
     Some(avis.into_iter().map(|x| x.1).collect())
 }
 
-/// Avis sur les coups légaux, du meilleur au moins bon.
-pub fn analyser(acteur: &Reseau, critique: &Reseau, g: &Jeu, r: &Reglages, rng: &mut Rng) -> Vec<Avis> {
-    let moi = g.tour;
-    let p = acteur.politique(g);
-    let mut avis: Vec<Avis> = Iter(g.legales())
-        .map(|c| Avis { action: c, instinct: p[c as usize], gain: f32::NAN })
+/// Avis de l'instinct seul, sans calcul.
+pub fn instinct(p: &[f32; N_ACTIONS], g: &Jeu) -> Vec<Avis> {
+    let mut l: Vec<Avis> = Iter(g.legales())
+        .map(|c| Avis { action: c, instinct: p[c as usize], gain: f32::NAN, marge: f32::NAN })
         .collect();
-    avis.sort_by(|x, y| y.instinct.total_cmp(&x.instinct));
+    l.sort_by(|x, y| y.instinct.total_cmp(&x.instinct));
+    l
+}
+
+/// Avis sur les coups légaux, du meilleur au moins bon.
+pub fn analyser(t: &Tete, critique: &Reseau, g: &Jeu, r: &Reglages, rng: &mut Rng) -> Vec<Avis> {
+    let moi = g.tour;
+    let p = t.politique(g);
+    let mut avis = instinct(&p, g);
     if avis.len() < 2 || r.mondes == 0 {
         return avis;
     }
     let k = avis.iter().filter(|x| x.instinct >= r.seuil).count().max(1);
     let mut mondes: Vec<Jeu> = (0..r.mondes * r.reserve).map(|_| tirer(g, moi, rng)).collect();
     if r.reserve > 1 {
-        let poids: Vec<f32> = mondes.iter().map(|w| vraisemblance(acteur, w, moi)).collect();
+        let poids: Vec<f32> = mondes.iter().map(|w| vraisemblance(t.acteur, w, moi)).collect();
         let total: f32 = poids.iter().sum();
         let u = rng.reel();
         let (mut i, mut cumul) = (0, poids[0]);

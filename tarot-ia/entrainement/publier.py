@@ -1,4 +1,7 @@
-"""Fabrique `page/tarot.html`, un fichier unique et autonome : python publier.py modele.pt eleve.pt devin.pt"""
+"""Fabrique `page/tarot.html`, un fichier unique et autonome.
+
+    python publier.py modeles/final.pt modeles/eleve.pt modeles/devin.pt modeles/v4.pt modeles/fr2.bin
+"""
 import base64
 import json
 import os
@@ -16,6 +19,7 @@ cible = pathlib.Path(env.get("CARGO_TARGET_DIR", RACINE / "moteur" / "target"))
 subprocess.run(["cargo", "build", "--release", "--target", "wasm32-unknown-unknown"],
                cwd=RACINE / "moteur", env=env, check=True)
 ck = torch.load(sys.argv[1], map_location="cpu", weights_only=True)
+v4 = torch.load(sys.argv[4], map_location="cpu", weights_only=True)
 b = lambda o: base64.b64encode(o).decode()
 d = dict(
     a_priori=0.02,
@@ -23,13 +27,29 @@ d = dict(
     acteur=b(octets(ck["cfg_acteur"], ck["acteur"], ACTEUR)),
     critique=b(octets(ck["cfg_critique"], ck["critique"], CRITIQUE)),
     eleve=b(octets_eleve(sys.argv[2])),
+    plis_eleve=torch.load(sys.argv[2], map_location="cpu", weights_only=True).get("plis", 9),
     devin=b(octets_eleve(sys.argv[3])),
+    v4=b(octets(v4["cfg_acteur"], v4["acteur"], ACTEUR)),
+    fr2=b(pathlib.Path(sys.argv[5]).read_bytes()),
 )
+reference = RACINE / "page" / "reference.json"
+if reference.exists():
+    d["reference"] = json.loads(reference.read_text())
 page = (RACINE / "page" / "index.html").read_text()
-balise = '<script src="poids.js"></script>'
-assert balise in page
+
+
+def integrer(balise, contenu):
+    global page
+    assert page.count(balise) == 1, balise
+    page = page.replace(balise, contenu)
+
+
+lire = lambda n: (RACINE / "page" / n).read_text()
+integrer('<link rel="stylesheet" href="banc.css">', "<style>\n" + lire("banc.css") + "</style>")
+integrer('<script src="banc.js"></script>', "<script>\n" + lire("banc.js") + "</script>")
 poids = "self.POIDS=" + json.dumps(d, separators=(",", ":"))
 (RACINE / "page" / "poids.js").write_text(poids + "\n")
 f = RACINE / "page" / "tarot.html"
-f.write_text(page.replace(balise, "<script>" + poids + "</script>"))
+integrer('<script src="poids.js"></script>', "<script>" + poids + "</script>")
+f.write_text(page)
 print(f, f.stat().st_size // 1024, "Ko")
