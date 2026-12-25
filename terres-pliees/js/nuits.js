@@ -1,7 +1,7 @@
 // Terres Pliées — les nuits qui sortent de l'ordinaire : tempête d'encre et fête des lanternes. Et l'éventail.
 import * as T from '../lib/three.bundle.js';
 const TP = globalThis.TP, { blocks } = TP; const R = Math.random, rr = (a, b) => a + R() * (b - a);
-const MAX = 90;
+const MAX = 170;
 const VOEUX = [['jade', 3, 'Trois éclats de jade'], ['gold_ingot', 4, 'Quatre lingots d’or'], ['mochi', 3, 'Trois mochis encore tièdes'], ['stakes', 6, 'Six paires de piquets'], ['foldstone', 2, 'Deux pierres de pli'], ['dart_iron', 16, 'Seize fléchettes en fer'], ['carpet', 24, 'Un très long tapis'], ['leather', 6, 'Six cuirs bien pliés']];
 
 export class Nuits {
@@ -17,7 +17,7 @@ export class Nuits {
   make() {
     // lanterne : six pans évasés, base ouverte où l'on voit la flamme
     const P = [], C = [], n = 6, ring = (r, y) => Array.from({ length: n }, (_, i) => [Math.cos(i / n * 6.283) * r, y, Math.sin(i / n * 6.283) * r]), A = ring(.26, 0), M = ring(.4, .34), H = ring(.22, .78), top = [0, .9, 0], tri = (a, b, c, k) => { P.push(...a, ...b, ...c); for (let i = 0; i < 3; i++) C.push(...k); };
-    for (let i = 0; i < n; i++) { const j = (i + 1) % n, s = i % 2 ? 1 : .86, lo = [1.0 * s, .62 * s, .20 * s], hi = [1 * s, .34 * s, .11 * s]; tri(A[i], M[i], M[j], lo); tri(A[i], M[j], A[j], lo); tri(M[i], H[i], H[j], hi); tri(M[i], H[j], M[j], hi); tri(H[i], top, H[j], [.8, .22, .08]); tri(A[i], A[j], [0, .12, 0], [1, .95, .6]); }
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n, s = i % 2 ? 1 : .86, lo = [1.0 * s, .40 * s, .06 * s], hi = [.92 * s, .19 * s, .035 * s]; tri(A[i], M[i], M[j], lo); tri(A[i], M[j], A[j], lo); tri(M[i], H[i], H[j], hi); tri(M[i], H[j], M[j], hi); tri(H[i], top, H[j], [.5, .07, .03]); tri(A[i], A[j], [0, .12, 0], [1, .80, .32]); }
     const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G.setAttribute('color', new T.Float32BufferAttribute(C, 3)); const m = this.mesh = new T.InstancedMesh(G, new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }), MAX); m.frustumCulled = false; m.count = 0; this.g.e.scEnt.add(m); this.M = new T.Matrix4(); this.Q = new T.Quaternion(); this.E = new T.Euler(); this.V = new T.Vector3(); this.S = new T.Vector3();
   }
   add(x, y, z, o = {}) { if (this.list.length >= MAX) this.list.shift(); this.list.push(Object.assign({ x, y, z, vy: rr(.7, 1.3), a: R() * 6.28, s: rr(.9, 1.5), t: 0, life: rr(45, 75) }, o)); }
@@ -43,7 +43,7 @@ export class Nuits {
     if (E && !this.encre1) { this.encre1 = true; g.ui.place('Tempête d’encre', 'Le ciel a renversé son encrier.'); g.sfx('boss_roar', { vol: .4, pitch: .7 }); st.tenu = 0; } if (!E && this.encre1) { this.encre1 = false; if (st.tenu > 25) { g.event('tempete', 1); g.toast('La tempête est passée. Ça sent la page neuve.', 'big'); } }
     if (E) { g.rainOn = true; g.rainT = 20; const L = g.world.light(p.x, p.eyeY, p.z)[0]; if (L > .8) { st.tenu = (st.tenu || 0) + dt; if (st.tenu > 60 && !st.fait) { st.fait = 1; g.event('tempete', 1); } } if (R() < dt * 26) { const x = p.x + rr(-13, 13), z = p.z + rr(-13, 13), y = g.world.surface(Math.floor(x), Math.floor(z)) + 1; for (let i = 0; i < 4; i++) g.e.particle(x, y + .05, z, rr(-1.4, 1.4), rr(1, 2.6), rr(-1.4, 1.4), [.13, .05, .25], .09, .5, 8); } } else if (st.fait) st.fait = 0;
     // lanternes au ciel
-    if (F && this.f > .2 && (this.t -= dt) < 0) { const n0 = this.list.length < 60; this.t = n0 ? .09 : 1.1; const a = R() * 6.28, d = rr(14, 85), x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d, y = Math.max(g.world.loaded(Math.floor(x), Math.floor(z)) ? g.world.surface(Math.floor(x), Math.floor(z)) + 2 : p.y, p.y - 6); this.add(x, y + (n0 ? rr(0, 42) : 0), z, { s: rr(1, 1.9) }); }
+    if (F && this.f > .2 && (this.t -= dt) < 0) { const n0 = this.list.length < 125; this.t = n0 ? .05 : .45; const a = R() * 6.28, d = 12 + 78 * Math.sqrt(R()), x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d, y = Math.max(g.world.loaded(Math.floor(x), Math.floor(z)) ? g.world.surface(Math.floor(x), Math.floor(z)) + 2 : p.y, p.y - 6); this.add(x, y + (n0 ? rr(0, 1) ** 1.4 * 40 : 0), z, { s: rr(1.1, 2.1) }); }
     if (!this.list.length) { if (this.mesh) this.mesh.count = 0; return; } if (!this.mesh) this.make(); let i = 0; for (const l of this.list) { l.t += dt; l.y += l.vy * dt; l.x += Math.sin(l.t * .4 + l.a) * .35 * dt + .25 * dt; l.z += Math.cos(l.t * .33 + l.a) * .35 * dt; const k = Math.min(1, l.t * 1.5) * Math.min(1, (l.life - l.t) / 6) * l.s; if (k <= 0) continue; this.V.set(l.x, l.y, l.z); this.Q.setFromEuler(this.E.set(Math.sin(l.t + l.a) * .08, l.a + l.t * .2, Math.cos(l.t * .8 + l.a) * .08)); this.S.set(k, k, k); this.mesh.setMatrixAt(i++, this.M.compose(this.V, this.Q, this.S)); } this.mesh.count = i; this.mesh.instanceMatrix.needsUpdate = true; this.list = this.list.filter(l => l.t < l.life);
   }
   /* au matin : le vœu retombe */
