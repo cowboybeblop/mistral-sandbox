@@ -76,6 +76,35 @@ Seul contre trois bots à règles, points par donne :
 | Champion R3 | +7,0 ± 1,1 | 4 000 |
 | Champion R3, voyant les vraies mains | +6,2 ± 1,1 | 4 000 |
 
+### Face aux humains
+
+La Fédération française de tarot publie, pour neuf donnes du Tournoi des Maîtres (2019 à 2025),
+toutes les cartes jouées aux quatre tables par les seize premiers joueurs du classement. Les 36
+parties se rejouent dans le moteur sans un coup illégal, et 35 scores sur 36 sont exacts (le
+dernier, à un point de carte près). À chacun des 2 067 choix d'un humain, tous les bots jouent la
+même position, avec les mêmes informations (`entrainement/maitres.py`, `moteur/src/bin/maitres.rs`).
+
+Fin de partie (plis 8 à 18, 1 148 choix), jugée par l'alpha-bêta exact, cartes ouvertes. Points
+perdus par carte jouée, en score d'un défenseur ; marges à 95 % tirées des neuf donnes :
+
+| Joueur | Tous | Attaque | Défense | Écart avec les Maîtres |
+|---|---|---|---|---|
+| Les Maîtres | 1,34 | 2,17 | 1,03 | |
+| Le Prof | 1,45 | 2,16 | 1,18 | +0,11 ± 0,48 |
+| Notre IA (12 plis) | 1,50 | 2,87 | 0,99 | +0,16 ± 0,21 |
+| V4 | 1,91 | 3,49 | 1,32 | +0,57 ± 0,55 |
+| FR 2 | 2,36 | 5,31 | 1,25 | +1,02 ± 0,98 |
+| Règles | 2,55 | 5,69 | 1,37 | +1,21 ± 0,62 |
+| Champion R3 | 3,90 | 10,10 | 1,58 | +2,56 ± 1,33 |
+| au hasard | 4,61 | 11,96 | 1,86 | |
+
+Notre IA fait jeu égal en défense, mais perd plus que les Maîtres en attaque (+0,71 ± 0,62). En début
+de partie, la donne étant finie de quatre façons par nos bots, l'écart est de +0,78 ± 0,96.
+
+Limites : neuf donnes seulement, choisies par la Fédération parce qu'elles sont intéressantes ; un
+juge qui voit toutes les cartes (il avantage un peu le Prof, qui calcule comme lui) ; enchères non
+mesurées, le preneur étant imposé.
+
 ### Boucle
 
 | Tour | Contre l'instinct de départ | Contre le tour précédent |
@@ -152,5 +181,6 @@ perdue, sauf chelem.
     python mesurer_banc.py                            # prépare et lit le banc (voir son en-tête)
     ../moteur/target/release/banc POIDS 0125 12 390 7300000000000 40    # les quatre IA ; « mixte » : les six bots
     JOURNAL=p.jsonl ../moteur/target/release/banc ... && python journal.py p.jsonl p.txt   # parties en toutes lettres
+    python maitres.py --help                          # comparer aux humains du Tournoi des Maîtres
     python exporter_fr2.py DOSSIER modeles/fr2.bin    # et verifier_fr2.py pour le comparer
     python exporter_champion.py model.pt modeles/champion.bin   # et verifier_champion.py
