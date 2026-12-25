@@ -35,7 +35,7 @@ export class Game {
   async boot(onStep) {
     const touch = matchMedia('(pointer: coarse)').matches; if (!this.opt.q) this.opt.q = touch ? 'med' : 'high';
     this.e = new Engine(this.cv, { aa: !touch, keep: /[?&]keep/.test(location.search) || /keep/.test(location.hash) }); this.sound = new Sound(); this.world = new World(this.e); this.models = new Models(this.e); this.ui = new UI(this); this.ents = new Entities(this);
-    this.inp = new Input(this.cv, { unlocked: () => { if (this.state === 'play' && !this.ui.open) this.ui.pause(); }, stick: (s, x, y) => this.ui.stick(s, x, y), touchMode: () => this.ui.touchMode() }); this.inp.keyFn = (c, e) => this.key(c, e);
+    this.inp = new Input(this.cv, { unlocked: () => { if (this.state === 'play' && !this.ui.open) this.ui.pause(); }, stick: (s, x, y, r) => this.ui.stick(s, x, y, r), touchMode: (t) => this.ui.touchMode(t) }); this.inp.keyFn = (c, e) => this.key(c, e);
     onStep(.05, 'Découpage des feuilles…'); await this.world.init(); onStep(.2, 'Pliage des créatures…'); await this.models.load(f => onStep(.2 + f * .65, 'Pliage des créatures…')); this.models.bakeIcons(); this.ui.iconsReady(); onStep(1, 'Prêt');
     const w = this.world; w.on = { load: (c) => { if (this.state !== 'title') this.ents.chunkLoaded(c); this.explore(c); }, block: (x, y, z, id, old) => this.onBlock(x, y, z, id, old), foldPrep: (o) => { this.sfx('fold_start'); this.p.vx = this.p.vz = 0; void o; }, foldAnim: () => { this.sfx(w.fold.kind === 'fold' ? 'fold_start' : 'unfold'); this.shake(.9); }, foldCommit: (o) => this.foldCommit(o), foldEnd: (o) => this.foldEnd(o) };
     this.quality(); this.audioVol(); addEventListener('resize', () => { this.e.resize(); }); addEventListener('orientationchange', () => setTimeout(() => this.e.resize(), 250)); document.addEventListener('visibilitychange', () => { if (document.hidden) { this.sound.suspend(); if (this.state === 'play') { this.save_(true); if (!this.ui.open) this.ui.pause(); } } else this.sound.resume(); }); addEventListener('pagehide', () => { if (this.state === 'play') this.save_(); });
@@ -72,7 +72,7 @@ export class Game {
     const pl = {}; for (const k of ['y', 'yaw', 'pitch', 'hp', 'food', 'sat', 'air', 'crumple', 'fly', 'spawn']) pl[k] = p[k]; pl.wx = wx; pl.wz = wz; pl.x = p.x; pl.z = p.z;
     return { meta: Object.assign(this.meta, { last: Date.now(), day: this.day, act: this.act(), dim: this.dim }), data: { id: this.meta.id, seed: this.seed, player: pl, inv: this.inv, armor: this.armor, sel: this.sel, time: this.time, day: this.day, dim: this.dim, folds: this.folds, edits, save: this.save } };
   }
-  async save_(now) { if (!this.meta || this.world.fold || this.flight || this.state !== 'play') return false; this.lastSave = this.t; try { const s = structuredClone(this.snapshot()); await Save.put(s.meta, s.data); this.ui.saved(true); if (this.opt.cloud && Cloud.on && (now || this.t - this.lastCloud > 150)) { this.lastCloud = this.t; const live = this.meta; Cloud.push(s.meta, s.data).then(v => { if (typeof v === 'number') live.sync = v; else if (Cloud.clash.has(live.id) && !live.told) { live.told = 1; this.toast('Ce monde avance aussi sur un autre appareil : synchronisation en pause.'); } }); } return true; } catch (e) { console.warn('sauvegarde', e); this.ui.saved(false); return false; } }
+  async save_(now) { if (!this.meta || this.world.fold || this.flight || this.state !== 'play') return false; this.lastSave = this.t; try { const s = structuredClone(this.snapshot()); const disk = await Save.put(s.meta, s.data); this.ui.saved(disk); if (this.opt.cloud && Cloud.on && (now || this.t - this.lastCloud > 150)) { this.lastCloud = this.t; const live = this.meta; Cloud.push(s.meta, s.data).then(v => { if (typeof v === 'number') live.sync = v; else if (Cloud.clash.has(live.id) && !live.told) { live.told = 1; this.toast('Ce monde avance aussi sur un autre appareil : synchronisation en pause.'); } }); } return disk; } catch (e) { console.warn('sauvegarde', e); this.ui.saved(false); return false; } }
   async quit() { await this.save_(true); this.ui.hud(false); this.inp.active = false; this.inp.unlock(); this.ents.clear(); this.meta = null; await this.titleScene(); }
 
   /* ------------------------------ boucle ------------------------------ */
@@ -95,7 +95,7 @@ export class Game {
       this.drift(dt); if (this.t - this.lastSave > 25) this.save_();
       if (!w.fold && this.frame % 6 === 0) w.view([Math.floor(p.x / 16), Math.floor(p.z / 16)]);
     } else { inp.active = false; }
-    w.flush(); this.updateSky(dt); if (!this.flight) p.camera(e.cam, shift, this.t); const fov = this.opt.fov + p.fov; if (Math.abs(e.cam.fov - fov) > .05) { e.cam.fov = fov; e.cam.updateProjectionMatrix(); }
+    w.flush(); this.updateSky(dt); if (!this.flight) p.camera(e.cam, shift, this.t); const as = e.cam.aspect, fov = (as < 1 ? Math.min(98, 2 * Math.atan(Math.tan(.48) / as) * 57.2958) + (this.opt.fov - 74) * .5 : this.opt.fov) + p.fov; if (Math.abs(e.cam.fov - fov) > .05) { e.cam.fov = fov; e.cam.updateProjectionMatrix(); }
     this.hand(dt); this.aimMarks(dt); const L = w.light(p.x, p.eyeY, p.z); e.stepParticles(dt, .25 + .75 * Math.max(L[0] * (1 - this.night * .8), L[1])); e.caveView = L[0] < .55 || p.y < 40 && this.dim === 'over'; e.render({ hand: p.alive && !this.flight && !this.ui.hideHand });
     const cp = e.cam.position; this.sound.listener(cp.x, cp.y, cp.z, p.yaw); this.ambient(dt); this.ui.tick(dt);
   }
@@ -165,7 +165,7 @@ export class Game {
   aimRay() { const p = this.p, o = { x: p.x, y: p.eyeY, z: p.z }; if (this.inp.aim) { const v = new T.Vector3(this.inp.aim[0] / innerWidth * 2 - 1, -(this.inp.aim[1] / innerHeight * 2 - 1), .5).unproject(this.e.cam).sub(this.e.cam.position).normalize(); return [o, { x: v.x, y: v.y, z: v.z }]; } return [o, p.look()]; }
   sees(e) { const p = this.p, dx = p.x - e.x, dy = p.eyeY - (e.y + e.h * .8), dz = p.z - e.z, l = Math.hypot(dx, dy, dz); return !this.world.ray({ x: e.x, y: e.y + e.h * .8, z: e.z }, { x: dx / l, y: dy / l, z: dz / l }, l - .4); }
   interact(dt) {
-    const { inp, world: w, p } = this; this.useCd -= dt; this.atkCd -= dt; this.swing = Math.max(0, this.swing - dt * 4.2); const cre = this.mode === 'creative', reach = cre ? 6.5 : 4.9; const [o, d] = this.aimRay(); let hit = w.ray(o, d, reach); const s = this.held(), it = s && items[s.k]; const m = this.ents.aim(o, d, Math.min(3.8, hit ? hit.t : 3.8)); this.aimE = m; this.hit = m ? null : hit; this.ui.prompt(this.promptFor(m, hit, it));
+    const { inp, world: w, p } = this; this.useCd -= dt; this.atkCd -= dt; this.swing = Math.max(0, this.swing - dt * 4.2); const cre = this.mode === 'creative', reach = cre ? 6.5 : 4.9; const [o, d] = this.aimRay(); let hit = w.ray(o, d, reach); const s = this.held(), it = s && items[s.k]; let m = this.ents.aim(o, d, Math.min(3.8, hit ? hit.t : 3.8)); if (m && this.brk && inp.breaking && !m.e.d.hostile && inp.hitEdge === this.seenHit) m = null; this.aimE = m; this.hit = m ? null : hit; this.ui.prompt(this.promptFor(m, hit, it));
     if (inp.wheel) { const n = Math.sign(inp.wheel); inp.wheel = 0; if (it && it.kind === 'fold' && !inp.k.has('AltLeft')) this.setFoldN(this.foldN - n); else { this.sel = (this.sel + n + 9) % 9; this.ui.refresh(); this.brk = null; } }
     const tap = inp.tap; inp.tap = false; const hitE = inp.hitEdge !== this.seenHit; this.seenHit = inp.hitEdge; const useE = inp.useEdge !== this.seenUse; this.seenUse = inp.useEdge;
     if (it && it.kind === 'fold') { this.foldAim(it); if (!inp.touch) { if (hitE) { this.doFold(); return; } if (useE && !(hit && blocks[hit.id].use) && !(m && m.e.npc)) { this.doUnfold(); return; } } } else this.foldSel = null;
@@ -174,7 +174,7 @@ export class Game {
     // casse
     if (inp.breaking && this.hit && !(it && it.kind === 'fold' && !inp.touch)) this.breaking(dt, hit, it); else { if (this.brk) this.brk = null; }
     // utilisation / pose
-    if (useE || tap || inp.using && this.useCd <= 0 && it && it.kind === 'block') { if (this.useCd > 0 && !useE && !tap) return; this.useCd = .23; this.use(m, hit, s, it, o, d, tap); if (!inp.breaking) inp.aim = null; }
+    if (useE || tap && !(m && !m.e.npc) || inp.using && this.useCd <= 0 && it && it.kind === 'block') { if (this.useCd > 0 && !useE && !tap) return; this.useCd = .23; this.use(m, hit, s, it, o, d, tap); if (!inp.breaking) inp.aim = null; }
     if (!inp.breaking && !tap) inp.aim = null;
   }
   promptFor(m, hit, it) {

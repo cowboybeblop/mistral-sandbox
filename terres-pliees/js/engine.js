@@ -184,7 +184,7 @@ export class Engine {
   dropChunk(key) { const c = this.chunks.get(key); if (!c) return; for (const [k, sc] of [['solid', this.scSolid], ['cut', this.scCut], ['wat', this.scWater]]) if (c[k]) { sc.remove(c[k]); c[k].geometry.setIndex(null); c[k].geometry.dispose(); } this.chunks.delete(key); }
   clearChunks() { for (const k of [...this.chunks.keys()]) this.dropChunk(k); }
 
-  resize() { const w = innerWidth, h = innerHeight, p = Math.min(devicePixelRatio || 1, 2) * this.quality.scale; this.r.setPixelRatio(p); this.r.setSize(w, h, false); this.cam.aspect = this.handCam.aspect = w / h; this.cam.updateProjectionMatrix(); this.handCam.updateProjectionMatrix(); }
+  resize() { const w = innerWidth, h = innerHeight, p = Math.min(devicePixelRatio || 1, 2) * this.quality.scale; this.r.setPixelRatio(p); this.r.setSize(w, h, false); this.cam.aspect = this.handCam.aspect = w / h; this.handCam.fov = w < h ? 2 * Math.atan(Math.tan(.506) / Math.max(.6, w / h)) * 57.2958 : 58; this.cam.updateProjectionMatrix(); this.handCam.updateProjectionMatrix(); }
 
   /* nuages en papier plié */
   initClouds() {
