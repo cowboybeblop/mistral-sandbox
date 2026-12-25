@@ -23,7 +23,7 @@ _l.t_agir.argtypes = [_p, _p, C.c_size_t, _p, _p]
 _l.t_agir.restype = C.c_int64
 _l.t_bot.argtypes = [_p, _p, C.c_size_t, C.c_int32, C.c_uint32, _p]
 _l.t_resultats.argtypes = [_p, _p]
-_l.t_mondes.argtypes = [_p, _p, C.c_size_t, C.c_size_t]
+_l.t_mondes.argtypes = [_p, _p, C.c_size_t, C.c_size_t, _p]
 _l.t_mondes.restype = _p
 _l.t_copier.argtypes = [_p, _p, C.c_size_t]
 _l.t_copier.restype = _p
@@ -38,6 +38,8 @@ if hasattr(_l, "t_resoudre"):
     _l.t_resoudre.restype = C.c_size_t
 
 if hasattr(_l, "t_corriger"):
+    _l.t_alphamu.argtypes = [_p, C.c_int64, _p, C.c_size_t, C.c_uint32, C.c_size_t, C.c_uint64, _p]
+    _l.t_alphamu.restype = C.c_size_t
     _l.t_corriger.argtypes = [_p, _p, C.c_size_t, C.c_uint64, _p]
     _l.t_deviner.argtypes = [_p, _p, C.c_size_t, _p, _p, _p, _p]
 
@@ -102,9 +104,11 @@ class Tables:
         _l.t_resultats(self.ptr, r.ctypes.data)
         return r
 
-    def mondes(self, idx, m):
+    def mondes(self, idx, m, croyance=None):
         idx = np.ascontiguousarray(idx, np.int64)
-        return Tables(_ptr=_l.t_mondes(self.ptr, idx.ctypes.data, len(idx), m), _n=len(idx) * m)
+        b = None if croyance is None else np.ascontiguousarray(croyance, np.float32)
+        return Tables(_ptr=_l.t_mondes(self.ptr, idx.ctypes.data, len(idx), m, None if b is None else b.ctypes.data),
+                      _n=len(idx) * m)
 
     def copier(self, idx):
         idx = np.ascontiguousarray(idx, np.int64)
@@ -132,6 +136,13 @@ class Tables:
         b, garde = (None, None) if b is None else (b.ctypes.data, b)
         g, n = np.empty(78, np.float32), C.c_uint64()
         return g, _l.t_resoudre(self.ptr, int(i), b, k.ctypes.data, mondes, limite, g.ctypes.data, C.byref(n)), n.value
+
+    def alphamu(self, i, mondes, profondeur, largeur=8, limite=2 * 10**7, croyance=None):
+        """αμ : gain moyen par carte, sans adapter ses `profondeur` prochains coups à ce qu'on ne voit pas."""
+        b = None if croyance is None else np.ascontiguousarray(croyance, np.float32)
+        g = np.empty(78, np.float32)
+        ok = _l.t_alphamu(self.ptr, int(i), None if b is None else b.ctypes.data, mondes, profondeur, largeur, limite, g.ctypes.data)
+        return g, ok
 
     def corriger(self, idx, limite=3 * 10**6):
         """Corrigé à cartes ouvertes des vraies donnes : (n, 78) gains, NaN si non jouable."""

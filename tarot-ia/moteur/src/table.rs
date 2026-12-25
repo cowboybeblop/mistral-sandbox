@@ -189,14 +189,17 @@ pub unsafe extern "C" fn t_resultats(t: *const Tables, o: *mut i32) {
 
 /// Crée `mondes` copies de chaque partie `idx[k]`, mains cachées retirées au sort
 /// du point de vue du joueur au trait. La copie `m` de `k` a le numéro `k * mondes + m`.
+///
+/// `croyance` : 78 × 5 poids par partie, ou un pointeur nul pour un tirage au hasard.
 #[no_mangle]
-pub unsafe extern "C" fn t_mondes(t: *mut Tables, idx: *const i64, n: usize, mondes: usize) -> *mut Tables {
+pub unsafe extern "C" fn t_mondes(t: *mut Tables, idx: *const i64, n: usize, mondes: usize, croyance: *const f32) -> *mut Tables {
     let t = &mut *t;
     let mut r = Tables { jeux: Vec::with_capacity(n * mondes), rng: Vec::with_capacity(n * mondes) };
     for k in 0..n {
         let i = *idx.add(k) as usize;
+        let b = (!croyance.is_null()).then(|| &*(croyance.add(390 * k) as *const monde::Croyance));
         for _ in 0..mondes {
-            r.jeux.push(monde::tirer(&t.jeux[i], t.jeux[i].tour, &mut t.rng[i]));
+            r.jeux.push(monde::tirer_selon(&t.jeux[i], t.jeux[i].tour, b, &mut t.rng[i]));
             r.rng.push(Rng::new(t.rng[i].suivant()));
         }
     }
@@ -330,6 +333,15 @@ pub unsafe extern "C" fn t_resoudre(t: *mut Tables, i: i64, croyance: *const f32
         *noeuds = s.noeuds;
         n
     })
+}
+
+/// αμ sur la partie `i` : comme `t_resoudre`, avec un plan commun aux mondes sur `profondeur` coups.
+#[no_mangle]
+pub unsafe extern "C" fn t_alphamu(t: *mut Tables, i: i64, croyance: *const f32, mondes: usize, profondeur: u32, largeur: usize, limite: u64, gains: *mut f32) -> usize {
+    thread_local!(static S: std::cell::RefCell<crate::solveur::Solveur> = std::cell::RefCell::new(crate::solveur::Solveur::new(18)));
+    let t = &mut *t;
+    let croyance = (croyance as *const crate::monde::Croyance).as_ref();
+    S.with_borrow_mut(|s| crate::solveur::alphamu::juger_alphamu(s, &t.jeux[i as usize], croyance, mondes, profondeur, largeur, limite, &mut t.rng[i as usize], &mut *(gains as *mut [f32; 78])))
 }
 
 /// Résout à cartes ouvertes les vraies donnes `idx[0..n]`, sur tous les cœurs : 78 gains

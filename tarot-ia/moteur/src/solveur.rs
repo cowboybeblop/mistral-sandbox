@@ -16,6 +16,8 @@ use crate::cartes::*;
 use crate::jeu::*;
 use crate::monde::{tirer_selon, Croyance};
 
+pub mod alphamu;
+
 const DAMES: Ens = ROIS >> 1;
 const CAVALIERS: Ens = ROIS >> 2;
 const VALETS: Ens = ROIS >> 3;
