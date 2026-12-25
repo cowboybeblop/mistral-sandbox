@@ -51,15 +51,17 @@ def scores(t, siege):
 
 
 class Penseur:
-    def __init__(self, instinct, methode, plis=6, mondes=20, profondeur=1, croyance=None, a_priori=0.5, modele=None, largeur=8):
+    def __init__(self, instinct, methode, plis=6, mondes=20, profondeur=1, croyance=None, a_priori=0.5, modele=None, largeur=8, prudence=0.0):
         self.i, self.methode, self.plis, self.m, self.prof = instinct, methode, plis, mondes, profondeur
         self.croyance, self.a_priori, self.largeur = croyance, a_priori, largeur
+        # Erreurs types retirées à l'avance d'un coup sur celui de l'instinct (`simu` seulement).
+        self.prudence = prudence
         # L'instinct prêté aux autres joueurs, et à moi pour finir la donne.
         self.modele = modele or instinct
         self.cherches = self.changes = self.rates = 0
         self.secondes = 0.0
 
-    def simuler(self, t, idx, joueur, permis, poids):
+    def simuler(self, t, idx, joueur, permis, poids, prefere):
         """(n, 78) gains moyens : chaque coup, dans chaque monde, puis la fin à l'instinct."""
         w = t.mondes(idx, self.m, poids)
         pos, act = np.nonzero(permis)
@@ -85,7 +87,14 @@ class Penseur:
             if len(q):
                 gain[q] = self.second(c, q, siege[q], q // self.m)
         g = np.full(permis.shape, np.nan, np.float32)
-        g[pos, act] = gain.reshape(-1, self.m).mean(1)
+        x = gain.reshape(-1, self.m)
+        g[pos, act] = x.mean(1)
+        if self.prudence:
+            # Même monde, deux coups : l'écart est bien moins bruité que chaque gain.
+            ref = np.zeros(len(idx), int)
+            k = np.flatnonzero(act == prefere[pos])
+            ref[pos[k]] = k
+            g[pos, act] -= self.prudence * (x - x[ref[pos]]).std(1) / self.m ** 0.5
         return g
 
     def second(self, c, q, siege, coup):
@@ -123,7 +132,7 @@ class Penseur:
             k = q[s:s + lot]
             b = self.croyance(t, idx[k], v[k], inf[k, M.JOUEUR]) if self.croyance else None
             if self.methode == "simu":
-                g = self.simuler(t, idx[k], inf[k, M.JOUEUR], l[k, :78] > 0, b)
+                g = self.simuler(t, idx[k], inf[k, M.JOUEUR], l[k, :78] > 0, b, r[k])
             elif self.methode == "mu":
                 g = np.stack([t.alphamu(idx[x], self.m, self.prof, self.largeur, croyance=None if b is None else b[y])[0] for y, x in enumerate(k)])
             else:
@@ -154,6 +163,7 @@ if __name__ == "__main__":
     p.add_argument("--profondeur", type=int, default=1)
     p.add_argument("--largeur", type=int, default=8)
     p.add_argument("--a-priori", type=float, default=0.5)
+    p.add_argument("--prudence", type=float, default=0.0)
     p.add_argument("--contre", default="instinct", help="`instinct` (final.pt), ou `ab` (final.pt + alpha-bêta)")
     p.add_argument("--donnes", type=int, default=300)
     p.add_argument("--graine", type=int, default=33 * 10**9)
@@ -163,7 +173,7 @@ if __name__ == "__main__":
     torch.set_num_threads(x.fils)
     i = instinct(x.modele, x.eleve, x.plis_eleve)
     c = Croyance(charger_devin(x.devin)) if x.devin else None
-    j = i if x.methode == "rien" else Penseur(i, x.methode, x.plis, x.mondes, x.profondeur, c, x.a_priori, largeur=x.largeur)
+    j = i if x.methode == "rien" else Penseur(i, x.methode, x.plis, x.mondes, x.profondeur, c, x.a_priori, largeur=x.largeur, prudence=x.prudence)
     base = instinct(x.modele)
     adv = base if x.contre == "instinct" else Penseur(base, "ab", 6, 20)
     d = time.time()
