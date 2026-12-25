@@ -18,8 +18,8 @@ export class Input {
     document.addEventListener('pointerlockchange', () => { const was = this.locked; this.locked = document.pointerLockElement === cv; if (this.locked) { this.fails = 0; this.asked = false; } if (was && !this.locked) { this.freeT = performance.now(); this.clear(); if (this.active) opts.unlocked(); } });
     document.addEventListener('pointerlockerror', () => this.failed());
     const opt = { passive: false };
-    cv.addEventListener('touchstart', (e) => { if (!this.active) return; e.preventDefault(); for (const t of e.changedTouches) this.tStart(t); }, opt);
-    cv.addEventListener('touchmove', (e) => { if (!this.active) return; e.preventDefault(); for (const t of e.changedTouches) this.tMove(t); }, opt);
+    cv.addEventListener('touchstart', (e) => { if (!this.active) return; if (e.cancelable) e.preventDefault(); for (const t of e.changedTouches) this.tStart(t); }, opt);
+    cv.addEventListener('touchmove', (e) => { if (!this.active) return; if (e.cancelable) e.preventDefault(); for (const t of e.changedTouches) this.tMove(t); }, opt);
     const end = (e) => { for (const t of e.changedTouches) this.tEnd(t, e.type === 'touchcancel'); }; cv.addEventListener('touchend', end, opt); cv.addEventListener('touchcancel', end, opt);
   }
   mode(t) { if (this.touch === t) return; this.touch = t; this.clear(); this.sneakT = this.sprintT = false; if (t) this.unlock(); this.o.touchMode(t); }
@@ -42,12 +42,12 @@ export class Input {
     const l = this.looks.get(t.identifier); if (!l) return; const dx = t.clientX - l.x, dy = t.clientY - l.y; l.x = t.clientX; l.y = t.clientY; l.moved += Math.hypot(dx, dy); const s = .0062 * this.sens * (l.hold ? .55 : 1); if (l.moved > 7) { this.dx += dx * s; this.dy += dy * s; } if (l.hold && this.tapMode) this.aim = [l.x, l.y];
   }
   tEnd(t, cancel) {
-    let l = this.stick; if (l && l.id === t.identifier) { this.stick = null; if (l.live) { this.mx = this.mz = 0; this.run = false; this.o.stick(null); return; } } else { l = this.looks.get(t.identifier); if (!l) return; this.looks.delete(t.identifier); if (!this.looks.size) this.touching = false; }
-    if (l.hold) { this.breaking = false; this.aim = null; } else if (!cancel && l.moved < 14 && performance.now() - l.t < 320) { this.aim = this.tapMode ? [l.x, l.y] : null; this.tap = true; }
+    let l = this.stick; const left = !!l && l.id === t.identifier; if (left) { this.stick = null; if (l.live) { this.mx = this.mz = 0; this.run = false; this.o.stick(null); return; } } else { l = this.looks.get(t.identifier); if (!l) return; this.looks.delete(t.identifier); if (!this.looks.size) this.touching = false; }
+    if (l.hold) { this.breaking = false; this.aim = null; } else if (!cancel && l.moved < 14 && performance.now() - l.t < 320) { this.aim = this.tapMode ? [l.x, l.y] : null; this.tap = true; this.tapLeft = left; }
   }
   poll() { // appelé à chaque image
     const n = performance.now(), dt = Math.min(.1, (n - this.pt) / 1000); this.pt = n;
-    if (this.touch) { const h = (l, ms) => { if (!l.hold && l.moved < 14 && n - l.t > ms) { l.hold = true; this.aim = this.tapMode ? [l.x, l.y] : null; this.breaking = true; this.hitEdge++; } }; for (const l of this.looks.values()) h(l, 230); if (this.stick && !this.stick.live) h(this.stick, 420); this.sneak = this.sneakT; this.sprint = this.sprintT || this.run; return; }
+    if (this.touch) { const h = (l, ms) => { if (!l.hold && l.moved < 14 && n - l.t > ms) { l.hold = true; this.aim = this.tapMode ? [l.x, l.y] : null; this.breaking = true; this.hitEdge++; } }; for (const l of this.looks.values()) h(l, 230); if (this.stick && !this.stick.live) h(this.stick, this.slow ? 700 : 420); this.sneak = this.sneakT; this.sprint = this.sprintT || this.run; return; }
     const k = this.k; this.mx = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0); this.mz = (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) - (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0); this.sneak = k.has('ShiftLeft') || k.has('ShiftRight'); this.sprint = k.has('ControlLeft') || k.has('KeyR');
     if (this.noLock && this.active && !this.locked) { this.dx += this.edge[0] * 2.4 * dt * this.sens; this.dy += this.edge[1] * 1.3 * dt * this.sens; }
   }
