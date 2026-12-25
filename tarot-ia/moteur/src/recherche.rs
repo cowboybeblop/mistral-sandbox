@@ -96,7 +96,7 @@ impl Tete<'_> {
 
 /// Pour chaque coup légal, la plus basse carte qui le vaut : même famille, même demi-point,
 /// et entre elles seulement des cartes déjà tombées.
-fn equivalents(g: &Jeu) -> [u8; 78] {
+pub fn equivalents(g: &Jeu) -> [u8; 78] {
     let pli = g.pli[..g.n_pli as usize].iter().fold(0, |e, &c| e | bit(c));
     let tombees = g.joue.iter().fold(0, |e, &j| e | j) & !pli;
     let mut r = std::array::from_fn(|c| c as u8);

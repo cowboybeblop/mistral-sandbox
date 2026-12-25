@@ -42,6 +42,7 @@ if hasattr(_l, "t_corriger"):
     _l.t_alphamu.restype = C.c_size_t
     _l.t_reseau.argtypes, _l.t_reseau.restype = [C.c_char_p, C.c_size_t], _p
     _l.t_simuler.argtypes = [_p, _p, C.c_size_t, _p, _p, C.c_uint8, _p, C.c_size_t, C.c_float, C.c_float, _p]
+    _l.t_equivalents.argtypes = [_p, _p, C.c_size_t, _p]
     _l.t_corriger.argtypes = [_p, _p, C.c_size_t, C.c_uint64, _p]
     _l.t_deviner.argtypes = [_p, _p, C.c_size_t, _p, _p, _p, _p]
 
@@ -145,6 +146,13 @@ class Tables:
         g = np.empty(78, np.float32)
         ok = _l.t_alphamu(self.ptr, int(i), None if b is None else b.ctypes.data, mondes, profondeur, largeur, limite, g.ctypes.data)
         return g, ok
+
+    def equivalents(self, idx):
+        """(n, 78) : la plus basse carte qui vaut chaque carte jouable (elle-même si aucune autre)."""
+        idx = np.ascontiguousarray(idx, np.int64)
+        o = np.empty((len(idx), 78), np.uint8)
+        _l.t_equivalents(self.ptr, idx.ctypes.data, len(idx), o.ctypes.data)
+        return o
 
     def corriger(self, idx, limite=3 * 10**6):
         """Corrigé à cartes ouvertes des vraies donnes : (n, 78) gains, NaN si non jouable."""

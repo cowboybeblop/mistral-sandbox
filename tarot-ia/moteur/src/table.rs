@@ -426,3 +426,12 @@ pub unsafe extern "C" fn t_simuler(
         }
     });
 }
+
+/// Pour chaque partie, 78 octets : la plus basse carte équivalente à chaque carte jouable.
+#[no_mangle]
+pub unsafe extern "C" fn t_equivalents(t: *const Tables, idx: *const i64, n: usize, o: *mut u8) {
+    let jeux = &(*t).jeux;
+    for k in 0..n {
+        std::slice::from_raw_parts_mut(o.add(78 * k), 78).copy_from_slice(&crate::recherche::equivalents(&jeux[*idx.add(k) as usize]));
+    }
+}
