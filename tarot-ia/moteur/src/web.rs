@@ -18,6 +18,7 @@ struct Etat {
     critique: Option<Reseau>,
     eleve: Option<Reseau>,
     devin: Option<Reseau>,
+    suite: Option<crate::suite::Suite>,
     v4: Option<Reseau>,
     fr2: Option<Fr2>,
     /// Plis de la fin où l'élève remplace l'acteur : ceux sur lesquels il a été formé.
@@ -36,6 +37,7 @@ thread_local! {
         critique: None,
         eleve: None,
         devin: None,
+        suite: None,
         v4: None,
         fr2: None,
         plis_eleve: 9,
@@ -54,13 +56,18 @@ pub extern "C" fn reserver(n: usize) -> *mut u8 {
 }
 
 /// Charge des poids déposés par `reserver` (et libère le tampon) :
-/// 0 acteur, 1 critique, 2 élève, 3 devin, 4 V4, 5 FR2, 6 annonces de notre IA.
+/// 0 acteur, 1 critique, 2 élève, 3 devin, 4 V4, 5 FR2, 6 annonces de notre IA,
+/// 7 oracle de la suite.
 #[no_mangle]
 pub unsafe extern "C" fn charger(p: *mut u8, n: usize, quoi: i32) {
     let v = Vec::from_raw_parts(p, n, n);
     if quoi == 5 {
         let r = Some(Fr2::lire(&v));
         return E.with_borrow_mut(|e| e.fr2 = r);
+    }
+    if quoi == 7 {
+        let r = Some(crate::suite::Suite::lire(&v));
+        return E.with_borrow_mut(|e| e.suite = r);
     }
     let r = Some(Reseau::lire(&v));
     E.with_borrow_mut(|e| match quoi {
@@ -154,7 +161,7 @@ pub extern "C" fn avis(plis: u32, simules: u32, mondes: u32, reserve: u32, a_pri
         let mut rng = e.rng.clone();
         let acteur = e.acteur.as_ref().unwrap();
         let proche = e.jeu.phase == Phase::Jeu && 18 - e.jeu.no_pli as u32 <= plis;
-        let tete = Tete { acteur, annonces: e.annonces.as_ref(), eleve: e.eleve.as_ref(), plis: e.plis_eleve, devin: e.devin.as_ref(), suite: None };
+        let tete = Tete { acteur, annonces: e.annonces.as_ref(), eleve: e.eleve.as_ref(), plis: e.plis_eleve, devin: e.devin.as_ref(), suite: e.suite.as_ref() };
         let l = match (proche, simules) {
             (false, _) => None,
             (_, 0) => finale(acteur, &mut e.solveur, &e.jeu, 20, 1_000_000, &mut rng),
@@ -263,7 +270,7 @@ pub extern "C" fn banc_jouer(k: usize, bot: u32, plis: u32, mondes: u32) -> u64 
         let leg = g.legales();
         let reste = 18 - g.no_pli;
         let acteur = e.acteur.as_ref().unwrap();
-        let tete = Tete { acteur, annonces: e.annonces.as_ref(), eleve: e.eleve.as_ref(), plis: e.plis_eleve, devin: e.devin.as_ref(), suite: None };
+        let tete = Tete { acteur, annonces: e.annonces.as_ref(), eleve: e.eleve.as_ref(), plis: e.plis_eleve, devin: e.devin.as_ref(), suite: e.suite.as_ref() };
         let mut o = String::with_capacity(1024);
         let (mut par, action);
         o.push_str("\"avis\":[");
