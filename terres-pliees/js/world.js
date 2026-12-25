@@ -5,7 +5,7 @@ async function makeWorker(base) {
   // 1) worker classique ; 2) si refusé, copie du code dans un blob
   const test = (w) => new Promise((ok, ko) => { const t = setTimeout(() => ko(new Error('délai')), 9000); w.onmessage = (e) => { if (e.data.t === 'ready') { clearTimeout(t); ok(w); } }; w.onerror = (e) => { clearTimeout(t); ko(e); }; });
   try { return await test(new Worker(new URL('worker.js', base))); } catch (e) { console.warn('worker direct refusé, essai par blob', e && e.message); }
-  const src = await Promise.all(['data.js', 'build.js', 'core.js', 'worker.js'].map(f => fetch(new URL(f, base)).then(r => r.text())));
+  const src = await Promise.all(['data.js', 'build.js', 'core.js', 'maille.js', 'worker.js'].map(f => fetch(new URL(f, base)).then(r => r.text())));
   return test(new Worker(URL.createObjectURL(new Blob([src.join('\n;\n')], { type: 'text/javascript' }))));
 }
 

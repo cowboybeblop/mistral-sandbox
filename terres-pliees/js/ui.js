@@ -102,7 +102,7 @@ export class UI {
   pause() {
     const g = this.g; if (g.state !== 'play') return; const st = el('p', 'hint', g.meta.name + ' · jour ' + g.day + (Save.volatile ? ' · stockage refusé par ce navigateur' : '')); const b = el('div', 'form pz', st, btn('Reprendre', () => this.close(), 'gold big'), btn('Commandes', () => this.help(() => this.pause()), 'big'), btn('Options', () => this.options(() => this.pause()), 'big'), btn('Sauvegarder', async (e) => { const t = e.currentTarget; t.textContent = await g.save_(true) ? 'Sauvegardé' : 'Échec de la sauvegarde'; }, 'big'), btn('Sauver et revenir au titre', () => { this.closeAll(); g.quit(); }, 'big')); this.show('pause', this.sheet('Pause', b, { cls: 'nar' }), { pause: true });
   }
-  loading(t) { this.closeAll(); this.hudOn = false; this.root.classList.remove('play'); const T = STORY.tips; this.load.className = 'load on'; this.lb = el('i'); this.load.replaceChildren(el('div', 'lo', el('h2', '', t), el('div', 'pb', this.lb), el('p', '', T[Math.random() * T.length | 0]))); setTimeout(() => { }, 0); }
+  loading(t) { this.closeAll(); this.hudOn = false; this.root.classList.remove('play'); const T = STORY.tips; this.load.className = 'load on'; this.lb = el('i'); this.load.replaceChildren(el('div', 'lo', el('div', 'pli', el('i'), el('i')), el('h2', '', t), el('div', 'pb', this.lb), el('p', '', T[Math.random() * T.length | 0]))); setTimeout(() => { }, 0); }
   loadStep(f) { if (this.lb) this.lb.style.width = f * 100 + '%'; if (f >= 1) setTimeout(() => { this.load.className = 'load'; }, 120); }
 
   /* ------------------------------ récits ------------------------------ */

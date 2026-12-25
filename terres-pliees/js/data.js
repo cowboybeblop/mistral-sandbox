@@ -34,8 +34,8 @@
     return b;
   }
   B(0, 'air', 'Air', 'stone', { shape: 'none', opaque: false, solid: false, drop: null, replace: true, hidden: true });
-  B(1, 'grass', 'Herbe de washi', ['grass_top', 'grass_side', 'dirt'], { hard: .7, tool: 'shovel', drop: 'dirt', snd: 'grass', tint: 1 });
-  B(2, 'dirt', 'Terre de pulpe', 'dirt', { hard: .6, tool: 'shovel', snd: 'grass' });
+  B(1, 'grass', 'Herbe de washi', ['grass_top', 'grass_side', 'dirt_top'], { hard: .7, tool: 'shovel', drop: 'dirt', snd: 'grass', tint: 1 });
+  B(2, 'dirt', 'Terre de pulpe', ['dirt_top', 'dirt', 'dirt_top'], { hard: .6, tool: 'shovel', snd: 'grass' });
   B(3, 'stone', 'Pierre pressée', 'stone', { hard: 2.8, tool: 'pick', lvl: 1, drop: 'cobble' });
   B(4, 'cobble', 'Galets pressés', 'cobble', { hard: 2.8, tool: 'pick', lvl: 1 });
   B(5, 'sand', 'Sable kraft', 'sand', { hard: .6, tool: 'shovel', snd: 'sand' });
@@ -74,7 +74,7 @@
   plant(43, 'wheat0', 'Jeune blé', 'wheat0', { drop: 'seeds', hidden: true });
   plant(44, 'wheat1', 'Blé en herbe', 'wheat1', { drop: 'seeds', hidden: true });
   plant(45, 'wheat2', 'Blé mûr', 'wheat2', { drop: 'wheat', dropN: 2, hidden: true, extra: 'seeds2' });
-  B(46, 'farmland', 'Terre labourée', ['farmland', 'dirt', 'dirt'], { hard: .6, tool: 'shovel', drop: 'dirt', snd: 'grass', hidden: true });
+  B(46, 'farmland', 'Terre labourée', ['farmland', 'dirt', 'dirt_top'], { hard: .6, tool: 'shovel', drop: 'dirt', snd: 'grass', hidden: true });
   B(47, 'torch', 'Torche de cire', 'torch', { shape: 'torch', hard: .05, light: 14, snd: 'wood', cutout: true });
   B(48, 'lantern', 'Lanterne de papier', 'lantern', { shape: 'lantern', hard: .4, light: 15, snd: 'paper', opaque: false });
   B(49, 'table', 'Table de pliage', ['table_top', 'table_side', 'planks_oak'], { hard: 2, tool: 'axe', snd: 'wood', use: 'table', burn: 12 });
@@ -117,7 +117,7 @@
   B(95, 'iron_block', 'Bloc de fer', 'iron_block', { hard: 6, tool: 'pick', lvl: 2, snd: 'metal' });
   B(96, 'gold_block', "Bloc d'or", 'gold_block', { hard: 5, tool: 'pick', lvl: 2, snd: 'metal' });
   B(97, 'jade_block', 'Bloc de jade', 'jade_block', { hard: 7, tool: 'pick', lvl: 3, snd: 'metal' });
-  B(98, 'path', 'Chemin de carton', ['path', 'dirt', 'dirt'], { hard: .7, tool: 'shovel', drop: 'dirt', snd: 'sand' });
+  B(98, 'path', 'Chemin de carton', ['path', 'dirt', 'dirt_top'], { hard: .7, tool: 'shovel', drop: 'dirt', snd: 'sand' });
   B(99, 'hay', 'Botte de paille', ['hay_top', 'hay', 'hay_top'], { hard: .6, snd: 'grass' });
   B(100, 'crate', 'Caisse de marché', ['crate_top', 'crate', 'crate'], { hard: 1.5, tool: 'axe', snd: 'wood' });
   B(101, 'fence', 'Barrière', 'planks_oak', { shape: 'fence', hard: 1.5, tool: 'axe', snd: 'wood', opaque: false, burn: 6 });

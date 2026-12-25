@@ -657,3 +657,6 @@ def _(t):
     for y in (26, 92): t.sheet(t.rect(4, y, 124, y + 9), '#8a5a30', 3, sh=.6)
     for x, c in ((26, '#c43a2d'), (64, '#2f4a9a'), (102, '#efb93f')): t.sheet(t.rect(x - 2.4, 22, x + 2.4, 118), '#c99a5c', 4, sh=.6); t.sheet(t.poly([(x, 4), (x + 8, 20), (x, 32), (x - 8, 20)]), '#dfe6ec', 4.6, sh=.5, gl=.9); t.sheet(t.poly([(x + 2, 34), (x + 15, 39), (x + 2, 46)]), c, 4.4, sh=.4)
     frame(t, 6, '#6a4326', 3)
+
+@mat('washi')
+def _(t): t.col[:] = 246; t.paper(4, 60); t.keep = 0

@@ -5,6 +5,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image
 import matieres
+import origami  # la charte papier repeint par-dessus
 from papier import S, Tex, hexa
 ICI = os.path.dirname(os.path.abspath(__file__)); JEU = os.path.normpath(os.path.join(ICI, '..', '..')); C = 16
 def noms(): return json.loads(subprocess.check_output(['node', '-e', "const fs=require('fs'),vm=require('vm');for(const f of['data','build','core'])vm.runInThisContext(fs.readFileSync(process.argv[1]+'/js/'+f+'.js','utf8'));console.log(JSON.stringify(TP.texList))", JEU]))

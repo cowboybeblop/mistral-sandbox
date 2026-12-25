@@ -1,5 +1,6 @@
 // Terres Pliées — chargement des modèles Blender et icônes d'inventaire.
 import { T } from './engine.js';
+import { plis } from './plis.js';
 import { GLTFLoader, cloneSkinned } from '../lib/three.bundle.js';
 const TP = globalThis.TP;
 
@@ -11,7 +12,7 @@ export class Models {
     let pack = null; try { const r = await fetch(new URL('../models/pack.json', import.meta.url)); if (r.ok) pack = await r.json(); } catch (e) { /* pas de paquet */ }
     const bytes = async (k) => { if (pack && pack[k]) { const s = atob(pack[k]), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; } return (await fetch(new URL('../models/' + k + '.glb', import.meta.url))).arrayBuffer(); };
     await Promise.all(names.map(async (k) => {
-      try { const buf = await bytes(k); const g = await L.parseAsync(buf, ''); g.scene.traverse(o => { if (o.isMesh) { o.material = this.e.mEnt; o.frustumCulled = false; } }); if (k === 'items') { for (const o of [...g.scene.children]) { o.position.set(0, 0, 0); this.items.set(o.name, o); } } else this.m.set(k, { scene: g.scene, clips: g.animations }); } catch (err) { console.warn('modèle absent', k, err.message); }
+      try { const buf = await bytes(k); const g = await L.parseAsync(buf, ''); g.scene.traverse(o => { if (o.isMesh) { o.geometry = plis(o.geometry); o.material = this.e.mEnt; o.frustumCulled = false; } }); if (k === 'items') { for (const o of [...g.scene.children]) { o.position.set(0, 0, 0); this.items.set(o.name, o); } } else this.m.set(k, { scene: g.scene, clips: g.animations }); } catch (err) { console.warn('modèle absent', k, err.message); }
       onStep(++n / names.length);
     }));
   }

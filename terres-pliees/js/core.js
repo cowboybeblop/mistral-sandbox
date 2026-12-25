@@ -341,7 +341,7 @@
   const texIdx = TP.texIdx = {}, texList = TP.texList = [];
   const tex = (n) => { if (texIdx[n] === undefined) { texIdx[n] = texList.length; texList.push(n); } return texIdx[n]; };
   for (const b of blocks) if (b) b.ti = b.tex.map(tex);
-  const T_LANT = tex('lamp_red'), T_LTOP = tex('lamp_top'), T_GOLD = tex('gold_trim'), T_LAN = tex('lantern'), T_BRICK = tex('stonebricks'); tex('snow_side');
+  tex('snow_side'); tex('washi');
 
   /* ---------------- formes non cubiques (en 1/16) ---------------- */
   const STAIR = [[8, 8, 0, 16, 16, 16], [0, 8, 8, 16, 16, 16], [0, 8, 0, 8, 16, 16], [0, 8, 0, 16, 16, 8]];
@@ -379,8 +379,6 @@
 
   /* ---------------- lumière ---------------- */
   const OP = new Uint8Array(256), EM = new Uint8Array(256), EXTRA = new Uint8Array(256), SOFT = new Uint8Array(256);
-  // matières sans sens de lecture : retournées au hasard pour casser la répétition (2 : aussi de haut en bas)
-  const MIR = new Uint8Array(256); for (const b of blocks) if (b) MIR[b.id] = /leaves/.test(b.key) ? 2 : /^(grass|dirt|stone|snow|moss|redrock|clay|env_grass|env_dirt|env_stone|ancient|bedrock|ore_.*|env_crystal|sk_dirt|foldstone)$/.test(b.key) ? 1 : 0;
   const LQ = new Uint8Array(256); for (const b of blocks) if (b && (b.shape === 'liquid' || b.aqua)) LQ[b.id] = 1; // eau et plantes qui y baignent
   for (const b of blocks) if (b) { OP[b.id] = b.opaque ? 1 : 0; EM[b.id] = b.light; EXTRA[b.id] = b.extra === 'leaves' || b.key === 'env_leaves' || b.key === 'sk_leaves' ? 1 : LQ[b.id] ? 1 : 0; SOFT[b.id] = b.shape === 'cube' && !b.opaque ? 1 : 0; }
   TP.OP = OP;
@@ -437,97 +435,5 @@
   };
   TP.initLight = initLight;
 
-  /* ---------------- maillage ---------------- */
-  const P = 18, PA = P * P, PB = new Uint8Array(PA * (H + 2)), PL = new Uint8Array(PA * (H + 2));
-  const CAP = 60000;
-  class Buf {
-    constructor() { this.n = 0; this.cap = CAP; this.pos = new Int16Array(CAP * 4); this.dat = new Uint8Array(CAP * 4); this.lit = new Uint8Array(CAP * 4); this.col = new Uint8Array(CAP * 4); }
-    room() { if (this.n + 64 > this.cap) { this.cap *= 2; for (const [k, T] of [['pos', Int16Array], ['dat', Uint8Array], ['lit', Uint8Array], ['col', Uint8Array]]) { const a = new T(this.cap * 4); a.set(this[k]); this[k] = a; } } }
-    v(x, y, z, layer, u, v, n, wave, sky, blk, ao, em, r, g, b, a) { const i = this.n++ * 4, p = this.pos, d = this.dat, l = this.lit, c = this.col; p[i] = x; p[i + 1] = y; p[i + 2] = z; p[i + 3] = layer; d[i] = u; d[i + 1] = v; d[i + 2] = n; d[i + 3] = wave; l[i] = sky; l[i + 1] = blk; l[i + 2] = ao; l[i + 3] = em; c[i] = r; c[i + 1] = g; c[i + 2] = b; c[i + 3] = a; }
-    out() { const n = this.n * 4; return n ? { n: this.n, pos: this.pos.slice(0, n), dat: this.dat.slice(0, n), lit: this.lit.slice(0, n), col: this.col.slice(0, n) } : null; }
-  }
-  const solid = new Buf(), dark = new Buf(), cut = new Buf(), wat = new Buf();
-  // faces : normale, 4 coins (ordre antihoraire vu de l'extérieur), uv
-  const F = [
-    { n: [1, 0, 0], c: [[1, 0, 1], [1, 0, 0], [1, 1, 0], [1, 1, 1]] },
-    { n: [-1, 0, 0], c: [[0, 0, 0], [0, 0, 1], [0, 1, 1], [0, 1, 0]] },
-    { n: [0, 1, 0], c: [[0, 1, 1], [1, 1, 1], [1, 1, 0], [0, 1, 0]] },
-    { n: [0, -1, 0], c: [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]] },
-    { n: [0, 0, 1], c: [[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]] },
-    { n: [0, 0, -1], c: [[1, 0, 0], [0, 0, 0], [0, 1, 0], [1, 1, 0]] },
-  ];
-  const UV = [[0, 16], [16, 16], [16, 0], [0, 0]];
-  for (const f of F) { f.d = f.n[0] + f.n[2] * P + f.n[1] * PA; f.s = f.c.map(c => { const e = []; for (let a = 0; a < 3; a++) if (!f.n[a]) e.push((c[a] ? 1 : -1) * [1, PA, P][a]); return [f.d + e[0], f.d + e[1], f.d + e[0] + e[1]]; }); }
-  const AO = [110, 160, 208, 255];
-  const V = [0, 0, 0, 0].map(() => ({ s: 0, b: 0, a: 0 }));
-
-  TP.mesh = function (c, bushy) {
-    // copie des voisins dans un volume bordé
-    PB.fill(0); PL.fill(0); PL.fill(240, PA * (H + 1));
-    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
-      let n = c; if (dx) n = n.nb[dx > 0 ? 0 : 2]; if (dz && n) n = n.nb[dz > 0 ? 1 : 3]; if (!n) continue;
-      const x0 = dx < 0 ? 15 : 0, x1 = dx > 0 ? 1 : 16, z0 = dz < 0 ? 15 : 0, z1 = dz > 0 ? 1 : 16, ox = dx * 16 + 1, oz = dz * 16 + 1;
-      for (let y = 0; y < H; y++) for (let z = z0; z < z1; z++) { const s = y << 8 | z << 4, t = (y + 1) * PA + (z + oz) * P + ox; if (x1 - x0 === 16) { PB.set(n.data.subarray(s, s + 16), t); PL.set(n.light.subarray(s, s + 16), t); } else { PB[t + x0] = n.data[s + x0]; PL[t + x0] = n.light[s + x0]; } }
-    }
-    PB.fill(B.bedrock, 0, PA);
-    solid.n = dark.n = cut.n = wat.n = 0; const { data, tint } = c, X0 = c.cx * 16, Z0 = c.cz * 16;
-    for (let i = 0; i < VOL; i++) {
-      const id = data[i]; if (!id) continue; const x = i & 15, z = (i >> 4) & 15, y = i >> 8, p = (y + 1) * PA + (z + 1) * P + x + 1, b = blocks[id];
-      if (b.shape === 'cube') {
-        const soft = !b.opaque; let vis = 0; for (let f = 0; f < 6; f++) { const nid = PB[p + F[f].d]; if (OP[nid] || soft && nid === id) continue; vis |= 1 << f; }
-        if (!vis) continue; const h = hash(3, X0 + x, (Z0 + z) * 131 + y), sh = 243 + (h & 11), wv = b.wave;
-        for (let f = 0; f < 6; f++) {
-          if (!(vis >> f & 1)) continue; const fc = F[f], np = p + fc.d; let maxS = 0;
-          for (let k = 0; k < 4; k++) { const s = fc.s[k], o1 = OP[PB[p + s[0]]], o2 = OP[PB[p + s[1]]], o3 = OP[PB[p + s[2]]] || (o1 && o2); let S = PL[np] >> 4, L = PL[np] & 15, n = 1; if (!o1) { S += PL[p + s[0]] >> 4; L += PL[p + s[0]] & 15; n++; } if (!o2) { S += PL[p + s[1]] >> 4; L += PL[p + s[1]] & 15; n++; } if (!o3) { S += PL[p + s[2]] >> 4; L += PL[p + s[2]] & 15; n++; } const v = V[k]; v.s = S * 17 / n; v.b = L * 17 / n; v.a = o1 && o2 ? 0 : 3 - o1 - o2 - o3; if (S > maxS) maxS = S; }
-          const layer = b.ti[f === 2 ? 0 : f === 3 ? 2 : 1]; let r = sh, g = sh, bl = sh; if (b.tint) { const t = (z << 4 | x) * 3; if (f === 2) { r = tint[t] * sh / 255; g = tint[t + 1] * sh / 255; bl = tint[t + 2] * sh / 255; } else if (f !== 3) { r = tint[t]; g = tint[t + 1]; bl = tint[t + 2]; } }
-          const mr = MIR[id], mu = mr && (h >> 5 + f & 1), mv = (mr === 2 || mr && f === 2) && (h >> 12 + f & 1); const buf = b.cutout || soft ? (b.blend ? wat : cut) : maxS ? solid : dark; buf.room(); const em = b.light ? b.light * 12 : 0, fl = b.tint && f !== 2 ? 200 : 255; const rot = V[0].a + V[2].a < V[1].a + V[3].a ? 1 : 0;
-          for (let q = 0; q < 4; q++) { const k = (q + rot) & 3, cc = fc.c[k], v = V[k]; buf.v((x + cc[0]) * 16, (y + cc[1]) * 16, (z + cc[2]) * 16, layer, mu ? 16 - UV[k][0] : UV[k][0], mv ? 16 - UV[k][1] : UV[k][1], f, wv, v.s, v.b, AO[v.a], em, r, g, bl, fl); }
-        }
-        if (bushy && b.extra === 'leaves') { const l = lightAt(p), m = b.ti[0]; let ex = 0; for (let f = 0; f < 6; f++) if (PB[p + F[f].d] === 0) ex++; if (ex) cross(cut, x, y, z, m, l, 255, 255, 255, 1, 5, 0); }
-      } else shape(c, b, x, y, z, p, tint);
-    }
-    const nS = solid.n; for (const k of ['pos', 'dat', 'lit', 'col']) { while (solid.cap < nS + dark.n) solid.room(solid.n = solid.cap); solid[k].set(dark[k].subarray(0, dark.n * 4), nS * 4); }
-    solid.n = nS + dark.n; return { solid: solid.out(), lit: nS, cut: cut.out(), wat: wat.out() };
-  };
-  function lightAt(p) { let s = PL[p] >> 4, b = PL[p] & 15; for (let f = 0; f < 6; f++) { const l = PL[p + F[f].d]; if ((l >> 4) - 1 > s) s = (l >> 4) - 1; if ((l & 15) - 1 > b) b = (l & 15) - 1; } return [s * 17, b * 17]; }
-  function cross(buf, x, y, z, layer, l, r, g, b, wave, grow, jit) {
-    buf.room(); const a = 2 - grow, e = 14 + grow, y0 = -grow, y1 = 16 + grow; const j = jit ? hash(9, x, z) : 0, ox = jit ? (j & 7) - 3 : 0, oz = jit ? (j >> 3 & 7) - 3 : 0;
-    for (const [xa, za, xb, zb] of [[a, a, e, e], [e, a, a, e]]) for (const back of [0, 1]) for (let q = 0; q < 4; q++) { const k = back ? 3 - q : q, right = k === 1 || k === 2, up = k > 1; buf.v(x * 16 + (right ? xb : xa) + ox, y * 16 + (up ? y1 : y0), z * 16 + (right ? zb : za) + oz, layer, right ? 16 : 0, up ? 0 : 16, 2, wave ? (up ? 2 : grow ? 1 : 0) : 0, l[0], l[1], 255, 0, r, g, b, 254); }
-  }
-  // boîte quelconque ; mask : faces à garder ; cull : masque les faces collées à un bloc opaque
-  function box(buf, x, y, z, p, q, t, l, em, r = 255, g = 255, b = 255) {
-    buf.room();
-    for (let f = 0; f < 6; f++) {
-      const ax = f >> 1, on = f === 0 ? q[3] === 16 : f === 1 ? q[0] === 0 : f === 2 ? q[4] === 16 : f === 3 ? q[1] === 0 : f === 4 ? q[5] === 16 : q[2] === 0; if (on && OP[PB[p + F[f].d]]) continue;
-      const L = on ? PL[p + F[f].d] : 0, s = Math.max(l[0], (L >> 4) * 17), bl = Math.max(l[1], (L & 15) * 17), layer = Array.isArray(t) ? t[f === 2 ? 0 : f === 3 ? 2 : 1] : t;
-      for (let k = 0; k < 4; k++) { const c = F[f].c[k], X = c[0] ? q[3] : q[0], Y = c[1] ? q[4] : q[1], Z = c[2] ? q[5] : q[2]; let u, v; if (ax === 0) { u = f === 0 ? 16 - Z : Z; v = 16 - Y; } else if (ax === 1) { u = X; v = Z; } else { u = f === 4 ? X : 16 - X; v = 16 - Y; } buf.v(x * 16 + X, y * 16 + Y, z * 16 + Z, layer, Math.max(0, u), Math.max(0, v), f, 0, s, bl, f === 3 ? 170 : 240, em, r, g, b, 255); }
-    }
-  }
-  function shape(c, b, x, y, z, p, tint) {
-    const nb = (dx, dy, dz) => PB[p + dx + dz * P + dy * PA], t = b.ti, l = b.shape === 'cross' || b.shape === 'liquid' ? [(PL[p] >> 4) * 17, (PL[p] & 15) * 17] : lightAt(p), em = b.light * 12;
-    switch (b.shape) {
-      case 'cross': { const T = (z << 4 | x) * 3, on = b.tint; cross(cut, x, y, z, t[0], l, on ? tint[T] : 255, on ? tint[T + 1] : 255, on ? tint[T + 2] : 255, b.wave, 0, b.key !== 'bamboo' && !b.key.startsWith('wheat')); if (b.light) for (let i = cut.n - 16; i < cut.n; i++) cut.lit[i * 4 + 3] = 150; break; }
-      case 'liquid': {
-        const up = nb(0, 1, 0), full = LQ[up], top = full ? 16 : 14, sea = b.id === B.water;
-        for (let f = 0; f < 6; f++) {
-          const id = PB[p + F[f].d]; if (LQ[id] || OP[id] && f !== 2) continue; if (f === 2 && full) continue; if (f === 3 && !id) { /* dessous visible */ }
-          wat.room(); const L = PL[p + F[f].d], w0 = wat.n; let sum = 0; for (let k = 0; k < 4; k++) { const q = F[f].c[k]; let dp = em, sr = 255; if (sea) { dp = 128; if (f === 2) { let n = 0, e = 0; for (let j = 0; j < 4; j++) { let i = p + q[0] - (j & 1) + (q[2] - (j >> 1)) * P; if (!LQ[PB[i]]) { if (OP[PB[i]]) e++; continue; } let d = 0; while (d < 8 && i >= 0 && LQ[PB[i]]) { d++; i -= PA; } n += d; } dp = Math.min(255, n * 8); sr = e ? 0 : 255; } } sum += sr; wat.v((x + q[0]) * 16, y * 16 + (q[1] ? top : 0), (z + q[2]) * 16, t[0], UV[k][0], UV[k][1], f, q[1] && !full ? 3 : 0, Math.max(l[0], (L >> 4) * 17), Math.max(l[1], (L & 15) * 17), 255, dp, sr, 255, 255, b.id === B.ink ? 100 : 255); } if (sea && !sum) for (let i = w0; i < wat.n; i++) wat.col[i * 4] = 150; /* rigole : pas d'écume partout */
-        } break;
-      }
-      case 'slab': box(solid, x, y, z, p, [0, 0, 0, 16, 8, 16], t, l, 0); break;
-      case 'low': box(solid, x, y, z, p, [0, 0, 0, 16, 7, 16], t, l, 0); box(solid, x, y, z, p, [3, 7, 1, 13, 9, 6], TP.texIdx.paper_white, l, 0); break;
-      case 'stair': box(solid, x, y, z, p, [0, 0, 0, 16, 8, 16], t, l, 0); box(solid, x, y, z, p, STAIR[b.dir], t, l, 0); break;
-      case 'door': box(cut, x, y, z, p, DOOR[b.open ? (b.dir + 1) % 4 : b.dir], t, l, 0); break;
-      case 'fence': { box(solid, x, y, z, p, [6, 0, 6, 10, 16, 10], t, l, 0); const R = [[1, 0, [10, 0, 7, 16, 0, 9]], [-1, 0, [0, 0, 7, 6, 0, 9]], [0, 1, [7, 0, 10, 9, 0, 16]], [0, -1, [7, 0, 0, 9, 0, 6]]]; for (const [a, d, q] of R) if (fenceLink(nb(a, 0, d))) for (const h of [5, 11]) box(solid, x, y, z, p, [q[0], h, q[2], q[3], h + 3, q[5]], t, l, 0); break; }
-      case 'ladder': { const Q = [[15, 0, 0, 15, 0, 16], [0, 0, 15, 16, 0, 15], [1, 0, 16, 1, 0, 0], [16, 0, 1, 0, 0, 1]][b.dir]; cut.room(); for (const back of [0, 1]) for (let q = 0; q < 4; q++) { const k = back ? 3 - q : q, R = k === 1 || k === 2, U = k > 1; cut.v(x * 16 + (R ? Q[3] : Q[0]), y * 16 + (U ? 16 : 0), z * 16 + (R ? Q[5] : Q[2]), t[0], R ? 16 : 0, U ? 0 : 16, 2, 0, l[0], l[1], 230, 0, 255, 255, 255, 255); } break; }
-      case 'torch': { let q = [7, 0, 7, 9, 10, 9]; if (!blocks[nb(0, -1, 0)].solid) { if (OP[nb(1, 0, 0)]) q = [13, 3, 7, 15, 13, 9]; else if (OP[nb(-1, 0, 0)]) q = [1, 3, 7, 3, 13, 9]; else if (OP[nb(0, 0, 1)]) q = [7, 3, 13, 9, 13, 15]; else if (OP[nb(0, 0, -1)]) q = [7, 3, 1, 9, 13, 3]; } box(cut, x, y, z, p, q, t[0], l, 0); box(cut, x, y, z, p, [q[0] - .0, q[4], q[2] - .0, q[3], q[4] + 2, q[5]], T_LAN, l, 255); break; }
-      case 'lantern': { box(solid, x, y, z, p, [4, 2, 4, 12, 12, 12], T_LAN, l, 215); box(solid, x, y, z, p, [5, 12, 5, 11, 13, 11], T_LTOP, l, 0); box(solid, x, y, z, p, [5, 1, 5, 11, 2, 11], T_LTOP, l, 0); if (nb(0, 1, 0)) box(solid, x, y, z, p, [7, 13, 7, 9, 16, 9], T_LTOP, l, 0); break; }
-      case 'slantern': { box(solid, x, y, z, p, [3, 0, 3, 13, 2, 13], T_BRICK, l, 0); box(solid, x, y, z, p, [6, 2, 6, 10, 7, 10], T_BRICK, l, 0); box(solid, x, y, z, p, [4, 7, 4, 12, 12, 12], T_LAN, l, 215); box(solid, x, y, z, p, [2, 12, 2, 14, 14, 14], T_BRICK, l, 0); box(solid, x, y, z, p, [6, 14, 6, 10, 16, 10], T_BRICK, l, 0); break; }
-      case 'portal': { const vp = (a, c) => blocks[nb(a, 0, c)].shape === 'portal', ax = vp(1, 0) || vp(-1, 0) || !vp(0, 1) && !vp(0, -1) && nb(1, 0, 0) === B.foldstone; wat.room(); for (const back of [0, 1]) for (let q = 0; q < 4; q++) { const k = back ? 3 - q : q, R = k === 1 || k === 2, U = k > 1; wat.v(x * 16 + (ax ? (R ? 16 : 0) : 8), y * 16 + (U ? 16 : 0), z * 16 + (ax ? 8 : (R ? 16 : 0)), t[0], R ? 16 : 0, U ? 0 : 16, ax ? 4 : 0, 0, 255, 255, 255, 255, 255, 255, 255, 50); } break; }
-      case 'candle': { box(solid, x, y, z, p, [6, 0, 6, 10, 8, 10], t, l, 60); box(solid, x, y, z, p, [7, 8, 7, 9, 11, 9], T_LAN, l, 255); break; }
-      case 'banner': { box(solid, x, y, z, p, [5, 0, 5, 11, 2, 11], t[0], l, 0); box(solid, x, y, z, p, [7, 2, 7, 9, 46, 9], t[0], l, 0); box(solid, x, y, z, p, [1, 42, 6, 15, 44, 8], t[0], l, 0); box(solid, x, y, z, p, [6, 46, 6, 10, 49, 10], T_GOLD, l, 60);
-        cut.room(); for (const back of [0, 1]) for (let q = 0; q < 4; q++) { const k = back ? 3 - q : q, R = k === 1 || k === 2, U = k > 1; cut.v(x * 16 + (R ? 14 : 2), y * 16 + (U ? 43 : 11), z * 16 + (back ? 6 : 10), t[1], R !== !!back ? 16 : 0, U ? 0 : 16, 2, U ? 0 : 1, l[0], l[1], 255, 40, 255, 255, 255, 255); } break; }
-      case 'model': break;
-    }
-  }
+  Object.assign(TP, { LQ, EM, tex, fenceLink, STAIR, DOOR });   // le maillage est dans maille.js
 })(typeof self !== 'undefined' ? self : globalThis);

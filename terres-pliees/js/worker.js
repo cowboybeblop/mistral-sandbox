@@ -1,6 +1,6 @@
 // Terres Pliées — travail d'arrière-plan : génère, éclaire et maille les tronçons.
 /* global TP, importScripts */
-if (typeof TP === 'undefined') importScripts('data.js', 'build.js', 'core.js');
+if (typeof TP === 'undefined') importScripts('data.js', 'build.js', 'core.js', 'maille.js');
 (function () {
   'use strict';
   const { ckey, H } = TP;

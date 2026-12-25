@@ -10,7 +10,11 @@ Identité : papier washi, origami à facettes, encre, cartonnage, sceaux vermill
 
 ## Fichiers
 - `js/data.js` : tables (blocs, objets, recettes, créatures, biomes), script classique -> `TP` global. **Référence des identifiants.**
-- `js/core.js`, `js/worker.js` : génération, lumière, maillage (worker).
+- `js/core.js`, `js/worker.js` : génération et lumière (worker).
+- `js/maille.js` : maillage des tronçons (`TP.mesh`), script classique partagé par la page et le worker.
+- `js/papier.js` : tous les shaders (terrain, mer, créatures, relief lointain, ciel, nuages).
+- `js/plis.js` : arêtes pliées des modèles, calculées au chargement (`aBar`).
+- `outils/textures/` : matières peintes en Python ; `origami.py` repeint par-dessus `matieres.py`. `python3 construire.py` écrit `textures/`.
 - `js/story.js` : histoire, PNJ, quêtes (module ES).
 - `js/audio.js` : sons synthétisés (module ES).
 - `models/*.glb` : modèles faits dans Blender (`outils/blender/*.py`).
@@ -33,6 +37,20 @@ Monde `library` (la Grande Bibliothèque, acte 6) : `lib_landing` le Seuil, `lib
 - Étapes de quête ajoutées : `pal` {item, made?}, `ride` {item}, `dig`, `haut`, `bourg`, `folk` n, `order` n, `lvl` n, `raid` n, `metier` {job}, `gate`, `wish`, `tempete`, `tuer` n. Celles qui se lisent dans l'état du monde passent par `game.stateDone`.
 - `game.lead()` : quand aucune quête n'est suivie, désigne le personnage qui lance la suite de l'histoire (boussole et encart).
 - Une vieille sauvegarde n'a aucune de ces clés : chaque module crée la sienne à la première lecture.
+
+## Refonte papier (direction artistique)
+
+Quatre règles, pour toute nouvelle matière ou forme : une matière est un aplat de papier fibreux ; une coupe montre l'âme claire de la feuille ; un pli casse la lumière d'un trait net ; deux feuilles superposées se font de l'ombre. Pas de grain réaliste (bois veiné, terre, feuillage peint).
+
+- **Formes** : le sol, les roches et les feuillages sont des feuilles froissées (sommets déplacés, `KS` = arrondi, `KJ` = froissement). Un sommet qui touche un bloc construit reste sur la grille. Collisions et sélection restent cubiques (`TP.colBoxes`, `TP.selBoxes`). Au bord d'un tronçon, le déplacement ne dépend que des coordonnées locales, pour que les coutures du Pli restent fermées.
+- **Toits** : escalier de tuiles = pan incliné (`pente`), cube de tuiles à l'angle = arêtier (`hip`), dalle de tuiles posée dessus = corne relevée (`corne`).
+- **Plantes** : volumes pliés dans `PLANTE` ; toutes utilisent la matière `washi`, teintée par sommet.
+- **Format des sommets** : `aPos.xyz` en 1/128 de bloc, `aPos.w` = couche + 256 × hasard ; `aDat.z` = face | arêtes coupées << 3 | diagonale << 7 ; `aDat.w` = vent + 4 × style (0 carton, 1 sol, 2 feuillage, 3 plante) ; `aCol.a` = 254 pour un losange plié.
+- **Mer** : bandes découpées (`bandes`) et courbes de profondeur (`merCol`), sans reflet ni réfraction.
+- **Ciel** : feuilles autour de l'astre, rangées de montagnes pliées (`rangee`), étoiles et nuages pendus à des fils.
+- **Animations** : `engine.deplie(x, z)` relève les tronçons autour d'un point (livre animé) ; `emballe` et `froisse` jouent la pose et la casse. `engine.calme` les coupe si l'appareil demande moins de mouvement.
+- Écran titre : flou de maquette (`post.dof`).
+- Aucun identifiant de bloc ni format de sauvegarde n'a changé.
 
 ## Contrat `js/story.js`
 ```js
