@@ -4,7 +4,7 @@ Des positions tirées au sort dans de vraies parties ; chaque méthode y choisit
 simulation, puis cette carte est jouée dans la vraie donne, finie par les vrais joueurs. Les
 méthodes sont comparées position par position : seules comptent celles où elles diffèrent.
 
-    python juger_mondes.py --positions 400 [--autres] suite1.pt suite2.pt ...
+    python juger_mondes.py --positions 400 [--autres] suite1.pt suite2.pt ... --devin devin2.pt
 """
 import argparse
 import time
@@ -67,6 +67,9 @@ def ic3(d):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("suites", nargs="*")
+    p.add_argument("--devin", nargs="*", default=[], help="autres devins à comparer")
+    p.add_argument("--annonces", default="modeles/final.pt")
+    p.add_argument("--fils", type=int, default=4)
     p.add_argument("--positions", type=int, default=400)
     p.add_argument("--mondes", type=int, default=30)
     p.add_argument("--premier", type=int, default=6, help="premier pli où l'IA simule")
@@ -74,9 +77,9 @@ if __name__ == "__main__":
     p.add_argument("--mains", action="store_true", help="juge les mains imaginées, sans jouer")
     p.add_argument("--part", type=float, default=1.0, help="chance que chaque place soit tenue par nous")
     x = p.parse_args()
-    torch.set_num_threads(1)
+    torch.set_num_threads(x.fils)
     rng = np.random.default_rng(x.graine % 2**32)
-    pop = Population(Rapide("modeles/eleve18.pt", 18))
+    pop = Population(Rapide("modeles/eleve18.pt", 18, x.annonces))
     t, i, qui = positions(pop, 2 * x.positions, x.graine, x.part, x.premier, rng)
     i = i[:x.positions]
     _, _, l, inf = t.voir(i)
@@ -86,10 +89,10 @@ if __name__ == "__main__":
         _, verite, _, _ = t.deviner(i)
         v = t.voir(i)[0]
         r = {}
-        for nom, c in (("hasard", None), ("devin", D.Croyance(D.charger("modeles/devin.pt"))(t, i, v, j))):
+        for nom in ["hasard", "devin"] + x.devin:
+            c = None if nom == "hasard" else D.Croyance(D.charger("modeles/devin.pt" if nom == "devin" else nom))(t, i, v, j)
             r[nom] = qualite(verite, t.mondes(i, x.mondes, c).deviner(np.arange(len(i) * x.mondes))[1], x.mondes)
         for s in x.suites:
-            d = time.time()
             w = t.imaginer(i, M.suite(Q.octets(Q.charger(s))), x.mondes)
             r[s] = qualite(verite, w.deviner(np.arange(w.n))[1], x.mondes)
         for nom, (a, b) in r.items():
@@ -105,11 +108,12 @@ if __name__ == "__main__":
     f = torch.load("modeles/final.pt", map_location="cpu", weights_only=True)
     o = [octets(f["cfg_acteur"], f["acteur"], ACTEUR), octets_eleve("modeles/eleve18.pt"), octets_eleve("modeles/devin.pt")]
     acteur, eleve, devin = map(M.reseau, o)
+    autres = {d: dict(devin=M.reseau(octets_eleve(d))) for d in x.devin}
     k = np.arange(len(i))
     # Ramené à l'unité du contrat : une garde contre ne doit pas peser six petites.
     unite = M.MULT[inf[:, M.CONTRAT]] * np.where(j == inf[:, M.PRENEUR], 3, 1)
     choix = dict(instinct=pop.bots[0].choisir(t, i))
-    for nom, a in dict(hasard={}, devin=dict(devin=devin), **{s: dict(suite=M.suite(Q.octets(Q.charger(s)))) for s in x.suites}).items():
+    for nom, a in dict(hasard={}, devin=dict(devin=devin), **autres, **{s: dict(suite=M.suite(Q.octets(Q.charger(s)))) for s in x.suites}).items():
         d = time.time()
         choix[nom] = t.simuler(i, acteur, eleve, 18, mondes=x.mondes, **a)
         print(f"{nom}: {time.time() - d:.0f} s", flush=True)
