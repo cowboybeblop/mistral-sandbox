@@ -5,8 +5,11 @@ import numpy as np
 import torch
 
 
-def octets(cfg, etat, secret):
-    s = [np.array([cfg["dc"], cfg["dg"], cfg["blocs"], int(secret)], np.uint32).tobytes()]
+ACTEUR, CRITIQUE, DEVIN = range(3)
+
+
+def octets(cfg, etat, sorte):
+    s = [np.array([cfg["dc"], cfg["dg"], cfg["blocs"], int(sorte)], np.uint32).tobytes()]
 
     def f(x):
         s.append(x.detach().contiguous().numpy().astype(np.float16).tobytes())
@@ -22,9 +25,19 @@ def octets(cfg, etat, secret):
         b = f"t.blocs.{k}."
         norme(b + "nc"), norme(b + "ng"), lin(b + "g1"), lin(b + "g2"), lin(b + "c1"), lin(b + "c2")
     norme("t.nc"), norme("t.ng")
-    for n in ["s"] if secret else ["sc", "sg"]:
+    for n in ["s"] if sorte == CRITIQUE else ["sc", "sg"]:
         lin(n)
     return b"".join(s)
+
+
+def octets_eleve(chemin):
+    """L'élève se lit comme un acteur, le devin (sans histoire) comme un acteur aux têtes plus larges."""
+    d = torch.load(chemin, map_location="cpu", weights_only=True)
+    if "devin" in d:
+        assert not d["cfg"]["histoire"], "l'inférence en Rust ne lit pas l'histoire"
+        return octets(d["cfg"], d["devin"], DEVIN)
+    assert not d["cfg"]["dh"]
+    return octets(d["cfg"], {k[2:]: v for k, v in d["eleve"].items() if k.startswith("a.")}, ACTEUR)
 
 
 if __name__ == "__main__":

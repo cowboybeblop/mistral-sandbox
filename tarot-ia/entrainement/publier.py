@@ -1,4 +1,4 @@
-"""Fabrique `page/tarot.html`, un fichier unique et autonome : python publier.py modele.pt"""
+"""Fabrique `page/tarot.html`, un fichier unique et autonome : python publier.py modele.pt eleve.pt devin.pt"""
 import base64
 import json
 import os
@@ -8,7 +8,7 @@ import sys
 
 import torch
 
-from exporter import octets
+from exporter import ACTEUR, CRITIQUE, octets, octets_eleve
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 env = dict(os.environ, RUSTFLAGS="-C target-feature=+simd128")
@@ -18,10 +18,12 @@ subprocess.run(["cargo", "build", "--release", "--target", "wasm32-unknown-unkno
 ck = torch.load(sys.argv[1], map_location="cpu", weights_only=True)
 b = lambda o: base64.b64encode(o).decode()
 d = dict(
-    a_priori=float(sys.argv[2]) if len(sys.argv) > 2 else 0.02,
+    a_priori=0.02,
     moteur=b((cible / "wasm32-unknown-unknown/release/tarot.wasm").read_bytes()),
-    acteur=b(octets(ck["cfg_acteur"], ck["acteur"], False)),
-    critique=b(octets(ck["cfg_critique"], ck["critique"], True)),
+    acteur=b(octets(ck["cfg_acteur"], ck["acteur"], ACTEUR)),
+    critique=b(octets(ck["cfg_critique"], ck["critique"], CRITIQUE)),
+    eleve=b(octets_eleve(sys.argv[2])),
+    devin=b(octets_eleve(sys.argv[3])),
 )
 page = (RACINE / "page" / "index.html").read_text()
 balise = '<script src="poids.js"></script>'

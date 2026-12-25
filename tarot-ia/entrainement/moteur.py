@@ -40,6 +40,8 @@ if hasattr(_l, "t_resoudre"):
 if hasattr(_l, "t_corriger"):
     _l.t_alphamu.argtypes = [_p, C.c_int64, _p, C.c_size_t, C.c_uint32, C.c_size_t, C.c_uint64, _p]
     _l.t_alphamu.restype = C.c_size_t
+    _l.t_reseau.argtypes, _l.t_reseau.restype = [C.c_char_p, C.c_size_t], _p
+    _l.t_simuler.argtypes = [_p, _p, C.c_size_t, _p, _p, C.c_uint8, _p, C.c_size_t, C.c_float, C.c_float, _p]
     _l.t_corriger.argtypes = [_p, _p, C.c_size_t, C.c_uint64, _p]
     _l.t_deviner.argtypes = [_p, _p, C.c_size_t, _p, _p, _p, _p]
 
@@ -157,3 +159,15 @@ class Tables:
         o = [np.empty((len(idx), k), np.uint8) for k in (78, 78, 72, 72)]
         _l.t_deviner(self.ptr, idx.ctypes.data, len(idx), *(x.ctypes.data for x in o))
         return o
+
+    def simuler(self, idx, acteur, eleve=None, plis=0, devin=None, mondes=30, prudence=1.0, a_priori=0.5):
+        """Coup choisi par simulation, en Rust (réseaux chargés par `reseau`)."""
+        idx = np.ascontiguousarray(idx, np.int64)
+        act = np.full(len(idx), -1, np.int64)
+        _l.t_simuler(self.ptr, idx.ctypes.data, len(idx), acteur, eleve, plis, devin, mondes, prudence, a_priori, act.ctypes.data)
+        return act
+
+
+def reseau(o):
+    """Charge un réseau exporté (octets) dans le moteur."""
+    return _l.t_reseau(o, len(o))

@@ -395,3 +395,34 @@ pub unsafe extern "C" fn t_deviner(t: *const Tables, idx: *const i64, n: usize, 
         }
     });
 }
+
+/// Coup choisi par simulation dans les parties `idx[0..n]`, sur tous les cœurs. `eleve` et
+/// `devin` peuvent être nuls. Même code que la page web ;
+/// `actions[k]` reste inchangé hors du jeu de la carte.
+#[no_mangle]
+#[allow(clippy::too_many_arguments)]
+pub unsafe extern "C" fn t_simuler(
+    t: *mut Tables,
+    idx: *const i64,
+    n: usize,
+    acteur: *const crate::reseau::Reseau,
+    eleve: *const crate::reseau::Reseau,
+    plis: u8,
+    devin: *const crate::reseau::Reseau,
+    mondes: usize,
+    prudence: f32,
+    a_priori: f32,
+    actions: *mut i64,
+) {
+    let t = &mut *t;
+    let idx = std::slice::from_raw_parts(idx, n);
+    let tete = crate::recherche::Tete { acteur: &*acteur, eleve: eleve.as_ref(), plis, devin: devin.as_ref() };
+    let (jeux, rng, o) = (&t.jeux, P(t.rng.as_mut_ptr()), P(actions));
+    par(n, 1, |k| {
+        let (rng, o) = (&rng, &o);
+        let i = idx[k] as usize;
+        if let Some(l) = crate::recherche::simuler(&tete, &jeux[i], mondes, prudence, a_priori, &mut rng.t(i, 1)[0]) {
+            o.t(k, 1)[0] = l[0].action as i64;
+        }
+    });
+}

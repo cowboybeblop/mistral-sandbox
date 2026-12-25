@@ -1,4 +1,4 @@
-//! Pont vers la page web : une partie, deux réseaux, des échanges en JSON.
+//! Pont vers la page web : une partie, quatre réseaux, des échanges en JSON.
 
 use crate::bots;
 use crate::cartes::*;
@@ -14,6 +14,8 @@ struct Etat {
     rng: Rng,
     acteur: Option<Reseau>,
     critique: Option<Reseau>,
+    eleve: Option<Reseau>,
+    devin: Option<Reseau>,
     solveur: Solveur,
     texte: String,
 }
@@ -23,6 +25,8 @@ thread_local! {
         rng: Rng::new(1),
         acteur: None,
         critique: None,
+        eleve: None,
+        devin: None,
         solveur: Solveur::new(18),
         texte: String::new(),
     });
@@ -36,12 +40,18 @@ pub extern "C" fn reserver(n: usize) -> *mut u8 {
     p
 }
 
-/// Charge des poids déposés par `reserver` (et libère le tampon).
+/// Charge des poids déposés par `reserver` (et libère le tampon) :
+/// 0 acteur, 1 critique, 2 élève, 3 devin.
 #[no_mangle]
-pub unsafe extern "C" fn charger(p: *mut u8, n: usize, critique: i32) {
+pub unsafe extern "C" fn charger(p: *mut u8, n: usize, quoi: i32) {
     let v = Vec::from_raw_parts(p, n, n);
     let r = Some(Reseau::lire(&v));
-    E.with_borrow_mut(|e| if critique == 1 { e.critique = r } else { e.acteur = r });
+    E.with_borrow_mut(|e| match quoi {
+        0 => e.acteur = r,
+        1 => e.critique = r,
+        2 => e.eleve = r,
+        _ => e.devin = r,
+    });
 }
 
 #[no_mangle]
@@ -109,17 +119,26 @@ pub extern "C" fn etat() -> u64 {
     })
 }
 
-/// Avis de l'IA pour le joueur au trait, du meilleur coup au moins bon : alpha-bêta
-/// s'il reste au plus `plis` plis, sinon réseau (et critique si `mondes` > 0).
+/// Plis de la fin où l'élève remplace l'acteur : ceux sur lesquels il a été formé.
+const PLIS_ELEVE: u8 = 9;
+
+/// Avis de l'IA pour le joueur au trait, du meilleur coup au moins bon. S'il reste au plus
+/// `plis` plis : simulation sur `simules` mondes, ou alpha-bêta si `simules` vaut 0.
+/// Sinon réseau (et critique si `mondes` > 0).
 /// Elle ne reçoit que les informations de ce joueur : `tirer` efface les mains cachées.
 #[no_mangle]
-pub extern "C" fn avis(plis: u32, mondes: u32, reserve: u32, a_priori: f32, seuil: f32) -> u64 {
+pub extern "C" fn avis(plis: u32, simules: u32, mondes: u32, reserve: u32, a_priori: f32, seuil: f32) -> u64 {
     E.with_borrow_mut(|e| {
         let r = Reglages { mondes: mondes as usize, reserve: reserve.max(1) as usize, seuil, a_priori };
         let mut rng = e.rng.clone();
         let acteur = e.acteur.as_ref().unwrap();
         let proche = e.jeu.phase == Phase::Jeu && 18 - e.jeu.no_pli as u32 <= plis;
-        let l = if proche { finale(acteur, &mut e.solveur, &e.jeu, 20, 1_000_000, &mut rng) } else { None }
+        let tete = Tete { acteur, eleve: e.eleve.as_ref(), plis: PLIS_ELEVE, devin: e.devin.as_ref() };
+        let l = match (proche, simules) {
+            (false, _) => None,
+            (_, 0) => finale(acteur, &mut e.solveur, &e.jeu, 20, 1_000_000, &mut rng),
+            (_, n) => simuler(&tete, &e.jeu, n as usize, 1.0, 0.5, &mut rng),
+        }
             .unwrap_or_else(|| analyser(acteur, e.critique.as_ref().unwrap(), &e.jeu, &r, &mut rng));
         e.rng = rng;
         let mut o = String::from("[");

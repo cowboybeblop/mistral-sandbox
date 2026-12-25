@@ -1,4 +1,6 @@
 modeles/*
 !modeles/.gitkeep
 !modeles/final.pt
+!modeles/eleve.pt
+!modeles/devin.pt
 __pycache__/

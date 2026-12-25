@@ -1,11 +1,12 @@
 //! Inférence des réseaux entraînés sous PyTorch (mêmes calculs que `reseau.py`).
 //!
-//! Format du fichier : 4 entiers u32 (dc, dg, blocs, secret), puis les tenseurs en
+//! Format du fichier : 4 entiers u32 (dc, dg, blocs, sorte : 0 acteur, 1 critique, 2 devin), puis les tenseurs en
 //! f16, dans l'ordre d'écriture de `exporter.py`. Les poids des couches linéaires y
 //! sont rangés par entrée : une entrée nulle ne coûte rien, et les vues le sont à 90 %.
 
-use crate::cartes::famille;
+use crate::cartes::{a, famille, Iter};
 use crate::jeu::{Jeu, N_ACTIONS};
+use crate::monde::{contraintes, Croyance};
 use crate::vue::*;
 
 struct Lin {
@@ -114,7 +115,8 @@ fn relu(x: &mut [f32]) {
 impl Reseau {
     pub fn lire(o: &[u8]) -> Reseau {
         let mut l = Lecteur(o);
-        let (dc, dg, nb, secret) = (l.u(), l.u(), l.u(), l.u() == 1);
+        let (dc, dg, nb, sorte) = (l.u(), l.u(), l.u(), l.u());
+        let secret = sorte == 1;
         let (sc, sa) = if secret { (D_SECRET_COULEUR, D_SECRET_ATOUT) } else { (0, 0) };
         let ec = l.lin(D_COULEUR + sc, dc);
         let eg = l.lin(D_ATOUT + D_GENERAL + sa, dg);
@@ -129,7 +131,11 @@ impl Reseau {
             })
             .collect();
         let (nc, ng) = (l.norme(dc), l.norme(dg));
-        let tetes = if secret { vec![l.lin(dg + dc, 5)] } else { vec![l.lin(dc, 14), l.lin(dg, 29)] };
+        let tetes = match sorte {
+            0 => vec![l.lin(dc, 14), l.lin(dg, 29)],
+            1 => vec![l.lin(dg + dc, 5)],
+            _ => vec![l.lin(dc, 14 * 4), l.lin(dg, 22 * 4)],
+        };
         assert!(l.0.is_empty(), "fichier de poids inattendu");
         Reseau { dc, dg, secret, ec, eg, blocs, nc, ng, tetes }
     }
@@ -215,6 +221,34 @@ impl Reseau {
         }
         o.iter_mut().for_each(|x| *x /= z);
         o
+    }
+
+    /// Devin : poids de chaque détenteur possible pour chaque carte cachée au joueur au trait.
+    pub fn detenteurs(&self, g: &Jeu) -> Croyance {
+        let (c, t) = self.tronc(g);
+        let mut o = [0.0f32; 78 * 4];
+        for k in 0..4 {
+            let y = &mut o[56 * k..56 * (k + 1)];
+            self.tetes[0].debut(y);
+            self.tetes[0].ajouter(0, &c[k * self.dc..(k + 1) * self.dc], y);
+        }
+        self.tetes[1].debut(&mut o[56 * 4..]);
+        self.tetes[1].ajouter(0, &t, &mut o[56 * 4..]);
+        let j = g.tour as usize;
+        let x = contraintes(g, g.tour);
+        let mut b = [[0.0f32; 5]; 78];
+        for c in Iter(x.inv) {
+            let l = &o[4 * c as usize..4 * c as usize + 4];
+            // Sorties : sièges relatifs 1, 2, 3, puis chien ou écart.
+            let siege = |k: usize| if k == 3 { 4 } else { (j + 1 + k) % 4 };
+            let permis = |k: usize| x.place[siege(k)] > 0 && a(x.perm[siege(k)], c);
+            let haut = (0..4).filter(|&k| permis(k)).map(|k| l[k]).fold(f32::MIN, f32::max);
+            let z: f32 = (0..4).filter(|&k| permis(k)).map(|k| (l[k] - haut).exp()).sum();
+            for k in (0..4).filter(|&k| permis(k)) {
+                b[c as usize][siege(k)] = (l[k] - haut).exp() / z;
+            }
+        }
+        b
     }
 
     /// Critique : score attendu (en points) de chaque siège, toutes cartes connues.

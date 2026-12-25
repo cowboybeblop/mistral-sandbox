@@ -3,13 +3,13 @@
 
 use crate::cartes::*;
 use crate::jeu::*;
-use crate::monde::tirer;
+use crate::monde::{tirer, tirer_selon};
 use crate::reseau::Reseau;
 use crate::solveur::{juger, Solveur};
 
 /// Joue d'office les coups forcés.
 pub fn avancer(g: &mut Jeu) {
-    while nb(g.legales()) == 1 {
+    while !g.fini() && nb(g.legales()) == 1 {
         g.agir(plus_basse(g.legales()));
     }
 }
@@ -72,6 +72,95 @@ pub fn finale(acteur: &Reseau, s: &mut Solveur, g: &Jeu, mondes: usize, limite: 
     Some(avis)
 }
 
+/// Ce que l'IA sait faire sans calcul : jouer d'instinct (avec un réseau formé par
+/// l'alpha-bêta pour les `plis` derniers plis) et deviner les mains.
+pub struct Tete<'a> {
+    pub acteur: &'a Reseau,
+    pub eleve: Option<&'a Reseau>,
+    pub plis: u8,
+    pub devin: Option<&'a Reseau>,
+}
+
+impl Tete<'_> {
+    pub fn politique(&self, g: &Jeu) -> [f32; N_ACTIONS] {
+        match self.eleve {
+            Some(e) if g.phase == Phase::Jeu && 18 - g.no_pli <= self.plis => e.politique(g),
+            _ => self.acteur.politique(g),
+        }
+    }
+    fn prefere(&self, g: &Jeu) -> u8 {
+        let p = self.politique(g);
+        (0..N_ACTIONS).max_by(|&x, &y| p[x].total_cmp(&p[y])).unwrap() as u8
+    }
+}
+
+/// Pour chaque coup légal, la plus basse carte qui le vaut : même famille, même demi-point,
+/// et entre elles seulement des cartes déjà tombées.
+fn equivalents(g: &Jeu) -> [u8; 78] {
+    let pli = g.pli[..g.n_pli as usize].iter().fold(0, |e, &c| e | bit(c));
+    let tombees = g.joue.iter().fold(0, |e, &j| e | j) & !pli;
+    let mut r = std::array::from_fn(|c| c as u8);
+    for c in Iter(g.legales()) {
+        let simple = |c: u8| demi_points(c) == 1 && c != EXCUSE;
+        let mut b = c;
+        while b > 0 && famille(b - 1) == famille(c) && a(tombees, b - 1) {
+            b -= 1;
+        }
+        if b > 0 && famille(b - 1) == famille(c) && a(g.legales(), b - 1) && simple(c) && simple(b - 1) {
+            r[c as usize] = r[b as usize - 1];
+        }
+    }
+    r
+}
+
+/// Avis par simulation : chaque coup est joué dans chaque monde imaginé, puis la donne se
+/// termine à l'instinct. Chacun n'y voit que sa main : les autres ignorent la mienne, et je
+/// n'adapte pas ma suite à ce que je ne vois pas. Un coup n'est préféré à celui de l'instinct
+/// que si son avance dépasse `prudence` erreurs types. `None` hors du jeu de la carte.
+pub fn simuler(t: &Tete, g: &Jeu, mondes: usize, prudence: f32, a_priori: f32, rng: &mut Rng) -> Option<Vec<Avis>> {
+    if g.phase != Phase::Jeu || mondes < 2 {
+        return None;
+    }
+    let moi = g.tour;
+    let p = t.politique(g);
+    let mut coups: Vec<u8> = Iter(g.legales()).collect();
+    coups.sort_by(|&x, &y| p[y as usize].total_cmp(&p[x as usize]));
+    let croyance = t.devin.map(|d| d.detenteurs(g));
+    // Des cartes équivalentes partagent une même simulation, celle de la première rencontrée.
+    let eq = equivalents(g);
+    let double: Vec<usize> = (0..coups.len()).map(|k| coups.iter().position(|&c| eq[c as usize] == eq[coups[k] as usize]).unwrap()).collect();
+    // Scores par coup et par monde : les mêmes mondes pour tous les coups.
+    let mut s = vec![vec![0f32; mondes]; coups.len()];
+    for m in 0..mondes {
+        let w = tirer_selon(g, moi, croyance.as_ref(), rng);
+        for (k, &c) in coups.iter().enumerate() {
+            if double[k] != k {
+                s[k][m] = s[double[k]][m];
+                continue;
+            }
+            let mut x = w.clone();
+            x.agir(c);
+            avancer(&mut x);
+            while !x.fini() {
+                x.agir(t.prefere(&x));
+                avancer(&mut x);
+            }
+            s[k][m] = x.score(moi) as f32;
+        }
+    }
+    let n = mondes as f32;
+    let mut avis: Vec<(f32, Avis)> = coups.iter().zip(&s).map(|(&c, v)| {
+        let gain = v.iter().sum::<f32>() / n;
+        let ecart = |m: usize| v[m] - s[0][m];
+        let e = (0..mondes).map(ecart).sum::<f32>() / n;
+        let var = (0..mondes).map(|m| (ecart(m) - e).powi(2)).sum::<f32>() / n;
+        let note = gain - prudence * (var / n).sqrt() + a_priori * p[c as usize].max(1e-30).ln();
+        (note, Avis { action: c, instinct: p[c as usize], gain })
+    }).collect();
+    avis.sort_by(|x, y| y.0.total_cmp(&x.0));
+    Some(avis.into_iter().map(|x| x.1).collect())
+}
+
 /// Avis sur les coups légaux, du meilleur au moins bon.
 pub fn analyser(acteur: &Reseau, critique: &Reseau, g: &Jeu, r: &Reglages, rng: &mut Rng) -> Vec<Avis> {
     let moi = g.tour;
@@ -122,4 +211,37 @@ pub fn analyser(acteur: &Reseau, critique: &Reseau, g: &Jeu, r: &Reglages, rng: 
     };
     avis.sort_by(|x, y| note(y).total_cmp(&note(x)));
     avis
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cartes_equivalentes() {
+        let mut rng = Rng::new(3);
+        let mut groupes = 0;
+        for d in 0..500u32 {
+            let mut g = Jeu::donner(&mut rng, (d % 4) as u8);
+            g.imposer(rng.sous(4) as u8, 1 + rng.sous(4) as u8);
+            while !g.fini() {
+                if g.phase == Phase::Jeu {
+                    let r = equivalents(&g);
+                    let encore = (0..4).fold(0, |e, p| e | g.main[p]) | g.pli[..g.n_pli as usize].iter().fold(0, |e, &c| e | bit(c));
+                    for c in Iter(g.legales()) {
+                        let b = r[c as usize];
+                        assert!(b <= c && a(g.legales(), b) && famille(b) == famille(c));
+                        if b < c {
+                            groupes += 1;
+                            assert!(demi_points(b) == 1 && demi_points(c) == 1 && b != PETIT);
+                            // Rien d'encore en jeu entre les deux, sinon mes propres cartes.
+                            assert!((b + 1..c).all(|x| !a(encore & !g.main[g.tour as usize], x)));
+                        }
+                    }
+                }
+                g.agir(rng.au_hasard(g.legales()));
+            }
+        }
+        assert!(groupes > 1000);
+    }
 }
