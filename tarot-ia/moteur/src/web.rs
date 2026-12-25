@@ -5,6 +5,7 @@ use crate::cartes::*;
 use crate::jeu::*;
 use crate::recherche::*;
 use crate::reseau::Reseau;
+use crate::solveur::Solveur;
 use std::cell::RefCell;
 use std::fmt::Write;
 
@@ -13,6 +14,7 @@ struct Etat {
     rng: Rng,
     acteur: Option<Reseau>,
     critique: Option<Reseau>,
+    solveur: Solveur,
     texte: String,
 }
 thread_local! {
@@ -21,6 +23,7 @@ thread_local! {
         rng: Rng::new(1),
         acteur: None,
         critique: None,
+        solveur: Solveur::new(18),
         texte: String::new(),
     });
 }
@@ -106,14 +109,18 @@ pub extern "C" fn etat() -> u64 {
     })
 }
 
-/// Avis de l'IA pour le joueur au trait, du meilleur coup au moins bon.
+/// Avis de l'IA pour le joueur au trait, du meilleur coup au moins bon : alpha-bêta
+/// s'il reste au plus `plis` plis, sinon réseau (et critique si `mondes` > 0).
 /// Elle ne reçoit que les informations de ce joueur : `tirer` efface les mains cachées.
 #[no_mangle]
-pub extern "C" fn avis(mondes: u32, reserve: u32, a_priori: f32, seuil: f32) -> u64 {
+pub extern "C" fn avis(plis: u32, mondes: u32, reserve: u32, a_priori: f32, seuil: f32) -> u64 {
     E.with_borrow_mut(|e| {
         let r = Reglages { mondes: mondes as usize, reserve: reserve.max(1) as usize, seuil, a_priori };
         let mut rng = e.rng.clone();
-        let l = analyser(e.acteur.as_ref().unwrap(), e.critique.as_ref().unwrap(), &e.jeu, &r, &mut rng);
+        let acteur = e.acteur.as_ref().unwrap();
+        let proche = e.jeu.phase == Phase::Jeu && 18 - e.jeu.no_pli as u32 <= plis;
+        let l = if proche { finale(acteur, &mut e.solveur, &e.jeu, 20, 1_000_000, &mut rng) } else { None }
+            .unwrap_or_else(|| analyser(acteur, e.critique.as_ref().unwrap(), &e.jeu, &r, &mut rng));
         e.rng = rng;
         let mut o = String::from("[");
         for (i, x) in l.iter().enumerate() {

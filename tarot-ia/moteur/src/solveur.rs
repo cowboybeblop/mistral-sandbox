@@ -189,7 +189,10 @@ fn tasser(e: u64, m: u64) -> u64 {
     if std::arch::is_x86_feature_detected!("bmi2") {
         return unsafe { std::arch::x86_64::_pext_u64(e, m) };
     }
-    let (mut r, mut k, mut m) = (0, 0, m);
+    tasser_a_la_main(e, m)
+}
+fn tasser_a_la_main(e: u64, mut m: u64) -> u64 {
+    let (mut r, mut k) = (0, 0);
     while m != 0 {
         r |= (e >> m.trailing_zeros() & 1) << k;
         k += 1;
@@ -550,6 +553,15 @@ mod tests {
             }
         }
         m
+    }
+
+    #[test]
+    fn tasser_partout_pareil() {
+        let mut rng = Rng::new(3);
+        for _ in 0..10_000 {
+            let (e, m) = (rng.suivant(), rng.suivant() & rng.suivant());
+            assert_eq!(tasser(e, m), tasser_a_la_main(e, m));
+        }
     }
 
     #[test]

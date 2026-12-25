@@ -1,3 +1,4 @@
 modeles/*
 !modeles/.gitkeep
+!modeles/final.pt
 __pycache__/

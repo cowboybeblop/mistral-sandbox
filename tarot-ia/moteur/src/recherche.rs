@@ -5,6 +5,7 @@ use crate::cartes::*;
 use crate::jeu::*;
 use crate::monde::tirer;
 use crate::reseau::Reseau;
+use crate::solveur::{juger, Solveur};
 
 /// Joue d'office les coups forcés.
 pub fn avancer(g: &mut Jeu) {
@@ -53,6 +54,22 @@ pub struct Reglages {
     pub seuil: f32,
     /// Poids de l'instinct dans la décision (0 = la recherche décide seule).
     pub a_priori: f32,
+}
+
+/// Avis par alpha-bêta sur les derniers plis ; `None` si la position ne s'y prête pas.
+pub fn finale(acteur: &Reseau, s: &mut Solveur, g: &Jeu, mondes: usize, limite: u64, rng: &mut Rng) -> Option<Vec<Avis>> {
+    let mut gains = [0f32; 78];
+    if juger(s, g, TOUTES, mondes, limite, rng, &mut gains) == 0 {
+        return None;
+    }
+    let p = acteur.politique(g);
+    let mut avis: Vec<Avis> = Iter(g.legales())
+        .map(|c| Avis { action: c, instinct: p[c as usize], gain: gains[c as usize] })
+        .collect();
+    // L'instinct ne sert qu'à départager les coups presque égaux.
+    let note = |x: &Avis| x.gain + 0.5 * x.instinct.max(1e-9).ln();
+    avis.sort_by(|x, y| note(y).total_cmp(&note(x)));
+    Some(avis)
 }
 
 /// Avis sur les coups légaux, du meilleur au moins bon.
