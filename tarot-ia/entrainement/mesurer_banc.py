@@ -37,7 +37,7 @@ def lire(chemins, table=None):
                     prises[bots[preneur]] += 1
                     faites[bots[preneur]] += scores[preneur] > 0
             points.append(np.divide(s, n, out=np.full(N, np.nan), where=n > 0))
-    return np.array(points), prises, faites
+    return np.array(points).reshape(-1, N), prises, faites
 
 
 def moyenne(x):
@@ -89,8 +89,9 @@ if __name__ == "__main__":
     elif quoi == "page":
         _, l = classer(a[:1])
         f = pathlib.Path(__file__).resolve().parent.parent / "page" / "reference.json"
-        t = {"".join(map(str, q)): classer(a[:1], q)[1] for q in TABLES}
-        f.write_text(json.dumps(dict(texte=a[1], lignes=l, tablees=t), ensure_ascii=False))
+        t = {"".join(map(str, q)): x for q in TABLES if (x := classer(a[:1], q)[1])}
+        # `lignes` ne vaut que pour un tournoi où tous les bots ont joué.
+        f.write_text(json.dumps(dict(texte=a[1], lignes=l if len(l) == N else None, tablees=t), ensure_ascii=False))
     elif quoi == "tablees":
         for q in TABLES:
             print(", ".join(f"{NOMS[x['bot']]} {x['points']:+.1f} ± {x['marge']:.1f}" for x in classer(a, q)[1]))

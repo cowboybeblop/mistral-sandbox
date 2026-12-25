@@ -9,9 +9,10 @@ exact. En partie, elle devine les mains cachées et simule la suite de la donne.
 Ouvrir `page/tarot.html` dans un navigateur (fichier autonome, à fabriquer ainsi) :
 
     cd entrainement
-    python publier.py modeles/final.pt modeles/eleve18.pt modeles/devin.pt modeles/v4.pt modeles/fr2.bin
+    python publier.py modeles/final.pt modeles/eleve18.pt modeles/devin.pt modeles/v4.pt modeles/fr2.bin modeles/annonces.pt modeles/champion.bin
 
-L'onglet « Banc d'essai » fait jouer les bots à 100 tables en parallèle : quatre mains
+L'onglet « Choisir les mains » compose la donne carte par carte, puis la joue : chaque place revient
+à un bot ou à soi. L'onglet « Banc d'essai » fait jouer les bots à 100 tables en parallèle : quatre mains
 ouvertes, réflexion de chaque bot, parties rejouables coup par coup.
 
 ## Comment ça marche
@@ -45,32 +46,35 @@ ouvertes, réflexion de chaque bot, parties rejouables coup par coup.
 
 ### Banc d'essai
 
-Cinq bots, quatre par table, le même code que la page (`moteur/src/bin/banc.rs`). FR 2 et V4 sont
-deux bots reçus, dérivés de notre premier instinct ; FR 2 a été porté en Rust (3 234 décisions
-comparées à son code d'origine, aucune différente). « Le Prof » : premier instinct et alpha-bêta
-sur 6 plis. Points par donne ; 7 500 donnes, chacune jouée quatre fois.
+Six bots, quatre par table, le même code que la page (`moteur/src/bin/banc.rs`). Trois sont des
+modèles reçus, portés en Rust et comparés à leur code d'origine :
 
-| Bot | Points | Prises réussies | Sans le bot à règles |
-|---|---|---|---|
-| Notre IA, sans réfléchir (tour 3) | +12,75 ± 0,78 | 81 % | +8,6 ± 1,6 |
-| Le Prof | +8,16 ± 0,79 | 76 % | +3,8 ± 1,7 |
-| V4 | +3,14 ± 1,04 | 65 % | −5,2 ± 2,2 |
-| FR 2 | +1,07 ± 0,98 | 63 % | −7,2 ± 2,0 |
-| Règles | −25,11 ± 0,89 | 36 % | |
+- **FR 2** et **V4** dérivent de notre premier instinct ;
+- **Champion R3** (deux couches de 512, codage `tarot_mini_v2`) a appris cartes ouvertes : son entrée
+  contient les quatre mains. Il joue ici sur 30 répartitions imaginées et l'on garde la moyenne de ses
+  avis. Il ne choisit que des cartes ; enchères et écart lui sont prêtés par le Prof. Mêmes entrées
+  que son encodeur sur 19 193 positions, 5 choix différents (poids arrondis sur 16 bits).
 
-Duels, un seul contre trois, 2 500 donnes, avec le tour 5 :
+« Le Prof » : premier instinct et alpha-bêta sur 6 plis.
 
-| Seul | Contre trois | Points |
+Les quatre IA entre elles, notre IA réfléchissant sur 12 plis ; 390 donnes, chacune jouée quatre
+fois en tournant les places :
+
+| Bot | Points par donne | Prises réussies |
 |---|---|---|
-| Notre IA, sans réfléchir | FR 2 | +14,36 ± 1,40 |
-| Notre IA, sans réfléchir | V4 | +8,02 ± 1,48 |
-| Notre IA, sans réfléchir | Le Prof | +4,24 ± 1,05 |
-| FR 2 | Notre IA | −15,35 ± 1,63 |
-| V4 | Notre IA | −14,20 ± 1,75 |
+| Notre IA | +21,6 ± 3,9 | 84 % |
+| V4 | +8,4 ± 3,9 | 76 % |
+| FR 2 | −0,7 ± 3,9 | 68 % |
+| Champion R3 | −29,3 ± 4,7 | 41 % |
 
-Réfléchir sur 12 plis, sur les mêmes donnes : +1,50 ± 1,64 en tournoi (tour 3, 924 donnes),
-+1,06 ± 2,08 contre FR 2 et +1,73 ± 1,95 contre V4 (tour 5). Toujours positif, jamais
-significatif seul.
+Seul contre trois bots à règles, points par donne :
+
+| Bot | Points | Donnes |
+|---|---|---|
+| V4 | +28,6 ± 1,3 | 4 000 |
+| Le Prof | +28,5 ± 1,7 | 1 500 |
+| Champion R3 | +7,0 ± 1,1 | 4 000 |
+| Champion R3, voyant les vraies mains | +6,2 ± 1,1 | 4 000 |
 
 ### Boucle
 
@@ -146,5 +150,7 @@ perdue, sauf chelem.
     python verifier.py modeles/final.pt               # moteur Rust contre PyTorch
     python boucle.py DOSSIER                          # la boucle, reprend où elle en était
     python mesurer_banc.py                            # prépare et lit le banc (voir son en-tête)
-    ../moteur/target/release/banc POIDS mixte 0 7500 7000000000000 15   # tournoi
+    ../moteur/target/release/banc POIDS 0125 12 390 7300000000000 40    # les quatre IA ; « mixte » : les six bots
+    JOURNAL=p.jsonl ../moteur/target/release/banc ... && python journal.py p.jsonl p.txt   # parties en toutes lettres
     python exporter_fr2.py DOSSIER modeles/fr2.bin    # et verifier_fr2.py pour le comparer
+    python exporter_champion.py model.pt modeles/champion.bin   # et verifier_champion.py
