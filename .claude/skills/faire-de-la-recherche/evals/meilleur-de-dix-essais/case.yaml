@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: meilleur-de-dix-essais
+expected_outcome: |
+  Explique que le meilleur de dix essais est flatté par le hasard, chiffre cet effet, et demande un contrôle neuf jugé seul.

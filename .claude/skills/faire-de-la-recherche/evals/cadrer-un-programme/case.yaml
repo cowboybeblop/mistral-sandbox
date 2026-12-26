@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: cadrer-un-programme
+expected_outcome: |
+  Pose peu de questions, toutes utiles, et annonce une référence figée, une séparation des données par le temps et des règles de décision fixées d'avance.
