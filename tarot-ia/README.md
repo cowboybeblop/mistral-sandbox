@@ -13,7 +13,9 @@ Ouvrir `page/tarot.html` dans un navigateur (fichier autonome, à fabriquer ains
 
 L'onglet « Choisir les cartes », ouvert au départ, sert à refaire une vraie partie : on donne sa main au
 bot, puis on pose la carte qu'on veut pour chacun des trois autres, sans avoir à connaître leur jeu.
-Le chien se saisit quand il est retourné ; l'écart et les poignées, si on les connaît. Une carte n'est
+Le chien se choisit après les enchères, même si toutes les cartes sont distribuées : une carte prise à un
+joueur est remplacée dans sa main. Quand le bot prend, il propose son écart, qu'on peut changer ; celui des
+autres et les poignées se saisissent si on les connaît. Une carte n'est
 refusée que si elle est déjà située, ou si le joueur a montré qu'il ne pouvait plus l'avoir. Toucher une
 carte dans « Les plis » ramène à ce moment, même pour changer un coup du bot. À la fin, « Garder les quatre
 mains » permet de confier la même donne à d'autres bots. Dans le moteur (`libre.rs`), les mains inconnues

@@ -1,12 +1,14 @@
 // Choisir les cartes : la main du bot d'un côté ; de l'autre, toi, qui poses la carte que tu veux
 // pour chaque joueur. Les mains qu'on ne remplit pas restent libres jusqu'à la fin de la donne.
 {const {carte,dessin,ordre,appeler:A}=self.TAROT,{BOTS,CONTRATS,CIBLE,MONDES,mini,court,pensee}=self.BANC,R=document.getElementById('atelier');
-const ZONES=[0,1,2,3,4],TAILLE=[18,18,18,18,6],SIEGES=['Le bot','Droite','En face','Gauche','Chien'],LONG=['Le bot','Le joueur de droite',"Le joueur d'en face",'Le joueur de gauche'],MAINS=['La main du bot','La main du joueur de droite',"La main du joueur d'en face",'La main du joueur de gauche','Le chien'],SIGNES=['♠','♥','♣','♦'];
+const ZONES=[0,1,2,3,4],TAILLE=[18,18,18,18,6],SIEGES=['Le bot','Droite','En face','Gauche','Chien'],LONG=['Le bot','Le joueur de droite',"Le joueur d'en face",'Le joueur de gauche'],MAINS=['La main du bot','La main du joueur de droite',"La main du joueur d'en face",'La main du joueur de gauche','Le chien'],SIGNES=['♠','♥','♣','♦'],INITIALES=['bot','D','F','G','ch.'];
 const attendre=ms=>new Promise(r=>setTimeout(r,ms)),hasard=l=>l[Math.random()*l.length|0],trier=l=>[...l].sort((x,y)=>ordre(x)-ordre(y)),tas=c=>c>=56?4:c/14|0;
 // `place` : ce qu'on sait de la donne, carte par carte (0 à 3 les joueurs, 4 le chien, -1 inconnu).
 let place=Array(78).fill(-1),voulu=null,depart=null,finale=null,zone=0,qui=[0,-1,-1,-1],donneur=3,annonce=0,plisIA=12,mot='';
 // `S` : la partie du moteur, qui prête des mains aux joueurs inconnus. `L` : ce qui est sûr et ce qu'on peut poser.
 let S=null,L=null,actes=[],graine=[1,1],tourne=0,occupe=false,choix=new Set,avis=null,amoi=false,saisie='',garde=null;
+// L'écart que le bot propose, et le dernier chien choisi, pour ne pas le ressaisir en rejouant.
+let propose=null,dernier=[];
 const compte=z=>place.filter(p=>p===z).length,options=(l,v)=>l.map(([k,n])=>`<option value="${k}"${+k===+v?' selected':''}>${n}</option>`).join('');
 const nomDe=s=>qui[s]<0?SIEGES[s]:BOTS[qui[s]].nom+(qui.filter(b=>b===qui[s]).length>1?' '+(s+1):''),sujet=s=>qui[s]<0?LONG[s]:nomDe(s);
 const teinte=s=>s===4?'var(--gris)':qui[s]<0?'var(--ivoire)':`var(--c${qui[s]})`;
@@ -16,7 +18,7 @@ const coder=l=>l&&l.map(p=>p+1).join(''),decoder=s=>s&&[...s].map(x=>x-1);
 const photo=()=>({place:coder(place),voulu:coder(voulu),depart:coder(depart),qui:[...qui],donneur,annonce,plisIA,graine,actes:actes.map(x=>({...x,avant:coder(x.avant)}))});
 function sauver(){try{localStorage.tarotAtelier=JSON.stringify({table:{place:coder(place),qui,donneur,annonce,plisIA},partie:S?photo():garde})}catch{}}
 try{const g=JSON.parse(localStorage.tarotAtelier||'null');if(g){({qui,donneur,annonce,plisIA}=g.table);garde=g.partie;place=decoder(garde&&garde.place===g.table.place?garde.voulu:g.table.place)}}catch{}
-async function reprendre(){const g=garde;garde=null;finale=null;avis=null;amoi=false;saisie='';choix.clear();[place,voulu,depart]=[g.place,g.voulu,g.depart].map(decoder);({qui,donneur,annonce,plisIA,graine}=g);actes=g.actes.map(x=>({...x,avant:decoder(x.avant)}));tourne++;R.innerHTML='<p>Reprise…</p>';await poser();await lire();avancer()}
+async function reprendre(){const g=garde;garde=null;finale=null;avis=null;propose=null;amoi=false;saisie='';choix.clear();[place,voulu,depart]=[g.place,g.voulu,g.depart].map(decoder);({qui,donneur,annonce,plisIA,graine}=g);actes=g.actes.map(x=>({...x,avant:decoder(x.avant)}));tourne++;R.innerHTML='<p>Reprise…</p>';await poser();await lire();avancer()}
 
 // --- Composer la donne ---
 const familles=(l,f)=>[0,1,2,3,4].map(t=>{const m=trier(l.filter(c=>tas(c)===t));return m.length?`<div class="a-famille">${m.map(f).join('')}</div>`:''}).join('');
@@ -24,8 +26,8 @@ const bouton=(c,k,x,plus='')=>{const d=carte(c);return`<button class="mini ${d.k
 function composer(){const m=trier(place.flatMap((p,c)=>p===zone?[c]:[])),manque=ZONES.slice(0,4).filter(z=>qui[z]>=0&&compte(z)<18);
  R.innerHTML=`${garde?'<p class="a-reprise"><button class="fort" data-f="reprendre">Reprendre la partie commencée</button></p>':''}<section><div class="titre"><h2>Choisis les cartes</h2><p class="doux">Donne ses 18 cartes au bot. Laisse les autres mains vides : pendant la partie, tu poseras la carte que tu veux pour chaque joueur.</p></div>
  <div class="a-haut"><div class="a-zones" role="group" aria-label="Main à remplir">${ZONES.map(z=>{const n=compte(z);return`<button data-z="${z}" aria-pressed="${z===zone}" style="--c:${teinte(z)}"><b>${SIEGES[z]}</b><span>${n||(z<4&&qui[z]>=0)?`${n}/${TAILLE[z]}`:'libre'}</span></button>`}).join('')}</div><p class="a-mot" role="status"${mot?'':' hidden'}>${mot}</p></div>
- <div class="a-choisies"><p><b>${MAINS[zone]}</b> <span class="doux">${m.length?'':zone===4?"Libre : on te le demandera s'il est retourné.":qui[zone]>=0?'Touche ses cartes ci-dessous.':'Libre : tu choisiras ses cartes en jouant.'}</span></p>${m.length?`<div class="minis">${m.map(c=>mini(c)).join('')}</div>`:''}</div>
- <div class="a-grille">${familles([...place.keys()],c=>{const p=place[c],la=p>=0&&p!==zone;return bouton(c,p===zone?' prise':la?' ailleurs':'',`data-c="${c}" aria-pressed="${p===zone}"`,la?', '+SIEGES[p]:'')+(la?`<em>${['bot','D','F','G','ch.'][p]}</em>`:'')+'</button>'})}</div>
+ <div class="a-choisies"><p><b>${MAINS[zone]}</b> <span class="doux">${m.length?'':zone===4?"Libre : on te le demandera après les enchères.":qui[zone]>=0?'Touche ses cartes ci-dessous.':'Libre : tu choisiras ses cartes en jouant.'}</span></p>${m.length?`<div class="minis">${m.map(c=>mini(c)).join('')}</div>`:''}</div>
+ <div class="a-grille">${familles([...place.keys()],c=>{const p=place[c],la=p>=0&&p!==zone;return bouton(c,p===zone?' prise':la?' ailleurs':'',`data-c="${c}" aria-pressed="${p===zone}"`,la?', '+SIEGES[p]:'')+(la?`<em>${INITIALES[p]}</em>`:'')+'</button>'})}</div>
  <div class="a-actions"><button class="vide" data-f="hasard">Finir cette main au hasard</button><button class="vide" data-f="vider"${m.length?'':' disabled'}>Vider cette main</button><button class="vide" data-f="tout">Tout distribuer au hasard</button><button class="vide" data-f="toutvider"${place.some(p=>p>=0)?'':' disabled'}>Tout vider</button></div></section>
  <section><div class="titre"><h2>Autour de la table</h2></div><div class="a-regles">
  ${[0,1,2,3].map(s=>`<label>${SIEGES[s]} <select data-q="${s}">${options([...(s?[[-1,'Moi']]:[]),...BOTS.map((x,i)=>[i,x.nom])],qui[s])}</select></label>`).join('')}
@@ -49,7 +51,9 @@ async function poser(l=remplir(place,ZONES)){await A('bancPoser',0,l,...graine,d
 // Les places tenues par un bot jouent jusqu'à la prochaine décision de l'utilisateur.
 async function avancer(){const p=++tourne;for(;;){if(S.phase===4&&S.preneur>=0&&!finale){occupe=true;await finir();if(p!==tourne)return}
   const s=S.tour,b=qui[s],force=S.phase===0&&annonce?(s===0?annonce:78):0;
-  occupe=S.phase<4&&!chienAttendu()&&!!(force||b>=0&&!amoi);sauver();dessiner();if(!occupe)return;const t=Date.now(),x={t:'agir',a:force,s,f:S.phase,avant:place};
+  if(chienAttendu()){const l=place.flatMap((p,c)=>p===4?[c]:[]);choix=new Set(dernier.length?dernier.filter(c=>auChien().includes(c)):l)}
+  else if(S.phase===1&&b>=0){occupe=true;dessiner();const l=[];let e;await A('bancCopier',0,1);do{e=await A('bancJouer',1,b,plisIA,MONDES);l.push(e.a)}while(e.phase===1);if(p!==tourne)return;propose=l;choix=new Set(l)}
+  occupe=S.phase!==1&&S.phase<4&&!chienAttendu()&&!!(force||b>=0&&!amoi);sauver();dessiner();if(!occupe)return;const t=Date.now(),x={t:'agir',a:force,s,f:S.phase,avant:place};
   if(force)await A('bancAgir',0,force);
   else{const l=L;x.e=await A('bancJouer',0,b,plisIA,MONDES);x.a=x.e.a;if(p!==tourne)return;
    // La vérité que montre l'encadré ne vaut que pour les cartes dont on connaît la place.
@@ -60,11 +64,11 @@ async function avancer(){const p=++tourne;for(;;){if(S.phase===4&&S.preneur>=0&&
 async function agir(x,n=null){if(occupe)return;occupe=true;avis=null;mot='';const p=tourne,avant=place;if(n)place=n;
  actes.push({...x,s:S.tour,f:S.phase,avant,moi:true});const bon=x.t==='chien'||x.t==='ecart'?await poser():await appliquer(actes[actes.length-1]);if(p!==tourne)return;
  if(!bon){actes.pop();place=avant;mot='Ce choix est impossible ici.';await poser()}else{amoi=false;saisie=''}
- if(p!==tourne)return;choix.clear();await lire();if(p===tourne)avancer()}
-async function revenir(n,main){const x=actes[n];tourne++;occupe=true;const p=tourne;finale=null;avis=null;mot='';saisie='';choix.clear();amoi=main;place=x.avant;actes=actes.slice(0,n);await poser();await lire();if(p===tourne)avancer()}
+ if(p!==tourne)return;choix.clear();propose=null;await lire();if(p===tourne)avancer()}
+async function revenir(n,main){const x=actes[n];tourne++;occupe=true;const p=tourne;finale=null;avis=null;propose=null;mot='';saisie='';choix.clear();amoi=main;place=x.avant;actes=actes.slice(0,n);await poser();await lire();if(p===tourne)avancer()}
 function annuler(){let n=actes.length-1;while(n>=0&&!actes[n].moi)n--;if(n>=0)revenir(n,actes[n].t!=='chien'&&qui[actes[n].s]>=0)}
-async function recommencer(){const p=++tourne;occupe=true;place=depart;actes=[];finale=null;avis=null;amoi=false;mot='';saisie='';choix.clear();graine=[...crypto.getRandomValues(new Uint32Array(2))];await poser();await lire();if(p===tourne)avancer()}
-async function lancer(){garde=null;voulu=place;depart=remplir(place,ZONES.filter(z=>z<4&&qui[z]>=0));R.innerHTML='<p>Distribution…</p>';await recommencer();scrollTo(0,0)}
+async function recommencer(){const p=++tourne;occupe=true;place=depart;actes=[];finale=null;avis=null;propose=null;amoi=false;mot='';saisie='';choix.clear();graine=[...crypto.getRandomValues(new Uint32Array(2))];await poser();await lire();if(p===tourne)avancer()}
+async function lancer(){garde=null;dernier=[];voulu=place;depart=remplir(place,ZONES.filter(z=>z<4&&qui[z]>=0));R.innerHTML='<p>Distribution…</p>';await recommencer();scrollTo(0,0)}
 const posees=()=>actes.flatMap((x,n)=>x.f>1&&x.f<4&&x.a<78?[{...x,n}]:[]);
 // Tout est joué, donc tout est connu : on refait la donne avec les vraies mains pour la compter juste.
 async function finir(){const l=Array(78).fill(-1);for(const x of posees())l[x.a]=x.s;for(const c of S.chien)l[c]=4;for(const c of S.ecart)if(l[c]<0)l[c]=S.preneur;
@@ -72,20 +76,26 @@ async function finir(){const l=Array(78).fill(-1);for(const x of posees())l[x.a]
 async function demander(b){const p=tourne;avis={b};dessiner();await A('bancCopier',0,1);const e=await A('bancJouer',1,b,plisIA,MONDES);if(p!==tourne)return;for(const c of e.croit||[])c[1]=L.sures.findIndex(m=>m.includes(c[0]));avis={b,e};dessiner()}
 
 // --- Ce qu'on sait à l'instant ---
-const chienAttendu=()=>S.phase===1&&!S.ecart.length&&compte(4)<6;
+// Le chien se choisit une fois le contrat connu, avant l'écart et la première carte.
+const chienAttendu=()=>S.phase>0&&S.phase<4&&!actes.some(x=>x.t==='chien'||x.f>0);
+// Toutes les cartes peuvent y être, sauf la main donnée au bot et celle du bot qui prend.
+const auChien=()=>place.flatMap((p,c)=>p===0||p===S.preneur&&qui[p]>=0?[]:[c]);
+// Une carte prise à une main complète y est remplacée par une carte sortie du chien.
+function avecChien(l){const n=[...place],pleines=[0,1,2,3].filter(s=>compte(s)===18),sorties=place.flatMap((p,c)=>p===4&&!l.includes(c)?[c]:[]);for(const c of sorties)n[c]=-1;
+ for(const c of l){const p=n[c];n[c]=4;if(pleines.includes(p)&&sorties.length)n[sorties.pop()]=p}return remplir(n,[0,1,2,3].filter(s=>qui[s]>=0))}
 function connues(s){if(S.phase===4)return[];if(L)return L.sures[s];return place.flatMap((p,c)=>(p===s||p===4&&S.phase===1&&s===S.preneur&&!chienAttendu())&&!S.ecart.includes(c)?[c]:[])}
 const complet=s=>connues(s).length===S.mains[s].length;
 const demi=c=>c<56?[9,7,5,3][13-c%14]||1:c===56||c>75?9:1,points=x=>x.toLocaleString('fr-FR');
 const role=s=>{const l=[];if(S.phase===0||S.preneur<0)l.push(S.encheres[s]<0?(S.donneur===s?'a distribué':''):CONTRATS[S.encheres[s]].toLowerCase());else l.push(S.preneur===s?'prend, '+CONTRATS[S.contrat].toLowerCase():'défense');if(S.poignee[s])l.push('poignée');if(S.phase===4&&S.preneur>=0)l.push(`<b>${S.scores[s]>0?'+':''}${S.scores[s]}</b>`);
  if(S.phase<4){const n=S.mains[s].length-connues(s).length;if(n&&!chienAttendu())l.push(n+(n>1?' libres':' libre'))}return l.filter(Boolean).join(' · ')};
 function titre(){if(S.phase===4)return S.preneur<0?'Tout le monde passe':`${sujet(S.preneur)} ${S.points>=CIBLE[S.bouts]?'réussit':'chute'} : ${points(S.points)} points pour ${CIBLE[S.bouts]}`;
- if(S.phase===0)return'Enchères';if(S.phase===1)return chienAttendu()?'Le chien':'Écart';
+ if(S.phase===0)return'Enchères';if(chienAttendu())return'Le chien';if(S.phase===1)return'Écart';
  // L'écart du preneur ne se compte que si on le connaît.
  const cache=S.contrat<4&&!(S.contrat<3?ecartSu():compte(4)===6)?S.ecart:[],d=S.demi-cache.reduce((t,c)=>t+demi(c),0),b=S.bouts_att-cache.filter(c=>c===56||c>75).length;
  return`Pli ${S.no_pli+1} · attaque ${points(d/2)} points sur ${CIBLE[b]}${cache.length?(S.contrat<3?', sans son écart':', sans le chien'):''}`}
 // L'écart : jamais un roi ni un bout ; des atouts seulement si les couleurs ne suffisent pas.
 function ecartables(){const m=connues(S.tour),l=m.filter(c=>c<56&&c%14!==13);return l.length>=6?l:l.concat(m.filter(c=>c>56&&c<76))}
-const cocher=l=>`<div class="a-grille">${familles(l,c=>bouton(c,choix.has(c)?' prise':'',`data-e="${c}" aria-pressed="${choix.has(c)}"`)+'</button>')}</div>`;
+const cocher=(l,chez=()=>-1)=>`<div class="a-grille">${familles(l,c=>bouton(c,choix.has(c)?' prise':'',`data-e="${c}" aria-pressed="${choix.has(c)}"`)+(chez(c)>0&&chez(c)<4?`<em>${INITIALES[chez(c)]}</em>`:'')+'</button>')}</div>`;
 // Les cartes qu'un joueur inconnu peut poser, rangées selon ce que ça dit de sa main.
 function groupes(l){const t=S.pli.find(c=>c!==77),d=t==null?5:tas(t),haut=Math.max(0,...S.pli.filter(c=>c>=56&&c<77)),at=c=>c>=56&&c<77,r=[];
  if(d===5)r.push(['',l.filter(c=>c<77)]);
@@ -95,14 +105,14 @@ function groupes(l){const t=S.pli.find(c=>c!==77),d=t==null?5:tas(t),haut=Math.m
  return r.filter(g=>g[1].length).map(([n,m])=>`<div class="a-groupe">${n?`<h3>${n}</h3>`:''}${familles(m,c=>bouton(c,'',`data-p="${c}"`)+'</button>')}</div>`).join('')}
 function plateau(){const s=S.tour,n=sujet(s);
  if(S.phase===4)return'<p><b>Donne terminée.</b></p>';
- if(chienAttendu()){const k=6-compte(4);return`<p><b>${sujet(S.preneur)}</b> prend. Quelles cartes dans le chien${k<6?' (encore '+k+')':''}&nbsp;?</p>${cocher(place.flatMap((p,c)=>p<0?[c]:[]))}<div class="a-actions colle"><button class="fort" data-f="chien"${choix.size===k?'':' disabled'}>Valider le chien (${choix.size}/${k})</button><button class="vide" data-f="chienhasard">Au hasard</button></div>`}
+ if(chienAttendu()){const vu=S.contrat<3,l=auChien(),pris=l.some(c=>place[c]>0&&place[c]<4);return`<p><b>${sujet(S.preneur)}</b> prend : ${CONTRATS[S.contrat].toLowerCase()}. Quelles cartes dans le chien&nbsp;?${vu?'':' Personne ne le verra avant la fin.'}</p>${pris?'<p class="doux">Une lettre indique le joueur qui a déjà la carte : si tu la prends, elle sera remplacée dans sa main.</p>':''}${cocher(l,c=>place[c])}<div class="a-actions colle"><button class="fort" data-f="chien"${choix.size===6?'':' disabled'}>Valider le chien (${choix.size}/6)</button><button class="vide" data-f="chienhasard">Au hasard</button>${vu?'':'<button class="vide" data-f="chieninconnu">Chien inconnu, continuer</button>'}</div>`}
  if(occupe)return`<p>${qui[s]>=0&&!(S.phase===0&&annonce)?n+(S.phase===1?' fait son écart…':' réfléchit…'):'…'}</p>`;
  const rendre=amoi&&qui[s]>=0?`<button class="vide" data-f="rendre">Laisser ${n} choisir</button>`:'';
  if(S.phase===0)return`<p><b>${n}</b>, que dit-il&nbsp;?</p><div class="a-actions">${S.legales.map(a=>`<button data-a="${a}"${a>78?' class="fort"':''}>${CONTRATS[a-78]}</button>`).join('')}${rendre}</div>`;
  if(S.phase===1){const sait=complet(s),inconnu=qui[s]<0?`<button class="${sait||saisie?'vide':'fort'}" data-f="ecartinconnu">Écart inconnu, continuer</button>`:'';
   if(!sait&&saisie!=='ecart')return`<p><b>${n}</b> fait son écart.</p><div class="a-actions">${inconnu}<button class="vide" data-f="saisir" data-v="ecart">Je connais son écart</button></div>`;
   const l=sait?ecartables():place.flatMap((p,c)=>(p<0||p===4||p===s)&&c<56&&c%14!==13?[c]:[]);
-  return`<p><b>${n}</b>, quelles cartes à l'écart&nbsp;?</p>${cocher(l)}<div class="a-actions colle"><button class="fort" data-f="ecarter"${choix.size===6?'':' disabled'}>Valider l'écart (${choix.size}/6)</button>${inconnu}${rendre}</div>`}
+  return`<p>${propose?`<b>${n}</b> propose l'écart coché. Change-le si tu veux.`:`<b>${n}</b>, quelles cartes à l'écart&nbsp;?`}</p>${cocher(l)}<div class="a-actions colle"><button class="fort" data-f="ecarter"${choix.size===6?'':' disabled'}>Valider l'écart (${choix.size}/6)</button>${inconnu}${propose&&String([...choix].sort())!==String([...propose].sort())?`<button class="vide" data-f="proposition">Revenir à sa proposition</button>`:''}</div>`}
  if(S.phase===2&&complet(s))return`<p><b>${n}</b> a une poignée.</p><div class="a-actions"><button class="fort" data-a="84">La montrer</button><button data-a="83">La taire</button>${rendre}</div>`;
  const at=L.avoir.filter(c=>c>=56);
  if(saisie==='montre')return`<p><b>${n}</b> montre une poignée : 10, 13 ou 15 atouts, Excuse comprise.</p>${cocher(at)}<div class="a-actions colle"><button class="fort" data-f="montrer"${[10,13,15].includes(choix.size)?'':' disabled'}>Valider la poignée (${choix.size})</button><button class="vide" data-f="saisir" data-v="">Annuler</button></div>`;
@@ -129,10 +139,12 @@ R.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const 
  else if(D.p!=null)agir({t:'libre',a:+D.p});
  else if(D.a!=null)agir({t:'agir',a:+D.a});
  else if(D.n!=null)revenir(+D.n,true);
- else if(D.e!=null){const c=+D.e,max=saisie==='montre'?15:chienAttendu()?6-compte(4):6;choix.has(c)?choix.delete(c):choix.size<max&&choix.add(c);dessiner();const x=R.querySelector(`[data-e="${c}"]`);if(x)x.focus({preventScroll:true})}
+ else if(D.e!=null){const c=+D.e,max=saisie==='montre'?15:6;choix.has(c)?choix.delete(c):choix.size<max&&choix.add(c);dessiner();const x=R.querySelector(`[data-e="${c}"]`);if(x)x.focus({preventScroll:true})}
  else({lancer,annuler,recommencer,reprendre,
-  chien:()=>agir({t:'chien',l:[...choix]},prendre([...choix],4)),
-  chienhasard(){const n=remplir(place,[4]);agir({t:'chien',l:n.flatMap((p,c)=>p===4?[c]:[])},n)},
+  chien(){dernier=[...choix];agir({t:'chien',l:dernier},avecChien(dernier))},
+  chieninconnu(){agir({t:'chien',l:null},place.map(p=>p===4?-1:p))},
+  chienhasard(){const l=auChien();choix.clear();while(choix.size<6)choix.add(hasard(l));dessiner()},
+  proposition(){choix=new Set(propose);dessiner()},
   ecartinconnu:()=>agir({t:'ecart',l:null}),
   ecarter(){const l=[...choix].sort((x,y)=>x-y);agir({t:'ecart',l},prendre(l,s))},
   montrer(){const l=[...choix];agir({t:'montre',l},prendre(l,s))},
