@@ -98,7 +98,9 @@ perdus par carte jouée, en score d'un défenseur ; marges à 95 % tirées des n
 | Champion R3 | 3,90 | 10,10 | 1,58 | +2,56 ± 1,33 |
 | au hasard | 4,61 | 11,96 | 1,86 | |
 
-Notre IA fait jeu égal en défense, mais perd plus que les Maîtres en attaque (+0,71 ± 0,62). En début
+Notre IA fait jeu égal en défense. En attaque elle perd plus que les Maîtres (+0,71 ± 0,62), mais cela
+tient à peu de cartes : 4 fautes de plus de 100 points contre 3 sur 312 choix, et sans les 3 pires
+écarts de chaque côté il reste +0,35. Réfléchir sur 18 plis au lieu de 12 n'y change rien. En début
 de partie, la donne étant finie de quatre façons par nos bots, l'écart est de +0,78 ± 0,96.
 
 Limites : neuf donnes seulement, choisies par la Fédération parce qu'elles sont intéressantes ; un
@@ -161,6 +163,19 @@ cartes jouées, lu par un Transformer, n'aide pas le devin ; un élève 3,5 fois
 fait pas mieux ; juger les coups avec le critique sur des mains imaginées
 (aucun gain mesurable) ; écarter de l'alpha-bêta les coups que le réseau croit
 improbables (−2,7 ± 0,8).
+
+Autres devins, jugés en points sur 2 000 positions (`juger_mondes.py`), écart avec le devin actuel :
+
+| Mains imaginées par | Entre nos copies | Une place sur deux |
+|---|---|---|
+| tirage au hasard | +0,55 ± 2,78 | +0,23 ± 2,04 |
+| devin réentraîné | −0,34 ± 2,44 | −0,52 ± 2,01 |
+| ordre des cartes, « 1 contre 3 » | −0,69 ± 2,99 | −0,00 ± 2,51 |
+| ordre des cartes, chacun pour soi | −1,17 ± 3,20 | −0,63 ± 2,35 |
+| vraies mains (triche, plafond) | +33,07 ± 3,43 | +19,66 ± 2,81 |
+
+Aucun ne se détache : ils devinent un peu mieux les cartes, sans gain mesurable en points. Le devin
+actuel reste en place.
 
 ## Choix de règles
 
