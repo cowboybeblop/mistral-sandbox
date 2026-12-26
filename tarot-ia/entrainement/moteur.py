@@ -3,12 +3,14 @@ import ctypes as C
 import os
 import pathlib
 import subprocess
+import sys
 
 import numpy as np
 
 ICI = pathlib.Path(__file__).resolve().parent
 CRATE = ICI.parent / "moteur"
-LIB = pathlib.Path(os.environ.get("TAROT_LIB") or CRATE / "target" / "release" / "libtarot.so")
+NOM = {"win32": "tarot.dll", "darwin": "libtarot.dylib"}.get(sys.platform, "libtarot.so")
+LIB = pathlib.Path(os.environ.get("TAROT_LIB") or CRATE / "target" / "release" / NOM)
 if not LIB.exists():
     subprocess.run(["cargo", "build", "--release"], cwd=CRATE, check=True)
 _l = C.CDLL(str(LIB))

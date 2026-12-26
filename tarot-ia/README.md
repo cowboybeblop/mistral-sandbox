@@ -142,7 +142,7 @@ Même donne rejouée aux quatre places ; points par donne, intervalle à 95 %.
 | Monte-Carlo, 50 mondes | +17,5 ± 3,6 | 300 |
 
 AlphaTarot `IA_MCTS` (3 s par coup, sans carte graphique), seul contre trois copies de
-notre IA : −37,3 ± 10,6 (78 donnes). Niveau face à de bons joueurs humains : inconnu.
+notre IA : −37,3 ± 10,6 (78 donnes). Face à des humains : voir plus haut.
 
 Ce que rapporte l'alpha-bêta face au réseau seul : +2,9 ± 0,8 sur 4 plis, +4,3 ± 1,0 sur
 6 plis ; 8 plis ajoutent encore 2,0 ± 1,9 par rapport à 6.
@@ -195,7 +195,8 @@ perdue, sauf chelem.
 ## Commandes
 
     cd moteur && cargo build --release && cargo test --release
-    cd entrainement                                   # Python avec torch et numpy
+    page/tests/tout.sh                                # tests de la page (Node et Playwright)
+    cd entrainement                                   # Python : pip install -r requirements.txt
     python entrainer.py --help                        # entraîner
     python arene.py modeles/final.pt+6 regles         # duel ; +6 = alpha-bêta sur 6 plis
     python penser.py --help                           # alpha-bêta, αμ ou simulation en duel
@@ -205,6 +206,7 @@ perdue, sauf chelem.
     python mesurer_banc.py                            # prépare et lit le banc (voir son en-tête)
     ../moteur/target/release/banc POIDS 0125 12 390 7300000000000 40    # les quatre IA ; « mixte » : les six bots
     JOURNAL=p.jsonl ../moteur/target/release/banc ... && python journal.py p.jsonl p.txt   # parties en toutes lettres
+    python controler_journal.py p.jsonl               # refait tous les comptes, sans le moteur
     python maitres.py --help                          # comparer aux humains du Tournoi des Maîtres
     python exporter_fr2.py DOSSIER modeles/fr2.bin    # et verifier_fr2.py pour le comparer
     python exporter_champion.py model.pt modeles/champion.bin   # et verifier_champion.py
