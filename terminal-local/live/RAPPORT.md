@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-26 23:33 UTC** · démarré le 2026-12-13 16:00 UTC · 1212 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-26 23:48 UTC** · démarré le 2026-12-13 16:00 UTC · 1213 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -85,7 +85,7 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| TAO | ACHAT | 2026-12-26 19:00 | 184.2000 | 178.0942 | 185.8000 | 17 b. | +0.20 R · 5 $ |
+| TAO | ACHAT | 2026-12-26 19:00 | 184.2000 | 178.0942 | 185.9000 | 18 b. | +0.21 R · 5 $ |
 
 **10 derniers trades terminés**
 
@@ -120,7 +120,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. TAO · 8. NEAR · 9. DOGE · 10. SUI · 11. UNI · 12. HYPE · 13. ENA · 14. ADA · 15. ME · 16. ORCA · 17. LTC · 18. TRX · 19. PEPE · 20. CATI · 21. ID · 22. PNUT · 23. WLD · 24. SAHARA · 25. LINK · 26. DYM · 27. AVAX · 28. INJ · 29. BCH · 30. ZKC
+1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. TAO · 8. NEAR · 9. DOGE · 10. SUI · 11. UNI · 12. HYPE · 13. ENA · 14. ADA · 15. ME · 16. ORCA · 17. LTC · 18. PEPE · 19. TRX · 20. ID · 21. CATI · 22. PNUT · 23. WLD · 24. SAHARA · 25. DYM · 26. AVAX · 27. LINK · 28. INJ · 29. ZKC · 30. BCH
 
 
 Écartées : STRK (corrélation BTC 0.06), AT (corrélation BTC 0.09), MOVE (corrélation BTC 0.26), HOME (corrélation BTC 0.19).
