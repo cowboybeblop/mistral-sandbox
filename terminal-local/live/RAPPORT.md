@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-26 15:33 UTC** · démarré le 2026-12-13 16:00 UTC · 1180 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-26 15:48 UTC** · démarré le 2026-12-13 16:00 UTC · 1181 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -119,7 +119,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. DOGE · 8. NEAR · 9. CATI · 10. HYPE · 11. TAO · 12. ENA · 13. SUI · 14. UNI · 15. ADA · 16. PEPE · 17. LTC · 18. TRX · 19. ORCA · 20. ME · 21. LINK · 22. WLD · 23. AVAX · 24. PNUT · 25. ID · 26. INJ · 27. BCH · 28. AAVE · 29. XLM · 30. SAHARA
+1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. DOGE · 8. NEAR · 9. CATI · 10. HYPE · 11. TAO · 12. ENA · 13. SUI · 14. UNI · 15. ADA · 16. PEPE · 17. LTC · 18. TRX · 19. ORCA · 20. ME · 21. WLD · 22. LINK · 23. PNUT · 24. AVAX · 25. ID · 26. INJ · 27. BCH · 28. AAVE · 29. XLM · 30. SAHARA
 
 
 Écartées : STRK (corrélation BTC 0.06), AT (corrélation BTC 0.09), MOVE (corrélation BTC 0.26), HOME (corrélation BTC 0.19).
