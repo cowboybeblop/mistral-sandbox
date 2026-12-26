@@ -4,6 +4,7 @@ pub mod cartes;
 pub mod champion;
 pub mod fr2;
 pub mod jeu;
+pub mod libre;
 pub mod monde;
 pub mod recherche;
 pub mod reseau;

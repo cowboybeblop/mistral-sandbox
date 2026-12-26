@@ -11,9 +11,13 @@ Ouvrir `page/tarot.html` dans un navigateur (fichier autonome, à fabriquer ains
     cd entrainement
     python publier.py modeles/final.pt modeles/eleve18.pt modeles/devin.pt modeles/v4.pt modeles/fr2.bin modeles/annonces.pt modeles/champion.bin
 
-L'onglet « Choisir les mains » compose la donne carte par carte, puis la joue : chaque place revient
-à un bot ou à soi. L'onglet « Banc d'essai » fait jouer les bots à 100 tables en parallèle : quatre mains
-ouvertes, réflexion de chaque bot, parties rejouables coup par coup.
+L'onglet « Choisir les cartes », ouvert au départ, sert à refaire une vraie partie : on donne sa main au
+bot, puis on pose la carte qu'on veut pour chacun des trois autres, sans avoir à connaître leur jeu.
+Le chien se saisit quand il est retourné ; l'écart et les poignées, si on les connaît. Une carte n'est
+refusée que si elle est déjà située, ou si le joueur a montré qu'il ne pouvait plus l'avoir. Toucher une
+carte dans « Les plis » ramène à ce moment, même pour changer un coup du bot. À la fin, « Garder les quatre
+mains » permet de confier la même donne à d'autres bots. Dans le moteur (`libre.rs`), les mains inconnues
+sont prêtées et se réarrangent à chaque carte ; aucun bot ne les voit.
 
 ## Comment ça marche
 

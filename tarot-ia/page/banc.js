@@ -153,7 +153,7 @@ function pensee(T,e){const nomDe=s=>T.noms?T.noms[s]:BOTS[T.bots[s]].nom,b=T.bot
  else if(e.par==='ecart')h+=`<div class="minis">${l.map(x=>mini(x[0])).join('')}</div>`;
  else if(e.par==='regles')h+=`<div class="choix">${L.map(x=>rang(x[0],f0(x[1]),x[1]>1e4?1:part(x[1]),x[2].filter(r=>r[1]).sort((p,q)=>Math.abs(q[1])-Math.abs(p[1])).slice(0,3).map(r=>`${r[0]} ${f0(r[1])}`).join(', '))).join('')}</div>`;
  if(l.length>L.length&&!['prevision','force','ecart'].includes(e.par))h+=`<p class="doux">Et ${l.length-L.length} autre${l.length-L.length>1?'s':''} carte${l.length-L.length>1?'s':''} moins bien notée${l.length-L.length>1?'s':''}.</p>`;
- if(e.croit&&e.croit.length){const S=[1,2,3].map(k=>(e.s+k)%4);h+=`<div><p><b>Où elle croit que sont les grosses cartes</b></p><p class="doux">Le cadre doré montre la vérité, qu'elle ne connaît pas.</p><div class="defile"><table class="croit"><thead><tr><th></th>${S.map(s=>`<th>${nomDe(s)}</th>`).join('')}<th>${e.contrat<3?'Écart':'Chien'}</th></tr></thead><tbody>${e.croit.map(x=>`<tr><th>${court(x[0])}</th>${[...S,4].map(s=>`<td class="${x[1]===s?'vrai':''}" style="--p:${x[2+s]}">${pc(x[2+s])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`}
+ if(e.croit&&e.croit.length){const S=[1,2,3].map(k=>(e.s+k)%4);h+=`<div><p><b>Où elle croit que sont les grosses cartes</b></p>${e.croit.some(x=>x[1]>=0)?`<p class="doux">Le cadre doré montre la vérité, qu'elle ne connaît pas.</p>`:''}<div class="defile"><table class="croit"><thead><tr><th></th>${S.map(s=>`<th>${nomDe(s)}</th>`).join('')}<th>${e.contrat<3?'Écart':'Chien'}</th></tr></thead><tbody>${e.croit.map(x=>`<tr><th>${court(x[0])}</th>${[...S,4].map(s=>`<td class="${x[1]===s?'vrai':''}" style="--p:${x[2+s]}">${pc(x[2+s])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`}
  return h}
 function pensees(T,e,n){$('b-pense').innerHTML=pensee(T,e)+autresAvis(T,e,n);const q=$('b-autres');if(q)q.onclick=demander}
 
@@ -204,5 +204,5 @@ function reference(){const R=P.reference,L=R&&(choix.length===BOTS.length?R.lign
 addEventListener('resize',()=>{aRendre=true});
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>{const v=b.dataset.vue;$('banc').hidden=v!=='banc';$('atelier').hidden=v!=='atelier';document.body.classList.toggle('au-banc',v!=='jeu');for(const e of document.querySelectorAll('.jeu-seul'))e.hidden=v!=='jeu';for(const x of document.querySelectorAll('nav button'))x.setAttribute('aria-pressed',x===b);aRendre=true;scrollTo(0,0)};
 grille();classement();cases();tracer();boutons();placer();requestAnimationFrame(boucler);
-self.BANC={BOTS,CONTRATS,CIBLE,MONDES,mini,puce,pensee,get tables(){return tables},get stats(){return stats},get enCours(){return enCours}};
+self.BANC={BOTS,CONTRATS,CIBLE,MONDES,mini,court,pensee,get tables(){return tables},get stats(){return stats},get enCours(){return enCours}};
 }

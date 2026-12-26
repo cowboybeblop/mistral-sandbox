@@ -5,6 +5,7 @@ use crate::champion::Champion;
 use crate::cartes::*;
 use crate::fr2::Fr2;
 use crate::jeu::*;
+use crate::libre::{self, Su};
 use crate::recherche::*;
 use crate::reseau::Reseau;
 use crate::solveur::Solveur;
@@ -284,6 +285,65 @@ pub extern "C" fn banc_agir(k: usize, action: u32) -> u32 {
         g.agir(action as u8);
         1
     })
+}
+
+/// Ce qu'on sait d'une partie saisie à la main : 78 octets déposés par `reserver` (et libérés
+/// ici), la place de chaque carte à la donne (0 à 3, 4 pour le chien, 255 si on l'ignore), plus 16
+/// si elle est montrée dans une poignée. `ecart` : l'écart du preneur est connu.
+unsafe fn lire_su(places: *mut u8, ecart: u32) -> (Su, Ens) {
+    let v = Vec::from_raw_parts(places, 78, 78);
+    let mut s = Su { chez: [0; 5], ecart: ecart != 0 };
+    let mut montre = 0;
+    for (c, &p) in v.iter().enumerate().filter(|x| *x.1 != 255) {
+        s.chez[(p & 15).min(4) as usize] |= bit(c as u8);
+        if p & 16 != 0 {
+            montre |= bit(c as u8);
+        }
+    }
+    (s, montre)
+}
+
+/// Partie saisie à la main : `cartes` que le joueur au trait peut poser, celles qu'il peut `avoir`,
+/// et, pour les quatre mains puis l'écart ou le chien, celles qui y sont à coup sûr (`sures`).
+#[no_mangle]
+pub unsafe extern "C" fn banc_libre(k: usize, places: *mut u8, ecart: u32) -> u64 {
+    let (su, _) = lire_su(places, ecart);
+    E.with_borrow_mut(|e| {
+        let g = &e.banc[k].0;
+        let (sures, avoir) = libre::certitudes(g, &su);
+        let mut o = String::from("{\"cartes\":");
+        liste(&mut o, libre::posables(g, &su));
+        o.push_str(",\"avoir\":");
+        liste(&mut o, avoir);
+        o.push_str(",\"sures\":[");
+        for (i, &x) in sures.iter().enumerate() {
+            if i > 0 {
+                o.push(',');
+            }
+            liste(&mut o, x);
+        }
+        o.push_str("]}");
+        e.texte = o;
+        rendre(e)
+    })
+}
+
+/// Le joueur au trait pose `carte`, même absente de la main que le moteur lui prêtait : les mains
+/// inconnues s'arrangent. 0 si c'est impossible.
+#[no_mangle]
+pub unsafe extern "C" fn banc_forcer(k: usize, places: *mut u8, ecart: u32, carte: u32) -> u32 {
+    let (su, _) = lire_su(places, ecart);
+    E.with_borrow_mut(|e| {
+        let n = if carte < 78 { libre::poser(&e.banc[k].0, &su, carte as u8, &mut e.rng) } else { None };
+        n.map(|n| e.banc[k].0 = n).is_some() as u32
+    })
+}
+
+/// Le joueur au trait montre une poignée, avant sa première carte. 0 si c'est impossible.
+#[no_mangle]
+pub unsafe extern "C" fn banc_montrer(k: usize, places: *mut u8, ecart: u32) -> u32 {
+    let (su, montre) = lire_su(places, ecart);
+    E.with_borrow_mut(|e| libre::montrer(&e.banc[k].0, &su, montre, &mut e.rng).map(|n| e.banc[k].0 = n).is_some() as u32)
 }
 
 /// Recopie la partie `de` dans `vers` : chaque bot peut alors donner son avis sur la même position.

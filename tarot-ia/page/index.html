@@ -68,7 +68,7 @@ p{margin:0 0 8px;max-width:68ch}
 </style><link rel="stylesheet" href="banc.css"></head><body>
 <div id="charge"><h1>Tarot contre l'IA</h1><p id="charge-t">Installation des trois adversaires…</p></div>
 <header><h1>Tarot contre l'IA</h1>
-<nav aria-label="Vues"><button data-vue="jeu" aria-pressed="true">Jouer</button><button data-vue="atelier" aria-pressed="false">Choisir les mains</button><button data-vue="banc" aria-pressed="false">Banc d'essai</button></nav>
+<nav aria-label="Vues"><button data-vue="atelier" aria-pressed="false">Choisir les cartes</button><button data-vue="jeu" aria-pressed="true">Jouer</button><button data-vue="banc" aria-pressed="false">Banc d'essai</button></nav>
 <label class="jeu-seul">Notre IA réfléchit sur <select id="niveau"><option value="9">les 9 derniers plis</option><option value="12" selected>les 12 derniers plis</option><option value="18">toute la donne (lent)</option></select></label>
 <button id="conseil" class="vide jeu-seul">Que ferait l'IA ?</button><button id="nouvelle" class="vide jeu-seul">Nouvelle donne</button></header>
 <main class="jeu-seul"><div id="table"><div class="siege" id="s2"></div><div class="siege" id="s3"></div><div id="pli" aria-live="polite"></div><div class="siege" id="s1"></div><div class="siege" id="s0"></div></div>
@@ -114,6 +114,7 @@ const moteur=()=>{let e;const lire=r=>{r=BigInt.asUintN(64,r);const p=Number(r>>
  return{async init(w,...r){e=(await WebAssembly.instantiate(oct(w),{})).instance.exports;r.forEach((x,k)=>{if(!x)return;const o=oct(x),p=e.reserver(o.length);new Uint8Array(e.memory.buffer).set(o,p);e.charger(p,o.length,k)})},
   reglerEleve:n=>e.regler_eleve(n),bancDonner:(k,h,b,d)=>lire(e.banc_donner(k,h,b,d)),bancJouer:(k,b,p,m)=>lire(e.banc_jouer(k,b,p,m)),bancAgir:(k,a)=>e.banc_agir(k,a),bancCopier:(a,b)=>e.banc_copier(a,b),bancEtat:k=>lire(e.banc_etat(k)),
   bancPoser:(k,l,h,b,d)=>{const p=e.reserver(78);new Uint8Array(e.memory.buffer).set(l,p);return e.banc_poser(k,p,h,b,d)},
+  bancLibre:(k,l,x)=>{const p=e.reserver(78);new Uint8Array(e.memory.buffer).set(l,p);return lire(e.banc_libre(k,p,x))},bancForcer:(k,l,x,c)=>{const p=e.reserver(78);new Uint8Array(e.memory.buffer).set(l,p);return e.banc_forcer(k,p,x,c)},bancMontrer:(k,l,x)=>{const p=e.reserver(78);new Uint8Array(e.memory.buffer).set(l,p);return e.banc_montrer(k,p,x)},
   nouvelle:(h,b,d)=>e.nouvelle(h,b,d),agir:a=>e.agir(a),etat:()=>lire(e.etat()),avis:(l,n,m,r,p,s)=>lire(e.avis(l,n,m,r,p,s)),bot:(q,m)=>e.bot(q,m)}};
 let W_;
 self.TAROT={carte,nomAct,dessin,ordre:c=>ordre(c),moteur,appeler:(...x)=>W_(...x),octets:b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0))};

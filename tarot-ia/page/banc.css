@@ -153,7 +153,7 @@ nav button[aria-pressed=true]{background:var(--ivoire);color:var(--encre)}
  #b-rang .large,.ref .large{display:none}
 }
 
-/* Choisir les mains */
+/* Choisir les cartes */
 #atelier{flex:1;background:var(--fond);padding:14px max(16px,calc((100vw - 1180px)/2)) 40px;display:grid;gap:26px;align-content:start}
 #atelier select{background:var(--fonce)}
 .a-zones{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
@@ -183,6 +183,13 @@ nav button[aria-pressed=true]{background:var(--ivoire);color:var(--encre)}
 .a-main{display:flex;flex-wrap:wrap;gap:6px;--l:50px}
 .a-main .choisie{box-shadow:0 0 0 2px var(--fond),0 0 0 5px var(--or)}
 .a-restes .minis{justify-content:flex-start}
+.a-grille .a-famille .mini,.a-groupe .mini{touch-action:manipulation}
+.a-groupe{display:grid;gap:7px}.a-groupe h3{font:500 15px/1.25 'Alegreya Sans',sans-serif;color:var(--gris);margin:4px 0 0}
+.a-actions.colle{position:sticky;bottom:0;z-index:4;background:var(--fond);padding:8px 0 max(8px,env(safe-area-inset-bottom))}
+.a-histoire{display:grid;gap:6px;border-top:1px solid var(--trait);padding-top:12px}.a-histoire h3{font:700 20px/1.15 Almendra,Georgia,serif;margin:0}
+.a-histoire .plis{table-layout:fixed}.a-histoire .plis th{overflow:hidden;text-overflow:ellipsis}.a-histoire .plis th:first-child{width:28px;padding:0}.a-histoire .plis td{padding:1px 2px}
+.a-histoire .plis button{width:100%;min-height:36px;padding:0 2px;background:none;color:inherit;font-weight:inherit;border-radius:4px}
+@media(hover:hover){.a-histoire .plis button:hover{background:#fbf4e222}}
 .a-demande{flex-wrap:wrap}.a-demande select{background:var(--feutre)}
 @media(max-width:900px){.a-jeu{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.a-famille{grid-template-columns:repeat(7,1fr);gap:6px}.a-famille .mini{height:44px}.a-main{--l:46px;gap:5px}.a-choisies .minis{min-height:80px}.a-lancer button{width:100%}.a-titre{font-size:18px!important}#atelier{gap:22px}}

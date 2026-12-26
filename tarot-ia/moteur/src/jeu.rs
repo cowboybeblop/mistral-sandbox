@@ -344,7 +344,27 @@ impl Jeu {
     /// Pose une carte ; l'oracle de la suite l'appelle sans passer par les coups légaux.
     pub(crate) fn jouer(&mut self, c: u8) {
         let p = self.tour as usize;
-        // Ce que cette carte apprend à la table.
+        self.apprendre(c);
+        if self.n_pli == 0 {
+            self.entame[p] |= bit(c);
+        }
+        self.main[p] &= !bit(c);
+        self.joue[p] |= bit(c);
+        self.ordre[self.n_ordre as usize] = c;
+        self.n_ordre += 1;
+        self.pli[self.n_pli as usize] = c;
+        self.n_pli += 1;
+        if self.n_pli < 4 {
+            self.tour = (self.tour + 1) % 4;
+            self.avant_jeu();
+        } else {
+            self.ramasser();
+        }
+    }
+
+    /// Ce que la carte `c`, posée par le joueur au trait, apprend à la table sur sa main.
+    pub(crate) fn apprendre(&mut self, c: u8) {
+        let p = self.tour as usize;
         let f = famille(c);
         let mut demandee = 5u8;
         let mut haut = 0u8;
@@ -368,21 +388,6 @@ impl Jeu {
             if f == 4 && haut > c {
                 self.atout_max[p] = self.atout_max[p].min(haut - 55 - 1);
             }
-        }
-        if self.n_pli == 0 {
-            self.entame[p] |= bit(c);
-        }
-        self.main[p] &= !bit(c);
-        self.joue[p] |= bit(c);
-        self.ordre[self.n_ordre as usize] = c;
-        self.n_ordre += 1;
-        self.pli[self.n_pli as usize] = c;
-        self.n_pli += 1;
-        if self.n_pli < 4 {
-            self.tour = (self.tour + 1) % 4;
-            self.avant_jeu();
-        } else {
-            self.ramasser();
         }
     }
 

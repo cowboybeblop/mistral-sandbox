@@ -5,7 +5,7 @@ use crate::cartes::*;
 use crate::jeu::*;
 
 /// Les cinq détenteurs possibles : les quatre mains, puis le chien ou l'écart.
-const CHIEN: usize = 4;
+pub(crate) const CHIEN: usize = 4;
 
 /// Ce que chaque détenteur peut avoir, vu de `j`, parmi les cartes invisibles.
 pub fn possibles(g: &Jeu, j: u8) -> [Ens; 5] {
@@ -109,9 +109,37 @@ pub type Croyance = [[f32; 5]; 78];
 
 /// Comme `tirer`, en suivant une croyance sur le détenteur de chaque carte.
 pub fn tirer_selon(g: &Jeu, j: u8, croyance: Option<&Croyance>, rng: &mut Rng) -> Jeu {
-    let Contraintes { perm, mut place, mut lot, inv, ecart_cache } = contraintes(g, j);
+    let k = contraintes(g, j);
+    let lot = remplir(&k, croyance, rng);
     let mut w = g.clone();
+    for p in 0..4 {
+        if p != j as usize {
+            w.main[p] = lot[p];
+        }
+    }
+    if k.ecart_cache {
+        cacher(&mut w, lot[CHIEN]);
+    }
+    w
+}
 
+/// Met `cartes` au chien ou à l'écart, à la place de celles qui y étaient.
+pub(crate) fn cacher(w: &mut Jeu, cartes: Ens) {
+    if w.phase == Phase::Encheres {
+        w.chien = cartes;
+        return;
+    }
+    let camp = (w.contrat != GARDE_CONTRE) as usize;
+    w.pile[camp] = (w.pile[camp] & !w.ecart) | cartes;
+    w.ecart = cartes;
+    if !w.chien_vu() {
+        w.chien = cartes;
+    }
+}
+
+/// Donne chaque carte de `k.inv` à un détenteur qui a le droit et la place de l'avoir.
+pub(crate) fn remplir(k: &Contraintes, croyance: Option<&Croyance>, rng: &mut Rng) -> [Ens; 5] {
+    let Contraintes { perm, mut place, mut lot, inv, .. } = *k;
     // Les cartes les plus contraintes d'abord, au hasard entre égales.
     let mut cartes = [(0u8, 0u32, 0u8); 78];
     let mut n = 0;
@@ -172,25 +200,7 @@ pub fn tirer_selon(g: &Jeu, j: u8, croyance: Option<&Croyance>, rng: &mut Rng) -
             reloger(c, &perm, &mut place, &mut lot, rng);
         }
     }
-
-    for p in 0..4 {
-        if p != j as usize {
-            w.main[p] = lot[p];
-        }
-    }
-    if ecart_cache {
-        if g.phase == Phase::Encheres {
-            w.chien = lot[CHIEN];
-        } else {
-            let camp = (g.contrat != GARDE_CONTRE) as usize;
-            w.pile[camp] = (w.pile[camp] & !g.ecart) | lot[CHIEN];
-            w.ecart = lot[CHIEN];
-            if !g.chien_vu() {
-                w.chien = lot[CHIEN];
-            }
-        }
-    }
-    w
+    lot
 }
 
 /// Fait de la place à `c` par une chaîne de déplacements entre détenteurs.
