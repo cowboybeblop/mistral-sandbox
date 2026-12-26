@@ -100,8 +100,8 @@ perdus par carte jouée, en score d'un défenseur ; marges à 95 % tirées des n
 
 Notre IA fait jeu égal en défense. En attaque elle perd plus que les Maîtres (+0,71 ± 0,62), mais cela
 tient à peu de cartes : 4 fautes de plus de 100 points contre 3 sur 312 choix, et sans les 3 pires
-écarts de chaque côté il reste +0,35. Réfléchir sur 18 plis au lieu de 12 n'y change rien. En début
-de partie, la donne étant finie de quatre façons par nos bots, l'écart est de +0,78 ± 0,96.
+écarts de chaque côté il reste +0,35. En début de partie, la donne étant finie de quatre façons par
+nos bots, l'écart est de +0,78 ± 0,96, et de +0,59 ± 0,89 si elle réfléchit sur les 18 plis.
 
 Limites : neuf donnes seulement, choisies par la Fédération parce qu'elles sont intéressantes ; un
 juge qui voit toutes les cartes (il avantage un peu le Prof, qui calcule comme lui) ; enchères non
