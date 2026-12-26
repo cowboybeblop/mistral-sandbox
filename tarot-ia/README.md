@@ -19,6 +19,9 @@ carte dans « Les plis » ramène à ce moment, même pour changer un coup du bo
 mains » permet de confier la même donne à d'autres bots. Dans le moteur (`libre.rs`), les mains inconnues
 sont prêtées et se réarrangent à chaque carte ; aucun bot ne les voit.
 
+L'onglet « Banc d'essai » fait jouer les bots à 100 tables en parallèle : quatre mains ouvertes, réflexion
+de chaque bot, parties rejouables coup par coup.
+
 ## Comment ça marche
 
 - **`moteur/`** (Rust, sans dépendance) : règles, bots témoins, tirage des mains
