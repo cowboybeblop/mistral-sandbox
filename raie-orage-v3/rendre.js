@@ -1,0 +1,6 @@
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');const [,,out,clip,a,b]=process.argv;
+(async()=>{const srv=http.createServer((q,r)=>fs.readFile(path.join(__dirname,q.url.split('?')[0]),(e,d)=>{if(e){r.writeHead(404);return r.end()}const x=path.extname(q.url.split('?')[0]);r.writeHead(200,{'content-type':{'.js':'text/javascript','.html':'text/html','.png':'image/png'}[x]||'application/json'});r.end(d)})).listen(0);
+const br=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await br.newPage();p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>m.type()=='error'&&console.log(m.text()));
+await p.goto(`http://localhost:${srv.address().port}/page.html?w=${process.env.W||1280}`);await p.waitForFunction('window.pret',{timeout:25000});const n=await p.evaluate(c=>charger(c),clip);fs.mkdirSync(out,{recursive:true});
+const L=a=='liste'?b.split(',').map(t=>Math.round(t*30)+8):Array.from({length:Math.min(+b,n)-a},(_,i)=>i+ +a);const t0=Date.now();
+for(const i of L){const u=await p.evaluate(i=>dessiner(i),i);fs.writeFileSync(`${out}/${String(i).padStart(4,'0')}.jpg`,Buffer.from(u.split(',')[1],'base64'))}console.log(clip,L.length,Date.now()-t0,'ms');await br.close();srv.close()})().catch(e=>{console.log(e.message);process.exit(1)});

@@ -1,0 +1,12 @@
+d/
+node_modules/
+__pycache__/
+planches/*_brut.png
+planches/*.b64
+planches/*.rgba
+planches/beton.png
+planches/herbe.png
+planches/ciel.png
+apercu.jpg
+f/
+son.wav

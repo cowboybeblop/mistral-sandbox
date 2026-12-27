@@ -1,0 +1,66 @@
+<!doctype html><body style="margin:0;background:#000"><canvas id=c></canvas>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type=module>
+import * as T from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+const W=+(new URLSearchParams(location.search).get('w')||1280),H=W*9/16,PL={bouffe1:[4,4],bouffe2:[4,4],langue:[4,4],eclats:[2,2],arcs:[2,2],eclairs:[4,2],sol:[2,2],petits:[4,4],raie:[4,1]};
+const o2=document.createElement('canvas');o2.width=W;o2.height=H;const g2=o2.getContext('2d');
+const r=new T.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.NoToneMapping;
+const s=new T.Scene();s.fog=new T.Fog(0xb4cdf2,150,1500);
+const hemi=new T.HemisphereLight(0xdce8ff,0x8f96b0,1.75);s.add(hemi);const sun=new T.DirectionalLight(0xfff2dc,2.5);sun.position.set(46,84,52);sun.target.position.set(0,0,4);Object.assign(sun.shadow.camera,{left:-130,right:130,top:110,bottom:-110,near:1,far:320});sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-.0007;s.add(sun,sun.target);
+const lum=new T.PointLight(0x5ac8ff,0,70,1.1);s.add(lum);
+const m4=q=>new T.Matrix4().set(q[3],q[4],q[5],q[0],q[6],q[7],q[8],q[1],q[9],q[10],q[11],q[2],0,0,0,1);
+const col=a=>new T.Color().setRGB(a[0],a[1],a[2],T.SRGBColorSpace);
+const cyl=new T.CylinderGeometry(.5,.5,1,48);cyl.rotateZ(Math.PI/2);
+const coin=new T.BufferGeometry();{const v=[-.5,-.5,-.5,.5,-.5,-.5,.5,-.5,.5,-.5,-.5,.5,-.5,.5,.5,.5,.5,.5],f=[0,1,2,0,2,3,3,2,5,3,5,4,0,4,5,0,5,1,0,3,4,1,5,2],p=[];f.forEach(i=>p.push(...v.slice(i*3,i*3+3)));coin.setAttribute('position',new T.Float32BufferAttribute(p,3));coin.computeVertexNormals()}
+const G={Bloc:new T.BoxGeometry(1,1,1),Boule:new T.SphereGeometry(.5,24,16),Cylindre:cyl,Coin:coin};
+const pages={};const L=new T.TextureLoader();
+for(const n in PL){pages[n]=await L.loadAsync('/planches/'+n+'.png');pages[n].colorSpace=T.SRGBColorSpace;pages[n].generateMipmaps=false;pages[n].minFilter=T.LinearFilter}
+const tex=async n=>{const t=await L.loadAsync('/planches/'+n+'.png');t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t};
+const TB=await tex('beton'),TH=await tex('herbe'),TC=await tex('ciel');TC.repeat.set(2,1);
+{const g=new T.SphereGeometry(1900,64,24,0,Math.PI*2,0,Math.PI/2),m=new T.Mesh(g,new T.MeshBasicMaterial({map:TC,side:T.BackSide,fog:false,depthWrite:false}));m.position.y=-30;m.rotation.y=.9;m.renderOrder=-9;s.add(m);s.background=new T.Color(0x3480e2)}
+// decor : fusionne par materiau et couleur, texture posee selon la position dans le monde
+const uvMonde=(g,e)=>{const p=g.attributes.position,n=g.attributes.normal,u=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){const a=Math.abs(n.getX(i)),b=Math.abs(n.getY(i)),c=Math.abs(n.getZ(i));let x,y;if(b>=a&&b>=c){x=p.getX(i);y=p.getZ(i)}else if(a>=c){x=p.getZ(i);y=p.getY(i)}else{x=p.getX(i);y=p.getY(i)}u[i*2]=x/e;u[i*2+1]=y/e}g.setAttribute('uv',new T.BufferAttribute(u,2))};
+{const d=await(await fetch('/d/decor.json')).json(),lots={};for(const [f,mat,cf,t,c,om] of d){const k=mat+c+om;const g=(f=='Coin'?G.Coin:G[f].toNonIndexed()).clone().applyMatrix4(m4(cf).scale(new T.Vector3(...t)));uvMonde(g,mat=='Grass'?13:22);(lots[k]??={mat,c,om,g:[]}).g.push(g)}
+ for(const k in lots){const l=lots[k];const m=new T.Mesh(mergeGeometries(l.g),new T.MeshLambertMaterial({color:col(l.c),map:l.mat=='Grass'?TH:l.mat=='SmoothPlastic'?null:TB}));m.castShadow=l.om;m.receiveShadow=true;s.add(m)}}
+// avatar
+const cam=new T.PerspectiveCamera(70,W/H,.3,2600);
+function visage(col1){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#141020';for(const x of [44,84]){g.beginPath();g.ellipse(x,54,6,11,0,0,7);g.fill()}g.strokeStyle='#141020';g.lineWidth=5;g.lineCap='round';g.beginPath();g.arc(64,66,24,.45,Math.PI-.45);g.stroke();const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
+const face=visage(),std=(c,ro=.75)=>new T.MeshStandardMaterial({color:c,roughness:ro});
+const CO={peau:0xf0c09a,veste:0x3b49b8,pant:0x3a3452,botte:0x8c5f3c,cheveu:0xe9edff};
+const role=n=>n=='Head'||/Hand|LowerArm/.test(n)?'peau':/Torso|UpperArm/.test(n)?(n=='LowerTorso'?'pant':'veste'):/LowerLeg|Foot/.test(n)?'botte':'pant';
+const corps={};function membre(n,t){if(corps[n])return corps[n];const g=new T.Group(),m=new T.Mesh(new RoundedBoxGeometry(...t,3,n=='Head'?.18:.09),std(CO[role(n)]));m.castShadow=m.receiveShadow=true;g.add(m);
+ if(n=='Head'){const f=new T.Mesh(new T.PlaneGeometry(1.15,1.15),new T.MeshStandardMaterial({map:face,transparent:true}));f.position.z=-.605;f.rotation.y=Math.PI;g.add(f);
+  for(const [x,y,z,rx,rz,h,w] of [[0,.62,.1,.3,0,.95,.42],[-.38,.55,.05,.2,.5,.85,.38],[.38,.55,.05,.2,-.5,.85,.38],[0,.5,.5,1.2,0,.9,.44],[-.4,.35,.45,1.2,.6,.8,.36],[.4,.35,.45,1.2,-.6,.8,.36],[-.25,.6,-.42,-.75,.25,.7,.34],[.2,.6,-.45,-.8,-.2,.75,.36],[-.5,.4,-.3,-.5,.9,.6,.3],[.5,.4,-.3,-.5,-.9,.6,.3]]){const k=new T.Mesh(new T.ConeGeometry(w,h,5),new T.MeshStandardMaterial({color:CO.cheveu,roughness:.6,flatShading:true}));k.position.set(x*1.15,y+.3,z*1.2);k.scale.setScalar(1.15);k.rotation.set(rx,0,rz);k.castShadow=true;g.add(k)}
+  const b=new T.Mesh(new RoundedBoxGeometry(1.27,.42,1.27,2,.12),std(CO.cheveu,.6));b.position.y=.46;g.add(b)}
+ if(n=='UpperTorso'){const b=new T.Mesh(new T.BoxGeometry(2.03,.2,1.03),std(0xf2c44c));b.position.y=-.72;g.add(b);const p=new T.Mesh(new T.BoxGeometry(.5,1.35,.02),std(CO.peau));p.position.set(0,.1,-.505);g.add(p)}
+ g.matrixAutoUpdate=false;s.add(g);return corps[n]=g}
+function bandit(h,b){const g=new T.Group(),mats=[];for(const [t,p,c] of [[[2,2,1],[0,3,0],h],[[1.2,1.2,1.2],[0,4.6,0],0xe8b48c],[[1.28,.4,1.28],[0,5,0],b],[[.95,2,.95],[-1.5,3,0],0xe8b48c],[[.95,2,.95],[1.5,3,0],0xe8b48c],[[.95,2,.95],[-.5,1,0],0x423634],[[.95,2,.95],[.5,1,0],0x423634]]){const m=new T.Mesh(new T.BoxGeometry(...t),std(c));mats.push(m.material);m.position.set(...p);m.castShadow=m.receiveShadow=true;g.add(m)}
+ const f=new T.Mesh(new T.PlaneGeometry(1.15,1.15),new T.MeshStandardMaterial({map:face,transparent:true}));f.position.set(0,4.6,-.605);f.rotation.y=Math.PI;g.add(f);g.matrixAutoUpdate=false;g.userData=mats;s.add(g);return g}
+const bandits=[bandit(0xd89a3c,0x5c2f1c),bandit(0xd8544a,0x8c1f34)];
+const cail=[];for(let i=0;i<86;i++){const m=new T.Mesh(G.Bloc,new T.MeshLambertMaterial({map:TB}));m.castShadow=m.receiveShadow=true;m.matrixAutoUpdate=false;s.add(m);cail.push(m)}
+const bou=[],MB=[[2.6,2.7,3],[.45,1.7,3],[.03,.3,2.6],[.004,.004,.012]].map(c=>new T.MeshBasicMaterial({color:new T.Color().setRGB(...c)}));const GB=new T.SphereGeometry(.5,10,8);for(let i=0;i<190;i++){const m=new T.Mesh(GB,MB[0]);m.matrixAutoUpdate=false;s.add(m);bou.push(m)}
+const plans=[],ro=new T.Matrix4().makeRotationY(Math.PI);
+function plan(i){if(!plans[i]){const g=new T.PlaneGeometry(1,1),m=new T.Mesh(g,new T.MeshBasicMaterial({transparent:true,depthWrite:false,fog:false}));m.matrixAutoUpdate=false;plans[i]=m;s.add(m)}return plans[i]}
+const CC={uniforms:{tDiffuse:{value:null},b:{value:0},k:{value:0},sa:{value:0},te:{value:new T.Vector3(1,1,1)}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;uniform sampler2D tDiffuse;uniform float b,k,sa;uniform vec3 te;void main(){vec3 c=texture2D(tDiffuse,u).rgb;float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.+sa);c=(c+b-.5)*(1.+k)+.5;gl_FragColor=vec4(clamp(c*te,0.,1.),1.);}'};const pc=new ShaderPass(CC);
+const comp=new EffectComposer(r,new T.WebGLRenderTarget(W,H,{type:T.HalfFloatType,samples:4}));comp.addPass(new RenderPass(s,cam));comp.addPass(new UnrealBloomPass(new T.Vector2(W/2,H/2),.42,.55,1.0));comp.addPass(new OutputPass());comp.addPass(pc);
+let D;window.charger=async n=>{D=await(await fetch('/d/'+n+'.json')).json();return D.length};
+window.dessiner=i=>{const f=D[i];
+ let k=0;for(const [n,ce,cf,l,h,tr,ec] of Object.values(f.plans)){const m=plan(k++),[co,li]=PL[n];m.visible=true;m.material.map=pages[n];m.material.color.setScalar(ec);m.material.opacity=1-tr;m.material.needsUpdate=true;
+  const x=(ce-1)%co,y=Math.floor((ce-1)/co),uv=m.geometry.attributes.uv,a=x/co,b=(x+1)/co,v=1-y/li,w=1-(y+1)/li;uv.setXY(0,a,v);uv.setXY(1,b,v);uv.setXY(2,a,w);uv.setXY(3,b,w);uv.needsUpdate=true;
+  m.matrix.copy(m4(cf)).multiply(ro).scale(new T.Vector3(l,h,1));m.matrixWorldNeedsUpdate=true;m.geometry.boundingSphere??=new T.Sphere(new T.Vector3(),1)}for(;k<plans.length;k++)plans[k].visible=false;
+ for(const [n,cf,t] of f.corps)membre(n,t).matrix.copy(m4(cf));
+ f.cib.forEach(([cf,b],i)=>{bandits[i].matrix.copy(m4(cf));bandits[i].userData.forEach(m=>{m.emissive.setScalar(b)})});
+ cail.forEach((m,i)=>{const q=Object.values(f.blocs)[i];m.visible=!!q;if(q){m.matrix.copy(m4(q[0])).scale(new T.Vector3(...q[1]));m.material.color.set([0x9699a0,0xa6a9b0,0x84878f][q[2]])}});
+ const fb=Object.values(f.billes);bou.forEach((m,i)=>{const q=fb[i];m.visible=!!q;if(q){m.material=MB[q[3]-1];m.matrix.copy(m4(q[0])).scale(new T.Vector3(q[1],q[1],q[2]))}});
+ lum.position.set(...f.lum);lum.intensity=f.lum[3]*330;const u=pc.uniforms;u.b.value=f.corr[0];u.k.value=f.corr[1];u.sa.value=f.corr[2];u.te.value.set(...f.corr.slice(3));
+ const q=m4(f.cam);cam.matrixAutoUpdate=false;cam.matrix.copy(q);cam.matrixWorldNeedsUpdate=true;cam.fov=f.fov;cam.updateProjectionMatrix();s.updateMatrixWorld(true);comp.render();
+ g2.globalAlpha=1;g2.drawImage(c,0,0);
+ return o2.toDataURL('image/jpeg',.92)};window.pret=true;
+</script>

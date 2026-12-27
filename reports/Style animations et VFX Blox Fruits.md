@@ -2,6 +2,18 @@
 
 Le style de Blox Fruits tient surtout à une mise en scène qui revient d'un coup à l'autre : **un geste qui prévient, un gros objet qu'on peut nommer, une explosion en deux temps, puis une trace au sol**. L'éclipse de Dragon, le donut de Dough ou l'iceberg de Ice suivent cette logique, et les refontes récentes semblent aller vers des formes plus grandes et moins nombreuses. Pour refaire ce style, commencez donc par la silhouette et le rythme, pas par les particules. En revanche, **personne n'a publié la méthode interne de l'équipe** : on connaît quelques artistes et un seul outil, Blender, cité en hashtag par un animateur. Les recettes de ce rapport sont des techniques Roblox générales qui visent un résultat proche ; elles ne disent pas comment le studio travaille. Les durées sont des points de départ à régler en jeu, car aucune n'a été mesurée dans Blox Fruits. Le rapport donne les règles du style, un guide par type d'effet, puis une attaque originale complète, le « Glas d'airain ».
 
+## Complément du 27 décembre 2026 : vérifié sur de vraies images
+
+Des GIF d'attaques du wiki Blox Fruits ont pu être regardés image par image après la rédaction de ce rapport. Ils corrigent plusieurs points marqués « inconnu » plus bas :
+
+- **Image d'impact : oui, elle existe.** Sur Dragon X, tout l'écran vire au noir très contrasté pendant environ 0,2 s.
+- **Sol cassé : oui.** Dalles soulevées en cercle, blocs de la matière du sol et fissures (T-Rex F, Tiger C et V).
+- **Anneaux : oui.** Anneaux au sol, croissants fins et dômes transparents (Mammoth V, T-Rex V et X).
+- **Flammes sans contour** : cœur blanc, couleur vive, puis beaucoup de noir déchiqueté (Kitsune C, Dragon X).
+- **Durées.** Les GIF durent de 3 à 5 s en général, attente comprise. Sur Kitsune C, l'explosion commence vers 1,2 s et brûle encore à 3,1 s.
+
+Ces GIF viennent de contributeurs du wiki, et leur vitesse peut différer de celle du jeu.
+
 ## Ce qui est prouvé, déduit ou à régler
 
 Trois étiquettes reviennent dans tout le texte :
