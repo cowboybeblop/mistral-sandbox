@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-27 21:18 UTC** · démarré le 2026-12-13 16:00 UTC · 1299 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-27 21:33 UTC** · démarré le 2026-12-13 16:00 UTC · 1300 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -79,18 +79,18 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **9 920 $** | **39 $** | 9 881 $ | -0.8 % | 1.5 % | 33 | 39 % |
+| **9 910 $** | **39 $** | 9 871 $ | -0.9 % | 1.6 % | 34 | 38 % |
 
-**Positions ouvertes (1)**
+**Positions ouvertes (0)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| AAVE | ACHAT | 2026-12-27 18:00 | 96.5900 | 94.9188 | 95.5800 | 12 b. | -0.75 R · −19 $ |
 
 **10 derniers trades terminés**
 
 | Crypto | Sens | Entrée | Sortie | Raison | R | Résultat |
 |---|---|---|---|---|---|---|
+| AAVE | achat | 2026-12-27 18:00 | 2026-12-27 21:15 | stop | -1.15 | −28 $ |
 | TAO | achat | 2026-12-26 19:00 | 2026-12-27 15:15 | durée (81 bougies) | +0.02 | 0 $ |
 | AAVE | achat | 2026-12-25 10:15 | 2026-12-25 13:15 | stop | -1.15 | −28 $ |
 | ZEC | achat | 2026-12-24 15:00 | 2026-12-24 19:30 | stop | -1.05 | −26 $ |
@@ -100,7 +100,6 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 | AVAX | achat | 2026-12-22 22:00 | 2026-12-23 00:30 | stop | -1.10 | −28 $ |
 | 币安人生 | achat | 2026-12-21 14:30 | 2026-12-22 08:00 | retour à la moyenne des bandes | -0.20 | −5 $ |
 | ADA | vente | 2026-12-21 08:45 | 2026-12-22 05:00 | durée (81 bougies) | +0.99 | 25 $ |
-| SOL | vente | 2026-12-21 08:45 | 2026-12-22 05:00 | durée (81 bougies) | -0.05 | −1 $ |
 
 ## Variantes en test (même signaux, autre taille de position)
 
@@ -116,11 +115,11 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 145 $** | -8.5 % | 10.4 % | 95 | 3 |
+| **9 144 $** | -8.6 % | 10.4 % | 95 | 3 |
 
 ## Cryptos suivies (top 30 du moment)
 
 1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. NEAR · 8. TAO · 9. ENA · 10. UNI · 11. DOGE · 12. PUMP · 13. SAHARA · 14. HYPE · 15. LTC · 16. PEPE · 17. ADA · 18. SUI · 19. TRX · 20. PNUT · 21. LINK · 22. WLD · 23. DYM · 24. THE · 25. PIXEL · 26. CATI · 27. ID · 28. AVAX · 29. CFG · 30. AAVE
 
 
-Écartées : STRK (corrélation BTC 0.05), HOME (corrélation BTC 0.19), BIGTIME (corrélation BTC 0.20), RWUSD (corrélation BTC 0.00), PROM (corrélation BTC 0.26), AT (corrélation BTC 0.10), EUL (corrélation BTC 0.21), ALGO (corrélation BTC 0.02), MON (historique court), MIRA (corrélation BTC 0.27).
+Écartées : STRK (corrélation BTC 0.05), HOME (corrélation BTC 0.19), BIGTIME (corrélation BTC 0.20), RWUSD (corrélation BTC 0.00), PROM (corrélation BTC 0.26), AT (corrélation BTC 0.10), EUL (corrélation BTC 0.21), ALGO (corrélation BTC 0.02), MON (historique court).
