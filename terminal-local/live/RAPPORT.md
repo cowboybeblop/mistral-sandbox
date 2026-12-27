@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-27 22:33 UTC** · démarré le 2026-12-13 16:00 UTC · 1304 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-27 22:48 UTC** · démarré le 2026-12-13 16:00 UTC · 1305 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -79,12 +79,13 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **9 910 $** | **39 $** | 9 871 $ | -0.9 % | 1.6 % | 34 | 38 % |
+| **9 906 $** | **39 $** | 9 867 $ | -0.9 % | 1.6 % | 34 | 38 % |
 
-**Positions ouvertes (0)**
+**Positions ouvertes (1)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
+| XRP | VENTE | 2026-12-27 22:30 | 0.7944 | 0.8052 | 0.7944 | 0 b. | -0.16 R · −4 $ |
 
 **10 derniers trades terminés**
 
@@ -115,7 +116,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 128 $** | -8.7 % | 10.4 % | 96 | 2 |
+| **9 124 $** | -8.8 % | 10.4 % | 96 | 3 |
 
 ## Cryptos suivies (top 30 du moment)
 
