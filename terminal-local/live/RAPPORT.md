@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-27 17:03 UTC** · démarré le 2026-12-13 16:00 UTC · 1282 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-27 17:18 UTC** · démarré le 2026-12-13 16:00 UTC · 1283 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -119,7 +119,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. TAO · 7. BNB · 8. NEAR · 9. UNI · 10. ENA · 11. DOGE · 12. SAHARA · 13. LTC · 14. PEPE · 15. HYPE · 16. ADA · 17. TRX · 18. SUI · 19. DYM · 20. PNUT · 21. PUMP · 22. LINK · 23. WLD · 24. PIXEL · 25. ID · 26. CATI · 27. PSG · 28. AVAX · 29. CFG · 30. GRAM
+1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. TAO · 7. BNB · 8. NEAR · 9. UNI · 10. ENA · 11. DOGE · 12. SAHARA · 13. LTC · 14. PEPE · 15. HYPE · 16. ADA · 17. TRX · 18. SUI · 19. PUMP · 20. DYM · 21. PNUT · 22. LINK · 23. WLD · 24. PIXEL · 25. ID · 26. CATI · 27. PSG · 28. AVAX · 29. CFG · 30. GRAM
 
 
 Écartées : STRK (corrélation BTC 0.05), BIGTIME (corrélation BTC 0.19), RWUSD (corrélation BTC -0.00), PROM (corrélation BTC 0.26), AT (corrélation BTC 0.10), HOME (corrélation BTC 0.18), EUL (corrélation BTC 0.21), ALGO (corrélation BTC 0.02), MIRA (corrélation BTC 0.27).
