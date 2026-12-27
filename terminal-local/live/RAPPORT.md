@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-27 19:18 UTC** · démarré le 2026-12-13 16:00 UTC · 1291 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-27 19:33 UTC** · démarré le 2026-12-13 16:00 UTC · 1292 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -115,7 +115,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 192 $** | -8.1 % | 10.4 % | 93 | 5 |
+| **9 195 $** | -8.0 % | 10.4 % | 93 | 5 |
 
 ## Cryptos suivies (top 30 du moment)
 
