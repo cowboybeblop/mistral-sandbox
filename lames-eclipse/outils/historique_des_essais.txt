@@ -1,0 +1,41 @@
+e1: A=Dark_Blade_Z(vrai) B=v3(moi) ; e2: A=Tushita_X(vrai) B=Dragonstorm_X(vrai)
+e1 -> A oui 88% 9/10 ; B non 68% 7/10 (correct). e2 -> A oui 9,5 ; B oui 8 (correct)
+e3 : A=moi(v4a) B=vrai(Midnight_Blade_X)
+e3 -> mienne NON 80% 7,5/10 ; vraie OUI 92% 9/10
+e4 : A=vrai(Creation_Z) B=moi(v4b)
+e4 -> mienne NON 65% (55% effets seuls) 8/10 ; vraie OUI 96% 8/10 ; le juge 1 dit reconnaitre mon attaque
+e5 : A=vrai(Mammoth_V) B=moi(v4c)
+e5 -> JUGE 2 (neuf) : e1 A oui 85% 9, v3 non 65% 7 (correct) ; e5 mienne v4c NON 70% 7/10 (55-60 sans le decor) ; vraie OUI 95% 9,5
+e6 : A=moi(v4d) B=vrai(Leopard_F)
+e6 -> JUGE 3 (neuf) : e1 A oui 85% 9, v3 non 75% 7 (correct) ; e6 mienne v4d NON 80% 7,5/10 ; vraie OUI 92% 9
+e6 (complement JUGE 3) : mienne NON 70% (60% effets seuls) 7,5 ; decisif = interface (Brigand sans niveau, gros chiffres)
+e7 : A=moi(v4e) B=vrai(Rocket_C)
+e7 -> JUGE 4 (neuf) : e1 A oui 85% 9, v3 non 60% (55% effets) 7,5 (correct) ; e7 mienne v4e NON 68% (62% effets) 7/10 ; vraie OUI 90% 9
+e8 : A=vrai(Sharkman_Karate_X) B=moi(v4f)
+e8 -> JUGE 5 (neuf, e8 avant e1) : mienne v4f NON 70% (65% effets) 7/10 ; vraie Sharkman_Karate_X OUI 96% 9
+e1 -> JUGE 5 (apres e8) : vraie OUI 87% 9 ; v3 NON 70% (65% effets) 7,5 (correct)
+e9 : A=vrai(Leopard_C) B=moi(v4g)
+e9 -> JUGE 6 (neuf) : VRAIE Leopard_C jugee NON 60% (72% effets) 4,5/10 ; mienne v4g NON 55% (effets seuls OUI 52%) 7,5/10 ; verdict "aucune"
+e1 -> JUGE 6 (apres e9) : CONTROLE RATE, vraie Dark_Blade_Z jugee NON 60% 6/10 ; v3 NON 55% 8/10 -> juge non fiable, avis ecarte
+e10 : A=moi(v4h) B=vrai(PainC)
+e11 : A=moi(v4h) B=vrai(Tiger_F)
+e12 : A=vrai(Eagle_C) B=moi(v4h)
+e14 : A=vrai(Electric_Claw_C) B=moi(v4h)
+e13 : A=vrai(Diamond_X) B=moi(v4h)
+e10 -> JUGE 7 (v4h vs PainC) : v4h NON 68% (effets NON 65%) 6.5 ; PainC OUI 91% (effets 87%) 9 -> verdict B seulement, PERDU
+e11 -> JUGE 8 (v4h vs Tiger_F) : v4h NON 68% (effets 62%) 7 ; Tiger_F OUI 95% 9.5 -> PERDU
+e12 -> JUGE 9 (v4h vs Eagle_C) : v4h NON 62% (effets 55%) 7.5 ; Eagle_C OUI 90% 9 -> PERDU
+e13 -> JUGE 10 (v4h vs Diamond_X) : v4h NON 65% (effets 60%) 7 ; Diamond_X OUI 85% 8 -> PERDU
+e14 -> JUGE 11 (v4h vs Electric_Claw_C) : v4h NON 75% (effets 65%) 7 ; Electric_Claw_C OUI 96% 9 -> PERDU
+BILAN v4h : 0 / 5. Reproches communs : arcs a stries tous pareils et trop lisses, couronne d'ovales, ni fumee ni poussiere, dalles pas en couronne, peu de familles.
+e15 : A=moi(v4i) B=vrai(Tushita_X)
+e16 : A=moi(v4i) B=vrai(Eagle_C)
+e17 : A=moi(v4i) B=vrai(Electric_Claw_C)
+e18 : A=vrai(Dark_Blade_Z) B=moi(v4i)
+e19 : A=moi(v4i) B=vrai(Dragonstorm_X)
+e16 -> v4i vs Eagle_C : v4i NON 70% (effets 65%) 7 ; Eagle_C OUI 92% 9 -> PERDU
+e17 -> v4i vs Electric_Claw_C : v4i NON 62% (effets 58%) 7.5 ; Electric_Claw_C OUI 94% 9 -> PERDU
+e18 -> v4i vs Dark_Blade_Z : v4i NON 68% (effets 60%) 7.5 ; Dark_Blade_Z OUI 75% 8.5 -> PERDU
+e19 -> v4i vs Dragonstorm_X : v4i NON 72% (effets 68%) 7 ; Dragonstorm_X OUI 92% 9 -> PERDU
+e15 -> v4i vs Tushita_X : v4i NON 75% (effets 65%) 7.5 ; Tushita_X OUI 92% 9 -> PERDU
+BILAN v4i (version 9) : 0 / 5
