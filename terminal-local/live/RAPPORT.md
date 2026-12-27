@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-27 09:03 UTC** · démarré le 2026-12-13 16:00 UTC · 1250 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-27 09:18 UTC** · démarré le 2026-12-13 16:00 UTC · 1251 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -79,13 +79,13 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **9 933 $** | **39 $** | 9 895 $ | -0.7 % | 1.4 % | 32 | 38 % |
+| **9 931 $** | **39 $** | 9 892 $ | -0.7 % | 1.4 % | 32 | 38 % |
 
 **Positions ouvertes (1)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| TAO | ACHAT | 2026-12-26 19:00 | 184.2000 | 178.0942 | 183.4000 | 55 b. | -0.20 R · −5 $ |
+| TAO | ACHAT | 2026-12-26 19:00 | 184.2000 | 178.0942 | 182.8000 | 56 b. | -0.30 R · −7 $ |
 
 **10 derniers trades terminés**
 
@@ -116,11 +116,11 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 183 $** | -8.2 % | 10.4 % | 92 | 3 |
+| **9 180 $** | -8.2 % | 10.4 % | 92 | 3 |
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. TAO · 7. BNB · 8. NEAR · 9. UNI · 10. SUI · 11. DOGE · 12. SAHARA · 13. ID · 14. ENA · 15. PEPE · 16. LTC · 17. HYPE · 18. TRX · 19. DYM · 20. PNUT · 21. ADA · 22. LINK · 23. CATI · 24. AIGENSYN · 25. INJ · 26. WLD · 27. COW · 28. BCH · 29. ORCA · 30. CHIP
+1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. TAO · 7. BNB · 8. NEAR · 9. UNI · 10. SUI · 11. DOGE · 12. SAHARA · 13. ID · 14. ENA · 15. PEPE · 16. LTC · 17. HYPE · 18. TRX · 19. DYM · 20. PNUT · 21. ADA · 22. LINK · 23. CATI · 24. AIGENSYN · 25. INJ · 26. WLD · 27. COW · 28. BCH · 29. CHIP · 30. ME
 
 
-Écartées : STRK (corrélation BTC 0.06), BIGTIME (corrélation BTC 0.20), RWUSD (corrélation BTC 0.01), HOME (corrélation BTC 0.19), AT (corrélation BTC 0.09), MOVE (corrélation BTC 0.27), PROM (corrélation BTC 0.26).
+Écartées : STRK (corrélation BTC 0.06), BIGTIME (corrélation BTC 0.20), RWUSD (corrélation BTC 0.01), HOME (corrélation BTC 0.19), AT (corrélation BTC 0.09), PROM (corrélation BTC 0.26), MOVE (corrélation BTC 0.27).
