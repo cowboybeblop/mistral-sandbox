@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-27 15:03 UTC** · démarré le 2026-12-13 16:00 UTC · 1274 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-27 15:18 UTC** · démarré le 2026-12-13 16:00 UTC · 1275 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -79,13 +79,13 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **9 939 $** | **39 $** | 9 900 $ | -0.6 % | 1.3 % | 32 | 38 % |
+| **9 939 $** | **39 $** | 9 901 $ | -0.6 % | 1.3 % | 32 | 38 % |
 
 **Positions ouvertes (1)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| TAO | ACHAT | 2026-12-26 19:00 | 184.2000 | 178.0942 | 184.8000 | 79 b. | +0.03 R · 1 $ |
+| TAO | ACHAT | 2026-12-26 19:00 | 184.2000 | 178.0942 | 184.9000 | 80 b. | +0.05 R · 1 $ |
 
 **10 derniers trades terminés**
 
@@ -123,4 +123,4 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. TAO · 7. BNB · 8. NEAR · 9. UNI · 10. DOGE · 11. ENA · 12. SAHARA · 13. LTC · 14. DYM · 15. PEPE · 16. HYPE · 17. TRX · 18. SUI · 19. ADA · 20. PNUT · 21. LINK · 22. WLD · 23. ID · 24. PIXEL · 25. CATI · 26. PUMP · 27. PSG · 28. AVAX · 29. GRAM · 30. CFG
 
 
-Écartées : STRK (corrélation BTC 0.06), BIGTIME (corrélation BTC 0.20), RWUSD (corrélation BTC 0.00), AT (corrélation BTC 0.09), PROM (corrélation BTC 0.26), HOME (corrélation BTC 0.19), EUL (corrélation BTC 0.21), ALGO (corrélation BTC 0.02), MOVE (corrélation BTC 0.27), MON (historique court).
+Écartées : STRK (corrélation BTC 0.06), BIGTIME (corrélation BTC 0.20), RWUSD (corrélation BTC 0.00), AT (corrélation BTC 0.09), PROM (corrélation BTC 0.26), HOME (corrélation BTC 0.19), EUL (corrélation BTC 0.21), ALGO (corrélation BTC 0.02), MOVE (corrélation BTC 0.27).
