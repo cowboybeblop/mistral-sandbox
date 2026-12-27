@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-27 18:48 UTC** · démarré le 2026-12-13 16:00 UTC · 1289 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-27 19:03 UTC** · démarré le 2026-12-13 16:00 UTC · 1290 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -50,13 +50,13 @@ V7 normale · Risque de base de 0,25 % ajusté selon le score de continuation, l
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 359 $** | **72 $** | 10 287 $ | +3.6 % | 2.8 % | 18 | 39 % |
+| **10 363 $** | **72 $** | 10 291 $ | +3.6 % | 2.8 % | 18 | 39 % |
 
 **Positions ouvertes (1)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| TAO | ACHAT | 2026-12-26 13:00 | 179.4000 | 174.8682 | 184.9000 | 28 b. | +1.11 R · 14 $ |
+| TAO | ACHAT | 2026-12-26 13:00 | 179.4000 | 174.8682 | 186.5000 | 29 b. | +1.46 R · 19 $ |
 
 **10 derniers trades terminés**
 
@@ -115,7 +115,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 179 $** | -8.2 % | 10.4 % | 93 | 5 |
+| **9 192 $** | -8.1 % | 10.4 % | 93 | 5 |
 
 ## Cryptos suivies (top 30 du moment)
 
