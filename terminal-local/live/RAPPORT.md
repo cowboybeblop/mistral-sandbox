@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-27 09:48 UTC** · démarré le 2026-12-13 16:00 UTC · 1253 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-27 10:03 UTC** · démarré le 2026-12-13 16:00 UTC · 1254 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -50,13 +50,13 @@ V7 normale · Risque de base de 0,25 % ajusté selon le score de continuation, l
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 354 $** | **71 $** | 10 283 $ | +3.5 % | 2.8 % | 18 | 39 % |
+| **10 358 $** | **72 $** | 10 287 $ | +3.6 % | 2.8 % | 18 | 39 % |
 
 **Positions ouvertes (1)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| TAO | ACHAT | 2026-12-26 13:00 | 179.4000 | 174.8682 | 183.4000 | 19 b. | +0.78 R · 10 $ |
+| TAO | ACHAT | 2026-12-26 13:00 | 179.4000 | 174.8682 | 184.8000 | 20 b. | +1.09 R · 14 $ |
 
 **10 derniers trades terminés**
 
@@ -79,13 +79,13 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **9 936 $** | **39 $** | 9 897 $ | -0.6 % | 1.3 % | 32 | 38 % |
+| **9 939 $** | **39 $** | 9 900 $ | -0.6 % | 1.3 % | 32 | 38 % |
 
 **Positions ouvertes (1)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| TAO | ACHAT | 2026-12-26 19:00 | 184.2000 | 178.0942 | 184.1000 | 58 b. | -0.08 R · −2 $ |
+| TAO | ACHAT | 2026-12-26 19:00 | 184.2000 | 178.0942 | 184.8000 | 59 b. | +0.03 R · 1 $ |
 
 **10 derniers trades terminés**
 
@@ -116,11 +116,11 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 185 $** | -8.1 % | 10.4 % | 92 | 3 |
+| **9 195 $** | -8.1 % | 10.4 % | 92 | 3 |
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. TAO · 7. BNB · 8. UNI · 9. NEAR · 10. SAHARA · 11. DOGE · 12. SUI · 13. ENA · 14. ID · 15. LTC · 16. PEPE · 17. HYPE · 18. TRX · 19. DYM · 20. PNUT · 21. ADA · 22. LINK · 23. CATI · 24. WLD · 25. COW · 26. INJ · 27. CHIP · 28. PIXEL · 29. AVAX · 30. ME
+1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. TAO · 7. BNB · 8. UNI · 9. NEAR · 10. SAHARA · 11. DOGE · 12. SUI · 13. ENA · 14. ID · 15. LTC · 16. PEPE · 17. HYPE · 18. TRX · 19. DYM · 20. PNUT · 21. ADA · 22. LINK · 23. CATI · 24. WLD · 25. COW · 26. PIXEL · 27. CHIP · 28. INJ · 29. PUMP · 30. PSG
 
 
-Écartées : STRK (corrélation BTC 0.06), BIGTIME (corrélation BTC 0.20), RWUSD (corrélation BTC 0.01), AT (corrélation BTC 0.09), HOME (corrélation BTC 0.19), PROM (corrélation BTC 0.26), MOVE (corrélation BTC 0.27), MON (historique court).
+Écartées : STRK (corrélation BTC 0.06), BIGTIME (corrélation BTC 0.20), RWUSD (corrélation BTC 0.01), HOME (corrélation BTC 0.19), AT (corrélation BTC 0.09), PROM (corrélation BTC 0.26), MOVE (corrélation BTC 0.27), MON (historique court).
