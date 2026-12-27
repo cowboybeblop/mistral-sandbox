@@ -1,0 +1,217 @@
+# Planches de l'attaque « Eclipse » : tout est calcule ici, aucune image de Blox Fruits n'est utilisee.
+# Neutre = gris clair (coeur 1, lueur 1/3) : la couleur est donnee par le jeu, donc une planche sert a plusieurs couleurs.
+import numpy as np, sys
+from PIL import Image, ImageDraw, ImageFilter
+from concurrent.futures import ProcessPoolExecutor
+TAU=2*np.pi
+def ss(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
+def bruit(n,lo,hi,seed):
+    r=np.random.default_rng(seed); f=np.fft.fftfreq(n)*n; k=np.hypot(*np.meshgrid(f,f))
+    s=np.fft.fft2(r.standard_normal((n,n)))*np.exp(-((np.log(k+1e-6)-np.log((lo*hi)**.5))/(np.log(hi/lo)/2+.15))**2)
+    v=np.real(np.fft.ifft2(s)); return v/v.std()
+def lire(b,x,y):
+    n=b.shape[0]; X=(x*.5+.5)*n; Y=(y*.5+.5)*n; i=np.floor(X).astype(int); j=np.floor(Y).astype(int); u=X-i; v=Y-j; i0,i1,j0,j1=i%n,(i+1)%n,j%n,(j+1)%n
+    return (b[j0,i0]*(1-u)+b[j0,i1]*u)*(1-v)+(b[j1,i0]*(1-u)+b[j1,i1]*u)*v
+def flou(a,s): return np.asarray(Image.fromarray(np.uint8(np.clip(a,0,1)*255)).filter(ImageFilter.GaussianBlur(s)),float)/255
+def grille_xy(w,h=None): h=h or w; return np.meshgrid(np.linspace(-1,1,w),np.linspace(1,-1,h))
+def bord(w,h=None): x,y=grille_xy(w,h); return ss(1,.9,np.abs(x))*ss(1,.9,np.abs(y))
+NOIR,NUIT,VIOLET,ROSE,PALE,BLANC=[np.array(c,float)/255 for c in ((8,2,16),(44,8,96),(132,40,255),(255,60,190),(255,170,235),(255,250,255))]
+def degrade(h,pal=((.10,.18,NUIT),(.26,.36,VIOLET),(.46,.58,ROSE),(.66,.76,PALE),(.80,.90,BLANC))):
+    c=np.zeros(h.shape+(3,))+NOIR
+    for a,b,k in pal: m=ss(a,b,h)[...,None]; c=c*(1-m)+k*m
+    return c
+def neutre(m,s,force=1.,lum=None):  # m : masque net 0..1 -> gris + lueur
+    g=np.clip(sum(flou(m,q) for q in s)/len(s)*force*1.5,0,.8)*bord(m.shape[1],m.shape[0]); A=m+(1-m)*g; L=(m*(1 if lum is None else lum)+(1-m)*g*.34)/np.maximum(A,1e-4)
+    return np.dstack([L,L,L,A])
+def teinte(rgb,m,chaud,s,force=1.,c=ROSE):  # couleurs cuites + lueur rose
+    g=np.clip(sum(flou(m*chaud,q) for q in s)/len(s)*force*1.5,0,.8)*bord(m.shape[1],m.shape[0]); A=m+(1-m)*g
+    return np.dstack([(rgb*m[...,None]+c*((1-m)*g)[...,None])/np.maximum(A,1e-4)[...,None],A])
+def pil(a): return Image.fromarray(np.uint8(np.clip(a,0,1)*255+.5),'RGBA')
+def red(a,w,h=None): i=a if isinstance(a,Image.Image) else pil(a); p=np.asarray(i,float)/255; p=p.copy(); p[...,:3]*=p[...,3:]; q=[np.asarray(Image.fromarray(np.float32(p[...,k])).resize((w,h or w),Image.LANCZOS)) for k in range(4)]; A=np.clip(q[3],0,1); return pil(np.dstack([np.clip(q[k]/np.maximum(A,1e-3),0,1) for k in range(3)]+[A]))
+def assemble(ims,cols,w,h):
+    S=Image.new('RGBA',(cols*w,-(-len(ims)//cols)*h))
+    for k,i in enumerate(ims): S.paste(red(i,w,h),((k%cols)*w,(k//cols)*h))
+    return S
+def masque(M,f,H=None):  # dessin vectoriel -> masque lisse
+    im=Image.new('L',(M,H or M)); f(ImageDraw.Draw(im)); return flou(np.asarray(im,float)/255,.8)
+def ruban(d,P,w,c=255):  # ligne d'epaisseur variable w(u)
+    P=np.array(P,float); T=np.gradient(P,axis=0); T/=np.maximum(np.linalg.norm(T,axis=1),1e-6)[:,None]; N=np.stack([-T[:,1],T[:,0]],1); u=np.linspace(0,1,len(P)); W=np.array([w(a) for a in u])[:,None]/2
+    d.polygon([tuple(p) for p in np.vstack([P+N*W,(P-N*W)[::-1]])],fill=c)
+def pique(d,p,a,l,w,c=255,m=.3):
+    u=np.array((np.cos(a),np.sin(a))); v=np.array((-u[1],u[0])); p=np.array(p,float); d.polygon([tuple(p),tuple(p+u*l*m+v*w/2),tuple(p+u*l),tuple(p+u*l*m-v*w/2)],fill=c)
+def lisse(P,n=16):
+    P=[np.array(p,float) for p in P]; o=[]
+    for i in range(len(P)-1):
+        a,b,c,e=P[max(i-1,0)],P[i],P[i+1],P[min(i+2,len(P)-1)]
+        for k in range(n): t=k/n; o.append(.5*((2*b)+(c-a)*t+(2*a-5*b+4*c-e)*t*t+(3*b-a-3*c+e)*t**3))
+    return o+[P[-1]]
+M=1024
+# ---------------------------------------------------------------- lames
+def lameA(f):  # croissant au pinceau qui se defait, tete en haut a droite
+    x,y=grille_xy(M); R,th=np.hypot(x,y),np.arctan2(y,x); u=((th+2.2)%TAU)/3.9; ok=(u<1); u=np.clip(u,0,1); p=f/3
+    b,b2=bruit(512,2,6,11),bruit(512,9,26,12); W=.50*np.sin(np.pi*u**1.25)**1.1*(1-.25*p)+1e-3; ext=.93-.02*p; v=np.clip((R-(ext-W))/W,0,1.2)
+    st=lire(b2,v*W*1.9+.2,u*.16+.05*p)+.5*lire(b,v*W*1.4,u*.35)
+    ga=v-(.03+.30*p+.18*p*p)-.16*st*(0.35+1.2*p)-.9*ss(.42-.5*p,0,u)*p; al=ss(0,.05+.05*(1-p),ga)*ss(1.,.965,v)*ok*(W>.006)
+    al*=ss(-1.9+1.2*p,-1.2+1.7*p,st+1.5*v)
+    h=.16+.92*v**1.4+.13*st-.22*p*(1-v); return teinte(degrade(h),al,ss(.3,.6,h),(10,34),1.05)
+def lameB(f):  # faisceau de lignes fines en arc
+    r=np.random.default_rng(5); x,y=grille_xy(M); R,th=np.hypot(x,y),np.arctan2(y,x); p=f/3; m=np.zeros((M,M))
+    for k in range(9):
+        r0=.93-.30*r.random()**1.6 if k else .92; a0=r.uniform(-2.6,-1.6)+(1.3*p if k else .9*p); L=r.uniform(1.6,3.6) if k else 4.2; L*=1-.45*p; w=(.030 if k==0 else r.uniform(.005,.016))*(1-.72*p); e=r.uniform(-.05,.05)
+        u=((th-a0)%TAU)/L; g=np.where(u<1,np.sin(np.pi*np.clip(u,0,1)**1.5)**.8,0)*w+1e-5; m=np.maximum(m,ss(1.25,.7,np.abs(R-(r0+e*(u-.5)))/g)*(g>.0012))
+    return neutre(m,(7,26),1.1)
+# ---------------------------------------------------------------- rayons
+def gerbes(k):
+    r=np.random.default_rng(20+k); C=M/2
+    if k==0:  # rayons fins, vides au centre
+        m=masque(M,lambda d:[pique(d,(C+np.cos(a)*s,C+np.sin(a)*s),a,l,w,m=q) for a,s,l,w,q in [(r.uniform(0,TAU),M*r.uniform(.06,.24),M*r.uniform(.08,.27),r.uniform(4,17),r.uniform(.3,.75)) for _ in range(74)]])
+    elif k==1:  # eclaboussure blanche en dents
+        n=30; P=[]
+        for i in range(n*2): a=i/(2*n)*TAU+r.uniform(-.05,.05); q=(r.uniform(.24,.47) if i%2 else r.uniform(.13,.19))*M; P.append((C+np.cos(a)*q,C+np.sin(a)*q))
+        def f(d):
+            d.polygon(P,fill=255)
+            for _ in range(20): a=r.uniform(0,TAU); s=M*r.uniform(.33,.42); pique(d,(C+np.cos(a)*s,C+np.sin(a)*s),a,M*r.uniform(.04,.07),r.uniform(8,20))
+        m=masque(M,f)
+    elif k==2:  # petales de peinture
+        x,y=grille_xy(M); R,th=np.hypot(x,y),np.arctan2(y,x); b,b2=bruit(512,3,8,31),bruit(512,10,30,32); tw=th+.35*R; s=lire(b,np.cos(tw)*.75,np.sin(tw)*.75)+.45*lire(b2,np.cos(tw)*.8,np.sin(tw)*.8+R*.12)
+        D=.44+.23*s-R+.10*np.abs(s); m=ss(0,.035,D)*ss(.06,.13,R+.05*s)*bord(M); lum=np.clip(.40+2.4*D+.05*lire(b,x*1.2,y*1.2),.34,1); return neutre(m,(8,30),.8,lum)
+    else:  # grandes pointes inegales + gouttes
+        def f(d):
+            for i in range(15): a=i/15*TAU+r.uniform(-.16,.16); pique(d,(C+np.cos(a)*M*.03,C+np.sin(a)*M*.03),a,M*(r.uniform(.36,.46) if i%4==0 else r.uniform(.16,.34)),r.uniform(26,86),m=r.uniform(.16,.34))
+            for _ in range(16): a=r.uniform(0,TAU); q=M*r.uniform(.30,.44); pique(d,(C+np.cos(a)*q,C+np.sin(a)*q),a,M*r.uniform(.02,.06),r.uniform(6,16))
+        m=masque(M,f)
+    return neutre(m,(8,30),1.)
+# ---------------------------------------------------------------- domes et eclipse
+def eclipse(k):
+    x,y=grille_xy(M); R,th=np.hypot(x,y),np.arctan2(y,x); b,b2=bruit(512,4,12,41),bruit(512,14,40,42); disque=ss(.965,.955,R)
+    if k==0:  # dome sombre : stries qui partent du bas-centre
+        cy=y+.12; R2,t2=np.hypot(x,cy),np.arctan2(cy,x); st=lire(b2,np.cos(t2)*.9,np.sin(t2)*.9+.05*R2)+.7*lire(b,np.cos(t2)*.9,np.sin(t2)*.9)
+        h=.06+.20*ss(.2,1.8,st)*ss(.95,.2,R2)+.55*ss(.955,.915,R)*0+.75*ss(.86,.955,R)**2.4+.10*ss(.55,.0,R2)*st+.55*ss(.9,2.2,st)*ss(.05,.5,R2)*ss(.95,.6,R2)
+        a=disque*np.clip(.60+.25*ss(.6,.95,R)+.2*np.abs(st)*.5,0,.97); return teinte(degrade(h),a,ss(.35,.6,h),(12,40),.8)
+    if k==1:  # verre clair : bord, reflets en pinceau
+        t=lire(b2,R*1.4,th*.10)+.6*lire(b,R*1.1+.3,th*.16); q=.5+.5*np.sin(th*2.+.9)*np.cos(th*.5+.3); a=ss(.955-.30*q-.03,.955,R)**(3+3*(1-q))*(.25+.75*q)+.40*ss(.45,1.5,t)*ss(.35,.85,R)*ss(.3,1.4,np.abs(th-1.2))+.03; L=.45+.55*ss(.85,.95,R); return np.dstack([L,L,L,np.clip(a*disque,0,1)])
+    if k==2:  # eclipse : disque noir, couronne de flammes fines
+        s=lire(b2,np.cos(th+.5*R)*.95,np.sin(th+.5*R)*.95)+.8*lire(b,np.cos(th+.8*R)*.7,np.sin(th+.8*R)*.7); q=np.maximum(R-.50,0)/(.05+.17*np.clip(1+s*.75+.35*np.sin(th*2+.6),0,3)); h=1.02-1.0*q**.8; m=ss(1.02,.9,q)*ss(-.02,.0,R-.50)
+        noir=ss(.505,.495,R); im=teinte(degrade(h),m,ss(.3,.6,h),(14,50),1.25,c=(ROSE+VIOLET)/2); A=np.maximum(im[...,3],noir); C=im[...,:3]*(1-noir[...,None])+NOIR*.3*noir[...,None]; return np.dstack([C,A])
+    X=x*np.cos(3.2*(1-R))-y*np.sin(3.2*(1-R)); Y=x*np.sin(3.2*(1-R))+y*np.cos(3.2*(1-R))  # boule d'energie tourbillonnante
+    n=lire(b,X*.55,Y*.55)+.45*lire(b2,X*.6,Y*.6); h=.50+.24*n+.30*ss(.7,.96,R)+.35*ss(.45,.0,R); return teinte(degrade(h),disque*np.clip(.72+.3*n+.6*ss(.8,.95,R),.25,1),np.ones_like(R),(14,46),1.)
+# ---------------------------------------------------------------- explosion en petales, 16 images
+def explosion(f):
+    t=f/15; N=512; x,y=grille_xy(N); b,b2,b3=bruit(512,3,7,51),bruit(512,8,22,52),bruit(512,4,10,53); R,th=np.hypot(x,y*1.02),np.arctan2(y,x); o=1-(1-t)**3
+    tw=th+.5*np.sin(th*3+1)*.35+.45*R*(1+t); s=lire(b,np.cos(tw)*.62,np.sin(tw)*.62+.06*t)+.55*lire(b2,np.cos(tw)*.72,np.sin(tw)*.72+R*.22-.10*t); e=.34+.38*o
+    D=(e*(1+.20*s+.12*np.abs(s))-R); trou=ss(.18,.95,t)*(e*1.05+.05)*(1+.45*lire(b3,x*.7,y*.7-.2*t)+.25*lire(b2,x*.9,y*.9)); D2=np.minimum(D,(R-trou)*1.1+.10*(1-ss(.18,.4,t)))
+    m=ss(0,.022,D2)*bord(N)*(1-ss(.86,1.,t)*.0); h=1.04+1.1*np.minimum(D2,.22)-1.25*R/(e*1.7)-.78*ss(.12,.95,t)+.16*lire(b3,x*.8,y*.8-.3*t)+.10*s
+    return teinte(degrade(h),m,ss(.3,.55,h),(6,20),.95)
+# ---------------------------------------------------------------- filaments
+def filaments(k):
+    r=np.random.default_rng(60+k); C=M/2; a=np.linspace(0,1,90)
+    def f(d):
+        if k==0:  # orbites emmelees
+            for _ in range(13):
+                A,B,g=M*r.uniform(.26,.46),M*r.uniform(.05,.30),r.uniform(0,np.pi); s,L=r.uniform(0,TAU),r.uniform(1.8,4.6); q=s+a*L; X,Y=A*np.cos(q),B*np.sin(q); w=r.uniform(3,11); ruban(d,np.stack([C+X*np.cos(g)-Y*np.sin(g),C+X*np.sin(g)+Y*np.cos(g)],1),lambda u:w*np.sin(np.pi*u)**.7+.6)
+        elif k==1:  # volutes qui montent
+            for i in range(12):
+                am,fr,s=M*r.uniform(.06,.34)*r.choice((-1,1)),r.uniform(.35,.95),r.uniform(0,.8); y0=M*r.uniform(.55,.97); y1=y0-M*r.uniform(.3,.62)*(y0/M); u0=a; X=C+r.normal(0,.09)*M+am*(np.sin(s+u0*fr*TAU)-np.sin(s)*(1-u0))*(.3+.8*u0); y1=max(y1,M*.03); w=r.choice((3,4,5,7,11)); ruban(d,np.stack([X,y0+(y1-y0)*u0],1),lambda u:w*np.sin(np.pi*u**.8)**.8+.5)
+        elif k==2:  # colonne en langues
+            for i in range(12):
+                x0=(i-5.5)/5.5; X=C+x0*M*(.10+.23*a**.7)+M*.05*np.sin(a*r.uniform(3,8)+r.uniform(0,6)); y1=M*r.uniform(.03,.38)+abs(x0)*M*.18; w=M*r.uniform(.035,.095); ruban(d,np.stack([X,M*.98+(y1-M*.98)*a],1),lambda u:w*(np.sin(np.pi*np.clip(u*.92+.06,0,1))**.7)*(1-.45*u)+.5)
+        else:  # grands eclairs casses
+            for i in range(4):
+                g=i/4*TAU+r.uniform(-.4,.4); P=[np.array((C,C))]; 
+                for j in range(5): g2=g+(1 if j%2 else -1)*r.uniform(.5,1.05); P.append(P[-1]+M*r.uniform(.07,.15)*np.array((np.cos(g2),np.sin(g2))))
+                P=np.clip(np.array(P),40,M-40); Q=np.vstack([np.linspace(P[j],P[j+1],14,endpoint=False) for j in range(len(P)-1)]+[P[-1:]]); w=r.uniform(16,26); ruban(d,Q,lambda u:w*(1-u)**.6+3)
+    m=masque(M,f); lum=None
+    if k==2: x,y=grille_xy(M); lum=np.clip(.70+.16*lire(bruit(512,4,14,66),x*1.2,y*.18)+.25*ss(.2,-1,y),.36,1); m=m*ss(-1,-.9,y)
+    return neutre(m,(6,24),1.05,lum)
+# ---------------------------------------------------------------- traits longs 256x1024
+def traits(k):
+    W,H=512,2048; r=np.random.default_rng(80+k); x,y=np.meshgrid(np.linspace(-1,1,W),np.linspace(1,0,H)); b=bruit(512,16,60,81)
+    if k==0:  # lame droite effilee, stries dedans
+        w=.62*np.sin(np.pi*np.clip(y,0,1)**1.3)**.9+1e-3; v=np.abs(x)/w; m=ss(1,.90,v)*(w>.01); L=np.clip(1.12-.80*v**1.8+.09*lire(bruit(512,5,16,83),x*.3/np.maximum(w,.08),y*.05),.3,1); return neutre(m,(8,24),.9,L)
+    if k==1:  # lignes de vitesse
+        return neutre(masque(W,lambda d:[pique(d,(W*(.5+.40*np.clip(r.normal(0,.45),-1,1)),H*(1-s)-10),-np.pi/2,min(H*(1-s)-20,H*r.uniform(.25,.85)),r.uniform(8,34),m=r.uniform(.3,.7)) for s in r.uniform(.0,.5,17)],H),(7,22),.9)
+    if k==2:  # pilier de lumiere doux
+        w=.16+.30*(1-y)**2; g=np.exp(-(x/w)**2*1.5)+.35*np.exp(-(x/(w*2.1))**2*1.5); a=g*ss(1,.45,y)*ss(0,.02,y)*(.85+.15*lire(b,x*.5,y*.02)); L=np.clip(.30+.85*np.exp(-(x/w)**2*3.5),0,1); return np.dstack([L,L,L,np.clip(a,0,1)*ss(1,.8,np.abs(x))])
+    w=.05+.42*y**1.6; v=np.abs(x+.05*np.sin(y*9))/w; tete=ss(1,.93,np.hypot(x/.5,(y-.90)/.085)); m=np.maximum(ss(1,.8,v)*ss(.02,.35,y)*(y<.92),tete); L=np.clip(.35+.75*ss(.9,.1,v)*ss(.1,.9,y)+.15*lire(b,x,y*.06),.3,1); return neutre(m*np.where(y<.9,ss(-.9,.3,lire(b,x*.8,y*.05)+2.2*y-.4),1),(9,28),1.,np.maximum(L,tete))
+# ---------------------------------------------------------------- petites formes 256
+def points(k):
+    N=512; x,y=grille_xy(N); R,th=np.hypot(x,y),np.arctan2(y,x); C=N/2; r=np.random.default_rng(100+k)
+    def fl(ax,ay,e): return np.exp(-np.abs(ay)*e)*np.clip(1-np.abs(ax),0,1)**1.6
+    if k==0: s=np.clip(fl(x,y,70)*1.6+fl(y,x,70)*1.6+np.exp(-(R*9)**2)*1.5+.22*np.exp(-(R*3.2)**2),0,1); L=np.clip(.34+s*1.1,0,1); return np.dstack([L,L,L,np.clip(s*1.2,0,1)*bord(N)])
+    if k==1: m=ss(0,.03,.80-(np.abs(x)**.5+np.abs(y)**.5)**2/1.12); return neutre(m,(6,18),1.)
+    if k==2:
+        s=np.zeros_like(x)
+        for j in range(4): a=j*np.pi/4; q=1. if j%2==0 else .55; X,Y=(x*np.cos(a)+y*np.sin(a))/q,(-x*np.sin(a)+y*np.cos(a)); s+=fl(X,Y,46)*q*1.4
+        s=np.clip(s+np.exp(-(R*5)**2)*1.4,0,1); L=np.clip(.34+s,0,1); return np.dstack([L,L,L,s*bord(N)])
+    if k==3: g=np.exp(-(R*2.2)**2); L=.34+.66*g**3; return np.dstack([L,L,L,g*bord(N)])
+    if k==4: return neutre(ss(.40,.34,R),(14,40),1.6)
+    if k==5: R3=np.hypot(x-.07,y+.05); return neutre(ss(.86,.835,R)*ss(.72,.745,R3),(5,16),.9)
+    if k in (6,7,8): P=([(.0,.82),(-.62,-.60),(.70,-.42)],[(-.80,.10),(.30,.62),(.74,-.66)],[(0,.9),(.42,0),(0,-.9),(-.42,0)])[k-6]; return neutre(masque(N,lambda d:d.polygon([(C+a*C*.86,C-c*C*.86) for a,c in P],fill=255)),(6,20),.8)
+    if k==9: return neutre(np.maximum(ss(.05,.03,np.abs(R-.82))*ss(-.1,.1,np.sin(th*3+1)+.4),ss(.03,.015,np.abs(R-.56))*ss(-.1,.1,np.sin(th*2))),(5,16),1.)
+    if k==10: u=((th+1.6)%TAU)/3.2; w=.09*np.where(u<1,np.sin(np.pi*np.clip(u,0,1)),0)+1e-4; return neutre(ss(1.1,.8,np.abs(R-.74)/w)*(w>.002),(5,18),1.1)
+    if k==11: return neutre(ss(1,.86,np.hypot(x/.26,y/.88)**1.),(8,26),1.2)
+    if k==12: return neutre(masque(N,lambda d:[d.ellipse([a-s,c-s,a+s,c+s],fill=255) for a,c,s in [(C+C*.75*r.uniform(-1,1),C+C*.75*r.uniform(-1,1),r.uniform(3,14)) for _ in range(16)]]),(6,16),1.4)
+    if k==13: b,b2=bruit(512,3,8,113),bruit(512,8,20,114); w=.40*np.clip(1-((y+.15)/.95)**2,0,1)**.8; X=x+.22*np.sin(y*3.2+.6)+.08*lire(b,x*.5,y*.5); D=w+.10*lire(b2,X*.5,y*.4)-np.abs(X); m=ss(0,.05,D)*bord(N); return neutre(m,(6,20),1.,np.clip(.35+2.2*D,.3,1))
+    if k==14: s=np.clip(np.exp(-np.abs(y)*60)*np.clip(1-np.abs(x),0,1)**1.1*1.6+np.exp(-((x*2.6)**2+(y*16)**2)),0,1); L=np.clip(.34+s,0,1); return np.dstack([L,L,L,s*bord(N)])
+    P=[(-.85,-.2),(-.35,.42),(-.12,-.18),(.28,.30),(.42,-.34),(.88,.12)]; Q=np.vstack([np.linspace(P[j],P[j+1],12,endpoint=False) for j in range(5)]+[[P[-1]]]); return neutre(masque(N,lambda d:ruban(d,np.stack([C+Q[:,0]*C*.92,C-Q[:,1]*C*.92],1),lambda u:26*np.sin(np.pi*np.clip(u*.9+.05,0,1))+3)),(6,20),1.1)
+# ---------------------------------------------------------------- fumee 2 x 8 images
+def fumee(k):
+    N=512; g,f=divmod(k,8); t=f/7; x,y=grille_xy(N); q=130+g*5; b,b2=bruit(512,1.5,4,q),bruit(512,4,11,q+1); X=x+.05*lire(b2,x*.5,y*.5-.12*t)*(1+t); Y=y+.05*lire(b2,x*.5+.4,y*.5-.12*t)*(1+t)
+    e=.50+.26*(1-(1-t)**2); D=1-np.hypot(X,Y)/e+.26*lire(b,X*.55,Y*.55-.10*t)+.12*lire(b2,X*.6,Y*.6-.2*t)-.85*ss(.25,1.05,t)*(.8+.35*lire(b,X*.6+.3,Y*.6)); a=ss(0,.55 if g else .28,D)*bord(N)*(.92 if g==0 else .75); L=np.clip(.66+.13*lire(b2,X*.6+.02,Y*.6-.03)+.22*Y,.35,1); return np.dstack([L,L,L,a])
+# ---------------------------------------------------------------- sol
+def sol(k):
+    x,y=grille_xy(M); R,th=np.hypot(x,y),np.arctan2(y,x); b,b2=bruit(512,3,9,151),bruit(512,12,36,152)
+    if k==0:  # traces de pinceau en spirale, sombres
+        a=th-1.9*np.log(R+.08); n=lire(b2,R*2.6+.06*np.sin(a),np.cos(a)*.06)+.55*lire(b,np.cos(a)*.5+R*.4,np.sin(a)*.5); m=ss(.15,.85,n+.35*np.cos(2*a))*ss(.95,.70,R)*ss(.10,.28,R); return np.dstack([np.zeros((M,M,3))+NOIR,m*.80])
+    if k==1:  # anneau a pointes + voile
+        an=ss(.045,.030,np.abs(R-.62)); d=np.abs(((th/TAU*14)%1)-.5)*2; po=ss(0,.03,.62+.30*np.clip(d,0,1)**3-R)*ss(.62,.64,R); m=np.maximum(an,po)*bord(M); im=neutre(m,(8,28),1.); vo=.30*ss(.15,.62,R)*ss(.64,.60,R); im[...,3]=np.maximum(im[...,3],vo); return im
+    if k==2:  # fissures cassees qui se divisent
+        r=np.random.default_rng(161); C=M/2; L=[]
+        def fiss(p,a,l,w,g):
+            P=[np.array(p,float)]
+            for q in range(max(2,int(l/34))): a2=a+r.choice((-1,1))*r.uniform(.15,.75); P.append(np.clip(P[-1]+r.uniform(18,46)*np.array((np.cos(a2),np.sin(a2))),30,M-30))
+            L.append((np.vstack([np.linspace(P[q],P[q+1],5,endpoint=False) for q in range(len(P)-1)]+[P[-1][None]]),w))
+            if g:
+                for q in range(1,len(P)-1):
+                    if r.random()<.42: fiss(P[q],a+r.choice((-1,1))*r.uniform(.5,1.1),l*r.uniform(.25,.6),w*.62,g-1)
+        for q in range(11): fiss((C+r.uniform(-20,20),C+r.uniform(-20,20)),q/11*TAU+r.uniform(-.25,.25),M*r.uniform(.20,.46),r.uniform(13,27),2)
+        return neutre(masque(M,lambda d:[ruban(d,P,lambda u:w*(1-u)**.8+2) for P,w in L]),(8,30),1.15)
+    s=lire(b2,np.cos(th)*.8,np.sin(th)*.8); g=np.exp(-(R*1.9)**2)*(1+.22*s*ss(.1,.5,R)); L=np.clip(.32+.68*g**2.2,0,1); return np.dstack([L,L,L,np.clip(g,0,1)*bord(M)])
+# ---------------------------------------------------------------- anneaux
+def anneaux(k):
+    x,y=grille_xy(M); R,th=np.hypot(x,y),np.arctan2(y,x); b,b2=bruit(512,3,8,171),bruit(512,14,44,172)
+    if k==0:  # anneau large au pinceau sec
+        st=lire(b2,R*3.0,th/TAU*.0+np.cos(th)*.10)+.5*lire(b,x*.6,y*.6); v=1-np.abs(R-.76)/.18; m=ss(.0,.35,v+.35*st-.25)*ss(.98,.94,R); return neutre(m,(8,30),.7,np.clip(.45+.6*v+.15*st,.3,1))
+    if k==1:  # arcs interrompus, epaisseurs inegales
+        m=np.zeros((M,M))
+        for r0,a0,L,w,e in ((.90,.2,2.5,.050,.03),(.88,3.1,1.7,.030,-.04),(.93,5.1,1.0,.016,.02),(.76,1.4,1.5,.020,.05),(.70,4.2,2.0,.034,-.05),(.58,.1,1.1,.014,.03)):
+            u=((th-a0)%TAU)/L; g=np.where(u<1,np.sin(np.pi*np.clip(u,0,1)**1.7)**.8,0)*w+1e-5; m=np.maximum(m,ss(1.1,.85,np.abs(R-r0-e*(u-.5))/g)*(g>.0012))
+        return neutre(m,(6,24),1.)
+    if k==2:  # disque de coups de pinceau tournants
+        m=np.zeros((M,M)); lu=np.zeros((M,M)); r=np.random.default_rng(173)
+        for j in range(26):
+            r0=r.uniform(.22,.92); a0=r.uniform(0,TAU); L=r.uniform(.7,2.6); w=r.uniform(.006,.035); u=((th-a0)%TAU)/L; g=np.where(u<1,np.sin(np.pi*np.clip(u,0,1)**1.8)**.8,0)*w+1e-5; q=ss(1.15,.8,np.abs(R-r0-.03*(u-.5))/g)*(g>.001); m=np.maximum(m,q)
+        return neutre(m,(7,26),1.)
+    st=lire(b2,R*2.4+.3,np.cos(th)*.12)+.4*lire(b,x*.5,y*.5); lo=.80; w=.17*(1-.55*np.clip(np.abs(th-np.pi/2)/2.0,0,1)**2); v=(R-(lo-w))/(2*w); m=ss(0,.05,v)*ss(1,.96,v)*ss(-1.2,-.5,st+2.2*v)*(y>-.28)*ss(-.28,-.10,y+.05*st); return neutre(m,(8,30),.9,np.clip(.42+.55*v+.22*st,.3,1))
+# ---------------------------------------------------------------- eclairs 256x512
+def eclairs(s):
+    r=np.random.default_rng(190+s); W,H=512,1024; Ls=[]
+    def trace(p,q,n,amp,w,br):
+        P=[np.array(p,float),np.array(q,float)]
+        for _ in range(n):
+            Q=[P[0]]
+            for A,B in zip(P,P[1:]): v=B-A; m=(A+B)/2+np.array((-v[1],v[0]))*r.uniform(-1,1)*amp; m[0]=np.clip(m[0],50,W-50); Q+=[m,B]
+            P=Q
+        Ls.append((np.vstack([np.linspace(P[j],P[j+1],5,endpoint=False) for j in range(len(P)-1)]),w))
+        if br:
+            for k in r.choice(np.arange(2,len(P)-2),3,False): v=P[k+1]-P[k-1]; a=np.arctan2(v[1],v[0])+r.choice((-1,1))*r.uniform(.5,1.); e=np.clip(P[k]+r.uniform(120,280)*np.array((np.cos(a),np.sin(a))),24,(W-24,H-24)); trace(P[k],e,2,.3,w*.5,False)
+    trace((W/2+r.uniform(-40,40),16),(W/2+r.uniform(-30,30),H-16),3+s%2,.30,26,True)
+    return neutre(masque(W,lambda d:[ruban(d,P,lambda u:w*(1-.8*u)+2) for P,w in Ls],H),(7,24),1.2)
+P={'lameA':(lameA,4,2,512,512),'lameB':(lameB,4,2,512,512),'gerbes':(gerbes,4,2,512,512),'eclipse':(eclipse,4,2,512,512),'explosion':(explosion,16,4,256,256),'filaments':(filaments,4,2,512,512),
+   'traits':(traits,4,4,128,512),'points':(points,16,4,256,256),'fumee':(fumee,16,4,256,256),'sol':(sol,4,2,512,512),'anneaux':(anneaux,4,2,512,512),'eclairs':(eclairs,8,4,256,512)}
+def une(n): f,k,c,w,h=P[n]; assemble([f(i) for i in range(k)],c,w,h).save(f'planches/{n}_brut.png'); return n
+if __name__=='__main__':
+    with ProcessPoolExecutor(4) as ex: list(ex.map(une,sys.argv[1:] or P))
+    W=Image.new('RGB',(4*480,3*480),(96,120,100))
+    for q,k in enumerate(P): i=Image.open(f'planches/{k}_brut.png').resize((480,480),Image.LANCZOS); W.paste(i,((q%4)*480,(q//4)*480),i)
+    W.save('apercu.jpg',quality=90)
