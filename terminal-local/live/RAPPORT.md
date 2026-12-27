@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-27 23:33 UTC** · démarré le 2026-12-13 16:00 UTC · 1308 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-27 23:48 UTC** · démarré le 2026-12-13 16:00 UTC · 1309 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -85,7 +85,7 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| XRP | VENTE | 2026-12-27 22:30 | 0.7944 | 0.8052 | 0.7887 | 3 b. | +0.37 R · 9 $ |
+| XRP | VENTE | 2026-12-27 22:30 | 0.7944 | 0.8052 | 0.7887 | 4 b. | +0.37 R · 9 $ |
 
 **10 derniers trades terminés**
 
@@ -120,7 +120,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. NEAR · 8. ENA · 9. UNI · 10. DOGE · 11. TAO · 12. PUMP · 13. HYPE · 14. LTC · 15. SAHARA · 16. ADA · 17. PEPE · 18. SUI · 19. TRX · 20. LINK · 21. PNUT · 22. THE · 23. WLD · 24. DYM · 25. ZRO · 26. PIXEL · 27. CATI · 28. ID · 29. AVAX · 30. AAVE
+1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. NEAR · 8. ENA · 9. UNI · 10. DOGE · 11. TAO · 12. PUMP · 13. HYPE · 14. LTC · 15. SAHARA · 16. ADA · 17. PEPE · 18. SUI · 19. TRX · 20. LINK · 21. PNUT · 22. THE · 23. WLD · 24. DYM · 25. ZRO · 26. PIXEL · 27. ID · 28. CATI · 29. AVAX · 30. AAVE
 
 
 Écartées : STRK (corrélation BTC 0.05), HOME (corrélation BTC 0.19), BIGTIME (corrélation BTC 0.20), RWUSD (corrélation BTC 0.00), PROM (corrélation BTC 0.26), AT (corrélation BTC 0.10), EUL (corrélation BTC 0.21), ALGO (corrélation BTC 0.02).
