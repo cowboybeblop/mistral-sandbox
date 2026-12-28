@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-28 14:48 UTC** · démarré le 2026-12-13 16:00 UTC · 1369 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-28 15:03 UTC** · démarré le 2026-12-13 16:00 UTC · 1370 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -50,15 +50,15 @@ V7 normale · Risque de base de 0,25 % ajusté selon le score de continuation, l
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 330 $** | **74 $** | 10 256 $ | +3.3 % | 3.2 % | 20 | 35 % |
+| **10 337 $** | **74 $** | 10 263 $ | +3.4 % | 3.2 % | 20 | 35 % |
 
 **Positions ouvertes (3)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| XRP | VENTE | 2026-12-28 02:00 | 0.7800 | 0.7893 | 0.7666 | 11 b. | +1.26 R · 32 $ |
-| NEAR | VENTE | 2026-12-28 05:00 | 2.1400 | 2.1992 | 2.1220 | 8 b. | +0.22 R · 3 $ |
-| HBAR | VENTE | 2026-12-28 07:00 | 0.04475 | 0.04568 | 0.04524 | 6 b. | -0.65 R · −10 $ |
+| XRP | VENTE | 2026-12-28 02:00 | 0.7800 | 0.7893 | 0.7645 | 12 b. | +1.48 R · 38 $ |
+| NEAR | VENTE | 2026-12-28 05:00 | 2.1400 | 2.1992 | 2.1300 | 9 b. | +0.09 R · 1 $ |
+| HBAR | VENTE | 2026-12-28 07:00 | 0.04475 | 0.04568 | 0.04507 | 7 b. | -0.47 R · −8 $ |
 
 **10 derniers trades terminés**
 
@@ -81,16 +81,16 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **9 970 $** | **46 $** | 9 924 $ | -0.3 % | 1.5 % | 34 | 41 % |
+| **9 977 $** | **46 $** | 9 930 $ | -0.2 % | 1.5 % | 34 | 41 % |
 
 **Positions ouvertes (4)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| XRP | VENTE | 2026-12-27 22:30 | 0.7944 | 0.8052 | 0.7652 | 64 b. | +2.54 R · 63 $ |
-| NEAR | VENTE | 2026-12-28 04:30 | 2.1530 | 2.2038 | 2.1370 | 40 b. | +0.22 R · 5 $ |
-| DOGE | VENTE | 2026-12-28 07:15 | 0.04697 | 0.04765 | 0.04719 | 29 b. | -0.48 R · −12 $ |
-| CATI | ACHAT | 2026-12-28 11:30 | 0.04769 | 0.04488 | 0.04726 | 12 b. | -0.20 R · −5 $ |
+| XRP | VENTE | 2026-12-27 22:30 | 0.7944 | 0.8052 | 0.7645 | 65 b. | +2.60 R · 64 $ |
+| NEAR | VENTE | 2026-12-28 04:30 | 2.1530 | 2.2038 | 2.1300 | 41 b. | +0.36 R · 9 $ |
+| DOGE | VENTE | 2026-12-28 07:15 | 0.04697 | 0.04765 | 0.04718 | 30 b. | -0.46 R · −11 $ |
+| CATI | ACHAT | 2026-12-28 11:30 | 0.04769 | 0.04488 | 0.04745 | 13 b. | -0.13 R · −3 $ |
 
 **10 derniers trades terminés**
 
@@ -121,11 +121,11 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 073 $** | -9.3 % | 10.5 % | 102 | 16 |
+| **9 112 $** | -8.9 % | 10.5 % | 102 | 16 |
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. NEAR · 7. BNB · 8. PUMP · 9. ENA · 10. DOGE · 11. HYPE · 12. UNI · 13. TRX · 14. LTC · 15. ADA · 16. TAO · 17. SUI · 18. PEPE · 19. ZRO · 20. LINK · 21. THE · 22. PNUT · 23. WLD · 24. SAHARA · 25. AVAX · 26. AAVE · 27. CATI · 28. VTHO · 29. XLM · 30. GRAM
+1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. NEAR · 7. BNB · 8. PUMP · 9. ENA · 10. DOGE · 11. HYPE · 12. UNI · 13. TRX · 14. LTC · 15. ADA · 16. TAO · 17. SUI · 18. PEPE · 19. ZRO · 20. LINK · 21. THE · 22. PNUT · 23. WLD · 24. SAHARA · 25. AVAX · 26. AAVE · 27. CATI · 28. XLM · 29. VTHO · 30. GRAM
 
 
 Écartées : HOME (corrélation BTC 0.18), STRK (corrélation BTC 0.06), RWUSD (corrélation BTC 0.00), BANK (corrélation BTC 0.29), FF (corrélation BTC -0.07).
