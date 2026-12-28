@@ -98,3 +98,4 @@ entree_utc,crypto,strategie,sens,motif,prix_entree,stop,sortie_utc,prix_sortie,r
 2026-12-26 14:00,TAOUSDT,"1h expérimentale",achat,"signal du bot",179.4,174.868188,2026-12-28 06:00,179.1,"durée (40 bougies)",-0.169,0.25,-3.83
 2026-12-28 07:30,ZECUSDT,"15m expérimental",vente,"BTC proche de sa bande",770.5,785.142907,2026-12-28 09:30,785.1429069597414,"stop",-1.116,0.25,-25.07
 2026-12-28 07:30,SOLUSDT,"15m expérimental",vente,"BTC proche de sa bande",58.27,59.028160,2026-12-28 13:30,59.02815975744495,"stop",-1.169,0.25,-26.26
+2026-12-28 07:15,HYPEUSDT,"15m expérimental",vente,"BTC proche de sa bande",67.78,69.027819,2026-12-28 13:45,69.02781948025572,"stop",-1.141,0.25,-25.64
