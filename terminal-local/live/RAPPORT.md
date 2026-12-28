@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-28 05:18 UTC** · démarré le 2026-12-13 16:00 UTC · 1331 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-28 05:33 UTC** · démarré le 2026-12-13 16:00 UTC · 1332 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -80,14 +80,14 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **9 935 $** | **42 $** | 9 893 $ | -0.7 % | 1.5 % | 34 | 41 % |
+| **9 931 $** | **42 $** | 9 890 $ | -0.7 % | 1.5 % | 34 | 41 % |
 
 **Positions ouvertes (2)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| XRP | VENTE | 2026-12-27 22:30 | 0.7944 | 0.8052 | 0.7790 | 26 b. | +1.26 R · 31 $ |
-| NEAR | VENTE | 2026-12-28 04:30 | 2.1530 | 2.2038 | 2.1780 | 2 b. | -0.59 R · −14 $ |
+| XRP | VENTE | 2026-12-27 22:30 | 0.7944 | 0.8052 | 0.7801 | 27 b. | +1.16 R · 29 $ |
+| NEAR | VENTE | 2026-12-28 04:30 | 2.1530 | 2.2038 | 2.1800 | 3 b. | -0.63 R · −15 $ |
 
 **10 derniers trades terminés**
 
@@ -118,11 +118,11 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 094 $** | -9.1 % | 10.4 % | 96 | 9 |
+| **9 087 $** | -9.1 % | 10.4 % | 96 | 9 |
 
 ## Cryptos suivies (top 30 du moment)
 
 1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. NEAR · 8. ENA · 9. DOGE · 10. UNI · 11. PUMP · 12. TAO · 13. HYPE · 14. ADA · 15. LTC · 16. SAHARA · 17. SUI · 18. PEPE · 19. TRX · 20. LINK · 21. PNUT · 22. ZRO · 23. THE · 24. WLD · 25. VTHO · 26. CATI · 27. BEL · 28. AVAX · 29. DYM · 30. PIXEL
 
 
-Écartées : STRK (corrélation BTC 0.06), RWUSD (corrélation BTC 0.01), HOME (corrélation BTC 0.18), BIGTIME (corrélation BTC 0.20), PROM (corrélation BTC 0.26), AT (corrélation BTC 0.10).
+Écartées : STRK (corrélation BTC 0.06), RWUSD (corrélation BTC 0.01), HOME (corrélation BTC 0.18), PROM (corrélation BTC 0.26), BIGTIME (corrélation BTC 0.20), AT (corrélation BTC 0.10), FF (corrélation BTC -0.08).
