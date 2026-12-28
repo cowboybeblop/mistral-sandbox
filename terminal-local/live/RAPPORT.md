@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-28 09:18 UTC** · démarré le 2026-12-13 16:00 UTC · 1347 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-28 09:33 UTC** · démarré le 2026-12-13 16:00 UTC · 1348 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -81,15 +81,15 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **9 998 $** | **47 $** | 9 951 $ | -0.0 % | 1.5 % | 34 | 41 % |
+| **9 978 $** | **46 $** | 9 933 $ | -0.2 % | 1.5 % | 34 | 41 % |
 
 **Positions ouvertes (3)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| XRP | VENTE | 2026-12-27 22:30 | 0.7944 | 0.8052 | 0.7682 | 42 b. | +2.26 R · 56 $ |
-| NEAR | VENTE | 2026-12-28 04:30 | 2.1530 | 2.2038 | 2.0970 | 18 b. | +1.01 R · 25 $ |
-| DOGE | VENTE | 2026-12-28 07:15 | 0.04697 | 0.04765 | 0.04689 | 7 b. | -0.03 R · −1 $ |
+| XRP | VENTE | 2026-12-27 22:30 | 0.7944 | 0.8052 | 0.7691 | 43 b. | +2.18 R · 54 $ |
+| NEAR | VENTE | 2026-12-28 04:30 | 2.1530 | 2.2038 | 2.1200 | 19 b. | +0.56 R · 14 $ |
+| DOGE | VENTE | 2026-12-28 07:15 | 0.04697 | 0.04765 | 0.04707 | 8 b. | -0.30 R · −7 $ |
 
 **10 derniers trades terminés**
 
@@ -120,11 +120,11 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 238 $** | -7.6 % | 10.4 % | 97 | 21 |
+| **9 153 $** | -8.5 % | 10.4 % | 98 | 20 |
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. NEAR · 7. BNB · 8. ENA · 9. PUMP · 10. DOGE · 11. UNI · 12. HYPE · 13. TAO · 14. ADA · 15. LTC · 16. SUI · 17. PEPE · 18. TRX · 19. SAHARA · 20. ZRO · 21. LINK · 22. WLD · 23. THE · 24. PNUT · 25. AAVE · 26. AVAX · 27. VTHO · 28. DYM · 29. XLM · 30. HBAR
+1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. NEAR · 7. BNB · 8. ENA · 9. PUMP · 10. DOGE · 11. HYPE · 12. UNI · 13. TAO · 14. ADA · 15. LTC · 16. SUI · 17. PEPE · 18. TRX · 19. SAHARA · 20. ZRO · 21. LINK · 22. WLD · 23. THE · 24. PNUT · 25. AAVE · 26. AVAX · 27. VTHO · 28. DYM · 29. XLM · 30. HBAR
 
 
 Écartées : STRK (corrélation BTC 0.06), HOME (corrélation BTC 0.18), RWUSD (corrélation BTC 0.00), FF (corrélation BTC -0.07), ALGO (corrélation BTC 0.02), PROM (corrélation BTC 0.27).
