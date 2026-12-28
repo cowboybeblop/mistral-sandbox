@@ -35,3 +35,4 @@ entree_utc,crypto,sens,prix_entree,stop,sortie_utc,prix_sortie,raison,R,resultat
 2026-12-26 19:00,TAOUSDT,achat,184.2,178.094152,2026-12-27 15:15,184.7,"durée (81 bougies)",0.016,0.38,oui
 2026-12-27 18:00,AAVEUSDT,achat,96.59,94.918762,2026-12-27 21:15,94.9187618457291,"stop",-1.150,-28.49,oui
 2026-12-27 22:30,XRPUSDT,vente,0.7944,0.805220,2026-12-28 18:45,0.7623,"durée (81 bougies)",2.805,69.28,oui
+2026-12-28 11:30,CATIUSDT,achat,0.04769,0.044884,2026-12-28 19:30,0.04488415964447242,"stop",-1.044,-25.79,oui
