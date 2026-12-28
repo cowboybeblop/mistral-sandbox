@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-28 22:48 UTC** · démarré le 2026-12-13 16:00 UTC · 1401 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-28 23:03 UTC** · démarré le 2026-12-13 16:00 UTC · 1402 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -51,15 +51,15 @@ V7 normale · Risque de base de 0,25 % ajusté selon le score de continuation, l
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 332 $** | **74 $** | 10 259 $ | +3.3 % | 3.2 % | 20 | 35 % |
+| **10 321 $** | **73 $** | 10 248 $ | +3.2 % | 3.2 % | 20 | 35 % |
 
 **Positions ouvertes (3)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| XRP | VENTE | 2026-12-28 02:00 | 0.7800 | 0.7893 | 0.7650 | 19 b. | +1.43 R · 37 $ |
-| NEAR | VENTE | 2026-12-28 05:00 | 2.1400 | 2.1992 | 2.1510 | 16 b. | -0.27 R · −3 $ |
-| HBAR | VENTE | 2026-12-28 07:00 | 0.04475 | 0.04568 | 0.04499 | 14 b. | -0.38 R · −6 $ |
+| XRP | VENTE | 2026-12-28 02:00 | 0.7800 | 0.7893 | 0.7686 | 20 b. | +1.04 R · 27 $ |
+| NEAR | VENTE | 2026-12-28 05:00 | 2.1400 | 2.1992 | 2.1520 | 17 b. | -0.28 R · −4 $ |
+| HBAR | VENTE | 2026-12-28 07:00 | 0.04475 | 0.04568 | 0.04507 | 15 b. | -0.47 R · −8 $ |
 
 **10 derniers trades terminés**
 
@@ -82,13 +82,13 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **9 923 $** | **46 $** | 9 877 $ | -0.8 % | 1.8 % | 39 | 41 % |
+| **9 916 $** | **46 $** | 9 870 $ | -0.8 % | 1.8 % | 39 | 41 % |
 
 **Positions ouvertes (1)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| DOGE | VENTE | 2026-12-28 07:15 | 0.04697 | 0.04765 | 0.04698 | 61 b. | -0.17 R · −4 $ |
+| DOGE | VENTE | 2026-12-28 07:15 | 0.04697 | 0.04765 | 0.04716 | 62 b. | -0.43 R · −11 $ |
 
 **10 derniers trades terminés**
 
@@ -119,11 +119,11 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 075 $** | -9.2 % | 10.4 % | 105 | 14 |
+| **9 052 $** | -9.5 % | 10.4 % | 107 | 12 |
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. NEAR · 8. ENA · 9. PUMP · 10. DOGE · 11. HYPE · 12. TRX · 13. LTC · 14. UNI · 15. SUI · 16. TAO · 17. PEPE · 18. ADA · 19. ZRO · 20. LINK · 21. BEL · 22. PNUT · 23. WLD · 24. CATI · 25. AAVE · 26. AVAX · 27. GRAM · 28. TRUMP · 29. VTHO · 30. ONDO
+1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. NEAR · 8. ENA · 9. DOGE · 10. PUMP · 11. HYPE · 12. TRX · 13. LTC · 14. UNI · 15. SUI · 16. TAO · 17. PEPE · 18. ADA · 19. ZRO · 20. LINK · 21. BEL · 22. PNUT · 23. WLD · 24. CATI · 25. AAVE · 26. AVAX · 27. GRAM · 28. TRUMP · 29. VTHO · 30. ONDO
 
 
 Écartées : HOME (corrélation BTC 0.18), RWUSD (corrélation BTC 0.00), STRK (corrélation BTC 0.06), BANK (corrélation BTC 0.29), FRAX (corrélation BTC 0.24), FF (corrélation BTC -0.08), ALGO (corrélation BTC 0.02), MON (historique court).
