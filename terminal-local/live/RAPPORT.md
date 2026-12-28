@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-28 23:33 UTC** · démarré le 2026-12-13 16:00 UTC · 1404 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-28 23:48 UTC** · démarré le 2026-12-13 16:00 UTC · 1405 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -82,18 +82,18 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **9 910 $** | **46 $** | 9 864 $ | -0.9 % | 1.8 % | 39 | 41 % |
+| **9 898 $** | **46 $** | 9 852 $ | -1.0 % | 1.8 % | 40 | 40 % |
 
-**Positions ouvertes (1)**
+**Positions ouvertes (0)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| DOGE | VENTE | 2026-12-28 07:15 | 0.04697 | 0.04765 | 0.04733 | 64 b. | -0.68 R · −17 $ |
 
 **10 derniers trades terminés**
 
 | Crypto | Sens | Entrée | Sortie | Raison | R | Résultat |
 |---|---|---|---|---|---|---|
+| DOGE | vente | 2026-12-28 07:15 | 2026-12-28 23:30 | stop | -1.15 | −28 $ |
 | NEAR | vente | 2026-12-28 04:30 | 2026-12-28 21:15 | retour à la moyenne des bandes | -0.37 | −9 $ |
 | CATI | achat | 2026-12-28 11:30 | 2026-12-28 19:30 | stop | -1.04 | −26 $ |
 | TRUMP | vente | 2026-12-27 22:30 | 2026-12-28 18:45 | durée (81 bougies) | +0.06 | 1 $ |
@@ -103,7 +103,6 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 | AAVE | achat | 2026-12-25 10:15 | 2026-12-25 13:15 | stop | -1.15 | −28 $ |
 | ZEC | achat | 2026-12-24 15:00 | 2026-12-24 19:30 | stop | -1.05 | −26 $ |
 | TRUMP | achat | 2026-12-24 15:00 | 2026-12-24 18:15 | stop | -1.10 | −27 $ |
-| TRX | achat | 2026-12-22 21:00 | 2026-12-23 17:15 | durée (81 bougies) | +0.18 | 5 $ |
 
 ## Variantes en test (même signaux, autre taille de position)
 
@@ -119,11 +118,11 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 024 $** | -9.8 % | 10.4 % | 109 | 10 |
+| **8 998 $** | -10.0 % | 10.4 % | 111 | 9 |
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. NEAR · 8. ENA · 9. PUMP · 10. DOGE · 11. HYPE · 12. TRX · 13. LTC · 14. UNI · 15. SUI · 16. TAO · 17. PEPE · 18. ADA · 19. ZRO · 20. LINK · 21. BEL · 22. PNUT · 23. CATI · 24. AAVE · 25. WLD · 26. AVAX · 27. GRAM · 28. TRUMP · 29. VTHO · 30. ONDO
+1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. NEAR · 8. ENA · 9. PUMP · 10. DOGE · 11. HYPE · 12. TRX · 13. LTC · 14. UNI · 15. SUI · 16. TAO · 17. PEPE · 18. ADA · 19. ZRO · 20. LINK · 21. BEL · 22. PNUT · 23. AAVE · 24. CATI · 25. WLD · 26. AVAX · 27. GRAM · 28. TRUMP · 29. VTHO · 30. ONDO
 
 
 Écartées : HOME (corrélation BTC 0.18), RWUSD (corrélation BTC 0.00), STRK (corrélation BTC 0.06), BANK (corrélation BTC 0.29), FRAX (corrélation BTC 0.24), FF (corrélation BTC -0.08), ALGO (corrélation BTC 0.02), MON (historique court).

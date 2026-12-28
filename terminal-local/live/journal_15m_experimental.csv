@@ -38,4 +38,5 @@ entree_utc,crypto,sens,prix_entree,stop,sortie_utc,prix_sortie,raison,R,resultat
 2026-12-27 22:30,XRPUSDT,vente,0.7944,0.805220,2026-12-28 18:45,0.7623,"durée (81 bougies)",2.805,69.09,oui
 2026-12-27 22:30,TRUMPUSDT,vente,0.736,0.754299,2026-12-28 18:45,0.733,"durée (81 bougies)",0.059,1.46,oui
 2026-12-28 04:30,NEARUSDT,vente,2.153,2.203752,2026-12-28 21:15,2.167,"retour à la moyenne des bandes",-0.369,-9.09,oui
+2026-12-28 07:15,DOGEUSDT,vente,0.04697,0.047651,2026-12-28 23:30,0.04765053883489788,"stop",-1.152,-28.37,oui
 2026-12-28 11:30,CATIUSDT,achat,0.04769,0.044884,2026-12-28 19:30,0.04488415964447242,"stop",-1.044,-25.72,oui
