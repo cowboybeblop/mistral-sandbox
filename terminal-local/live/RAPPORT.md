@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-28 22:18 UTC** · démarré le 2026-12-13 16:00 UTC · 1399 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-28 22:33 UTC** · démarré le 2026-12-13 16:00 UTC · 1400 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -88,7 +88,7 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| DOGE | VENTE | 2026-12-28 07:15 | 0.04697 | 0.04765 | 0.04699 | 59 b. | -0.18 R · −4 $ |
+| DOGE | VENTE | 2026-12-28 07:15 | 0.04697 | 0.04765 | 0.04699 | 60 b. | -0.18 R · −4 $ |
 
 **10 derniers trades terminés**
 
