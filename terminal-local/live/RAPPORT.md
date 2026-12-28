@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-28 21:18 UTC** · démarré le 2026-12-13 16:00 UTC · 1395 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-28 21:33 UTC** · démarré le 2026-12-13 16:00 UTC · 1396 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -82,19 +82,19 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **9 958 $** | **46 $** | 9 912 $ | -0.4 % | 1.5 % | 36 | 42 % |
+| **9 943 $** | **46 $** | 9 897 $ | -0.6 % | 1.5 % | 37 | 41 % |
 
-**Positions ouvertes (2)**
+**Positions ouvertes (1)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| NEAR | VENTE | 2026-12-28 04:30 | 2.1530 | 2.2038 | 2.1500 | 66 b. | -0.03 R · −1 $ |
-| DOGE | VENTE | 2026-12-28 07:15 | 0.04697 | 0.04765 | 0.04696 | 55 b. | -0.14 R · −3 $ |
+| DOGE | VENTE | 2026-12-28 07:15 | 0.04697 | 0.04765 | 0.04712 | 56 b. | -0.37 R · −9 $ |
 
 **10 derniers trades terminés**
 
 | Crypto | Sens | Entrée | Sortie | Raison | R | Résultat |
 |---|---|---|---|---|---|---|
+| NEAR | vente | 2026-12-28 04:30 | 2026-12-28 21:15 | retour à la moyenne des bandes | -0.37 | −9 $ |
 | CATI | achat | 2026-12-28 11:30 | 2026-12-28 19:30 | stop | -1.04 | −26 $ |
 | XRP | vente | 2026-12-27 22:30 | 2026-12-28 18:45 | durée (81 bougies) | +2.81 | 69 $ |
 | AAVE | achat | 2026-12-27 18:00 | 2026-12-27 21:15 | stop | -1.15 | −28 $ |
@@ -104,7 +104,6 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 | TRX | achat | 2026-12-22 21:00 | 2026-12-23 17:15 | durée (81 bougies) | +0.18 | 5 $ |
 | XRP | achat | 2026-12-22 20:45 | 2026-12-23 14:45 | retour à la moyenne des bandes | -0.83 | −21 $ |
 | LINK | achat | 2026-12-22 21:00 | 2026-12-23 01:45 | stop | -1.12 | −28 $ |
-| AVAX | achat | 2026-12-22 22:00 | 2026-12-23 00:30 | stop | -1.10 | −28 $ |
 
 ## Variantes en test (même signaux, autre taille de position)
 
@@ -120,7 +119,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 116 $** | -8.8 % | 10.4 % | 103 | 16 |
+| **9 056 $** | -9.4 % | 10.4 % | 105 | 14 |
 
 ## Cryptos suivies (top 30 du moment)
 
