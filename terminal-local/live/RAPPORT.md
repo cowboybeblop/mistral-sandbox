@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-28 22:03 UTC** · démarré le 2026-12-13 16:00 UTC · 1398 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-28 22:18 UTC** · démarré le 2026-12-13 16:00 UTC · 1399 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -82,13 +82,13 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **9 925 $** | **46 $** | 9 878 $ | -0.8 % | 1.8 % | 39 | 41 % |
+| **9 922 $** | **46 $** | 9 876 $ | -0.8 % | 1.8 % | 39 | 41 % |
 
 **Positions ouvertes (1)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| DOGE | VENTE | 2026-12-28 07:15 | 0.04697 | 0.04765 | 0.04693 | 58 b. | -0.09 R · −2 $ |
+| DOGE | VENTE | 2026-12-28 07:15 | 0.04697 | 0.04765 | 0.04699 | 59 b. | -0.18 R · −4 $ |
 
 **10 derniers trades terminés**
 
@@ -119,7 +119,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 102 $** | -9.0 % | 10.4 % | 105 | 14 |
+| **9 093 $** | -9.1 % | 10.4 % | 105 | 14 |
 
 ## Cryptos suivies (top 30 du moment)
 
