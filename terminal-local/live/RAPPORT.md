@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-29 03:48 UTC** · démarré le 2026-12-13 16:00 UTC · 1419 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-29 04:03 UTC** · démarré le 2026-12-13 16:00 UTC · 1420 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -8,13 +8,13 @@ Bollinger 65 × 2.9 en 4h, sortie à la moyenne (40 bougies max), stop 0.5 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **9 826 $** | **10 $** | 9 816 $ | -1.7 % | 2.3 % | 4 | 25 % |
+| **9 817 $** | **10 $** | 9 807 $ | -1.8 % | 2.3 % | 4 | 25 % |
 
 **Positions ouvertes (1)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| LTC | VENTE | 2026-12-28 16:00 | 39.2100 | 40.6219 | 39.8400 | 1 b. | -0.52 R · −38 $ |
+| LTC | VENTE | 2026-12-28 16:00 | 39.2100 | 40.6219 | 40.0000 | 2 b. | -0.63 R · −47 $ |
 
 **10 derniers trades terminés**
 
@@ -51,13 +51,14 @@ V7 normale · Risque de base de 0,25 % ajusté selon le score de continuation, l
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 302 $** | **73 $** | 10 229 $ | +3.0 % | 3.5 % | 22 | 32 % |
+| **10 289 $** | **72 $** | 10 217 $ | +2.9 % | 3.5 % | 22 | 32 % |
 
-**Positions ouvertes (1)**
+**Positions ouvertes (2)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| XRP | VENTE | 2026-12-28 02:00 | 0.7800 | 0.7893 | 0.7679 | 24 b. | +1.12 R · 29 $ |
+| XRP | VENTE | 2026-12-28 02:00 | 0.7800 | 0.7893 | 0.7722 | 25 b. | +0.65 R · 17 $ |
+| UNI | ACHAT | 2026-12-29 03:00 | 4.8370 | 4.6343 | 4.8370 | 0 b. | -0.05 R · −1 $ |
 
 **10 derniers trades terminés**
 
@@ -106,9 +107,9 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Variante | Total | Résultat | Pire baisse | Trades terminés | Ouvertes | À comparer avec |
 |---|---|---|---|---|---|---|
-| 4h foule | **9 846 $** | -1.5 % | 2.6 % | 4 | 1 | Stratégie 4h |
+| 4h foule | **9 841 $** | -1.6 % | 2.6 % | 4 | 1 | Stratégie 4h |
 | 1h foule | **10 049 $** | +0.5 % | 1.0 % | 2 | 0 | Stratégie 1h |
-| 4h + 1h fraîcheur | **9 853 $** | -1.5 % | 2.1 % | 6 | 1 | Stratégie 4h |
+| 4h + 1h fraîcheur | **9 845 $** | -1.5 % | 2.1 % | 6 | 1 | Stratégie 4h |
 
 ## Sans garde-fou (BTC)
 
@@ -116,11 +117,11 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **8 908 $** | -10.9 % | 10.9 % | 116 | 4 |
+| **8 865 $** | -11.3 % | 11.3 % | 117 | 4 |
 
 ## Cryptos suivies (top 30 du moment)
 
 1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. XRP · 6. BNB · 7. NEAR · 8. ENA · 9. PUMP · 10. UNI · 11. HYPE · 12. DOGE · 13. TRX · 14. LTC · 15. SUI · 16. ADA · 17. TAO · 18. PEPE · 19. LINK · 20. AAVE · 21. WLD · 22. PNUT · 23. TRUMP · 24. ZRO · 25. CATI · 26. BEL · 27. AVAX · 28. HBAR · 29. GRAM · 30. ONDO
 
 
-Écartées : HOME (corrélation BTC 0.18), BANK (corrélation BTC 0.29), STRK (corrélation BTC 0.06), FRAX (corrélation BTC 0.24), RWUSD (corrélation BTC -0.00), ALGO (corrélation BTC 0.03), FF (corrélation BTC -0.07), MON (historique court), MEME (corrélation BTC 0.16), BARD (corrélation BTC 0.23).
+Écartées : HOME (corrélation BTC 0.18), BANK (corrélation BTC 0.29), STRK (corrélation BTC 0.06), FRAX (corrélation BTC 0.22), RWUSD (corrélation BTC -0.00), ALGO (corrélation BTC 0.03), FF (corrélation BTC -0.08), MON (historique court), BARD (corrélation BTC 0.23), MEME (corrélation BTC 0.16).
