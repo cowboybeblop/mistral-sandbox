@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-29 10:33 UTC** · démarré le 2026-12-13 16:00 UTC · 1445 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-29 10:48 UTC** · démarré le 2026-12-13 16:00 UTC · 1446 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -120,7 +120,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. ZEC · 4. SOL · 5. XRP · 6. BNB · 7. NEAR · 8. ENA · 9. UNI · 10. PUMP · 11. DOGE · 12. TRX · 13. HYPE · 14. LTC · 15. SUI · 16. ADA · 17. TAO · 18. PEPE · 19. LINK · 20. AAVE · 21. WLD · 22. BANANA · 23. PNUT · 24. TRUMP · 25. CATI · 26. ZRO · 27. BEL · 28. HBAR · 29. XPL · 30. GRAM
+1. BTC · 2. ETH · 3. ZEC · 4. SOL · 5. XRP · 6. BNB · 7. NEAR · 8. ENA · 9. UNI · 10. PUMP · 11. DOGE · 12. TRX · 13. HYPE · 14. LTC · 15. SUI · 16. ADA · 17. TAO · 18. PEPE · 19. LINK · 20. AAVE · 21. WLD · 22. BANANA · 23. PNUT · 24. TRUMP · 25. CATI · 26. BEL · 27. ZRO · 28. HBAR · 29. XPL · 30. ONDO
 
 
-Écartées : HOME (corrélation BTC 0.19), BANK (corrélation BTC 0.25), FRAX (corrélation BTC 0.23), STRK (corrélation BTC 0.06), RWUSD (corrélation BTC -0.00), MEME (corrélation BTC 0.16), EDEN (corrélation BTC 0.06), ALGO (corrélation BTC 0.03), BARD (corrélation BTC 0.23), FF (corrélation BTC -0.08), DIA (corrélation BTC 0.19), MON (historique court), MMT (corrélation BTC 0.28).
+Écartées : HOME (corrélation BTC 0.19), BANK (corrélation BTC 0.25), FRAX (corrélation BTC 0.23), STRK (corrélation BTC 0.06), MEME (corrélation BTC 0.16), RWUSD (corrélation BTC -0.00), EDEN (corrélation BTC 0.06), ALGO (corrélation BTC 0.03), BARD (corrélation BTC 0.23), FF (corrélation BTC -0.08), DIA (corrélation BTC 0.19), MON (historique court), MMT (corrélation BTC 0.28).
