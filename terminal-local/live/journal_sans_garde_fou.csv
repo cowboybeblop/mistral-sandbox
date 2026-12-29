@@ -104,6 +104,7 @@ entree_utc,crypto,strategie,sens,motif,prix_entree,stop,sortie_utc,prix_sortie,r
 2026-12-27 22:45,XRPUSDT,"15m expérimental",vente,"signal du bot",0.7944,0.805220,2026-12-28 19:00,0.7623,"durée (81 bougies)",2.805,0.25,63.05
 2026-12-28 04:45,NEARUSDT,"15m expérimental",vente,"signal du bot",2.153,2.203752,2026-12-28 21:30,2.167,"retour à la moyenne des bandes",-0.369,0.25,-8.30
 2026-12-28 07:15,ETHUSDT,"15m expérimental",vente,"BTC proche de sa bande",1537.35,1566.088630,2026-12-28 21:30,1566.0886298386272,"stop",-1.118,0.25,-25.11
+2026-12-28 08:00,ETHUSDT,"1h expérimentale",vente,"BTC a cassé sa bande",1531.21,1558.899738,2026-12-28 22:00,1558.89973757859,"stop",-1.122,0.25,-0.00
 2026-12-28 02:45,BNBUSDT,"15m expérimental",vente,"BTC proche de sa bande",460.9,465.951380,2026-12-28 23:00,461.5,"durée (81 bougies)",-0.320,0.25,-7.18
 2026-12-28 02:45,DOGEUSDT,"15m expérimental",vente,"BTC proche de sa bande",0.04763,0.048395,2026-12-28 23:00,0.04716,"durée (81 bougies)",0.477,0.25,10.73
 2026-12-28 03:00,AVAXUSDT,"15m expérimental",vente,"BTC proche de sa bande",5.636,5.702785,2026-12-28 23:15,5.589,"durée (81 bougies)",0.484,0.25,10.89
@@ -112,3 +113,5 @@ entree_utc,crypto,strategie,sens,motif,prix_entree,stop,sortie_utc,prix_sortie,r
 2026-12-28 06:00,NEARUSDT,"1h expérimentale",vente,"signal du bot",2.14,2.199204,2026-12-29 00:00,2.1992039126093728,"stop",-1.080,0.25,-24.25
 2026-12-28 07:15,SUIUSDT,"15m expérimental",vente,"BTC proche de sa bande",0.5487,0.561579,2026-12-29 01:30,0.5566,"retour à la moyenne des bandes",-0.724,0.25,-16.27
 2026-12-28 06:00,ENAUSDT,"1h expérimentale",vente,"BTC proche de sa bande",0.1225,0.124876,2026-12-29 02:00,0.12487564030020057,"stop",-1.113,0.25,-25.01
+2026-12-28 07:15,LTCUSDT,"15m expérimental",vente,"BTC proche de sa bande",40.6,41.687095,2026-12-29 03:30,39.89,"durée (81 bougies)",0.556,0.25,12.49
+2026-12-28 07:45,TAOUSDT,"15m expérimental",vente,"BTC proche de sa bande",174.4,179.255974,2026-12-29 03:30,178.2,"retour à la moyenne des bandes",-0.876,0.25,-19.68
