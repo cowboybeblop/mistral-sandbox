@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-29 13:18 UTC** · démarré le 2026-12-13 16:00 UTC · 1456 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-29 13:33 UTC** · démarré le 2026-12-13 16:00 UTC · 1457 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -80,13 +80,13 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **9 944 $** | **49 $** | 9 895 $ | -0.6 % | 1.6 % | 41 | 44 % |
+| **9 942 $** | **49 $** | 9 893 $ | -0.6 % | 1.6 % | 41 | 44 % |
 
 **Positions ouvertes (1)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| BANANA | ACHAT | 2026-12-29 12:30 | 3.4700 | 2.9146 | 3.2830 | 2 b. | -0.35 R · −9 $ |
+| BANANA | ACHAT | 2026-12-29 12:30 | 3.4700 | 2.9146 | 3.2380 | 3 b. | -0.43 R · −11 $ |
 
 **10 derniers trades terminés**
 
@@ -117,11 +117,11 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **8 875 $** | -11.2 % | 11.4 % | 118 | 4 |
+| **8 874 $** | -11.3 % | 11.4 % | 118 | 4 |
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. ZEC · 4. SOL · 5. XRP · 6. BNB · 7. NEAR · 8. PUMP · 9. ENA · 10. UNI · 11. DOGE · 12. HYPE · 13. TRX · 14. LTC · 15. SUI · 16. ADA · 17. TAO · 18. LINK · 19. BANANA · 20. PEPE · 21. AAVE · 22. WLD · 23. TRUMP · 24. PNUT · 25. ZRO · 26. BEL · 27. HBAR · 28. XPL · 29. ONDO · 30. FOGO
+1. BTC · 2. ETH · 3. ZEC · 4. SOL · 5. XRP · 6. BNB · 7. NEAR · 8. PUMP · 9. ENA · 10. UNI · 11. DOGE · 12. HYPE · 13. TRX · 14. LTC · 15. SUI · 16. ADA · 17. TAO · 18. LINK · 19. BANANA · 20. PEPE · 21. AAVE · 22. WLD · 23. TRUMP · 24. PNUT · 25. ZRO · 26. BEL · 27. HBAR · 28. FOGO · 29. XPL · 30. ONDO
 
 
-Écartées : HOME (corrélation BTC 0.18), BANK (corrélation BTC 0.23), FRAX (corrélation BTC 0.23), STRK (corrélation BTC 0.06), MEME (corrélation BTC 0.16), RWUSD (corrélation BTC -0.00), EDEN (corrélation BTC 0.06), BARD (corrélation BTC 0.23), ALGO (corrélation BTC 0.03), FF (corrélation BTC -0.08), DIA (corrélation BTC 0.19), MON (historique court), MMT (corrélation BTC 0.28).
+Écartées : HOME (corrélation BTC 0.18), BANK (corrélation BTC 0.23), FRAX (corrélation BTC 0.23), STRK (corrélation BTC 0.06), MEME (corrélation BTC 0.16), EDEN (corrélation BTC 0.06), RWUSD (corrélation BTC -0.00), BARD (corrélation BTC 0.23), ALGO (corrélation BTC 0.03), FF (corrélation BTC -0.08), DIA (corrélation BTC 0.19), MON (historique court), MMT (corrélation BTC 0.28).
