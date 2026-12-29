@@ -117,3 +117,4 @@ entree_utc,crypto,strategie,sens,motif,prix_entree,stop,sortie_utc,prix_sortie,r
 2026-12-28 07:45,TAOUSDT,"15m expérimental",vente,"BTC proche de sa bande",174.4,179.255974,2026-12-29 03:30,178.2,"retour à la moyenne des bandes",-0.876,0.25,-19.68
 2026-12-28 05:00,LINKUSDT,"1h expérimentale",vente,"BTC proche de sa bande",7.609,7.685992,2026-12-29 04:00,7.685991758702466,"stop",-1.257,0.25,-28.25
 2026-12-29 04:00,UNIUSDT,"1h expérimentale",achat,"signal du bot",4.837,4.634275,2026-12-29 08:00,4.634275133784816,"stop",-1.052,0.25,-23.06
+2026-12-28 03:00,XRPUSDT,"1h expérimentale",vente,"signal du bot",0.78,0.789295,2026-12-29 19:00,0.748,"durée (40 bougies)",3.258,0.25,73.23
