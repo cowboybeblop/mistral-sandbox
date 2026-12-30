@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-30 18:18 UTC** · démarré le 2026-12-13 16:00 UTC · 1570 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-30 18:33 UTC** · démarré le 2026-12-13 16:00 UTC · 1571 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -80,14 +80,14 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 173 $** | **71 $** | 10 102 $ | +1.7 % | 1.6 % | 43 | 47 % |
+| **10 178 $** | **71 $** | 10 107 $ | +1.8 % | 1.6 % | 43 | 47 % |
 
 **Positions ouvertes (2)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| COW | ACHAT | 2026-12-30 05:00 | 0.1168 | 0.1137 | 0.1258 | 52 b. | +2.76 R · 69 $ |
-| TAO | VENTE | 2026-12-30 06:00 | 166.5000 | 178.5190 | 153.6000 | 48 b. | +1.04 R · 26 $ |
+| COW | ACHAT | 2026-12-30 05:00 | 0.1168 | 0.1137 | 0.1265 | 53 b. | +2.99 R · 74 $ |
+| TAO | VENTE | 2026-12-30 06:00 | 166.5000 | 178.5190 | 154.0000 | 49 b. | +1.01 R · 25 $ |
 
 **10 derniers trades terminés**
 
