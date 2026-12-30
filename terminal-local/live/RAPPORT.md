@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-30 12:48 UTC** · démarré le 2026-12-13 16:00 UTC · 1548 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-30 13:03 UTC** · démarré le 2026-12-13 16:00 UTC · 1549 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -31,13 +31,13 @@ Bollinger 260 × 2.9 en 1h, sortie à la moyenne (160 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 014 $** | **12 $** | 10 002 $ | +0.1 % | 0.8 % | 2 | 50 % |
+| **10 007 $** | **12 $** | 9 995 $ | +0.1 % | 0.8 % | 2 | 50 % |
 
 **Positions ouvertes (1)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| PENGU | ACHAT | 2026-12-30 06:00 | 0.003606 | 0.003370 | 0.003542 | 5 b. | -0.31 R · −23 $ |
+| PENGU | ACHAT | 2026-12-30 06:00 | 0.003606 | 0.003370 | 0.003519 | 6 b. | -0.41 R · −31 $ |
 
 **10 derniers trades terminés**
 
@@ -80,19 +80,19 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 104 $** | **63 $** | 10 041 $ | +1.0 % | 1.6 % | 42 | 48 % |
+| **10 102 $** | **64 $** | 10 038 $ | +1.0 % | 1.6 % | 43 | 47 % |
 
-**Positions ouvertes (2)**
+**Positions ouvertes (1)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| TAO | VENTE | 2026-12-30 06:00 | 166.5000 | 178.5190 | 155.7000 | 26 b. | +0.87 R · 22 $ |
-| PENGU | ACHAT | 2026-12-30 07:30 | 0.003730 | 0.003519 | 0.003558 | 20 b. | -0.86 R · −21 $ |
+| TAO | VENTE | 2026-12-30 06:00 | 166.5000 | 178.5190 | 154.7000 | 27 b. | +0.95 R · 24 $ |
 
 **10 derniers trades terminés**
 
 | Crypto | Sens | Entrée | Sortie | Raison | R | Résultat |
 |---|---|---|---|---|---|---|
+| PENGU | achat | 2026-12-30 07:30 | 2026-12-30 12:45 | stop | -1.05 | −26 $ |
 | BANANA | achat | 2026-12-29 12:30 | 2026-12-30 08:45 | durée (81 bougies) | +3.39 | 84 $ |
 | NEAR | vente | 2026-12-28 04:30 | 2026-12-28 21:15 | retour à la moyenne des bandes | -0.37 | −9 $ |
 | XPL | vente | 2026-12-27 23:15 | 2026-12-28 19:30 | durée (81 bougies) | +0.42 | 10 $ |
@@ -102,15 +102,14 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 | AAVE | achat | 2026-12-27 18:00 | 2026-12-27 21:15 | stop | -1.15 | −28 $ |
 | TAO | achat | 2026-12-26 19:00 | 2026-12-27 15:15 | durée (81 bougies) | +0.02 | 0 $ |
 | XPL | vente | 2026-12-26 04:00 | 2026-12-27 00:15 | durée (81 bougies) | +0.73 | 18 $ |
-| AAVE | achat | 2026-12-25 10:15 | 2026-12-25 13:15 | stop | -1.15 | −28 $ |
 
 ## Variantes en test (même signaux, autre taille de position)
 
 | Variante | Total | Résultat | Pire baisse | Trades terminés | Ouvertes | À comparer avec |
 |---|---|---|---|---|---|---|
 | 4h foule | **9 843 $** | -1.6 % | 2.6 % | 4 | 1 | Stratégie 4h |
-| 1h foule | **10 018 $** | +0.2 % | 1.0 % | 2 | 1 | Stratégie 1h |
-| 4h + 1h fraîcheur | **9 838 $** | -1.6 % | 2.1 % | 6 | 2 | Stratégie 4h |
+| 1h foule | **10 008 $** | +0.1 % | 1.0 % | 2 | 1 | Stratégie 1h |
+| 4h + 1h fraîcheur | **9 834 $** | -1.7 % | 2.1 % | 6 | 2 | Stratégie 4h |
 
 ## Sans garde-fou (BTC)
 
@@ -118,7 +117,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 050 $** | -9.5 % | 11.4 % | 120 | 5 |
+| **9 041 $** | -9.6 % | 11.4 % | 121 | 4 |
 
 ## Cryptos suivies (top 30 du moment)
 

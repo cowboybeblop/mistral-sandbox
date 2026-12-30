@@ -119,3 +119,4 @@ entree_utc,crypto,strategie,sens,motif,prix_entree,stop,sortie_utc,prix_sortie,r
 2026-12-29 04:00,UNIUSDT,"1h expérimentale",achat,"signal du bot",4.837,4.634275,2026-12-29 08:00,4.634275133784816,"stop",-1.052,0.25,-23.06
 2026-12-28 03:00,XRPUSDT,"1h expérimentale",vente,"signal du bot",0.78,0.789295,2026-12-29 19:00,0.748,"durée (40 bougies)",3.258,0.25,73.23
 2026-12-29 12:45,BANANAUSDT,"15m expérimental",achat,"signal du bot",3.47,2.914551,2026-12-30 09:00,5.361,"durée (81 bougies)",3.391,0.25,74.09
+2026-12-30 07:45,PENGUUSDT,"15m expérimental",achat,"signal du bot",0.00373,0.003519,2026-12-30 13:00,0.0035187488496612354,"stop",-1.046,0.25,-23.03
