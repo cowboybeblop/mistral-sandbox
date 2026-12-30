@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-30 13:18 UTC** · démarré le 2026-12-13 16:00 UTC · 1550 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-30 13:33 UTC** · démarré le 2026-12-13 16:00 UTC · 1551 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -80,13 +80,13 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 106 $** | **64 $** | 10 042 $ | +1.1 % | 1.6 % | 43 | 47 % |
+| **10 099 $** | **63 $** | 10 036 $ | +1.0 % | 1.6 % | 43 | 47 % |
 
 **Positions ouvertes (1)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| TAO | VENTE | 2026-12-30 06:00 | 166.5000 | 178.5190 | 152.7000 | 28 b. | +1.12 R · 28 $ |
+| TAO | VENTE | 2026-12-30 06:00 | 166.5000 | 178.5190 | 155.9000 | 29 b. | +0.85 R · 21 $ |
 
 **10 derniers trades terminés**
 
@@ -117,11 +117,11 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 045 $** | -9.5 % | 11.4 % | 121 | 4 |
+| **9 039 $** | -9.6 % | 11.4 % | 121 | 4 |
 
 ## Cryptos suivies (top 30 du moment)
 
 1. BTC · 2. ETH · 3. ZEC · 4. SOL · 5. HYPE · 6. NEAR · 7. XRP · 8. TAO · 9. BANANA · 10. BNB · 11. ENA · 12. DOGE · 13. RED · 14. WLD · 15. PUMP · 16. UNI · 17. CETUS · 18. SUI · 19. TRX · 20. LTC · 21. PEPE · 22. ADA · 23. DASH · 24. LINK · 25. PENGU · 26. AAVE · 27. ZAMA · 28. SUPER · 29. PNUT · 30. ZRO
 
 
-Écartées : HOME (corrélation BTC 0.17), STRK (corrélation BTC 0.06), ALGO (corrélation BTC 0.03), EDEN (corrélation BTC 0.05), BANK (corrélation BTC 0.22), FF (corrélation BTC -0.06).
+Écartées : HOME (corrélation BTC 0.17), STRK (corrélation BTC 0.06), ALGO (corrélation BTC 0.03), BANK (corrélation BTC 0.22), FF (corrélation BTC -0.06), EDEN (corrélation BTC 0.05).
