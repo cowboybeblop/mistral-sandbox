@@ -44,3 +44,4 @@ entree_utc,crypto,sens,prix_entree,stop,sortie_utc,prix_sortie,raison,R,resultat
 2026-12-28 07:15,DOGEUSDT,vente,0.04697,0.047651,2026-12-28 23:30,0.04765053883489788,"stop",-1.152,,non (positions max)
 2026-12-28 07:15,DASHUSDT,vente,28.33,28.823073,2026-12-28 23:45,28.823072970606376,"stop",-1.149,,non (positions max)
 2026-12-28 11:30,CATIUSDT,achat,0.04769,0.044884,2026-12-28 19:30,0.04488415964447242,"stop",-1.044,,non (positions max)
+2026-12-29 12:30,BANANAUSDT,achat,3.47,2.914551,2026-12-30 08:45,5.361,"durée (81 bougies)",3.391,84.49,oui
