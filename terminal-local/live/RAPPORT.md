@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-30 19:33 UTC** · démarré le 2026-12-13 16:00 UTC · 1575 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-30 19:48 UTC** · démarré le 2026-12-13 16:00 UTC · 1576 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -80,15 +80,15 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 180 $** | **72 $** | 10 109 $ | +1.8 % | 1.6 % | 43 | 47 % |
+| **10 177 $** | **72 $** | 10 105 $ | +1.8 % | 1.6 % | 43 | 47 % |
 
 **Positions ouvertes (3)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| COW | ACHAT | 2026-12-30 05:00 | 0.1168 | 0.1137 | 0.1267 | 57 b. | +3.05 R · 76 $ |
-| TAO | VENTE | 2026-12-30 06:00 | 166.5000 | 178.5190 | 152.1000 | 53 b. | +1.17 R · 29 $ |
-| SUI | VENTE | 2026-12-30 19:15 | 0.5342 | 0.5462 | 0.5342 | 0 b. | -0.12 R · −3 $ |
+| COW | ACHAT | 2026-12-30 05:00 | 0.1168 | 0.1137 | 0.1272 | 58 b. | +3.21 R · 80 $ |
+| TAO | VENTE | 2026-12-30 06:00 | 166.5000 | 178.5190 | 152.4000 | 54 b. | +1.14 R · 28 $ |
+| SUI | VENTE | 2026-12-30 19:15 | 0.5342 | 0.5462 | 0.5374 | 1 b. | -0.38 R · −10 $ |
 
 **10 derniers trades terminés**
 
@@ -119,11 +119,11 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 029 $** | -9.7 % | 11.4 % | 121 | 5 |
+| **9 023 $** | -9.8 % | 11.4 % | 121 | 5 |
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. ZEC · 4. SOL · 5. NEAR · 6. HYPE · 7. XRP · 8. TAO · 9. BANANA · 10. BNB · 11. ENA · 12. RED · 13. DOGE · 14. UNI · 15. PUMP · 16. WLD · 17. SUI · 18. TRX · 19. PEPE · 20. DASH · 21. ADA · 22. LINK · 23. LTC · 24. CETUS · 25. ZAMA · 26. AAVE · 27. SUPER · 28. COW · 29. PENGU · 30. PNUT
+1. BTC · 2. ETH · 3. ZEC · 4. SOL · 5. NEAR · 6. HYPE · 7. XRP · 8. TAO · 9. BANANA · 10. BNB · 11. ENA · 12. RED · 13. DOGE · 14. UNI · 15. PUMP · 16. WLD · 17. TRX · 18. SUI · 19. PEPE · 20. DASH · 21. ADA · 22. LTC · 23. LINK · 24. CETUS · 25. ZAMA · 26. AAVE · 27. SUPER · 28. COW · 29. PENGU · 30. PNUT
 
 
 Écartées : STRK (corrélation BTC 0.06), HOME (corrélation BTC 0.17), ALGO (corrélation BTC 0.03), FF (corrélation BTC -0.06).
