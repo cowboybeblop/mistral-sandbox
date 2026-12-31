@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-31 01:18 UTC** · démarré le 2026-12-13 16:00 UTC · 1598 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-31 01:33 UTC** · démarré le 2026-12-13 16:00 UTC · 1599 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -85,22 +85,22 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 194 $** | **76 $** | 10 119 $ | +1.9 % | 1.6 % | 44 | 45 % |
+| **10 192 $** | **75 $** | 10 117 $ | +1.9 % | 1.6 % | 45 | 47 % |
 
-**Positions ouvertes (5)**
+**Positions ouvertes (4)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| COW | ACHAT | 2026-12-30 05:00 | 0.1168 | 0.1137 | 0.1278 | 80 b. | +3.40 R · 85 $ |
-| TAO | VENTE | 2026-12-30 06:00 | 166.5000 | 178.5190 | 160.5000 | 76 b. | +0.47 R · 12 $ |
-| UNI | ACHAT | 2026-12-30 22:00 | 4.9420 | 4.7619 | 5.0430 | 12 b. | +0.49 R · 12 $ |
-| PEPE | ACHAT | 2026-12-30 23:45 | 0.000003980 | 0.000003883 | 0.000004060 | 5 b. | +0.72 R · 18 $ |
-| ADA | ACHAT | 2026-12-31 00:15 | 0.1280 | 0.1245 | 0.1308 | 3 b. | +0.70 R · 18 $ |
+| TAO | VENTE | 2026-12-30 06:00 | 166.5000 | 178.5190 | 160.1000 | 77 b. | +0.50 R · 13 $ |
+| UNI | ACHAT | 2026-12-30 22:00 | 4.9420 | 4.7619 | 5.0480 | 13 b. | +0.52 R · 13 $ |
+| PEPE | ACHAT | 2026-12-30 23:45 | 0.000003980 | 0.000003883 | 0.000004060 | 6 b. | +0.72 R · 18 $ |
+| ADA | ACHAT | 2026-12-31 00:15 | 0.1280 | 0.1245 | 0.1314 | 4 b. | +0.87 R · 22 $ |
 
 **10 derniers trades terminés**
 
 | Crypto | Sens | Entrée | Sortie | Raison | R | Résultat |
 |---|---|---|---|---|---|---|
+| COW | achat | 2026-12-30 05:00 | 2026-12-31 01:15 | durée (81 bougies) | +3.08 | 77 $ |
 | SUI | vente | 2026-12-30 19:15 | 2026-12-30 22:00 | stop | -1.12 | −28 $ |
 | PENGU | achat | 2026-12-30 07:30 | 2026-12-30 12:45 | stop | -1.05 | −26 $ |
 | BANANA | achat | 2026-12-29 12:30 | 2026-12-30 08:45 | durée (81 bougies) | +3.39 | 84 $ |
@@ -110,7 +110,6 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 | INJ | vente | 2026-12-27 22:30 | 2026-12-28 18:45 | durée (81 bougies) | +1.57 | 39 $ |
 | XRP | vente | 2026-12-27 22:30 | 2026-12-28 18:45 | durée (81 bougies) | +2.81 | 69 $ |
 | AAVE | achat | 2026-12-27 18:00 | 2026-12-27 21:15 | stop | -1.15 | −28 $ |
-| TAO | achat | 2026-12-26 19:00 | 2026-12-27 15:15 | durée (81 bougies) | +0.02 | 0 $ |
 
 ## Variantes en test (même signaux, autre taille de position)
 
@@ -126,11 +125,11 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 246 $** | -7.5 % | 11.4 % | 123 | 30 |
+| **9 262 $** | -7.4 % | 11.4 % | 123 | 30 |
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. ZEC · 4. SOL · 5. NEAR · 6. XRP · 7. HYPE · 8. TAO · 9. BNB · 10. ENA · 11. RED · 12. UNI · 13. DOGE · 14. SUI · 15. PEPE · 16. PUMP · 17. ADA · 18. TRX · 19. WLD · 20. ENJ · 21. DASH · 22. LINK · 23. LTC · 24. ZAMA · 25. AAVE · 26. SUPER · 27. CETUS · 28. AVAX · 29. COW · 30. ARKM
+1. BTC · 2. ETH · 3. ZEC · 4. SOL · 5. NEAR · 6. XRP · 7. HYPE · 8. TAO · 9. BNB · 10. ENA · 11. RED · 12. UNI · 13. DOGE · 14. SUI · 15. PEPE · 16. PUMP · 17. ADA · 18. TRX · 19. WLD · 20. ENJ · 21. DASH · 22. LINK · 23. LTC · 24. AAVE · 25. ZAMA · 26. SUPER · 27. AVAX · 28. CETUS · 29. COW · 30. ARKM
 
 
 Écartées : STRK (corrélation BTC 0.06), BANANA (corrélation BTC 0.27), HOME (corrélation BTC 0.16), ALGO (corrélation BTC 0.03).
