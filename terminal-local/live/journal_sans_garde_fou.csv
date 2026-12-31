@@ -147,3 +147,7 @@ entree_utc,crypto,strategie,sens,motif,prix_entree,stop,sortie_utc,prix_sortie,r
 2026-12-31 01:00,LINKUSDT,"1h expérimentale",achat,"signal du bot",7.856,7.580013,2026-12-31 16:00,7.580013499037819,"stop",-1.074,0.25,-23.62
 2026-12-31 00:45,ETHUSDT,"15m expérimental",achat,"BTC a cassé sa bande",1624.84,1592.754423,2026-12-31 16:15,1603.12,"retour à la moyenne des bandes",-0.788,0.25,-17.34
 2026-12-31 01:00,PUMPUSDT,"15m expérimental",achat,"BTC a cassé sa bande",0.003645,0.003446,2026-12-31 16:30,0.003551,"retour à la moyenne des bandes",-0.519,0.25,-11.41
+2026-12-31 00:00,ADAUSDT,"1h expérimentale",achat,"BTC a cassé sa bande",0.1266,0.124087,2026-12-31 17:00,0.1247,"retour à la moyenne des bandes",-0.887,0.25,-19.57
+2026-12-31 01:00,ETHUSDT,"1h expérimentale",achat,"signal du bot",1636.48,1587.030555,2026-12-31 17:00,1587.030555279952,"stop",-1.073,0.25,-23.59
+2026-12-31 01:00,BNBUSDT,"1h expérimentale",achat,"signal du bot",471.6,461.520663,2026-12-31 17:00,461.5206634257506,"stop",-1.103,0.25,-24.26
+2026-12-31 01:00,LTCUSDT,"1h expérimentale",achat,"BTC a cassé sa bande",40.86,39.818282,2026-12-31 17:00,39.81828209640323,"stop",-1.102,0.25,-24.24
