@@ -51,3 +51,4 @@ entree_utc,crypto,sens,prix_entree,stop,sortie_utc,prix_sortie,raison,R,resultat
 2026-12-30 07:30,PENGUUSDT,achat,0.00373,0.003519,2026-12-30 12:45,0.0035187488496612354,"stop",-1.046,-25.99,oui
 2026-12-30 19:15,SUIUSDT,vente,0.5342,0.546209,2026-12-30 22:00,0.5462089306105903,"stop",-1.116,-27.87,oui
 2026-12-30 23:45,PEPEUSDT,achat,0.00000398,0.000004,2026-12-31 08:00,0.000003883071746348027,"stop",-1.107,-27.57,oui
+2026-12-31 00:15,LINKUSDT,achat,7.727,7.523015,2026-12-31 15:00,7.606,"retour à la moyenne des bandes",-0.692,,non (positions max)
