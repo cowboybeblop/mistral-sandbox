@@ -122,3 +122,4 @@ entree_utc,crypto,strategie,sens,motif,prix_entree,stop,sortie_utc,prix_sortie,r
 2026-12-30 07:45,PENGUUSDT,"15m expérimental",achat,"signal du bot",0.00373,0.003519,2026-12-30 13:00,0.0035187488496612354,"stop",-1.046,0.25,-23.03
 2026-12-30 19:30,SUIUSDT,"15m expérimental",vente,"signal du bot",0.5342,0.546209,2026-12-30 22:15,0.5462089306105903,"stop",-1.116,0.25,-24.68
 2026-12-30 22:15,TRXUSDT,"15m expérimental",achat,"BTC a cassé sa bande",0.2875,0.285938,2026-12-31 00:15,0.2863,"retour à la moyenne des bandes",-1.247,0.25,-27.50
+2026-12-30 06:15,TAOUSDT,"15m expérimental",vente,"signal du bot",166.5,178.518982,2026-12-31 02:30,158.3,"durée (81 bougies)",0.652,0.25,14.35

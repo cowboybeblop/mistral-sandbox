@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2026-12-31 02:18 UTC** · démarré le 2026-12-13 16:00 UTC · 1602 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2026-12-31 02:33 UTC** · démarré le 2026-12-13 16:00 UTC · 1603 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -85,21 +85,21 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 167 $** | **73 $** | 10 094 $ | +1.7 % | 1.6 % | 45 | 47 % |
+| **10 169 $** | **73 $** | 10 096 $ | +1.7 % | 1.6 % | 46 | 48 % |
 
-**Positions ouvertes (4)**
+**Positions ouvertes (3)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| TAO | VENTE | 2026-12-30 06:00 | 166.5000 | 178.5190 | 156.7000 | 80 b. | +0.78 R · 20 $ |
-| UNI | ACHAT | 2026-12-30 22:00 | 4.9420 | 4.7619 | 4.9960 | 16 b. | +0.23 R · 6 $ |
-| PEPE | ACHAT | 2026-12-30 23:45 | 0.000003980 | 0.000003883 | 0.000004020 | 9 b. | +0.31 R · 8 $ |
-| ADA | ACHAT | 2026-12-31 00:15 | 0.1280 | 0.1245 | 0.1293 | 7 b. | +0.28 R · 7 $ |
+| UNI | ACHAT | 2026-12-30 22:00 | 4.9420 | 4.7619 | 5.0050 | 17 b. | +0.28 R · 7 $ |
+| PEPE | ACHAT | 2026-12-30 23:45 | 0.000003980 | 0.000003883 | 0.000004030 | 10 b. | +0.41 R · 10 $ |
+| ADA | ACHAT | 2026-12-31 00:15 | 0.1280 | 0.1245 | 0.1295 | 8 b. | +0.33 R · 8 $ |
 
 **10 derniers trades terminés**
 
 | Crypto | Sens | Entrée | Sortie | Raison | R | Résultat |
 |---|---|---|---|---|---|---|
+| TAO | vente | 2026-12-30 06:00 | 2026-12-31 02:15 | durée (81 bougies) | +0.65 | 16 $ |
 | COW | achat | 2026-12-30 05:00 | 2026-12-31 01:15 | durée (81 bougies) | +3.08 | 77 $ |
 | SUI | vente | 2026-12-30 19:15 | 2026-12-30 22:00 | stop | -1.12 | −28 $ |
 | PENGU | achat | 2026-12-30 07:30 | 2026-12-30 12:45 | stop | -1.05 | −26 $ |
@@ -109,7 +109,6 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 | TRUMP | vente | 2026-12-27 22:30 | 2026-12-28 18:45 | durée (81 bougies) | +0.06 | 1 $ |
 | INJ | vente | 2026-12-27 22:30 | 2026-12-28 18:45 | durée (81 bougies) | +1.57 | 39 $ |
 | XRP | vente | 2026-12-27 22:30 | 2026-12-28 18:45 | durée (81 bougies) | +2.81 | 69 $ |
-| AAVE | achat | 2026-12-27 18:00 | 2026-12-27 21:15 | stop | -1.15 | −28 $ |
 
 ## Variantes en test (même signaux, autre taille de position)
 
@@ -125,7 +124,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **9 148 $** | -8.5 % | 11.4 % | 123 | 30 |
+| **9 173 $** | -8.3 % | 11.4 % | 124 | 29 |
 
 ## Cryptos suivies (top 30 du moment)
 
