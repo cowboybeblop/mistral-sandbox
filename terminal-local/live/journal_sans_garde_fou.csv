@@ -133,3 +133,6 @@ entree_utc,crypto,strategie,sens,motif,prix_entree,stop,sortie_utc,prix_sortie,r
 2026-12-31 01:00,AVAXUSDT,"1h expérimentale",achat,"BTC a cassé sa bande",5.786,5.571534,2026-12-31 15:00,5.605,"retour à la moyenne des bandes",-0.914,0.25,-20.10
 2026-12-31 13:00,PUMPUSDT,"1h expérimentale",achat,"BTC a cassé sa bande",0.003828,0.003633,2026-12-31 15:00,0.0036330603628579915,"stop",-1.051,0.25,-22.64
 2026-12-31 00:30,LINKUSDT,"15m expérimental",achat,"signal du bot",7.727,7.523015,2026-12-31 15:15,7.606,"retour à la moyenne des bandes",-0.692,0.25,-15.21
+2026-12-31 00:30,DOGEUSDT,"15m expérimental",achat,"BTC a cassé sa bande",0.0475,0.046256,2026-12-31 15:45,0.04689,"retour à la moyenne des bandes",-0.590,0.25,-12.97
+2026-12-31 00:30,AAVEUSDT,"15m expérimental",achat,"BTC a cassé sa bande",98.57,95.062087,2026-12-31 15:45,95.06208735641967,"stop",-1.073,0.25,-23.60
+2026-12-31 01:00,SOLUSDT,"15m expérimental",achat,"BTC a cassé sa bande",61.5,60.197218,2026-12-31 15:45,60.19721788971617,"stop",-1.104,0.25,-24.28
