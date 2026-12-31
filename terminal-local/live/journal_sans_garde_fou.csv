@@ -153,3 +153,4 @@ entree_utc,crypto,strategie,sens,motif,prix_entree,stop,sortie_utc,prix_sortie,r
 2026-12-31 01:00,LTCUSDT,"1h expérimentale",achat,"BTC a cassé sa bande",40.86,39.818282,2026-12-31 17:00,39.81828209640323,"stop",-1.102,0.25,-24.24
 2026-12-30 23:00,BTCUSDT,"1h expérimentale",achat,"BTC a cassé sa bande",49646.72,48582.655316,2026-12-31 18:00,49149.89,"retour à la moyenne des bandes",-0.570,0.25,-12.57
 2026-12-31 06:00,ZAMAUSDT,"15m expérimental",achat,"BTC a cassé sa bande",0.04271,0.038605,2026-12-31 18:15,0.0386045407502548,"stop",-1.027,0.25,-22.42
+2026-12-31 01:00,HYPEUSDT,"15m expérimental",achat,"BTC a cassé sa bande",67.64,66.189703,2026-12-31 21:15,71.06,"durée (81 bougies)",2.256,0.25,49.61
