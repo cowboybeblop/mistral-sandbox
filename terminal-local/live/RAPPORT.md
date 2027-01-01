@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2027-01-01 20:33 UTC** · démarré le 2026-12-13 16:00 UTC · 1771 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2027-01-01 20:48 UTC** · démarré le 2026-12-13 16:00 UTC · 1772 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -81,14 +81,14 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 110 $** | **76 $** | 10 034 $ | +1.1 % | 1.9 % | 50 | 44 % |
+| **10 095 $** | **75 $** | 10 020 $ | +1.0 % | 1.9 % | 50 | 44 % |
 
 **Positions ouvertes (2)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| HYPE | ACHAT | 2027-01-01 13:15 | 72.8100 | 71.6707 | 72.6900 | 28 b. | -0.25 R · −6 $ |
-| QNT | ACHAT | 2027-01-01 17:15 | 121.8300 | 118.1374 | 130.6400 | 12 b. | +2.30 R · 57 $ |
+| HYPE | ACHAT | 2027-01-01 13:15 | 72.8100 | 71.6707 | 72.5800 | 29 b. | -0.34 R · −9 $ |
+| QNT | ACHAT | 2027-01-01 17:15 | 121.8300 | 118.1374 | 128.7600 | 13 b. | +1.79 R · 45 $ |
 
 **10 derniers trades terminés**
 
@@ -119,7 +119,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **8 571 $** | -14.3 % | 14.6 % | 155 | 3 |
+| **8 569 $** | -14.3 % | 14.6 % | 155 | 3 |
 
 ## Cryptos suivies (top 30 du moment)
 
