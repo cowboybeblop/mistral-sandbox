@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2027-01-01 19:33 UTC** · démarré le 2026-12-13 16:00 UTC · 1767 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2027-01-01 19:48 UTC** · démarré le 2026-12-13 16:00 UTC · 1768 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -81,14 +81,14 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 089 $** | **74 $** | 10 015 $ | +0.9 % | 1.9 % | 50 | 44 % |
+| **10 105 $** | **75 $** | 10 030 $ | +1.1 % | 1.9 % | 50 | 44 % |
 
 **Positions ouvertes (2)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| HYPE | ACHAT | 2027-01-01 13:15 | 72.8100 | 71.6707 | 72.9400 | 24 b. | -0.03 R · −1 $ |
-| QNT | ACHAT | 2027-01-01 17:15 | 121.8300 | 118.1374 | 126.6900 | 8 b. | +1.23 R · 31 $ |
+| HYPE | ACHAT | 2027-01-01 13:15 | 72.8100 | 71.6707 | 73.2100 | 25 b. | +0.21 R · 5 $ |
+| QNT | ACHAT | 2027-01-01 17:15 | 121.8300 | 118.1374 | 128.1900 | 9 b. | +1.64 R · 41 $ |
 
 **10 derniers trades terminés**
 
@@ -119,11 +119,11 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **8 594 $** | -14.1 % | 14.6 % | 155 | 3 |
+| **8 599 $** | -14.0 % | 14.6 % | 155 | 3 |
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. ZEC · 4. SOL · 5. NEAR · 6. XRP · 7. BNB · 8. HYPE · 9. ENA · 10. PEPE · 11. ADA · 12. TRX · 13. PUMP · 14. SUI · 15. WLD · 16. DOGE · 17. BICO · 18. UNI · 19. C98 · 20. LINK · 21. TAO · 22. PNUT · 23. LTC · 24. AVAX · 25. TURBO · 26. AAVE · 27. INJ · 28. QNT · 29. HEMI · 30. ZAMA
+1. BTC · 2. ETH · 3. ZEC · 4. SOL · 5. NEAR · 6. XRP · 7. BNB · 8. HYPE · 9. ENA · 10. PEPE · 11. ADA · 12. TRX · 13. PUMP · 14. SUI · 15. DOGE · 16. WLD · 17. BICO · 18. UNI · 19. C98 · 20. LINK · 21. TAO · 22. PNUT · 23. LTC · 24. AVAX · 25. TURBO · 26. QNT · 27. INJ · 28. AAVE · 29. HEMI · 30. RED
 
 
 Écartées : STRK (corrélation BTC 0.08), BANANA (corrélation BTC 0.25), HOME (corrélation BTC 0.15), FF (corrélation BTC -0.02).
