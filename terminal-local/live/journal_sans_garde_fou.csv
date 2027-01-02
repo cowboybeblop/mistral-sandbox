@@ -155,3 +155,4 @@ entree_utc,crypto,strategie,sens,motif,prix_entree,stop,sortie_utc,prix_sortie,r
 2026-12-31 06:00,ZAMAUSDT,"15m expérimental",achat,"BTC a cassé sa bande",0.04271,0.038605,2026-12-31 18:15,0.0386045407502548,"stop",-1.027,0.25,-22.42
 2026-12-31 01:00,HYPEUSDT,"15m expérimental",achat,"BTC a cassé sa bande",67.64,66.189703,2026-12-31 21:15,71.06,"durée (81 bougies)",2.256,0.25,49.61
 2027-01-01 13:30,HYPEUSDT,"15m expérimental",achat,"signal du bot",72.81,71.670653,2027-01-01 21:30,71.67065286596979,"stop",-1.141,0.25,-24.05
+2026-12-30 07:00,PENGUUSDT,"1h",achat,"signal du bot",0.003606,0.003370,2027-01-02 01:00,0.00337001823972571,"stop",-1.040,0.75,-68.67
