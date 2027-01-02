@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2027-01-02 18:48 UTC** · démarré le 2026-12-13 16:00 UTC · 1860 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2027-01-02 19:03 UTC** · démarré le 2026-12-13 16:00 UTC · 1861 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -56,16 +56,16 @@ V7 normale · Risque de base de 0,25 % ajusté selon le score de continuation, l
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 232 $** | **82 $** | 10 150 $ | +2.3 % | 4.2 % | 30 | 27 % |
+| **10 221 $** | **81 $** | 10 139 $ | +2.2 % | 4.3 % | 30 | 27 % |
 
 **Positions ouvertes (4)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| DOGE | VENTE | 2027-01-01 22:00 | 0.04380 | 0.04481 | 0.04371 | 19 b. | -0.02 R · −1 $ |
-| TRX | VENTE | 2027-01-01 23:00 | 0.2852 | 0.2863 | 0.2842 | 18 b. | +0.24 R · 5 $ |
-| SOL | VENTE | 2027-01-02 00:00 | 57.5300 | 58.9690 | 57.4800 | 17 b. | -0.05 R · −1 $ |
-| INJ | VENTE | 2027-01-02 00:00 | 4.7020 | 4.8455 | 4.5260 | 17 b. | +1.14 R · 29 $ |
+| DOGE | VENTE | 2027-01-01 22:00 | 0.04380 | 0.04481 | 0.04375 | 20 b. | -0.06 R · −2 $ |
+| TRX | VENTE | 2027-01-01 23:00 | 0.2852 | 0.2863 | 0.2845 | 19 b. | -0.04 R · −1 $ |
+| SOL | VENTE | 2027-01-02 00:00 | 57.5300 | 58.9690 | 57.7200 | 18 b. | -0.22 R · −4 $ |
+| INJ | VENTE | 2027-01-02 00:00 | 4.7020 | 4.8455 | 4.5330 | 18 b. | +1.09 R · 28 $ |
 
 **10 derniers trades terminés**
 
@@ -88,13 +88,13 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 007 $** | **71 $** | 9 936 $ | +0.1 % | 1.9 % | 52 | 42 % |
+| **10 002 $** | **71 $** | 9 932 $ | +0.0 % | 1.9 % | 52 | 42 % |
 
 **Positions ouvertes (1)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| ENJ | ACHAT | 2027-01-02 09:30 | 0.01982 | 0.01828 | 0.02007 | 36 b. | +0.13 R · 3 $ |
+| ENJ | ACHAT | 2027-01-02 09:30 | 0.01982 | 0.01828 | 0.01979 | 37 b. | -0.05 R · −1 $ |
 
 **10 derniers trades terminés**
 
@@ -125,11 +125,11 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **8 597 $** | -14.0 % | 15.7 % | 166 | 13 |
+| **8 599 $** | -14.0 % | 15.7 % | 166 | 13 |
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. ZEC · 4. SOL · 5. XRP · 6. NEAR · 7. BNB · 8. HYPE · 9. ENA · 10. DOGE · 11. UNI · 12. SUI · 13. PEPE · 14. ADA · 15. TRX · 16. LINK · 17. PUMP · 18. TAO · 19. AVAX · 20. WLD · 21. QNT · 22. LTC · 23. AAVE · 24. DASH · 25. AVNT · 26. INJ · 27. ENJ · 28. BICO · 29. PNUT · 30. ZRO
+1. BTC · 2. ETH · 3. ZEC · 4. SOL · 5. XRP · 6. NEAR · 7. BNB · 8. HYPE · 9. ENA · 10. DOGE · 11. UNI · 12. SUI · 13. PEPE · 14. ADA · 15. LINK · 16. TRX · 17. PUMP · 18. TAO · 19. AVAX · 20. WLD · 21. LTC · 22. QNT · 23. AAVE · 24. DASH · 25. AVNT · 26. INJ · 27. ENJ · 28. BICO · 29. PNUT · 30. ZRO
 
 
 Écartées : STRK (corrélation BTC 0.18), RWUSD (corrélation BTC 0.04), BANANA (corrélation BTC 0.21), HOME (corrélation BTC 0.15), ALGO (corrélation BTC 0.21).
