@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2027-01-02 01:33 UTC** · démarré le 2026-12-13 16:00 UTC · 1791 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2027-01-02 01:48 UTC** · démarré le 2026-12-13 16:00 UTC · 1792 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -86,18 +86,18 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 009 $** | **71 $** | 9 938 $ | +0.1 % | 1.9 % | 51 | 43 % |
+| **10 003 $** | **71 $** | 9 933 $ | +0.0 % | 1.9 % | 52 | 42 % |
 
-**Positions ouvertes (1)**
+**Positions ouvertes (0)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| QNT | ACHAT | 2027-01-01 17:15 | 121.8300 | 118.1374 | 118.9300 | 32 b. | -0.87 R · −22 $ |
 
 **10 derniers trades terminés**
 
 | Crypto | Sens | Entrée | Sortie | Raison | R | Résultat |
 |---|---|---|---|---|---|---|
+| QNT | achat | 2027-01-01 17:15 | 2027-01-02 01:30 | stop | -1.09 | −27 $ |
 | HYPE | achat | 2027-01-01 13:15 | 2027-01-01 21:15 | stop | -1.14 | −28 $ |
 | ADA | achat | 2026-12-31 00:15 | 2026-12-31 15:45 | retour à la moyenne des bandes | -0.64 | −16 $ |
 | UNI | achat | 2026-12-30 22:00 | 2026-12-31 15:45 | retour à la moyenne des bandes | -0.60 | −15 $ |
@@ -107,7 +107,6 @@ Bollinger 130 × 2.9 en 15m, sortie à la moyenne (81 bougies max), stop 2 ATR, 
 | SUI | vente | 2026-12-30 19:15 | 2026-12-30 22:00 | stop | -1.12 | −28 $ |
 | PENGU | achat | 2026-12-30 07:30 | 2026-12-30 12:45 | stop | -1.05 | −26 $ |
 | BANANA | achat | 2026-12-29 12:30 | 2026-12-30 08:45 | durée (81 bougies) | +3.39 | 84 $ |
-| NEAR | vente | 2026-12-28 04:30 | 2026-12-28 21:15 | retour à la moyenne des bandes | -0.37 | −9 $ |
 
 ## Variantes en test (même signaux, autre taille de position)
 
@@ -123,11 +122,11 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **8 493 $** | -15.1 % | 15.5 % | 157 | 21 |
+| **8 472 $** | -15.3 % | 15.5 % | 157 | 21 |
 
 ## Cryptos suivies (top 30 du moment)
 
-1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. NEAR · 6. XRP · 7. BNB · 8. HYPE · 9. ENA · 10. PEPE · 11. DOGE · 12. ADA · 13. TRX · 14. SUI · 15. UNI · 16. WLD · 17. PUMP · 18. LINK · 19. BICO · 20. TAO · 21. QNT · 22. LTC · 23. AVAX · 24. AAVE · 25. PNUT · 26. INJ · 27. TURBO · 28. RED · 29. ZRO · 30. HEMI
+1. BTC · 2. ETH · 3. SOL · 4. ZEC · 5. NEAR · 6. XRP · 7. BNB · 8. HYPE · 9. ENA · 10. PEPE · 11. DOGE · 12. ADA · 13. TRX · 14. SUI · 15. UNI · 16. WLD · 17. PUMP · 18. LINK · 19. BICO · 20. TAO · 21. QNT · 22. LTC · 23. AVAX · 24. AAVE · 25. INJ · 26. PNUT · 27. TURBO · 28. RED · 29. ZRO · 30. HEMI
 
 
 Écartées : STRK (corrélation BTC 0.10), BANANA (corrélation BTC 0.24), HOME (corrélation BTC 0.16).
