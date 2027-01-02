@@ -1,6 +1,6 @@
 # Bot de trading fictif — rapport
 
-**Dernier passage : 2027-01-02 02:48 UTC** · démarré le 2026-12-13 16:00 UTC · 1796 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
+**Dernier passage : 2027-01-02 03:03 UTC** · démarré le 2026-12-13 16:00 UTC · 1797 passage(s). Aucun ordre réel : simulation avec les prix réels de Binance. Chaque stratégie a son propre portefeuille de 10 000 $ (risque 0.75 %, 5 positions max, levier max 3, wallet saver 10 %, frais OKX).
 
 ## Stratégie 4h
 
@@ -54,16 +54,16 @@ V7 normale · Risque de base de 0,25 % ajusté selon le score de continuation, l
 
 | Total | dont wallet saver | Capital de trading | Résultat | Pire baisse | Trades terminés | Gagnants |
 |---|---|---|---|---|---|---|
-| **10 176 $** | **79 $** | 10 098 $ | +1.8 % | 4.4 % | 30 | 27 % |
+| **10 192 $** | **79 $** | 10 113 $ | +1.9 % | 4.3 % | 30 | 27 % |
 
 **Positions ouvertes (4)**
 
 | Crypto | Sens | Entrée (UTC) | Prix d’entrée | Stop | Dernier prix | Depuis | Latent |
 |---|---|---|---|---|---|---|---|
-| DOGE | VENTE | 2027-01-01 22:00 | 0.04380 | 0.04481 | 0.04379 | 3 b. | -0.10 R · −3 $ |
-| TRX | VENTE | 2027-01-01 23:00 | 0.2852 | 0.2863 | 0.2845 | 2 b. | -0.04 R · −1 $ |
-| SOL | VENTE | 2027-01-02 00:00 | 57.5300 | 58.9690 | 58.1900 | 1 b. | -0.55 R · −10 $ |
-| INJ | VENTE | 2027-01-02 00:00 | 4.7020 | 4.8455 | 4.7430 | 1 b. | -0.37 R · −9 $ |
+| DOGE | VENTE | 2027-01-01 22:00 | 0.04380 | 0.04481 | 0.04384 | 4 b. | -0.15 R · −5 $ |
+| TRX | VENTE | 2027-01-01 23:00 | 0.2852 | 0.2863 | 0.2843 | 3 b. | +0.15 R · 3 $ |
+| SOL | VENTE | 2027-01-02 00:00 | 57.5300 | 58.9690 | 57.9200 | 2 b. | -0.36 R · −7 $ |
+| INJ | VENTE | 2027-01-02 00:00 | 4.7020 | 4.8455 | 4.6840 | 2 b. | +0.04 R · 1 $ |
 
 **10 derniers trades terminés**
 
@@ -122,7 +122,7 @@ Quand BTC a clôturé au-delà de sa bande dans les 24 dernières heures, ou s'e
 
 | Total | Résultat | Pire baisse | Trades terminés | Ouvertes |
 |---|---|---|---|---|
-| **8 484 $** | -15.2 % | 15.5 % | 157 | 21 |
+| **8 517 $** | -14.8 % | 15.5 % | 157 | 21 |
 
 ## Cryptos suivies (top 30 du moment)
 
