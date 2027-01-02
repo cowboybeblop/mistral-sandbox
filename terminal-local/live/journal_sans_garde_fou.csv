@@ -157,3 +157,7 @@ entree_utc,crypto,strategie,sens,motif,prix_entree,stop,sortie_utc,prix_sortie,r
 2027-01-01 13:30,HYPEUSDT,"15m expérimental",achat,"signal du bot",72.81,71.670653,2027-01-01 21:30,71.67065286596979,"stop",-1.141,0.25,-24.05
 2026-12-30 07:00,PENGUUSDT,"1h",achat,"signal du bot",0.003606,0.003370,2027-01-02 01:00,0.00337001823972571,"stop",-1.040,0.75,-68.67
 2026-12-31 04:00,ZAMAUSDT,"4h",achat,"signal du bot",0.03888,0.034871,2027-01-02 08:00,0.034871094984978784,"stop",-1.025,0.75,-67.19
+2027-01-01 21:30,BTCUSDT,"15m expérimental",vente,"BTC a cassé sa bande",47925.67,48897.196643,2027-01-02 17:45,47026.47,"durée (81 bougies)",0.817,0.25,17.18
+2027-01-01 21:30,BNBUSDT,"15m expérimental",vente,"BTC a cassé sa bande",454.9,463.477632,2027-01-02 17:45,447.1,"durée (81 bougies)",0.793,0.25,16.66
+2027-01-01 21:30,DOGEUSDT,"15m expérimental",vente,"BTC a cassé sa bande",0.04446,0.045505,2027-01-02 17:45,0.04354,"durée (81 bougies)",0.787,0.25,16.54
+2027-01-01 21:30,TAOUSDT,"15m expérimental",vente,"BTC a cassé sa bande",146.6,154.027632,2027-01-02 17:45,143.9,"durée (81 bougies)",0.312,0.25,6.56
