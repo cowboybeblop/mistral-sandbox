@@ -168,3 +168,6 @@ entree_utc,crypto,strategie,sens,motif,prix_entree,stop,sortie_utc,prix_sortie,r
 2027-01-01 23:15,ETHUSDT,"15m expérimental",vente,"BTC a cassé sa bande",1552.73,1583.651727,2027-01-02 19:30,1497.51,"durée (81 bougies)",1.675,0.25,35.22
 2027-01-01 23:15,LINKUSDT,"15m expérimental",vente,"BTC a cassé sa bande",7.197,7.360059,2027-01-02 19:30,7.016,"durée (81 bougies)",0.995,0.25,20.92
 2027-01-01 23:15,INJUSDT,"15m expérimental",vente,"BTC a cassé sa bande",4.798,4.959305,2027-01-02 19:30,4.521,"durée (81 bougies)",1.640,0.25,34.48
+2027-01-02 00:15,SOLUSDT,"15m expérimental",vente,"BTC a cassé sa bande",57.9,59.467598,2027-01-02 20:30,57.53,"durée (81 bougies)",0.155,0.25,3.25
+2027-01-02 00:15,XRPUSDT,"15m expérimental",vente,"BTC a cassé sa bande",0.7234,0.738986,2027-01-02 20:30,0.7194,"durée (81 bougies)",0.155,0.25,3.25
+2027-01-02 00:15,SUIUSDT,"15m expérimental",vente,"BTC a cassé sa bande",0.5293,0.549489,2027-01-02 20:30,0.5183,"durée (81 bougies)",0.477,0.25,10.02
