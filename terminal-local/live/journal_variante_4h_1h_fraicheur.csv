@@ -7,3 +7,4 @@ entree_utc,crypto,tf,sens,prix_entree,stop,sortie_utc,prix_sortie,raison,R,risqu
 2026-12-18 19:00,UNIUSDT,1h,achat,4.237,4.039363,2026-12-25 11:00,4.554,"durée (160 bougies)",1.548,0.33,"cassure non fraîche",50.89
 2026-12-28 16:00,LTCUSDT,4h,vente,39.21,40.621905,2026-12-31 00:00,40.62190476126311,"stop",-1.072,0.67,"cassure fraîche",-70.61
 2026-12-30 06:00,PENGUUSDT,1h,achat,0.003606,0.003370,2027-01-02 00:00,0.00337001823972571,"stop",-1.040,0.33,"cassure non fraîche",-34.23
+2026-12-31 00:00,ZAMAUSDT,4h,achat,0.03888,0.034871,2027-01-02 04:00,0.034871094984978784,"stop",-1.025,0.33,"cassure non fraîche",-33.51
